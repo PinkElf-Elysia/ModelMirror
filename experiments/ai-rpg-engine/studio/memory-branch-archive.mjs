@@ -1,3 +1,4 @@
+import {compositionSettings} from './memory-composition.mjs';
 import {SummaryBranchArchive} from './summary-branch-archive.mjs';
 import {initialModelState} from './model-runtime.mjs';
 import {initialHistoryState} from './history-state.mjs';
@@ -13,6 +14,9 @@ export class MemoryBranchArchive extends SummaryBranchArchive{
   this.verify(source);const at=source.turns[input.turn-1];if(!at?.memorySettlement)throw fail('BRANCH_MEMORY_NOT_SETTLED');
   const snapshot=requireMemorySnapshot(at.memorySettlement.snapshot,source.turns.slice(0,input.turn),this.profile?.state);
   const projected={...source,modelState:initialModelState(at.model.selection),historyWindow:initialHistoryState(at.contextPolicy.historyConfig),rollingSummary:structuredClone(at.contextPolicy.summarySnapshot),memoryPalace:structuredClone(snapshot.library),memoryTasks:standbyMemoryTasks(snapshot.config)};
+  if(input.useComposition||source.memoryComposition){
+   projected.memoryComposition=structuredClone(at.contextPolicy.policy.composition||compositionSettings());
+  }
   delete projected.summaryTasks;delete projected.memoryLegacyInputs;
   if(at.memorySettlement.summaryV2Snapshot)projected.autoSummaryV2=structuredClone(at.memorySettlement.summaryV2Snapshot);
   else delete projected.autoSummaryV2;

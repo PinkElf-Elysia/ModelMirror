@@ -1,3 +1,4 @@
+import {eligibleBatch,retainedTurns} from './memory-composition.mjs';
 import {largeMessages,pendingBatch,smallMessages,summaryContext} from '../plugins/auto-summary-v2.mjs';
 import {canonical,sha,fail} from '../plugins/catalog.mjs';
 import {activeSummary} from './summary-state.mjs';
@@ -50,16 +51,22 @@ export function summaryV2Plan(s,a,kind,turn){
  return plan;
 }
 
-export function summaryV2Source(s,stageId,turn){
+export function summaryV2Source(s,stageId,turn,authorization){
  const state=summaryV2State(s);
  if(stageId==='round-summary-small'){
   const id=turn??s.turns.length,source=s.turns[id-1];
   if(!source||id<=state.through||(turn&&!summaryV2Recent(s,state).some(t=>t.id===turn)))throw fail('SUMMARY_V2_TURN_UNAVAILABLE');
-  return {binding:{hash:state.hash,id,requestId:source.requestId},messages:smallMessages({...source,raw:replyText(s,source)})};
+  return {binding:{hash:state.hash,id,requestId:source.requestId,...(s.memoryComposition?{outputHash:sha(replyText(s,source))}:{})},messages:smallMessages({...source,raw:replyText(s,source)})};
  }
  const covered=state.turns.filter(t=>t.id<=state.covered),pending=pendingBatch(state);
  const merge=stageId==='round-summary-merge'||!covered.length;
- const batch=merge?pending:covered;
+ let batch=merge?pending:covered;
+ if(s.memoryComposition){
+  const raw=retainedTurns(s.memoryComposition,{enabled:authorization?.history?.enabled===true,config:s.historyWindow.config},true,s.turns.length);
+  const end=s.turns.length-raw;
+  if(merge)batch=eligibleBatch(s,state,end);
+  else if(state.covered>end)throw fail('SUMMARY_V2_LARGE_OVERLAPS_WINDOW');
+ }
  if(merge?batch.length!==20:batch.length===0)throw fail('SUMMARY_V2_LARGE_UNAVAILABLE');
  return {binding:{hash:state.hash,covered:batch.at(-1).id},messages:largeMessages(merge?state.large:state.inherited,batch)};
 }
@@ -76,13 +83,13 @@ export function reviseSummaryV2(s,turn,text){
  return replaceText(state,turn,text);
 }
 
-export function publishSummaryV2(s,task,result,turn){
- const {binding}=summaryV2Source(s,task.stageId,turn);
+export function publishSummaryV2(s,task,result,turn,authorization){
+ const {binding}=summaryV2Source(s,task.stageId,turn,authorization);
  if(canonical(binding)!==canonical(task.source)||result.finishReason!=='stop'||!validSummaryText(result.raw))throw fail('SUMMARY_V2_OUTPUT_REJECTED');
  const {hash,...state}=summaryV2State(s);
  if(binding.id){
   const turns=state.turns.filter(t=>t.id!==binding.id);
-  turns.push({id:binding.id,requestId:binding.requestId,small:result.raw});
+  turns.push({id:binding.id,requestId:binding.requestId,small:result.raw,...(s.memoryComposition?{outputHash:sha(replyText(s,s.turns[binding.id-1]))}:{})});
   s.autoSummaryV2=seal({...state,turns:turns.sort((a,b)=>a.id-b.id)});
  }else s.autoSummaryV2=seal({...state,large:result.raw,covered:binding.covered});
  s.revision++;

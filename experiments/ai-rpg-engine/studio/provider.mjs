@@ -1,10 +1,11 @@
+import {generationFetch, generationMs} from './generation-http.mjs';
 import {readFile,mkdir,writeFile,readdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 export const sha=x=>createHash('sha256').update(x).digest('hex');
 export const models=JSON.parse(await readFile(new URL('./models.json',import.meta.url),'utf8'));
 const fail=code=>Object.assign(Error(code),{status:409,code});
-export async function createProvider({directory,key,enabled=false,limit=1,fetcher=fetch}){
+export async function createProvider({directory,key,enabled=false,limit=1,fetcher=generationFetch}){
  if(!Number.isInteger(limit)||limit<0||limit>100)throw Error('INVALID_BUDGET');
  await mkdir(directory,{recursive:true});
  for(const card of Object.keys(models))await mkdir(join(directory,card),{recursive:true});
@@ -26,7 +27,7 @@ export async function createProvider({directory,key,enabled=false,limit=1,fetche
   let raw='',sse='',pending='',done=false,finish=null,actualModel=null,provider=null,usage=null,httpStatus=null,error=null;
   function event(block){const data=block.split('\n').filter(l=>l.startsWith('data:')).map(l=>l.slice(5).trimStart()).join('\n');if(!data)return;if(done)throw Error('EVENT_AFTER_DONE');if(data==='[DONE]'){done=true;return;}const x=JSON.parse(data);if(x.error)throw Error('PROVIDER_ERROR');actualModel=x.model||actualModel;provider=x.provider||provider;usage=x.usage||usage;const c=x.choices?.[0];if(typeof c?.delta?.content==='string')raw+=c.delta.content;if(c?.finish_reason)finish=c.finish_reason;}
   try{
-   const combined=signal?AbortSignal.any([signal,AbortSignal.timeout(240000)]):AbortSignal.timeout(240000);
+   const combined=signal?AbortSignal.any([signal,AbortSignal.timeout(generationMs)]):AbortSignal.timeout(generationMs);
    const response=await fetcher('https://openrouter.ai/api/v1/chat/completions',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:wire,signal:combined});
    httpStatus=response.status;if(!response.ok||!response.headers.get('content-type')?.includes('text/event-stream'))throw Error('UPSTREAM_HTTP');
    const decoder=new TextDecoder();for await(const chunk of response.body){sse+=decoder.decode(chunk,{stream:true});if(sse.length>16000000)throw Error('RESPONSE_TOO_LARGE');}

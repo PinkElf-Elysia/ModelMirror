@@ -48,6 +48,24 @@ test('revoked comparison cannot adopt a late candidate; original-ID discard rele
  const f=await fixture(t),h=f.host.hosts.get('god'),s=await h.store.create(inputFor('god'));await f.grant(s,'rpg.model-comparison');const b=await h.comparison.create(await f.intent(h,s.id,s.characterText)),done=await h.comparison.wait(s.id,b.plan.id);assert.equal(done.status,'awaiting-choice');await f.grant(await h.store.read(s.id),'rpg.model-comparison','disable');await assert.rejects(h.comparison.adopt(s.id,b.plan.id,{operationId:randomUUID(),expectedContextRevision:done.context.contextRevision,candidateId:'a'}));await h.comparison.discard(s.id,b.plan.id,{operationId:randomUUID(),expectedContextRevision:done.context.contextRevision});assert.equal((await h.store.read(s.id)).turns.length,0);assert.equal((await h.io.budget.status()).used,2);assert.equal((await f.evidence()).calls.length,2);
 });
 
+test('typed comparison adopts one composed story and publishes its small summary once',async t=>{
+ const f=await fixture(t),h=f.host.hosts.get('earth');
+ h.store.compositionEnabled=true;
+ const s=await h.store.create(inputFor('earth'));
+ for(const id of ['rpg.model-comparison','rpg.rolling-summary'])await f.grant(await h.store.read(s.id),id);
+ const input=s.characterText,preview=await h.store.previewComposition(s.id,{input});
+ const b=await h.comparison.create(await f.intent(h,s.id,input)),done=await h.comparison.wait(s.id,b.plan.id);
+ assert.equal(done.status,'awaiting-choice',JSON.stringify(done.events));
+ assert.equal(done.tasks[0].request.messagesHash,preview.requestHash);
+ assert.equal(done.tasks[1].request.messagesHash,preview.requestHash);
+ const pick={operationId:randomUUID(),expectedContextRevision:done.context.contextRevision,candidateId:'a'};
+ const result=await h.comparison.adopt(s.id,b.plan.id,pick);assert.equal(result.status,'settled',JSON.stringify(result.events));
+ await h.comparison.adopt(s.id,b.plan.id,pick);
+ const saved=await h.store.read(s.id);
+ assert.equal(saved.turns.length,1);assert.equal(saved.autoSummaryV2.turns.length,1);
+ assert.equal((await h.io.budget.status()).used,3);
+});
+
 test('C2-B six card future HTTP adapter checks both grants and atomically applies the next actual wire',async t=>{
  const f=await fixture(t),records=[];
  for(const card of Object.keys(GENERATION_CARDS)){

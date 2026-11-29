@@ -20,7 +20,8 @@ export function comparisonIntent(value){
 }
 // Inputs here are already resolved by a trusted host; no browser wire fields.
 export function comparisonPlan(intent,state){
- comparisonIntent(intent);keys(state,['contextRevision','authorizationRevision','sourceHash','summaryBefore','summaryAfter','memoryAfter']);
+ comparisonIntent(intent);const composed=Object.hasOwn(state,'mergeAfter');keys(state,['contextRevision','authorizationRevision','sourceHash','summaryBefore','summaryAfter','memoryAfter',...(composed?['mergeAfter']:[])]);
+ if(composed&&(typeof state.mergeAfter!=='boolean'||state.summaryBefore||state.mergeAfter&&!state.summaryAfter))fail('COMPARISON_CONTEXT_INVALID');
  if(!integer(state.contextRevision)||!isHash(state.authorizationRevision)||!isHash(state.sourceHash)||
   ['summaryBefore','summaryAfter','memoryAfter'].some(k=>typeof state[k]!=='boolean'))fail('COMPARISON_CONTEXT_INVALID');
  if(state.contextRevision!==intent.expectedContextRevision)fail('COMPARISON_CONTEXT_CHANGED');
@@ -29,7 +30,8 @@ export function comparisonPlan(intent,state){
  const add=(name,purpose,phase,candidateId=null)=>stages.push({id:stageId(id,name),name,purpose,phase,candidateId});
  if(state.summaryBefore){add('summary-before','summary','before');add('compression-before','compression','before');}
  for(const c of intent.candidates)add('candidate-'+c.id,'story','candidate',c.id);
- if(state.summaryAfter){add('summary-after','summary','after');add('compression-after','compression','after');}
+ if(composed&&state.summaryAfter){add('round-summary-small','summary','after');if(state.mergeAfter)add('round-summary-merge','summary','after');}
+ else if(state.summaryAfter){add('summary-after','summary','after');add('compression-after','compression','after');}
  if(state.memoryAfter)add('memory-after','memory','after');
  const body={format:COMPARISON_FORMAT,id,intent:clone(intent),state:clone(state),stages,maximumCalls:stages.length};return {...body,hash:digest(body)};
 }

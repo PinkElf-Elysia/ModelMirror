@@ -33,7 +33,7 @@ export function useMessageDisplay(id:string, enabled:boolean, request?:string, f
 }
 
 export function wireRequest(session:Session,req:RequestRecord) {
-  return session.rollingSummary?{operationId:req.requestId,expectedSessionRevision:req.revision,
+  return session.rollingSummary?{operationId:req.requestId,...(req.previewHash?{previewHash:req.previewHash,...(req.omitGaps?{omitGaps:true}:{})}:{}),expectedSessionRevision:req.revision,
     expectedContextPolicyRevision:req.expectedContextPolicyRevision,...(req.expectedGeneration?{expectedGeneration:req.expectedGeneration}:{}),
     ...(session.memoryPalace?{expectedMemoryRevision:req.expectedMemoryRevision}:{}),input:req.input}:req;
 }

@@ -14,8 +14,7 @@ export async function assembleOpening(archive) {
 
 export async function cultivationHttp({ route, method, data, res, send, runtime=null }) {
   if (route.startsWith('api/summary-v2/')) {
-    const {summaryV2Http}=await import('../studio/auto-summary-v2.mjs');
-    return summaryV2Http({route,method,data,send});
+    return send(410,{error:'SUMMARY_SESSION_RETIRED',destination:'ordinary-chat'});
   }
   if (method === 'GET' && route === 'api/status') return send(200, runtime ? await runtime.status() : {enabled:false,remaining:0});
   if (runtime && method === 'POST' && route === 'api/sessions') return send(201,await runtime.create(data));

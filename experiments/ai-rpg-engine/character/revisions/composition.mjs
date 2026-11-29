@@ -1,3 +1,4 @@
+import {receiptMs} from '../../studio/generation-http.mjs';
 import {join} from 'node:path';
 import {SharedBudgetGuard} from './shared-budget.mjs';
 import {ControlledProvider as SingleTransport} from '../../authoring/controlled-provider.mjs';
@@ -7,7 +8,7 @@ import {RevisionControlled} from './controlled.mjs';
 import {RevisionStore} from './store.mjs';import {RevisionHost} from './host.mjs';import {RevisionCoordinator} from './coordinator.mjs';import {LegacySources} from './sources.mjs';import {check,digest} from './contracts.mjs';
 // Trusted application composition, never populated from browser JSON or env defaults.
 // Opening this context sends no request. Existing transports all use guard.origin.
-export async function openControlledContext({directory,upstream,serviceToken,models,authorization,recoverDeadOwner=false,timeoutMs=250000}){
+export async function openControlledContext({directory,upstream,serviceToken,models,authorization,recoverDeadOwner=false,timeoutMs=receiptMs}){
  check(authorization&&authorization.calls>=0,'AUTHORIZATION_REQUIRED');
  const guard=await SharedBudgetGuard.open({directory:join(directory,'budget'),upstream,serviceToken,models,authorization,recoverDeadOwner,timeoutMs});await guard.start();
  const control=new ControlPlaneModelControl({origin:guard.origin,serviceToken:guard.serviceToken});

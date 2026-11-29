@@ -1,3 +1,4 @@
+import {compositionSettings} from './memory-composition.mjs';
 import {priorEdits,visibleTurns} from './output-edits.mjs';
 import {assembleSummaryRequest,summarySnapshot} from './summary-assembly.mjs';
 import {completeHistory} from './branch-archive.mjs';
@@ -16,8 +17,27 @@ export function requireMemorySnapshot(snapshot,turns,state){
  const s={revision:0,turns,memoryPalace:snapshot.library,memoryTasks:standbyMemoryTasks(snapshot.config)};requireMemoryState(s);requireMemoryTasks(s,state?.validateModel);
  if(snapshot.library.pending||Object.keys(snapshot.library.operations).length)throw fail('MEMORY_SNAPSHOT_INVALID');return snapshot;
 }
-export function assembleMemoryRequest(s,input,policy,baseAssembly,state){
- completeHistory(s);const {memoryEnabled=false,baseRevision,...rest}=policy,basePolicy={...rest,revision:baseRevision||policy.revision};
+export function assembleMemoryRequest(s,input,policy,baseAssembly,state,replay=false){
+ completeHistory(s);
+ // New imports use the same plugin policy on their first and subsequent turns.
+ const imported=!replay&&s.cardId==='god'&&s.runtime?.format===5&&s.id.startsWith('import-')&&s.importedTurns?.length;
+ if(imported)policy={...policy,importWindow:1,composition:policy.composition??compositionSettings()};
+ // Historical first-turn choices are required only to verify their archived receipts.
+ const first=s.turns[0]?.contextPolicy?.policy?.importScope;
+ const importScope=replay&&policy.importWindow!==1?(policy.importScope??(first?'recent':null)):null;
+ if(importScope && s.cardId==='god' && s.importedTurns?.length){
+  if(!['recent','full'].includes(importScope))throw fail('IMPORT_SCOPE_INVALID');
+  // Keep the source intact. Only this assembly gets a filtered view, including
+  // the history passed to card-specific system-prompt construction.
+  const rows=importScope==='full'?s.importedTurns:s.importedTurns.slice(-3);
+  s={...s,importedTurns:rows};
+  policy={...policy,importScope};
+  if(importScope==='full'){
+   if(s.turns.length)throw fail('IMPORT_SCOPE_INVALID');
+   policy=policy.composition?{...policy,composition:{...policy.composition,fullHistory:true}}:
+    {...policy,historyPolicy:{...policy.historyPolicy,enabled:false}};
+  }
+ }const {memoryEnabled=false,baseRevision,...rest}=policy,basePolicy={...rest,revision:baseRevision||policy.revision};
  const base=assembleSummaryRequest(s,input,basePolicy,baseAssembly,state),usedSnapshot=memorySnapshot(s,state);
  const recall=memoryEnabled?recallMemories({entries:s.memoryPalace.entries,turns:visibleTurns(s),input}):null;
  const messages=structuredClone(base.messages);
@@ -35,7 +55,7 @@ export function requireMemoryEvidence(s,baseAssembly,state){
   if(!sealed(p)||!sealed(c)||!r||r.status!=='complete'||r.assemblyHash!==p.requestHash||canonical(r.memoryPolicy)!==canonical(p)||canonical(r.contextPolicy)!==canonical(c)||c.totalTurns!==i||canonical(t.historyPolicy?.config)!==canonical(c.historyConfig))throw fail('MEMORY_TURN_BINDING_INVALID');
   requireMemorySnapshot(p.usedSnapshot,s.turns.slice(0,i),state);
   const prefix={...s,outputEdits:priorEdits(s,c.outputEditCount),history:s.history.slice(0,i*2),turns:s.turns.slice(0,i),rollingSummary:c.summarySnapshot,autoSummaryV2:c.summaryV2Snapshot,historyWindow:{...s.historyWindow,config:c.historyConfig},modelState:{...s.modelState,revision:c.policy.modelRevision},memoryPalace:p.usedSnapshot.library,memoryTasks:standbyMemoryTasks(p.usedSnapshot.config)};
-  const rebuilt=assembleMemoryRequest(prefix,t.input,{...c.policy,baseRevision:c.policy.revision,memoryEnabled:p.enabled,revision:p.policyRevision},baseAssembly,state);
+  const rebuilt=assembleMemoryRequest(prefix,t.input,{...c.policy,baseRevision:c.policy.revision,memoryEnabled:p.enabled,revision:p.policyRevision},baseAssembly,state,true);
   if(rebuilt.contextPolicy.hash!==c.hash||rebuilt.memoryPolicy.hash!==p.hash||rebuilt.current!==s.history[i*2].content)throw fail('MEMORY_TURN_BINDING_INVALID');
   if(t.memorySettlement){
    const {hash,...body}=t.memorySettlement;

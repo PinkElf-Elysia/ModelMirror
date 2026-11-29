@@ -12,6 +12,8 @@ import os
 import re
 
 import httpx
+
+from .rpg_deadlines import GENERATION_SECONDS
 from fastapi import Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 
@@ -281,7 +283,7 @@ def register_authoring_execution(router, auth, get_stable, catalog, parameters, 
                     provider.update(only=[tag], order=[tag])
                 payload.update(provider=provider, transforms=[])
             provider_request_hash = digest(payload)
-            async with asyncio.timeout(240), httpx.AsyncClient(**stable.transport.client_kwargs()) as client:
+            async with asyncio.timeout(GENERATION_SECONDS), httpx.AsyncClient(**stable.transport.client_kwargs()) as client:
                 outbound = stable.transport.build_authorized_stream_request(client, dispatch.target, dispatch.authorized, payload)
                 selection(stable, value)
                 if not _execution_enabled():

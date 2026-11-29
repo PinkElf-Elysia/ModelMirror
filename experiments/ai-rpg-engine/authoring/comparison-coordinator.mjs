@@ -1,3 +1,4 @@
+import {receiptMs} from '../studio/generation-http.mjs';
 import {SessionRecords,SESSION_RECORD_LIMIT} from './session-storage.mjs';
 import {canonical,keys,isId,isHash,fail} from './contracts.mjs';
 import {comparisonLedgerPort} from './comparison-ledger.mjs';
@@ -35,7 +36,7 @@ function decisionIntent(v,kind){
 // No routes or browser-provided functions are installed by this core module.
 export class ComparisonCoordinator{
  #records;#budgets;#host;#provider;#fault;#queue=Promise.resolve();#jobs=new Map();#adoptions=new Map();#closed=false;#closing=false;#timeout;
- constructor(records,options){this.#timeout=options.timeoutMs??250000;if(!integer(this.#timeout)||this.#timeout<10||this.#timeout>300000)fail('COMPARISON_TIMEOUT_INVALID');this.#records=records;this.#budgets={local:comparisonLedgerPort(options.localBudget),control:comparisonLedgerPort(options.controlBudget)};
+ constructor(records,options){this.#timeout=options.timeoutMs??receiptMs;if(!integer(this.#timeout)||this.#timeout<10||this.#timeout>receiptMs)fail('COMPARISON_TIMEOUT_INVALID');this.#records=records;this.#budgets={local:comparisonLedgerPort(options.localBudget),control:comparisonLedgerPort(options.controlBudget)};
   for(const k of ['inspect','validateChoice','freeze','prepareTask','guard','apply','lookupCommit','restoreDraft'])if(typeof options.host?.[k]!=='function')fail('COMPARISON_HOST_REQUIRED');
   for(const k of ['dispatch','lookup'])if(typeof options.provider?.[k]!=='function')fail('COMPARISON_PROVIDER_REQUIRED');
   this.#host=Object.freeze(Object.fromEntries(['inspect','validateChoice','freeze','prepareTask','guard','apply','lookupCommit','restoreDraft'].map(k=>[k,options.host[k].bind(options.host)])));

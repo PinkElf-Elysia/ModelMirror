@@ -22,6 +22,24 @@ def claim(client, p, number=0):
     assert response.status_code==200,response.text
     return r
 
+def test_composed_summary_stages_use_after_adoption_slots(route):
+    client = route[0]
+    configured = client.put(PATH, headers=HEADERS, json={**route[3], "limit": 4})
+    assert configured.status_code == 200, configured.text
+    example = plan()
+    def stage(name):
+        return {"id": name, "name": name, "phase": "after", "purpose": "summary"}
+    small, merge = stage("round-summary-small"), stage("round-summary-merge")
+    for invalid_tail in ([merge], [merge, small], [dict(small, phase="before")],
+                         [dict(small, purpose="compression")], [small, stage("summary-after")]):
+        invalid = {**example, "stages": example["stages"] + list(invalid_tail)}
+        assert client.post(BASE, headers=HEADERS, json=invalid).status_code == 422
+    assert client.get(STATUS, headers=HEADERS).json()["reserved"] == 0
+    allowed = {**example, "stages": example["stages"] + [small, merge]}
+    assert client.post(BASE, headers=HEADERS, json=allowed).status_code == 200
+    assert client.get(STATUS, headers=HEADERS).json()["reserved"] == 4
+
+
 def test_auth_closed_and_atomic_hold(route,monkeypatch):
     c,_,_,_,calls=route;configure(route);p=plan()
     assert c.post(BASE,json=p).status_code==401

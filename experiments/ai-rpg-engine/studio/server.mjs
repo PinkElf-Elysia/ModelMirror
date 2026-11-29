@@ -81,7 +81,7 @@ async function startCore({localRootLease=null,port=18420,host='127.0.0.1',direct
  const summaryTransport=rollingSummary?await (memoryPalace?memoryHostTransport:summaryHostTransport)({directory,control:controlOptions,limit,store:earth,offlineGenerate}):null;
  if(rollingSummary)earth.control=summaryTransport;
  const earthBudget=async()=>{if(rollingSummary)return summaryTransport.status();const b=await provider.status('earth');return control?{...b,enabled:b.enabled||(await (rollingSummary?summaryTransport:control).status()).enabled}:b;};
- const generationHost=generationCards?await (await import('./generation-cards.mjs')).createGenerationCards({...generationCards,transcript,speech:!!speech,illustrations:!!illustrationService}):null;
+ const generationHost=generationCards?await (await import('./generation-cards.mjs')).createGenerationCards({...generationCards,compositionEnabled:autoSummaryV2,transcript,speech:!!speech,illustrations:!!illustrationService}):null;
  const shopHost=shop?await (await import('../harness/host.mjs')).createShopHost({directory:join(directory,'shop'),sourceLoader:async id=>{const sourceStore=generationHost?.hosts.get('earth')?.store||earth;const s=await sourceStore.read(id);return {...s,shopSourceAuthorizations:sourceStore.memoryAuthorizations?await sourceStore.memoryAuthorizations(id):{}};},...(typeof shop==='object'?shop:{})}):null;
  const records=await createRecordStore(join(directory,'rpg05'));const legacy=createUiService({store:records,engine:createLegacyEngine(records,provider)});
  let godHost=null;

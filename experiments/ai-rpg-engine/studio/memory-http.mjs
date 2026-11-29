@@ -12,11 +12,16 @@ export function memoryProjection(s){
  for(const [key,o] of Object.entries(s.memoryTasks.operations))if(o.kind==='send')requests[key]={status:o.tasks.some(t=>t.purpose==='story'&&t.status==='complete')?'complete':status(o),error:o.error};
  for(const [key,details] of Object.entries(failedRequestDetails(s)))if(requests[key])Object.assign(requests[key],details);
  for(const key of Object.keys(s.dismissedRequests||{}))requests[key]={status:'cancelled',dismissed:true};
- return {memoryPalace:{supported:true},rollingSummary:{supported:true},requests};
+ return {...(s.memoryComposition?{memoryComposition:s.memoryComposition}:{}),memoryPalace:{supported:true},rollingSummary:{supported:true},requests};
 }
 const summaryTask=o=>({status:o.status,kind:o.kind,error:o.error,purpose:o.tasks.at(-1)?.purpose||null,overflow:o.tasks.some(t=>t.overflow||t.purpose==='compression')});
 function validRecovery(x){return exact(x,['operationId','expectedSessionRevision','expectedMemoryRevision'])&&operationId(x.operationId)&&revision(x.expectedSessionRevision)&&revision(x.expectedMemoryRevision);}
 export async function memoryHttp({route,method,data,query,store,plugins,view,send}){
+ const comp=route.match(/^api\/sessions\/([a-zA-Z0-9-]+)\/memory-composition\/(preview|settings)$/);
+ if(comp){
+  if(method!=='POST'||query.size)throw fail('MEMORY_OPERATION_INVALID',400);
+  send(200,comp[2]==='preview'?await store.previewComposition(comp[1],data):await store.configureComposition(comp[1],data));return true;
+ }
  const match=route.match(/^api\/sessions\/([a-zA-Z0-9-]+)\/(memory-palace|rolling-summary)(?:\/(catalog|settings|edit|update|recover|v2-settings|v2-edit|v2-regenerate))?$/);if(!match)return false;
  const [,id,feature,action]=match,s=await store.read(id);
  if(feature==='rolling-summary'&&s.runtime?.format!==5)return false;
@@ -31,10 +36,10 @@ export async function memoryHttp({route,method,data,query,store,plugins,view,sen
    h.compressionAttempts=Object.entries(combined).flatMap(([operationId,o])=>o.tasks.filter(t=>t.overflow).map(t=>({operationId,status:o.status,raw:t.output.raw,compressedRaw:o.tasks.find(c=>c.candidate?.requestId===t.requestId)?.output?.raw??null})));
    send(200,{...h,busy:store.running.has(id)||store.locks.has(id)});return true;
   }
-  if(method==='POST'&&store.autoSummaryV2&&(action==='v2-settings'||action==='v2-edit')){
+  if(method==='POST'&&(store.autoSummaryV2||s.memoryComposition)&&(action==='v2-settings'||action==='v2-edit')){
    const result=await store.saveSummaryV2(id,data,plugins,action==='v2-edit');send(200,{...result,session:view(result.session)});return true;
   }
-  if(method==='POST'&&store.autoSummaryV2&&action==='v2-regenerate'){
+  if(method==='POST'&&(store.autoSummaryV2||s.memoryComposition)&&action==='v2-regenerate'){
    if(!exact(data,['operationId','expectedSessionRevision','expectedContextPolicyRevision','summaryTurn']))throw fail('SUMMARY_OPERATION_INVALID',400);
    const operation=await store.memoryTasks.regenerate(id,{...data,expectedMemoryRevision:s.memoryPalace.revision});
    send(200,{operation:{status:operation.status,error:operation.error},session:view(await store.read(id))});return true;

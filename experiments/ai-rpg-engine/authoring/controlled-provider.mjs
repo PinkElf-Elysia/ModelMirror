@@ -1,3 +1,4 @@
+import {generationFetch, receiptMs} from '../studio/generation-http.mjs';
 // Host-only fixed loopback adapter. Never installed in an author script/worker.
 import {SessionRecords} from './session-storage.mjs';
 import {canonical,parseJson,keys,isId,sha256,fail} from './contracts.mjs';
@@ -11,11 +12,11 @@ export class ControlledProvider {
   if(key!==token)fail('CONTROL_PROVIDER_REQUIRED');this.#records=records;this.#origin=options.origin;this.#token=options.serviceToken;this.#timeout=options.timeoutMs;
   ports.set(this,Object.freeze({mode:CONTROLLED_MODE,...Object.fromEntries(['preflight','ready','dispatch','lookup'].map(k=>[k,this[k].bind(this)]))}));Object.freeze(this);
  }
- static async open({directory,origin,serviceToken,timeoutMs=250000,recoverDeadOwner=false,storageFault}){
+ static async open({directory,origin,serviceToken,timeoutMs=receiptMs,recoverDeadOwner=false,storageFault}){
   if(typeof origin!=='string'||!/^http:\/\/(127\.0\.0\.1|\[::1\]):[1-9][0-9]{0,4}$/.test(origin))fail('CONTROL_ENDPOINT_INVALID');
   try{if(new URL(origin).origin!==origin||Number(origin.slice(origin.lastIndexOf(':')+1))>65535)fail('CONTROL_ENDPOINT_INVALID');}catch{fail('CONTROL_ENDPOINT_INVALID');}
   if(typeof serviceToken!=='string'||!/^[\x21-\x7e]{32,512}$/.test(serviceToken))fail('CONTROL_CREDENTIAL_REQUIRED');
-  if(!Number.isSafeInteger(timeoutMs)||timeoutMs<20||timeoutMs>300000)fail('CONTROL_TIMEOUT_INVALID');
+  if(!Number.isSafeInteger(timeoutMs)||timeoutMs<20||timeoutMs>receiptMs)fail('CONTROL_TIMEOUT_INVALID');
   const records=await SessionRecords.open(directory,{recoverDeadOwner,fault:storageFault,scope:'authoring-controlled-transport'});
   return new ControlledProvider(token,records,{origin,serviceToken,timeoutMs});
  }
@@ -39,7 +40,7 @@ export class ControlledProvider {
  async #http(path,payload,resource='tasks'){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),resource==='readiness'?Math.min(this.#timeout,10000):this.#timeout);let response;
   try{
-   response=await fetch(this.#origin+'/api/rpg/v1/authoring/'+resource+path,{method:payload?'POST':'GET',redirect:'error',signal:controller.signal,
+   response=await generationFetch(this.#origin+'/api/rpg/v1/authoring/'+resource+path,{method:payload?'POST':'GET',redirect:'error',signal:controller.signal,
     headers:{authorization:'Bearer '+this.#token,accept:'application/json',...(payload?{'content-type':'application/json'}:{})},...(payload?{body:canonical(payload)}:{})});
    if(!response.ok||!/^application\/json(?:;|$)/i.test(response.headers.get('content-type')??''))fail('CONTROL_RESULT_UNKNOWN');
    const reader=response.body?.getReader();if(!reader)fail('CONTROL_RESULT_UNKNOWN');const chunks=[];let size=0;

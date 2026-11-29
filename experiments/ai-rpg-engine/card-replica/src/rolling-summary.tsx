@@ -30,8 +30,9 @@ export function useRollingSummary(s:Session|null,accept:(s:Session)=>void){
  }
  async function recover(operationId?:string){if(lock.current||storageBroken)return;lock.current=true;setWorking(true);setError('');try{const h=await refresh();if(!h)throw Error();const id=operationId||pending?.operationId||h.pendingOperationId||Object.entries(h.taskState.operations).find(([,o])=>['pending','unknown'].includes(o.status))?.[0];if(!id){setError('没有待恢复的操作。');return;}const result=await api('sessions/'+current.current!.id+'/rolling-summary/recover',{operationId:id,expectedSessionRevision:h.sessionRevision,expectedSummaryRevision:h.summaryRevision});handler.current(result.session);if(['pending','unknown'].includes(result.operation.status))setError('结果仍未确认，请保留记录；不会换 ID 重发。');else{persist(null);setError(result.operation.status==='complete'?'已核对保存结果，没有重新派发。':'已核对为未完成，原有效摘要保留。');}await refresh();}catch{setError('恢复未完成，请稍后用原操作核对。');}finally{lock.current=false;setWorking(false);}}
  const unconfirmed=!!pending||!!status?.pendingOperationId||!!status&&Object.values(status.taskState.operations).some(o=>['pending','unknown'].includes(o.status));
- const blocked=!!s?.rollingSummary&&(storageBroken||working||!status?.compatible||status.sessionRevision!==s.revision||unconfirmed||status.busy||status.enabled&&(!status.v2&&!status.config.model||!!status.taskState.blocked));
- return {status,error:error||statusError,working,pending,unconfirmed,blocked,refresh,perform,recover};
+ const blockedExceptTask=!!s?.rollingSummary&&(storageBroken||working||!status?.compatible||status.sessionRevision!==s.revision||unconfirmed||status.busy||status.enabled&&!status.v2&&!status.config.model);
+ const blocked=blockedExceptTask||!!(status?.enabled&&status.taskState.blocked);
+ return {status,error:error||statusError,working,pending,unconfirmed,blocked,blockedExceptTask,refresh,perform,recover};
 }
 export function SummaryV2Dialog({status,sessionId,busy,pending,error,perform,disable,recover,close}:{status:SummaryStatus;sessionId:string;busy:boolean;pending:boolean;error:string;perform:(action:string,payload:Record<string,unknown>)=>Promise<boolean>;disable:()=>Promise<boolean>;recover:()=>void;close:()=>void}){
  const loadModels=useCallback(async()=>{

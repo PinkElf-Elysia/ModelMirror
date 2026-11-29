@@ -1,3 +1,4 @@
+import {beforeGenerationDeadline} from './generation-deadline-compat.mjs';
 import {speechPredecessorDescriptors} from './speech-compatibility.mjs';
 // Opt-in host for newly-created six-card sessions. No migration or quota creation.
 import {emptyCardRequirements,forkCardRequirements} from './card-requirements.mjs';
@@ -15,6 +16,7 @@ import {createCardHttp} from '../god-card/lib/http.mjs';
 import {safeHtml} from '../card-replica/lib/render.mjs';
 import {cardDisplay} from '../card-replica/lib/card-presentation.mjs';
 import {assemble as earthAssemble,validateParameters} from '../card-replica/lib/assembly.mjs';
+import {beforeImportArtifacts,beforeCompositionArtifacts} from './memory-composition-compat.mjs';
 import {godAdapter} from '../god-card/lib/adapter.mjs';
 import {assembleWithOutputSuffix} from '../god-card/lib/output-suffix.mjs';
 import {emptyCardParameters,createCardParameterState,cardParameterPolicy,createParameterStore,createParameterTransport,openCardParameterTransport,defaultParameterChoice} from './card-generation.mjs';
@@ -58,10 +60,10 @@ function configuration(cardId,input){
  return {cardId,name:GENERATION_CARDS[cardId],characterText:input.opening,world:null,params:{},mode:'real',generationParameters:emptyCardParameters(),requirements:emptyCardRequirements()};
 }
 const editFiles=['studio/output-edits.mjs','studio/message-tools.mjs','studio/default-summary-v2.mjs'];
-const sourceFiles=[...editFiles,'studio/card-requirements.mjs','plugins/owner-lock.mjs','authoring/comparison-future.mjs','studio/generation-cards.mjs','studio/card-generation.mjs','studio/card-comparison.mjs','authoring/comparison-control.mjs','authoring/comparison-host.mjs','authoring/comparison-coordinator.mjs','authoring/comparison-contract.mjs','studio/memory-budget.mjs','studio/memory-tasks.mjs','studio/summary-tasks.mjs','studio/card-context.mjs','studio/card-state.mjs','studio/memory-session-store.mjs',
+const sourceFiles=['studio/memory-composition.mjs','studio/memory-composition-compat.mjs','studio/summary-assembly.mjs','studio/memory-assembly.mjs',...editFiles,'studio/card-requirements.mjs','plugins/owner-lock.mjs','authoring/comparison-future.mjs','studio/generation-cards.mjs','studio/card-generation.mjs','studio/card-comparison.mjs','authoring/comparison-control.mjs','authoring/comparison-host.mjs','authoring/comparison-coordinator.mjs','authoring/comparison-contract.mjs','studio/memory-budget.mjs','studio/memory-tasks.mjs','studio/summary-tasks.mjs','studio/card-context.mjs','studio/card-state.mjs','studio/memory-session-store.mjs',
  'card-replica/lib/assembly.mjs','card-replica/resources/prompts.json','god-card/lib/assembly.mjs','god-card/lib/output-suffix.mjs','god-card/resources/output-suffix.json','ancient-card/assembly.mjs','cultivation-card/host.mjs','lord-of-mysteries-card/assembly.mjs','studio/rpg05-prompt.json','xingjian-card/output-format.txt'];
 async function artifacts(){return Object.fromEntries(await Promise.all(sourceFiles.map(async p=>[p,sha(await readFile(new URL(p,root)))])));}
-export async function createGenerationCards({directory,budgetDirectory,control=null,origin,serviceToken,defaultModel,limits,transcript=false,illustrations=false,speech=false,comparison=false,recoverDeadOwner=true}){
+export async function createGenerationCards({directory,budgetDirectory,control=null,origin,serviceToken,defaultModel,limits,compositionEnabled=false,transcript=false,illustrations=false,speech=false,comparison=false,recoverDeadOwner=true}){
  if(typeof defaultModel!=='string'||!limits||Object.keys(GENERATION_CARDS).some(id=>!Number.isInteger(limits[id])))throw fail('GENERATION_HOST_CONFIGURATION_REQUIRED');
  control??=new ControlPlaneModelControl({origin,serviceToken});const initial=await defaultParameterChoice(control,defaultModel),frozen=await artifacts(),hosts=new Map(),resources=[];
  const presets=await ParameterSettingsStore.open({directory:join(directory,'parameter-presets'),control,recoverDeadOwner});
@@ -71,17 +73,23 @@ export async function createGenerationCards({directory,budgetDirectory,control=n
    const policy=cardParameterPolicy(cardId,initial),state=createCardParameterState(policy),assemble=await frozenCardAssembly(cardId),context=createCardContext({cardId,state,assemble});
    const descriptor={format:5,cardId,release:'typed-generation-cards/1',hostArtifacts:frozen,initialModel:defaultModel};
    const {versionHash}=cardId==='ancient'?await import('../ancient-card/worldbook.mjs'):cardId==='cultivation'?await import('../cultivation-card/worldbook.mjs'):cardId==='lord-of-mysteries'?await import('../lord-of-mysteries-card/worldbook.mjs'):{};
-   const legacyDescriptor={...descriptor};
+   const priorFiles=beforeCompositionArtifacts(beforeGenerationDeadline(frozen),'typed');
+   const legacyDescriptor={...descriptor,hostArtifacts:priorFiles};
    if(versionHash)descriptor.hostArtifacts={...frozen,[cardId+'-card/worldbook.mjs']:versionHash()};
    // Old saves remain bound to their original host and assembly. Files other than this adapter must still match.
-   const previousHashes=["ba9f3f103acfdcadf98401dc64f9eb814c2289477214dfcb46d91156c7b89dce","5cb21b283459d92c09dc7e8f81a52d3db206ffbdcd89d771b04fc1d4b43b53e0"].map(hash=>digest({...legacyDescriptor,hostArtifacts:{...frozen,'studio/generation-cards.mjs':hash}}));
-   const previousArtifacts=cardId==='cultivation'?descriptor.hostArtifacts:frozen;
+   const previousHashes=["ba9f3f103acfdcadf98401dc64f9eb814c2289477214dfcb46d91156c7b89dce","5cb21b283459d92c09dc7e8f81a52d3db206ffbdcd89d771b04fc1d4b43b53e0"].map(hash=>digest({...legacyDescriptor,hostArtifacts:{...priorFiles,'studio/generation-cards.mjs':hash}}));
+   const priorDescriptor={...descriptor,hostArtifacts:beforeCompositionArtifacts(beforeGenerationDeadline(descriptor.hostArtifacts),'typed')};
+   previousHashes.push(digest(priorDescriptor),digest({...descriptor,hostArtifacts:beforeGenerationDeadline(descriptor.hostArtifacts)}));
+   const beforeImport=beforeImportArtifacts(beforeGenerationDeadline(descriptor.hostArtifacts));
+   if(beforeImport)previousHashes.push(digest({...descriptor,hostArtifacts:beforeImport}));
+
+   const previousArtifacts=cardId==='cultivation'?priorDescriptor.hostArtifacts:priorFiles;
    for(const hash of ["256d78c47284c7b8784e0cf8fedefbbbe948d0b75e42e302d7cab4e2a1e26eec","2bdc62a0a6f9a9450df48360a0b093592c9bf5c61615841f6065ef7841e3153a"])previousHashes.push(digest({...legacyDescriptor,hostArtifacts:{...previousArtifacts,'studio/generation-cards.mjs':hash}}));
-   const beforeEdit={...legacyDescriptor,hostArtifacts:Object.fromEntries(Object.entries(frozen).filter(([p])=>!editFiles.includes(p)).map(([p,h])=>[p,p==='studio/generation-cards.mjs'?'6764cacd029b5f3723fbbc97f1b54353b05f22e09005e9a96fc52c062f7e6b4c':h]))};
+   const beforeEdit={...legacyDescriptor,hostArtifacts:Object.fromEntries(Object.entries(priorFiles).filter(([p])=>!editFiles.includes(p)).map(([p,h])=>[p,p==='studio/generation-cards.mjs'?'6764cacd029b5f3723fbbc97f1b54353b05f22e09005e9a96fc52c062f7e6b4c':h]))};
    // Pre-split parameter hosts shared this adapter fingerprint across all six cards.
    const previousAdapter={'studio/generation-cards.mjs':'2e1a4837ddc04bdb12c680d07b0be072d2144b070cc76a866de08a70fcda5641'};
-   const previousLegacy={...legacyDescriptor,hostArtifacts:{...frozen,...previousAdapter}};
-   const previousHost=cardId==='ancient'?previousLegacy:{...descriptor,hostArtifacts:{...descriptor.hostArtifacts,...previousAdapter}};
+   const previousLegacy={...legacyDescriptor,hostArtifacts:{...priorFiles,...previousAdapter}};
+   const previousHost=cardId==='ancient'?previousLegacy:{...priorDescriptor,hostArtifacts:{...priorFiles,...(versionHash?{[cardId+'-card/worldbook.mjs']:versionHash()}:{}),...previousAdapter}};
    previousHashes.push(digest(previousHost),...speechPredecessorDescriptors(previousLegacy).map(digest));
    const beforeEditHash=digest(beforeEdit),speechPredecessorHashes=speechPredecessorDescriptors(legacyDescriptor).map(digest);
    const runtime={descriptor,hash:digest(descriptor),async verify(){if((versionHash && versionHash()!==descriptor.hostArtifacts[cardId+'-card/worldbook.mjs'])||canonical(await artifacts())!==canonical(frozen))throw fail('RUNTIME_FILES_CHANGED_RESTART_REQUIRED');}};
@@ -96,7 +104,7 @@ export async function createGenerationCards({directory,budgetDirectory,control=n
   plugins=await createPluginService({directory:join(directory,'plugins'),recoverDeadOwner,loadCatalog:async()=>{const entries=await loadReviewedPlugins({rollingSummary:true,memoryPalace:true,messageTools:true,generationParameters:true,modelComparison:comparison,speech});if(transcript)entries.push(await loadReviewedCatalog(TRANSCRIPT_ID));if(illustrations)entries.push(await loadReviewedCatalog(ILLUSTRATIONS_ID));return entries.map(e=>{const manifest={...e.manifest,compatibleCards:Object.keys(GENERATION_CARDS)};return {...e,manifest,manifestSha256:digest(manifest)};});},lookupSession:async id=>{
    for(const {store} of hosts.values())try{return await store.pluginSession(id);}catch(e){if(e.code!=='ENOENT'&&e.status!==404)throw e;}throw fail('SESSION_NOT_FOUND',404);
   }});
-  for(const [cardId,h] of hosts){h.transport=await createParameterTransport({store:h.store,control,plugins,provider:h.io.provider,budget:h.io.budget});h.store.connectMemory(plugins,h.transport);if(comparison){h.comparisonAdapter=createCardComparisonAdapter({store:h.store,profile:h.profile,plugins,transport:h.transport,control});h.comparison=await openComparisonHost({directory:join(directory,cardId,'comparison'),host:h.comparisonAdapter,budget:h.io.budget,origin,serviceToken,recoverDeadOwner,presets,preview:(_s,_b,t)=>comparisonFrame(cardId,t.result.raw)});}h.http=createCardHttp({store:h.store,integrated:h,features:true,branches:true,realControl:true,cardId,name:GENERATION_CARDS[cardId],render:raw=>['earth','god'].includes(cardId)?cardDisplay(raw,cardId):safeHtml(raw)});}
+  for(const [cardId,h] of hosts){h.transport=await createParameterTransport({store:h.store,control,plugins,provider:h.io.provider,budget:h.io.budget});h.store.compositionEnabled=compositionEnabled;h.store.connectMemory(plugins,h.transport);if(comparison){h.comparisonAdapter=createCardComparisonAdapter({store:h.store,profile:h.profile,plugins,transport:h.transport,control});h.comparison=await openComparisonHost({directory:join(directory,cardId,'comparison'),host:h.comparisonAdapter,budget:h.io.budget,origin,serviceToken,recoverDeadOwner,presets,preview:(_s,_b,t)=>comparisonFrame(cardId,t.result.raw)});}h.http=createCardHttp({store:h.store,integrated:h,features:true,branches:true,realControl:true,cardId,name:GENERATION_CARDS[cardId],render:raw=>['earth','god'].includes(cardId)?cardDisplay(raw,cardId):safeHtml(raw)});}
  }catch(e){for(const h of hosts.values())await h.comparison?.close();await presets.close();await plugins?.close();for(const r of resources)await r.close();throw e;}
  const handleRequest=async({pathname,method,data,query,send})=>{
   const rootPlugin=pathname.match(/^\/rpg-app\/api\/plugins(?:\/(rpg\.[a-z-]+)\/(install|uninstall|upgrade))?$/),m=pathname.match(/^\/rpg-app\/(earth|god|xingjian|ancient|cultivation|lord-of-mysteries)\/(?:chat\/)?(api\/.*)$/);

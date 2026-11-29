@@ -1,3 +1,4 @@
+import {beforeGenerationDeadline} from './generation-deadline-compat.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -273,7 +274,9 @@ check('parameter host output editing keeps typed settings and receipts, without 
  await send(store,s.id,'继续观察');const story=f.tasks.findLast(t=>t.purpose==='story');assert(story.messages.some(m=>m.role==='assistant'&&m.content===edit.text));
  assert.equal(story.parameters.values.temperature.value,0.25);await store.requireRuntime(await store.read(s.id));
  // Match the exact pre-edit generation-host descriptor, preserving all other bindings.
- const prior=clone(s);for(const p of ['studio/output-edits.mjs','studio/message-tools.mjs','studio/default-summary-v2.mjs'])delete prior.runtime.descriptor.hostArtifacts[p];
+ const prior=clone(s);
+ prior.runtime.descriptor.hostArtifacts=(await import('./memory-composition-compat.mjs')).beforeCompositionArtifacts(beforeGenerationDeadline(prior.runtime.descriptor.hostArtifacts),'typed');
+ for(const p of ['studio/output-edits.mjs','studio/message-tools.mjs','studio/default-summary-v2.mjs'])delete prior.runtime.descriptor.hostArtifacts[p];
  prior.runtime.descriptor.hostArtifacts['studio/generation-cards.mjs']='6764cacd029b5f3723fbbc97f1b54353b05f22e09005e9a96fc52c062f7e6b4c';prior.runtime.hash=digest(prior.runtime.descriptor);
  assert.equal(store.status(prior).compatible,true);await store.requireRuntime(prior);
  prior.runtime.descriptor.hostArtifacts['card-replica/resources/prompts.json']='tampered';prior.runtime.hash=digest(prior.runtime.descriptor);assert.equal(store.status(prior).compatible,false);
