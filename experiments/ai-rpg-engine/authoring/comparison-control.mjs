@@ -1,3 +1,4 @@
+import {generationFetch, receiptMs} from '../studio/generation-http.mjs';
 // Trusted S2S transport and remote quota port. Ordinary single-send transport is unchanged.
 import {SessionRecords} from './session-storage.mjs';
 import {keys,isId,isHash,canonical,parseJson,sha256,fail} from './contracts.mjs';
@@ -12,17 +13,17 @@ export class ComparisonControl{
  #records;#origin;#credential;#timeout;#queue=Promise.resolve();#active=new Set();#closing=false;
  constructor(t,records,o){if(t!==token)fail('COMPARISON_CONTROL_REQUIRED');this.#records=records;this.#origin=o.origin;this.#credential=o.serviceToken;this.#timeout=o.timeoutMs;
   brand.set(this,Object.freeze(Object.fromEntries(['status','reserve','read','claim','settle','release','reconcile'].map(k=>[k,this[k].bind(this)]))));}
- static async open({directory,origin,serviceToken,timeoutMs=250000,recoverDeadOwner=false,storageFault}){
+ static async open({directory,origin,serviceToken,timeoutMs=receiptMs,recoverDeadOwner=false,storageFault}){
   if(typeof origin!=='string'||!/^http:\/\/(127\.0\.0\.1|\[::1\]):[1-9][0-9]{0,4}$/.test(origin)||new URL(origin).origin!==origin||Number(new URL(origin).port)>65535)fail('CONTROL_ENDPOINT_INVALID');
   if(typeof serviceToken!=='string'||!/^[\x21-\x7e]{32,512}$/.test(serviceToken))fail('CONTROL_CREDENTIAL_REQUIRED');
-  if(!Number.isSafeInteger(timeoutMs)||timeoutMs<20||timeoutMs>300000)fail('CONTROL_TIMEOUT_INVALID');
+  if(!Number.isSafeInteger(timeoutMs)||timeoutMs<20||timeoutMs>receiptMs)fail('CONTROL_TIMEOUT_INVALID');
   return new ComparisonControl(token,await SessionRecords.open(directory,{recoverDeadOwner,fault:storageFault,scope:'comparison-control'}),{origin,serviceToken,timeoutMs});
  }
  #serial(fn){const p=this.#queue.then(fn);this.#queue=p.catch(()=>{});return p;}
  async #http(resource,body=null){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),resource==='tasks'?this.#timeout:Math.min(this.#timeout,15000));let response;
   try{
-   response=await fetch(this.#origin+'/api/rpg/v1/authoring/'+resource,{method:body===null?'GET':'POST',redirect:'error',signal:controller.signal,
+   response=await generationFetch(this.#origin+'/api/rpg/v1/authoring/'+resource,{method:body===null?'GET':'POST',redirect:'error',signal:controller.signal,
     headers:{authorization:'Bearer '+this.#credential,accept:'application/json',...(body===null?{}:{'content-type':'application/json'})},...(body===null?{}:{body:canonical(body)})});
    if(!/^application\/json(?:;|$)/i.test(response.headers.get('content-type')??''))fail('COMPARISON_CONTROL_UNKNOWN');
    const reader=response.body?.getReader();if(!reader)fail('COMPARISON_CONTROL_UNKNOWN');const chunks=[];let size=0;

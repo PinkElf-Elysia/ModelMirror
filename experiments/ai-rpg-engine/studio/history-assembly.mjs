@@ -4,7 +4,7 @@ import {selectHistory,validConfig,POLICY_VERSION} from '../plugins/history-windo
 import {completeHistory} from './branch-archive.mjs';
 import {canonical,sha,fail} from '../plugins/catalog.mjs';
 // Host reads full raw history. Existing assembly sees the real progress and worldbook scope.
-const earthAssembly=(session,input)=>{
+export const earthAssembly=(session,input)=>{
  if((session.runtime?.descriptor?.cardId&&session.runtime.descriptor.cardId!=='earth')||(session.cardId&&session.cardId!=='earth'))throw fail('CARD_CONTEXT_ADAPTER_REQUIRED');
  return assemble({characterText:session.characterText,input,history:session.history,world:session.world});
 };

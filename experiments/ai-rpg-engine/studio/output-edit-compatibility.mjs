@@ -1,3 +1,5 @@
+import {beforeGenerationDeadline} from './generation-deadline-compat.mjs';
+import {compositionBefore,compositionSharedBefore,compositionBases,compositionSharedBases, reviewedCompositionFile} from './memory-composition-compat.mjs';
 import {beforeVoiceLibrary,beforeVoiceLibraryBases} from './voice-library-compatibility.mjs';
 import {beforeSpeech,beforeSpeechBases,beforeSpeechMain,beforeSpeechMainBases,beforeSpeechShop,beforeSpeechShopBases,beforeSpeechRelease,beforeSpeechReleaseBases,beforeSpeechUpgrade,beforeSpeechUpgradeBases,beforeSpeechSynced,beforeSpeechSyncedBases} from './speech-compatibility.mjs';
 import {readFile} from 'node:fs/promises';
@@ -100,23 +102,42 @@ const currentMainBefore={"studio/server.mjs": "4866d319abda899b1eedd01853ab1bc12
 const currentMainBases=["afd2204a6fa78049f37ce2d02de7a06bdb03e0cc608a0ab92e1ce44c08e795e6", "14b31129e4792063017ffbf61105c2c257feebbb30d4fc35496d59c4d07698cb", "55a13599de28f33e1567ae6b86f6c4bb35a2a07a6d4038f91232af027524a8cf", "cd46068710b2b8ea06635feb594e3ae1192fa17501f6a17d17dde673244003b6", "c053b940b0925ae4b54c62b6380c237477ed6ac186f0c98045c067954ca4278b"];
 const {groups:sharedBefore}=JSON.parse(await readFile(new URL('./shared-runtime-baselines.json',import.meta.url),'utf8'));
 const newBases=[earthRuntime,modelRuntime,historyRuntime,summaryRuntime,memoryRuntime].map(r=>r.hash);
-const current=Object.fromEntries(await Promise.all([...new Set([...Object.keys(beforeVoiceLibrary),...Object.keys(beforeSpeechUpgrade),...Object.keys(beforeSpeechSynced),...Object.keys(beforeSpeechShop),...Object.keys(beforeSpeechRelease),...Object.keys(beforeSpeechMain),...Object.keys(beforeSpeech),...Object.keys(before),...Object.keys(mainBefore),...Object.keys(latestBefore),...Object.keys(recoveryBefore),...Object.keys(upgradeBefore),...Object.keys(currentMainBefore),...sharedBefore.flatMap(([p])=>Object.keys(p)),'studio/summary-v2-runtime-compat.mjs','studio/free-opening-runtime-compat.mjs','studio/default-summary-v2.mjs','plugins/auto-summary-v2.mjs','studio/output-edits.mjs'])].map(async p=>[p,sha(await readFile(new URL('../'+p,import.meta.url)))])));
+const current=Object.fromEntries(await Promise.all([...new Set(['studio/provider.mjs','studio/memory-composition.mjs','studio/memory-composition-compat.mjs',...Object.keys(compositionBefore),...Object.keys(beforeVoiceLibrary),...Object.keys(beforeSpeechUpgrade),...Object.keys(beforeSpeechSynced),...Object.keys(beforeSpeechShop),...Object.keys(beforeSpeechRelease),...Object.keys(beforeSpeechMain),...Object.keys(beforeSpeech),...Object.keys(before),...Object.keys(mainBefore),...Object.keys(latestBefore),...Object.keys(recoveryBefore),...Object.keys(upgradeBefore),...Object.keys(currentMainBefore),...sharedBefore.flatMap(([p])=>Object.keys(p)),'studio/summary-v2-runtime-compat.mjs','studio/free-opening-runtime-compat.mjs','studio/default-summary-v2.mjs','plugins/auto-summary-v2.mjs','studio/output-edits.mjs'])].map(async p=>[p,sha(await readFile(new URL('../'+p,import.meta.url)))])));
+const beforeDeadline=beforeGenerationDeadline(current);
 export function preserveOutputEditRuntime(store){
  const original=store.status.bind(store);
  store.status=s=>{
   const result=original(s);
   if(result.code!=='RUNTIME_VERSION_MISMATCH')return result;
-  for(const [previous,bases] of [...sharedBefore,[beforeVoiceLibrary,beforeVoiceLibraryBases],[beforeSpeechUpgrade,beforeSpeechUpgradeBases],[beforeSpeechSynced,beforeSpeechSyncedBases],[currentMainBefore,currentMainBases],[upgradeBefore,upgradeBases],[beforeSpeechShop,beforeSpeechShopBases],[beforeSpeechRelease,beforeSpeechReleaseBases],[beforeSpeechMain,beforeSpeechMainBases],[{...beforeSpeech,...recoveryBefore},beforeSpeechBases],[recoveryBefore,recoveryBases],[latestBefore,latestBases],[mainBefore,mainBases],[before,oldBases]]){
+  for(const [previous,bases] of [[compositionBefore,compositionBases],[compositionSharedBefore,compositionSharedBases],...sharedBefore,[beforeVoiceLibrary,beforeVoiceLibraryBases],[beforeSpeechUpgrade,beforeSpeechUpgradeBases],[beforeSpeechSynced,beforeSpeechSyncedBases],[currentMainBefore,currentMainBases],[upgradeBefore,upgradeBases],[beforeSpeechShop,beforeSpeechShopBases],[beforeSpeechRelease,beforeSpeechReleaseBases],[beforeSpeechMain,beforeSpeechMainBases],[{...beforeSpeech,...recoveryBefore},beforeSpeechBases],[recoveryBefore,recoveryBases],[latestBefore,latestBases],[mainBefore,mainBases],[before,oldBases]]){
    const descriptor=structuredClone(s.runtime.descriptor);
    let changed=false;
    for(const artifacts of [descriptor.artifacts,descriptor.hostArtifacts,descriptor.content?.cardArtifacts]){
     if(!artifacts)continue;
-    for(const [path,old] of Object.entries({...upgradeBefore,...previous})){
-     if(artifacts[path]===old){artifacts[path]=current[path];changed=true;}
+    const assembly='studio/memory-assembly.mjs';
+    const compat='studio/memory-composition-compat.mjs';
+    if(current[assembly]==='5e325b657ae62337a4dd00351bb1636f77b7f64ec63231fefe9a47036babac76'&&current[compat]==='a924278d6ebdb1ddf99fec90ea1144a96eb9a941fce5abc98e5dcdf58aa0c469'&&
+      ((artifacts[assembly]==='b280154433d457c202b12b4accd7403d1045f1355b545eab65e1b894c3dfda2c'&&artifacts[compat]==='5e2ce4035e9aad5c5085fda6d8838ea4da030220b4574c49701de3fc1c0545dc')||
+       (artifacts[assembly]==='77bebf174063dbc13e23e41e897f0a6e3e4b826fc9598dcb268377def250638e'&&(artifacts[compat]==='bb0350fde96c3a43d28504c59ebdfa622f97890bf93ba49924b9d626837e4e52'||
+         !Object.hasOwn(artifacts,compat)&&['f571791c505013e1d6c30e15339b21f6a1a7c5f5d7cb62304f9210c33379b11c','c053b940b0925ae4b54c62b6380c237477ed6ac186f0c98045c067954ca4278b'].includes(s.runtime.hash)))||
+       (artifacts[assembly]==='20a51d212ce0a18bae2146c0844d19a28c9cf27a178860012c6c1ef2240ad599'&&artifacts[compat]==='70961b45126917335e102c5c98e18d70429e17ca139fe448081a0ac825db07e0'))){
+     artifacts[compat]=current[compat];
+     artifacts[assembly]=current[assembly];changed=true;
+    }
+    for(const [path,hash] of Object.entries(artifacts)){
+     if(beforeDeadline[path]!==current[path]&&hash===beforeDeadline[path]){artifacts[path]=current[path];changed=true;}
+    }
+    const transport='studio/memory-task-provider.mjs';
+    if(['826c8654437dfcd818ca9d16c4ace39b4316593e35fb8fb71e2d894065b14198','b7fb99b97ce6c2510ac624cfb7901ff028759522aa7c28f87e296136006b861f'].includes(artifacts[transport])&&current[transport]==='d70421249a42ce49e32813ff6697f1e31af33ae6e462c682bd40222538ad6165'){artifacts[transport]=current[transport];changed=true;}
+    for(const [path,old] of Object.entries({...compositionBefore,...upgradeBefore,...previous})){
+     if(artifacts[path]===old&&(!Object.hasOwn(compositionBefore,path)||reviewedCompositionFile(path,beforeDeadline[path]))){artifacts[path]=current[path];changed=true;}
     }
    }
    for(const key of ['artifacts','hostArtifacts'])if(descriptor[key]&&!Object.hasOwn(descriptor[key],'studio/output-edits.mjs'))descriptor[key]['studio/output-edits.mjs']=current['studio/output-edits.mjs'];
    if(sharedBefore.some(([p])=>p===previous)&&descriptor.cardId==='earth')for(const p of ['studio/summary-v2-runtime-compat.mjs', 'studio/free-opening-runtime-compat.mjs', 'studio/default-summary-v2.mjs', 'plugins/auto-summary-v2.mjs'])if(descriptor.hostArtifacts&&[earthRuntime,modelRuntime,historyRuntime,summaryRuntime,memoryRuntime][descriptor.format-1]?.descriptor.hostArtifacts?.[p]&&!Object.hasOwn(descriptor.hostArtifacts,p))descriptor.hostArtifacts[p]=current[p];
+   if(descriptor.format===5&&descriptor.hostArtifacts?.['studio/memory-runtime.mjs']){
+    for(const path of ['studio/memory-composition.mjs','studio/memory-composition-compat.mjs'])descriptor.hostArtifacts[path]??=current[path];
+   }
    const index=bases.indexOf(descriptor.baseRuntimeHash);
    if(index>=0)descriptor.baseRuntimeHash=newBases[index];
    if(!changed)continue;

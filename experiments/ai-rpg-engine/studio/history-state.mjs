@@ -16,7 +16,7 @@ export function requireHistoryState(s){
  if(h.pending!==null&&h.operations[h.pending]?.status!=='pending')throw fail('HISTORY_STATE_INVALID');
  completed.sort((a,b)=>a.configRevision-b.configRevision);
  if(completed.length!==h.revision||completed.some((o,i)=>o.configRevision!==i+1)||completed.length&&canonical(h.config)!==canonical(configFrom(completed.at(-1).input)))throw fail('HISTORY_STATE_INVALID');
- const origin=s.provenance?s.turns?.[s.provenance.turn-1]?.historyPolicy?.config:DEFAULT_CONFIG;
+ const origin=s.provenance?s.turns?.[s.provenance.turn-1]?.historyPolicy?.config:s.memoryComposition?{turns:2,includeInitialCharacter:false}:DEFAULT_CONFIG;
  if(h.revision===0&&canonical(h.config)!==canonical(origin))throw fail('HISTORY_STATE_INVALID');
  return h;
 }

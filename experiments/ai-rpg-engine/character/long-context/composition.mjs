@@ -1,7 +1,8 @@
+import {receiptMs} from '../../studio/generation-http.mjs';
 import {join} from 'node:path';import {check} from '../revisions/contracts.mjs';import {keys} from '../../authoring/contracts.mjs';import {ParameterBudgetGuard} from './budget.mjs';import {Parameters} from './parameters.mjs';import {leaseLegacyBudget} from './legacy-budget.mjs';import {ControlPlaneModelControl} from '../../authoring/model-control.mjs';import {ControlledProvider as SingleTransport} from '../../authoring/controlled-provider.mjs';import {ControlledProvider as GroupTransport} from '../group/gateway-transport.mjs';import {RevisionControlled} from '../revisions/controlled.mjs';
 // Trusted host only. An explicit old-budget path transfers exclusive ownership;
 // neither browser nor source card can create/raise the task authorization.
-export async function openContextControl({directory,upstream,serviceToken,models,authorization={id:'disabled',calls:0,microUsd:0,initial:{calls:0,microUsd:0}},legacyDirectory=null,legacyPolicy=null,recoverDeadOwner=false,timeoutMs=250000}){
+export async function openContextControl({directory,upstream,serviceToken,models,authorization={id:'disabled',calls:0,microUsd:0,initial:{calls:0,microUsd:0}},legacyDirectory=null,legacyPolicy=null,recoverDeadOwner=false,timeoutMs=receiptMs}){
  const direct=new ControlPlaneModelControl({origin:upstream,serviceToken}),parameters=new Parameters({models,control:direct,mode:'controlled'});
  check(Boolean(legacyDirectory)===Boolean(legacyPolicy),'LEGACY_POLICY_REQUIRED');
  if(legacyPolicy)keys(legacyPolicy,['models','authorization']);

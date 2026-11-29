@@ -25,7 +25,7 @@ HELPERS = {"collect_chat_completion_text", "stream_chat_text", "_run_workflow_re
 ROOTS = ("server/", "client/src/", "extensions/", "experiments/")
 SUFFIXES = {".py", ".ts", ".tsx", ".js", ".mjs", ".cjs"}
 SKIP_PARTS = {"tests", "__tests__", "fixtures", "node_modules", "vendor", "dist", "client_dist", ".git"}
-JS_NETWORK = re.compile(r"\b(?:fetch\w*|XMLHttpRequest|WebSocket|EventSource|axios|undici)\b|[\"'](?:node:)?https?[\"']")
+JS_NETWORK = re.compile(r"\b(?:fetch\w*|generationFetch|XMLHttpRequest|WebSocket|EventSource|axios|undici)\b|[\"'](?:node:)?https?[\"']")
 
 
 def digest(value: str) -> str:

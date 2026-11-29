@@ -1,3 +1,5 @@
+import {beforeGenerationDeadline} from './generation-deadline-compat.mjs';
+import {beforeCompositionArtifacts} from './memory-composition-compat.mjs';
 import {beforeSpeechShop} from './speech-compatibility.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,6 +13,9 @@ const baseline=JSON.parse(await readFile(new URL('./'+file,import.meta.url)));
 for(const [name,runtime,bind,status,index] of [['summary',summaryRuntime,bindSummaryRuntime,summaryRuntimeStatus,2],['memory',memoryRuntime,bindMemoryRuntime,memoryRuntimeStatus,3]])test(baseline.baseline+' '+name+' plugin upgrade keeps exact binding and rejects tampered content/setup',()=>{
  const source={characterText:'成年旅人',world:'表世界',params:{},mode:'offline'};
  source.runtime=bind(source);const saved=structuredClone(source),d=saved.runtime.descriptor;
+ d.hostArtifacts=beforeCompositionArtifacts(beforeGenerationDeadline(d.hostArtifacts));
+ // Freeze the transport shipped by both historical releases when reconstructing their descriptors.
+ if(name==='memory')d.hostArtifacts['studio/memory-task-provider.mjs']='826c8654437dfcd818ca9d16c4ace39b4316593e35fb8fb71e2d894065b14198';
  for(const [path,digest] of Object.entries({...(baseline.baseline==='c9db3034'?beforeSpeechShop:{}),...baseline.artifacts}))if(path in d.hostArtifacts)d.hostArtifacts[path]=digest;
  d.baseRuntimeHash=baseline.baseHashes[index];saved.runtime.hash=sha(canonical(d));
  assert.notEqual(saved.runtime.hash,runtime.hash);assert.equal(saved.runtime.hash,baseline.baseHashes[index+1]);

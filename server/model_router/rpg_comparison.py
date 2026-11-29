@@ -92,7 +92,20 @@ def validate_plan(p):
         if t["phase"] == "candidate":
             if t["purpose"] != "story":
                 fail("plan_invalid", 422)
+        elif t["name"] in {"round-summary-small", "round-summary-merge"}:
+            if t["phase"] != "after" or t["purpose"] != "summary":
+                fail("plan_invalid", 422)
         elif t["phase"] not in {"before", "after"} or t["purpose"] not in {"summary", "compression", "memory"} or (t["phase"] == "before" and t["purpose"] == "memory") or t["name"] != t["purpose"] + "-" + t["phase"]:
+            fail("plan_invalid", 422)
+    if names.intersection({"round-summary-small", "round-summary-merge"}):
+        tail = ["round-summary-small"]
+        if "round-summary-merge" in names:
+            tail.append("round-summary-merge")
+        if "memory-after" in names:
+            tail.append("memory-after")
+        if [t["name"] for t in stages[-len(tail):]] != tail or any(
+            t["phase"] != "candidate" for t in stages[:-len(tail)]
+        ) or any(t["phase"] != "after" for t in stages[-len(tail):]):
             fail("plan_invalid", 422)
     if not 2 <= sum(t["phase"] == "candidate" for t in stages) <= 4:
         fail("plan_invalid", 422)

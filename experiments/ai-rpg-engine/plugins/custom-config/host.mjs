@@ -1,3 +1,4 @@
+import {generationFetch} from '../../studio/generation-http.mjs';
 import { AsyncLocalStorage } from "node:async_hooks";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -194,7 +195,7 @@ export function scopedStoryConfig(sessionId,key) {
     return assembleMods(await project({kind:'story',configs:ctx.profiles,seed:ctx.seed,messages}),ctx.mods);
   }};
 }
-export async function configFetch(url, options = {}, fetcher = fetch) {
+export async function configFetch(url, options = {}, fetcher = generationFetch) {
   const ctx = context.getStore();
   if (
     !ctx ||

@@ -53,7 +53,7 @@ export function createCardParameterState(policy){
   return base.summary.modelSummaryVersion(projected,input);
  }})});
 }
-const baseChoice=(s,p)=>p==='story'?s.modelState.current:p==='summary'?s.rollingSummary.config.model:s.memoryTasks.config.model;
+const baseChoice=(s,p)=>p==='story'?s.modelState.current:p==='summary'?(s.rollingSummary.config.model||(s.memoryComposition?s.modelState.current:null)):s.memoryTasks.config.model;
 const expectedFor=(s,a)=>({parameterRevision:s.generationParameters.revision,authorizationRevision:a.revision});
 const pending=s=>Object.values(s.memoryTasks?.operations||{}).some(x=>['pending','unknown'].includes(x.status))||Object.values(s.summaryTasks?.operations||{}).some(x=>['pending','unknown'].includes(x.status));
 function intent(v){if(!exact(v,['operationId','expectedSessionRevision','expectedParameterRevision','baseHash','purpose','selection'])||typeof v.operationId!=='string'||!/^[A-Za-z0-9-]{1,80}$/.test(v.operationId)||!integer(v.expectedSessionRevision)||!integer(v.expectedParameterRevision)||!hash(v.baseHash)||!purposes.includes(v.purpose))throw fail('PARAMETER_INPUT_INVALID',400);return clone(v);}

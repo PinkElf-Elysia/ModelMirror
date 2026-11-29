@@ -639,3 +639,33 @@ def test_authoring_uncertified_models_do_not_enter_credential_qualification_loop
     entries = client.get(AUTHORING_MODELS,headers=HEADERS).json()["models"]
     assert len(entries) == 2 and entries[0]["available"] and not entries[1]["available"]
     assert not captured
+
+
+def test_total_deadline_after_headers_preserves_unknown_receipt_and_does_not_replay(setup, monkeypatch):
+    import asyncio
+    import httpx
+
+    client, stable, _, _, _, _ = setup
+    value = payload(client)
+    sent = []
+
+    class StalledBody(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            await asyncio.Event().wait()
+            yield b""
+
+    async def stalled(_client, request):
+        sent.append(True)
+        return httpx.Response(200, headers={"content-type": "text/event-stream"},
+                              request=request, stream=StalledBody())
+
+    assert bridge.GENERATION_SECONDS == 600
+    monkeypatch.setattr(bridge, "GENERATION_SECONDS", 0.1)
+    monkeypatch.setattr(stable.transport, "send_authorized_stream", stalled)
+    response = client.post("/api/rpg/v1/chat/completions", headers=HEADERS, json=value)
+    assert response.status_code == 504
+    receipt = response.json()["receipt"]
+    assert receipt["dispatched"] and receipt["status"] == "failed_or_unknown"
+    assert receipt["httpStatus"] == 200 and receipt["error"] == "rpg_upstream_timeout"
+    assert client.post("/api/rpg/v1/chat/completions", headers=HEADERS, json=value).status_code == 409
+    assert len(sent) == 1

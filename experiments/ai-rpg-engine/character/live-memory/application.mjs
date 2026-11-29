@@ -1,3 +1,4 @@
+import {generationFetch, receiptMs} from '../../studio/generation-http.mjs';
 import {join} from 'node:path';
 import {startAuthoringServer} from '../../authoring/server.mjs';
 import {DailyWorkspace} from '../daily/workspace.mjs';
@@ -16,7 +17,7 @@ export const portAt=(base,offset)=>base===0?0:(base??43280)+offset;
 // listener independently; failures unwind resources acquired by this workspace.
 export async function startLiveBase({directory,upstream,serviceToken,models,
   authorization={id:'disabled',calls:0,microUsd:0,initial:{calls:0,microUsd:0}},
-  port=43280,recoverDeadOwner=false,executionLabel='受控生成',timeoutMs=250000,
+  port=43280,recoverDeadOwner=false,executionLabel='受控生成',timeoutMs=receiptMs,
   legacyBudgetDirectory=null,legacyBudgetPolicy=null}){
   const resources=[];
   const own=x=>{resources.unshift(x);return x;};
@@ -39,7 +40,7 @@ export async function startLiveBase({directory,upstream,serviceToken,models,
     const groups=own(await startGroupServer({store:groupStore,works:studio.works,host:groupHost,port:portAt(port,1),charactersUrl,workspace}));
     const groupsUrl=groups.origin+'/groups';
     characterSettings.groupsUrl=workspace.groupUrl=groupsUrl;
-    await fetch(charactersUrl);
+    await generationFetch(charactersUrl);
     const revisions=own(await attachControlledRevisions({context,workspace,singleDirectory:join(directory,'studio','character','sessions'),
       groupDirectory:join(directory,'groups'),directory:join(directory,'revisions-v2'),groupHost,recoverDeadOwner}));
     const links={charactersUrl,groupsUrl,budgetGuard:context.guard,executionLabel};

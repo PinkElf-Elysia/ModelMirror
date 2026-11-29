@@ -51,6 +51,8 @@ test('default chat rolls twenty v2 summaries into a large summary before the nex
  const small=smallMessages({input:'',raw:''})[0].content,large=largeMessages('',[])[0].content;
  const v2Kind=b=>b.messages[0].content===small?'small':b.messages[0].content===large?'large':kind(b);
  const f=await fixture(t,{autoSummaryV2:true,onCall:b=>response(b,v2Kind(b)==='small'?'时间:未知|地点:钟楼|角色:旅人|情节:调查钟楼。':v2Kind(b)==='large'?'钟楼调查已进行二十轮。':undefined)});
+ // This case freezes the pre-composition V2 send and replay contract.
+ f.store.compositionEnabled=false;
  const s=await f.create();
  await f.send(s.id,'插件未启用时留下的原文');await f.enable(s.id,R);
  for(let n=1;n<=20;n++){
@@ -213,4 +215,145 @@ test('M2 without M3 keeps old before/after call order and full original memory s
   const story=f.wires.filter(b=>kind(b)==='story').at(-1);assert.equal(story.messages.length,4);assert.equal(story.messages[0].content.includes('【记忆宫殿·历史资料】'),false);
   await f.enable(s.id);await f.configure(s.id,0);await f.send(s.id,'four');const memory=f.wires.filter(b=>kind(b)==='memory');assert.equal(memory.length,1);assert.deepEqual(JSON.parse(memory[0].messages[1].content).turns.map(t=>t.number),[1,2,3,4]);
  }
+});
+
+for(const variant of ['denied','saved-unknown','generic-403','wrong-model','partial','mixed','truncated','wrong-hash']){
+ test('small summary receipt classification and recovery: '+variant,async t=>{
+  const f=await fixture(t,{autoSummaryV2:true,onCall:async b=>{
+   if(b.messages[0].content!==smallMessages({input:'',raw:''})[0].content)return response(b);
+   const model=models[0].model,raw=variant==='partial'?'unfinished':'';
+   const event={model:variant==='wrong-model'?'unrelated/model':model,choices:[],error:{code:403,metadata:{error_type:'content_policy_violation',provider_code:variant==='generic-403'?'UNSPECIFIED':'PROHIBITED_CONTENT'}}};
+   const sse='data: '+JSON.stringify(event)+(variant==='truncated'?'':'\n\n')+(variant==='mixed'?'data: [DONE]\n\n':'');
+   const {receipt}=await response(b).json();
+   return Response.json({raw,sse,receipt:{...receipt,status:'failed_or_unknown',error:'rpg_provider_error',httpStatus:200,actualModel:null,rawHash:sha(raw),sseHash:variant==='wrong-hash'?'0'.repeat(64):sha(sse)}},{status:502});
+  }});
+  const oldHost=variant==='saved-unknown';
+  if(oldHost){
+   const execute=f.transport.execute.bind(f.transport);
+   f.transport.execute=async(...args)=>{
+    const out=await execute(...args);
+    return out.failureCode==='PROVIDER_CONTENT_FILTERED'?{...out,failureKnown:false,failureCode:null}:out;
+   };
+  }
+  const s=await f.create();await f.enable(s.id,R);
+  const {s:after,x}=await f.send(s.id,'中性输入');
+  const op=after.memoryTasks.operations[x.operationId],denied=variant==='denied'||oldHost;
+  assert.equal(op.status,denied&&!oldHost?'failed':'unknown');
+  assert.equal(op.tasks[0].status,'complete');assert.equal(after.turns.length,1);
+  const task=op.tasks.at(-1);
+  assert.equal(task.stageId,'round-summary-small');
+  const count=f.wires.length,budget=await f.transport.budget.status();
+  const recovered=await f.transport.recover(task);assert.equal(!!recovered?.failureKnown,denied);
+  if(denied){
+   const settled=await f.store.recoverMemoryOperation(s.id,x.operationId);
+   assert.equal(settled.status,'failed');assert.equal(settled.error,'PROVIDER_CONTENT_FILTERED');
+   assert.equal(settled.tasks.at(-1).output.evidence.sha256,task.output.evidence.sha256);
+   assert.deepEqual((await f.store.read(s.id)).autoSummaryV2,after.autoSummaryV2);
+   assert.equal((await f.transport.recover({...task,stageId:'story',purpose:'story'})).failureKnown,false);
+   assert.equal((await f.transport.recover({...task,messages:[...task.messages,{role:'user',content:'changed'}]})).failureKnown,false);
+   const altered=structuredClone(task);altered.output.evidence.sha256='0'.repeat(64);
+   assert.equal((await f.transport.recover(altered)).failureKnown,false);
+  }else{
+   await f.store.recoverMemoryOperation(s.id,x.operationId);
+   assert.equal((await f.store.read(s.id)).memoryTasks.operations[x.operationId].status,'unknown');
+  }
+  assert.deepEqual((await f.store.read(s.id)).history,after.history);
+  assert.deepEqual(await f.transport.budget.status(),budget);
+  assert.equal(f.wires.length,count);
+ });
+}
+
+for (const variant of ['terminal','old-unknown','cut','duplicate-done','wrong-reason','conflicting-end','late-content','wrong-body','wrong-model','receipt-mismatch']) {
+ test('story with partial output and Gemini safety termination: '+variant, async t=>{
+  const raw='旧码头边，旅人停下。';
+  const f=await fixture(t,{autoSummaryV2:true,onCall:async wire=>{
+   const {receipt}=await response(wire).json();
+   const frame=(text,finish,native,model=receipt.requestedModel)=>'data: '+JSON.stringify({model,choices:[{index:0,delta:{content:text},finish_reason:finish,native_finish_reason:native}]})+'\n\n';
+   const terminal=frame('','error','SAFETY');
+   const sse=': keep-alive\n\n'+frame(raw,null,null,variant==='wrong-model'?'other':receipt.requestedModel)+
+    frame('','error',variant==='wrong-reason'?'OTHER':'SAFETY')+
+    (variant==='late-content'?frame('late',null,null):variant==='conflicting-end'?frame('','error','OTHER'):terminal)+
+    (variant==='cut'?'':'data: [DONE]\n\n')+(variant==='duplicate-done'?'data: [DONE]\n\n':'');
+   const body=variant==='wrong-body'?'different':raw;
+   return Response.json({raw:body,sse,receipt:{...receipt,status:'failed_or_unknown',httpStatus:200,error:'rpg_incomplete_output',
+    requestHash:variant==='receipt-mismatch'?'0'.repeat(64):receipt.requestHash,rawHash:sha(body),sseHash:sha(sse)}},{status:502});
+  }});
+  const known=variant==='terminal'||variant==='old-unknown';
+  if(variant==='old-unknown'){
+   const execute=f.transport.execute;
+   f.transport.execute=async(...args)=>({...await execute(...args),failureKnown:false,failureCode:null});
+  }
+  const s=await f.create({memory:true});await f.enable(s.id,R);
+  const {s:after,x}=await f.send(s.id,'中性草稿');
+  const old=after.memoryTasks.operations[x.operationId],task=old.tasks[0],budget=await f.transport.budget.status();
+  assert.equal(old.status,variant==='terminal'?'failed':'unknown');assert.equal(old.tasks.length,1);
+  const settled=await f.store.recoverMemoryOperation(s.id,x.operationId);
+  assert.equal(settled.status,known?'failed':'unknown');
+  assert.equal(settled.error,known?'PROVIDER_CONTENT_FILTERED':'MEMORY_TASK_RESULT_UNKNOWN');
+  const end=await f.store.read(s.id);
+  assert.deepEqual(end.turns,s.turns);assert.deepEqual(end.history,s.history);
+  assert.equal(settled.input.input,'中性草稿');assert.equal(settled.tasks[0].output.raw,task.output.raw);
+  assert.deepEqual(settled.tasks[0].output.evidence,task.output.evidence);
+  assert.equal((await f.store.recoverMemoryOperation(s.id,x.operationId)).status,settled.status);
+  assert.deepEqual(await f.transport.budget.status(),budget);assert.equal(f.wires.length,1);
+  if(known){
+   assert.equal(settled.tasks[0].output.raw,raw);
+   const wrong=structuredClone(task);wrong.output.evidence.sha256='0'.repeat(64);
+   assert.equal((await f.transport.recover(wrong)).failureKnown,false);
+   assert.equal((await f.transport.recover({...task,messages:[]})).failureKnown,false);
+  }
+ });
+}
+
+test('cancel before small-summary dispatch grants rewind for the matching completed body only',async t=>{
+ const {attachSessionLifecycle}=await import('./session-lifecycle.mjs');
+ const f=await fixture(t,{autoSummaryV2:true}),s=await f.create({memory:true});await f.enable(s.id,R);
+ const lifecycle=attachSessionLifecycle(f.store),write=f.store.write.bind(f.store);
+ f.store.write=async state=>{
+  await write(state);
+  if(state.turns.length===1)f.store.running.get(s.id)?.abort();
+ };
+ const {s:after,x}=await f.send(s.id,'检查正文保留');
+ const cap=(await lifecycle.inspect(s.id)).cancelledSummaryRetry;
+ assert.deepEqual(cap,{turn:1,requestId:after.turns[0].requestId,operationId:x.operationId});
+ const original=await f.store.read(s.id);
+ assert.deepEqual((await lifecycle.inspect(s.id)).cancelledSummaryRetry,cap);
+ assert.deepEqual(await f.store.read(s.id),original);assert.equal(f.wires.length,1);
+ const rewind={action:'rewind',turn:1,expectedRevision:after.revision,operationId:randomUUID()};
+ await assert.rejects(lifecycle.change(s.id,rewind),/SUMMARY_RETRY_UNAVAILABLE/);
+ await assert.rejects(lifecycle.change(s.id,{...rewind,cancelledSummaryId:randomUUID()}),/SUMMARY_RETRY_UNAVAILABLE/);
+ await lifecycle.change(s.id,{...rewind,cancelledSummaryId:cap.operationId});
+ assert.equal((await f.store.read(s.id)).turns.length,0);assert.equal(f.wires.length,1);
+ await lifecycle.change(s.id,{action:'restore-version',versionId:rewind.operationId,expectedRevision:after.revision+1,operationId:randomUUID()});
+ assert.deepEqual((await f.store.read(s.id)).turns,original.turns);assert.equal(f.wires.length,1);
+});
+
+test('an explicitly abandoned unknown summary retains the published story, receipts, quota and late-result fence across restore',async t=>{
+ const {attachSessionLifecycle}=await import('./session-lifecycle.mjs');
+ const f=await fixture(t,{autoSummaryV2:true,onCall:async b=>{
+  if(b.messages[0].content!==smallMessages({input:'',raw:''})[0].content)return response(b);
+  const {receipt}=await response(b).json();
+  return Response.json({raw:'',sse:'',receipt:{...receipt,status:'failed_or_unknown',error:'rpg_incomplete_output',rawHash:sha(''),sseHash:sha('')}},{status:502});
+ }});
+ const s=await f.create({memory:true});await f.enable(s.id,R);
+ const lifecycle=attachSessionLifecycle(f.store),{s:after,x}=await f.send(s.id,'核对摘要');
+ const key=x.operationId,old=after.memoryTasks.operations[key],used=await f.transport.budget.status();
+ assert.equal(old.status,'unknown');assert.equal(f.wires.length,2);
+ const proof=await lifecycle.checkUnknown(s.id,key);assert.equal(proof.status,'unknown');
+ const op={action:'abandon-unknown',requestId:key,operationId:randomUUID(),expectedRevision:proof.revision,verification:proof.verification};
+ await lifecycle.change(s.id,op);assert.equal((await lifecycle.change(s.id,op)).replayed,true);
+ const closed=await f.store.read(s.id);
+ assert.equal(closed.turns[0].memorySettlement.status,'cancelled');
+ const storyId=closed.turns[0].requestId;
+ assert.deepEqual(closed.requests[storyId].evidence,after.requests[storyId].evidence);
+ assert.deepEqual(closed.history,after.history);assert.equal(closed.turns[0].raw,after.turns[0].raw);
+ assert.deepEqual(closed.memoryTasks.operations[key].tasks.at(-1).output,old.tasks.at(-1).output);
+ assert.equal(closed.memoryTasks.blocked,key);
+ await lifecycle.change(s.id,{action:'restore-version',operationId:randomUUID(),versionId:op.operationId,expectedRevision:closed.revision});
+ assert.equal((await f.store.recoverMemoryOperation(s.id,key)).status,'cancelled');
+ assert.deepEqual((await f.store.read(s.id)).turns,closed.turns);
+ assert.deepEqual(await f.transport.budget.status(),used);assert.equal(f.wires.length,2);
+ const view=await f.store.memoryTasks.status(s.id);
+ await f.store.memoryTasks.regenerate(s.id,{operationId:randomUUID(),summaryTurn:1,expectedSessionRevision:view.sessionRevision,expectedMemoryRevision:view.memoryRevision,expectedContextPolicyRevision:view.effectivePolicy.revision});
+ assert.equal(f.wires.length,3);assert.equal(f.wires[2].messages[0].content,smallMessages({input:'',raw:''})[0].content);
 });

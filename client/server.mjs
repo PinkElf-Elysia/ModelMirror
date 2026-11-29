@@ -1,4 +1,6 @@
-import { createServer } from "node:http";
+import { createServer, request as httpRequest } from "node:http";
+import { request as httpsRequest } from "node:https";
+import { pipeline } from "node:stream/promises";
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -74,6 +76,34 @@ function copyProxyHeaders(headers) {
 
 async function proxyApi(req, res, upstream = apiTarget) {
   const target = new URL(req.url || "/", upstream);
+  if (req.method === "POST" && target.pathname.startsWith("/rpg-app/")) {
+    // A send can run story and memory stages in series. Their gateway deadlines
+    // apply individually. The proxy must not impose fetch's shorter header wait.
+    const send = target.protocol === "https:" ? httpsRequest : httpRequest;
+    const outgoing = send(target, { method: req.method, headers: copyProxyHeaders(req.headers), agent: false });
+    const close = () => outgoing.destroy();
+    res.once("close", close);
+    try {
+      const incoming = await new Promise((resolve, reject) => {
+        outgoing.once("response", resolve);
+        outgoing.once("error", reject);
+        req.once("aborted", close);
+        req.pipe(outgoing);
+      });
+      const headers = new Headers();
+      for (let i = 0; i < incoming.rawHeaders.length; i += 2)
+        headers.append(incoming.rawHeaders[i], incoming.rawHeaders[i + 1]);
+      const forwarded = collectProxyResponseHeaders(headers);
+      if (incoming.headers["content-encoding"]) forwarded["content-encoding"] = incoming.headers["content-encoding"];
+      res.writeHead(incoming.statusCode, forwarded);
+      await pipeline(incoming, res);
+    } finally {
+      req.off("aborted", close);
+      res.off("close", close);
+      outgoing.destroy();
+    }
+    return;
+  }
   if (isMetaPlannerGenerationRequest(req)) {
     await proxyMetaPlannerGeneration(req, res, target, copyProxyHeaders(req.headers));
     return;

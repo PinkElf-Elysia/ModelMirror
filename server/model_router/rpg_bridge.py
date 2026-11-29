@@ -10,6 +10,8 @@ import re
 import secrets
 
 import httpx
+
+from .rpg_deadlines import GENERATION_SECONDS
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 
@@ -321,8 +323,9 @@ async def _completion(request, stable, profile, protocol=None):
     progress_key = (value["sessionId"], value["requestId"])
     preview = rpg_progress.TextPreview(selected["model"], (dispatch.target.api_key, os.getenv("RPG_S2S_TOKEN")))
     rpg_progress.active[progress_key] = preview
+    deadline = asyncio.timeout(GENERATION_SECONDS)
     try:
-        async with asyncio.timeout(240), httpx.AsyncClient(**stable.transport.client_kwargs()) as client:
+        async with deadline, httpx.AsyncClient(**stable.transport.client_kwargs()) as client:
             outbound = stable.transport.build_authorized_stream_request(client, dispatch.target, dispatch.authorized, payload)
             fresh = next((m for m in catalog(stable, profile) if m["selectionId"] == selected["selectionId"]), None)
             if not fresh or not fresh["available"] or fresh["selectionRevision"] != selected["selectionRevision"]:
@@ -352,7 +355,10 @@ async def _completion(request, stable, profile, protocol=None):
     except (Exception, asyncio.CancelledError) as exc:
         raw, actual = parsed.get("raw", ""), parsed.get("actual")
         allowed = {"rpg_selection_changed", "rpg_upstream_http", "rpg_response_too_large", "rpg_model_mismatch", "rpg_incomplete_output", "rpg_client_disconnected", "rpg_non_text_output", "rpg_incomplete_event", "rpg_provider_error", "rpg_event_after_done", "rpg_multiple_choices"}
-        error = str(exc) if str(exc) in allowed else "rpg_transport_failed_or_unknown"
+        if isinstance(exc, TimeoutError) and deadline.expired():
+            error = "rpg_upstream_timeout"
+        else:
+            error = str(exc) if str(exc) in allowed else "rpg_transport_failed_or_unknown"
     finally:
         rpg_progress.active.pop(progress_key, None)
     secret = dispatch.target.api_key
@@ -360,6 +366,8 @@ async def _completion(request, stable, profile, protocol=None):
         raw, sse, actual, error = "", "", None, "rpg_credential_echo_blocked"
     if sent:
         classification, hard_failure = ("request_failure" if error else "success"), False
+        if error == "rpg_upstream_timeout":
+            classification = "transient_failure"
         if error == "rpg_upstream_http" and http_status is not None and http_status >= 400:
             classification, _, hard_failure = stable.classify_http_failure(http_status)
         cancelled = error == "rpg_client_disconnected"
@@ -389,7 +397,7 @@ async def _completion(request, stable, profile, protocol=None):
     if protocol and not error:
         result.update(message=parsed["message"], finishReason=parsed["finishReason"])
         receipt["messageHash"] = digest(parsed["message"])
-    return JSONResponse(result, status_code=502 if error else 200)
+    return JSONResponse(result, status_code=504 if error == "rpg_upstream_timeout" else 502 if error else 200)
 
 
 AUTHORING_CATALOG_FORMAT = "modelmirror.rpg.control-model-catalog/1"

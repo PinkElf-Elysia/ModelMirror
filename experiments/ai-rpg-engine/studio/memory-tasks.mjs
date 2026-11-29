@@ -1,3 +1,5 @@
+import {compositionPreview,compositionPolicy,eligibleBatch,retainedTurns} from './memory-composition.mjs';
+import {summaryV2State} from './default-summary-v2.mjs';
 import {canonical,sha,fail,MEMORY_PALACE_ID} from '../plugins/catalog.mjs';
 import {validSettings} from '../plugins/memory-palace.mjs';
 import {exact,revision,operationId} from './history-state.mjs';
@@ -20,8 +22,19 @@ export function createMemoryTasks({store,plugins,transport,buildStory=null,commi
  const {controlledChoice,validChoice}=cardState?.models||{controlledChoice:defaultControlledChoice,validChoice:defaultValidChoice};
  const active=new Map();
  const usesV2=a=>autoSummaryV2&&a.summary.enabled;
- const policyFor=(s,a)=>{const policy=memoryContextPolicy(s,a);return usesV2(a)?summaryV2Policy(s,policy):policy;};
- const planFor=(s,a,kind,turn)=>usesV2(a)?summaryV2Plan(s,a,kind,turn):memoryPlan(s,a,kind);
+ const policyFor=(s,a)=>{const policy=memoryContextPolicy(s,a);return compositionPolicy(s,(usesV2(a)||s.memoryComposition&&a.summary.enabled)?summaryV2Policy(s,policy):policy);};
+ const planFor=(s,a,kind,turn)=>{
+  if(!s.memoryComposition||!a.summary.enabled)return usesV2(a)?summaryV2Plan(s,a,kind,turn):memoryPlan(s,a,kind);
+  if(kind!=='send')return summaryV2Plan(s,a,kind,turn);
+  const plan=[{stageId:'story',purpose:'story'},{stageId:'round-summary-small',purpose:'summary'}];
+  const total=s.turns.length+1,state=summaryV2State(s);
+  const end=total-retainedTurns(s.memoryComposition,{enabled:a.history.enabled,config:s.historyWindow.config},true,total);
+  // The prospective last row exists only if the foreground story and small summary both succeed.
+  const batch=eligibleBatch(s,state,end);
+  if(batch.length===20||batch.length===19&&end===total&&state.covered+20===total)plan.push({stageId:'round-summary-merge',purpose:'summary'});
+  if(a.memory.enabled)plan.push({stageId:'memory-after',purpose:'memory'});
+  return plan;
+ };
  const authorizations=async id=>({memory:await plugins.memoryAuthorization(id),summary:await plugins.summaryAuthorization(id),history:await plugins.historyAuthorization(id)});
  const save=async s=>{s.memoryTasks.hash=sealMemoryTasks(s.memoryTasks).hash;await store.write(s);};
  async function read(id){const s=await store.read(id);if(!(await store.pluginSession(id)).memoryPalaceCompatible)throw fail('MEMORY_RUNTIME_INCOMPATIBLE');await store.requireRuntime(s);requireMemoryState(s);requireMemoryTasks(s);return s;}
@@ -34,7 +47,7 @@ export function createMemoryTasks({store,plugins,transport,buildStory=null,commi
  }
  function unconfirmed(s){if(memoryTaskBlock(s)||s.memoryPalace.pending||s.historyWindow?.pending||s.rollingSummary?.pending||Object.values(s.summaryTasks?.operations||{}).some(pending)||Object.values(s.requests||{}).some(r=>r.status==='pending'))throw fail('MEMORY_TASK_UNCONFIRMED');}
  function validate(input,kind){
-  const extra=kind==='send'?['input']:kind==='regenerate'?['summaryTurn']:[];
+  const extra=kind==='send'?['input',...(Object.hasOwn(input??{},'previewHash')?['previewHash']:[]),...(Object.hasOwn(input??{},'omitGaps')?['omitGaps']:[])]:kind==='regenerate'?['summaryTurn']:[];
   if(!exact(input,['operationId','expectedSessionRevision','expectedMemoryRevision','expectedContextPolicyRevision',...extra])||!operationId(input.operationId)||!revision(input.expectedSessionRevision)||!revision(input.expectedMemoryRevision)||typeof input.expectedContextPolicyRevision!=='string'||!/^[a-f0-9]{64}$/.test(input.expectedContextPolicyRevision)||kind==='send'&&(typeof input.input!=='string'||!input.input.trim()||input.input.length>20000)||kind==='regenerate'&&input.summaryTurn!==null&&(!Number.isSafeInteger(input.summaryTurn)||input.summaryTurn<1))throw fail('MEMORY_TASK_INPUT_INVALID',400);
  }
  async function finish(s,op,task,result,cancelled=()=>op.cancelRequested){
@@ -49,7 +62,7 @@ export function createMemoryTasks({store,plugins,transport,buildStory=null,commi
   // Build candidate on a copy. Validation or a failed write cannot mutate the live
   // library/summary in a later failure-state save.
   const next=structuredClone(s),nt=next.memoryTasks.operations[op.input.operationId].tasks.find(t=>t.stageId===task.stageId);
-  if(isV2SummaryStage(task.stageId))publishSummaryV2(next,task,result,op.input.summaryTurn);
+  if(isV2SummaryStage(task.stageId))publishSummaryV2(next,task,result,op.input.summaryTurn,op.authorization);
   else if(task.purpose==='memory')publishMemoryResult(next,task,result);
   else if(task.purpose==='story'){
    if(!result.raw.trim())throw fail('MODEL_EMPTY_OUTPUT');await commitStory(next,task,result);
@@ -69,7 +82,7 @@ export function createMemoryTasks({store,plugins,transport,buildStory=null,commi
   if(controller.signal.aborted)throw fail('CANCELLED_BEFORE_DISPATCH');
   const candidate=stage.purpose==='compression'?(op.tasks.find(t=>t.stageId===stage.stageId.replace('compression','summary')&&t.overflow)||(stage.stageId==='compression-before'?op.reusedOverflow:null)):null;
   if(stage.purpose==='compression'&&!candidate){op.skipped.push(stage.stageId);await save(s);return;}
-  const v2=isV2SummaryStage(stage.stageId)?summaryV2Source(s,stage.stageId,op.input.summaryTurn):null;
+  const v2=isV2SummaryStage(stage.stageId)?summaryV2Source(s,stage.stageId,op.input.summaryTurn,op.authorization):null;
   const source=v2?v2.binding:stage.purpose==='memory'?memorySource(s):stage.purpose==='story'?null:summaryUpdateSource(s);
   const selection=transport.selectFrozen?await transport.selectFrozen(op,stage.purpose):await choose(stage.purpose==='memory'?s.memoryTasks.config.model:stage.purpose==='story'?s.modelState.current:s.rollingSummary.config.model||(v2?s.modelState.current:null),s.id);
   const story=stage.purpose==='story'?await buildStory(s,op.input.input,policyFor(s,op.authorization)):null;
@@ -93,18 +106,26 @@ export function createMemoryTasks({store,plugins,transport,buildStory=null,commi
    const s=await read(id),q=s.memoryTasks,prior=Object.hasOwn(q.operations,input.operationId)?q.operations[input.operationId]:null;
    if(prior){if(prior.inputHash!==sha(canonical(input)))throw fail('MEMORY_TASK_OPERATION_COLLISION');const result={...structuredClone(prior),replayed:true};front.resolve(result);return result;}
    if(s.dismissedRequests?.[input.operationId])throw fail('REQUEST_DISMISSED',409);
-   unconfirmed(s);const a=await authorizations(id),policy=policyFor(s,a),v2=usesV2(a);
+   unconfirmed(s);const a=await authorizations(id),policy=policyFor(s,a),v2=usesV2(a)||!!s.memoryComposition&&a.summary.enabled;
    if(s.revision!==admission.expectedSessionRevision||s.memoryPalace.revision!==admission.expectedMemoryRevision||policy.revision!==admission.expectedContextPolicyRevision)throw fail('MEMORY_TASK_REVISION_CONFLICT');
    if(kind==='regenerate'&&!v2)throw fail('PLUGIN_NOT_AUTHORIZED',403);
    if(kind==='send'&&q.blocked){const old=q.operations[q.blocked];if(old.blockedPurpose==='memory'?a.memory.enabled:a.summary.enabled&&(!v2||old.plan.some(stage=>isV2SummaryStage(stage.stageId))))throw fail('MEMORY_UPDATE_REQUIRES_EXPLICIT_ACTION');}
-   if(!a.memory.enabled&&(!v2||kind==='update')){
+   if(!a.memory.enabled&&(!v2||kind==='update')&&!(s.memoryComposition&&kind==='send')){
     if(kind!=='send')throw fail('PLUGIN_NOT_AUTHORIZED');if(!legacySend)throw fail('MEMORY_LEGACY_PATH_NOT_CONNECTED');return {delegateLegacy:true,session:s,input};
    }
    if(kind==='send'&&(!buildStory||!commitStory))throw fail('MEMORY_ASSEMBLY_NOT_CONNECTED');
    if(a.memory.enabled&&kind!=='regenerate'){memorySource(s);await choose(q.config.model,id);}
    if(a.summary.enabled&&(!v2||kind!=='update'))await choose(s.rollingSummary.config.model||(v2?s.modelState.current:null),id);
    let plan=planFor(s,a,kind,input.summaryTurn),reusedOverflow=null;
-   if(kind==='regenerate')summaryV2Source(s,plan[0].stageId,input.summaryTurn);
+   const generation=transport.freeze?await transport.freeze(s,input,plan.map(p=>p.purpose)):null;
+   if(kind==='send'&&s.memoryComposition){
+    const preview=compositionPreview(s,await buildStory(s,input.input,policy),plan,generation?.choices.story);
+    if(preview.capacityError)throw fail(preview.capacityError);
+    if(input.previewHash!==undefined&&input.previewHash!==preview.previewHash)throw fail('MEMORY_PREVIEW_CHANGED');
+    if(input.omitGaps!==undefined&&(input.omitGaps!==true||input.previewHash!==preview.previewHash))throw fail('MEMORY_GAP_CONFIRMATION_INVALID');
+    if((preview.timeline.gaps.length||preview.timeline.missingImported)&&input.omitGaps!==true)throw fail('MEMORY_SUMMARY_GAP');
+   }
+   if(kind==='regenerate')summaryV2Source(s,plan[0].stageId,input.summaryTurn,a);
    if(kind==='update'&&!v2&&a.summary.enabled&&summaryUpdateSource(s).needsUpdate&&q.blocked){
     const source=summaryUpdateSource(s),old=q.operations[q.blocked];
     reusedOverflow=[...old.tasks].reverse().map(t=>t.purpose==='compression'?t.candidate:t).find(t=>t?.purpose==='summary'&&t.overflow&&t.status==='complete'&&canonical(t.source)===canonical(source)&&canonical(t.selection)===canonical(s.rollingSummary.config.model))||null;
@@ -112,7 +133,7 @@ export function createMemoryTasks({store,plugins,transport,buildStory=null,commi
    }
    if(Object.keys(q.operations).length>=10000)throw fail('MEMORY_OPERATION_LIMIT');
    const op={sessionId:id,input:structuredClone(input),inputHash:sha(canonical(input)),kind:kind==='regenerate'?'update':kind,authorization:a,policyRevision:policy.revision,plan,reusedOverflow,status:'pending',tasks:[],leases:[],skipped:[],blockedPurpose:null,cancelRequested:false,error:null};
-   if(transport.freeze)op.generation=await transport.freeze(s,input,plan.map(p=>p.purpose));
+   if(generation)op.generation=generation;
    q.operations[input.operationId]=op;await save(s);const controller=new AbortController();store.running.set(id,controller);let preserveDisk=false;
    try{
     if(plan.length){op.leases=await transport.budget.reserve(reservationId(id,input.operationId),id,plan);await save(s);}
@@ -144,7 +165,7 @@ export function createMemoryTasks({store,plugins,transport,buildStory=null,commi
  }
  const api={
   policyFor,planFor,
-  async status(id){const s=await read(id),a=await authorizations(id),plan=planFor(s,a,'send');return {sessionRevision:s.revision,memoryRevision:s.memoryPalace.revision,state:structuredClone(s.memoryTasks),effectivePolicy:policyFor(s,a),plan,maxCalls:a.memory.enabled||usesV2(a)?plan.length:null};},
+  async status(id){const s=await read(id),a=await authorizations(id),plan=planFor(s,a,'send');return {sessionRevision:s.revision,memoryRevision:s.memoryPalace.revision,state:structuredClone(s.memoryTasks),effectivePolicy:policyFor(s,a),plan,maxCalls:s.memoryComposition||a.memory.enabled||usesV2(a)?plan.length:null};},
   async catalog(id){await read(id);const ticket=await plugins.invoke({pluginId:MEMORY_PALACE_ID,sessionId:id,capability:'ui.memory-action'});const list=await transport.catalog({sessionId:id});await plugins.validateResult(ticket);return list;},
   async configure(id,input){
    if(!exact(input,['operationId','expectedSessionRevision','expectedMemoryRevision','selectionId','catalogRevision'])||!operationId(input.operationId)||!revision(input.expectedSessionRevision)||!revision(input.expectedMemoryRevision)||!validSettings({selectionId:input.selectionId,catalogRevision:input.catalogRevision}))throw fail('MEMORY_CONFIGURATION_INVALID',400);

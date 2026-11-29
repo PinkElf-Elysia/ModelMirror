@@ -1,3 +1,4 @@
+import {generationFetch, receiptMs} from './generation-http.mjs';
 import {parametersFor as earthParametersFor,sameParameters as earthSameParameters} from './model-parameters.mjs';
 import {mkdir, readdir, readFile, open} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -31,7 +32,7 @@ async function boundedJSON(response) {
 
 // This adapter is server-only. B3 supplies a persisted, authorized session selection.
 // Sharing the existing card directory keeps old and controlled transports on one budget.
-export async function createControlledProvider({directory, baseURL, serviceToken, enabled=false, limit=0, fetcher=fetch, reserveSlot=null, cardId='earth', modelPolicy=null, catalogModels=null, parameterProfile=null, measurement=null}) {
+export async function createControlledProvider({directory, baseURL, serviceToken, enabled=false, limit=0, fetcher=generationFetch, reserveSlot=null, cardId='earth', modelPolicy=null, catalogModels=null, parameterProfile=null, measurement=null}) {
   if(measurement!==null&&(!Number.isInteger(measurement.pollIntervalMs)||measurement.pollIntervalMs<10||measurement.pollIntervalMs>2000))throw fail('CONTROL_MEASUREMENT_INVALID');
   const meter=measurement?await import('../harness/measurement.mjs'):null;
   if(parameterProfile!==null&&(parameterProfile!=='god-long-v1'||cardId!=='god'))throw fail('CONTROL_PARAMETER_PROFILE_INVALID');
@@ -56,10 +57,11 @@ export async function createControlledProvider({directory, baseURL, serviceToken
   async function request(path, body, signal) {
     if(!active) throw fail('CONTROL_DISABLED');
     const url=new URL('/api/rpg/v1/'+path,endpoint);if(parameterProfile)url.searchParams.set('profile',parameterProfile);
+    const deadline=AbortSignal.timeout(body===undefined?245000:receiptMs);
     return fetcher(url, {
       method:body===undefined?'GET':'POST',redirect:'error',
       headers:{Authorization:'Bearer '+serviceToken,...(body===undefined?{}:{'Content-Type':'application/json'})},
-      ...(body===undefined?{}:{body}),signal:signal?AbortSignal.any([signal,AbortSignal.timeout(245000)]):AbortSignal.timeout(245000)
+      ...(body===undefined?{}:{body}),signal:signal?AbortSignal.any([signal,deadline]):deadline
     });
   }
   async function catalog({signal}={}) {

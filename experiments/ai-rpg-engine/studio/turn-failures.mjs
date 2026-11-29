@@ -4,13 +4,17 @@ import {sealMemoryTasks} from './memory-task-state.mjs';
 // Failed story text is display-only. It never enters history or memory inputs.
 export function failedRequestDetails(s) {
  const result={};
+ let attemptOrder=0;
  for(const [id,op] of Object.entries({...s.summaryTasks?.operations,...s.memoryTasks?.operations})) {
   if(op.kind!=='send')continue;
   const story=op.tasks.find(t=>t.purpose==='story');
   if(story?.status==='complete')continue;
   const output=story?.output;
   const code=output?.failureCode||(output?.finishReason==='length'?'PROVIDER_OUTPUT_TRUNCATED':output?.finishReason==='content_filter'?'PROVIDER_CONTENT_FILTERED':op.error);
-  result[id]={input:op.input.input,partial:typeof output?.raw==='string'?output.raw:'',error:code,outcome:op.status};
+  // Count completed turns at assembly time, independently of revisions or the history window.
+  const afterTurn=story?.story?.contextPolicy?.totalTurns;
+  const position=Number.isSafeInteger(afterTurn)&&afterTurn>=0?{afterTurn,attemptOrder:attemptOrder++}:undefined;
+  result[id]={...(position?{position}:{}),input:op.input.input,partial:typeof output?.raw==='string'?output.raw:'',error:code,outcome:op.status};
  }
  return result;
 }

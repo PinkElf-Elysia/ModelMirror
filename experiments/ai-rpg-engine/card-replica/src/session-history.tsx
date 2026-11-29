@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react';
 import {api} from './session-client';
 import {Modal} from './modal';
 import './session-history.css';
-export type HistoryAction={action:'rewind'|'delete-turn'|'dismiss-request'|'restore-version'|'delete'|'restore-trash';id:string;name?:string;turn?:number;requestId?:string;versionId?:string;input?:string;retry?:boolean;discard?:boolean};
+export type HistoryAction={action:'rewind'|'delete-turn'|'dismiss-request'|'restore-version'|'delete'|'restore-trash';id:string;name?:string;turn?:number;cancelledSummaryId?:string;requestId?:string;versionId?:string;input?:string;retry?:boolean;discard?:boolean};
 type Row={id:string;name:string;turns:number;reason?:string;at?:string;deletedAt?:string};
 export function SessionHistoryDialog({kind,id,busy,choose,close}:{kind:'versions'|'trash';id:string;busy:boolean;choose:(action:HistoryAction)=>void;close:()=>void}){
  const [rows,setRows]=useState<Row[]>([]),[error,setError]=useState(''),[loading,setLoading]=useState(true);
