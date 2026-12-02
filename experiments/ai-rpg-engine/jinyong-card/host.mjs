@@ -14,6 +14,11 @@ import {createOfflineStore} from './offline-store.mjs';
 import {createCardHttp} from '../god-card/lib/http.mjs';
 import {safeHtml} from '../card-replica/lib/render.mjs';
 
+const previousWorldbookHash='bb13915fb69ed24d1e3d7d5b494906b5ed8349548e33cd6d2f2d85fd8cd897be';
+
+const panelRuleHash='8ad23bb6393d3dda8cbc14fe5db17cdba244706363136c7ea9439abf108c6f64';
+const signedPortraitHash='9996f9e4e78cd9ef1cf572b1b51707815a5c6ca9475d0f27bef71d0716afbeb9';
+
 export async function createJinyongHost(directory,control,{cardId,name,system,autoSummaryV2=false,pluginFeatures={}}){
   if(cardId!=='jinyong')throw fail('CONTROL_CARD_INCOMPATIBLE');
   const mode=control?'real':'offline',systemHash=sha(system);
@@ -31,9 +36,10 @@ export async function createJinyongHost(directory,control,{cardId,name,system,au
   const initial=modelPolicy.controlledChoice(selected),state=createCardState(modelPolicy);
   const useWorldbook=system===authorSystem;
   const context=createJinyongContext({system,state,selectSystem(session,input){
-    if(!session.runtime?.descriptor?.worldbookHash)return system;
+    const binding=session.runtime?.descriptor?.worldbookHash;
+    if(!binding)return system;
     const turns=[...(session.importedTurns||[]),...session.turns];
-    return assembleWorldbook({opening:session.characterText||turns[0]?.input||'',history:session.history,progress:turns.map(t=>t.input),input}).system;
+    return assembleWorldbook({opening:session.characterText||turns[0]?.input||'',history:session.history,progress:turns.map(t=>t.input),input}, {legacy:binding===previousWorldbookHash,previousCandidate:binding===signedPortraitHash,previousPanelRule:binding===panelRuleHash}).system;
   }});
   const descriptor={...(useWorldbook?{worldbookHash:versionHash()}:{}),format:5,cardId,mode,model:initial,systemHash,transportArtifacts,adapterHash:sha(await readFile(new URL(import.meta.url)))};
   const runtime={descriptor,hash:sha(canonical(descriptor)),async verify(){
@@ -44,6 +50,27 @@ export async function createJinyongHost(directory,control,{cardId,name,system,au
   // including every transport artifact, when admitting these exact predecessors.
   const {worldbookHash:_binding,...base}=descriptor;
   const candidates=[descriptor];
+  // Retain the exact worldbook and host pairing used to create each candidate's saves.
+  const portraitBuilds=[
+    [signedPortraitHash,'0800417cb75195dddef0d2dbf5a7ceeefb7bee4bbf680745dda829a537fe23eb'],
+    [panelRuleHash,'dae050007b628401dbb1ce0226b72d8c750ba8d08a0da7ad312aeeafce5d80cd']
+  ];
+  for(const [worldbookHash,adapterHash] of portraitBuilds){
+    candidates.push({...descriptor,...(useWorldbook?{worldbookHash}:{}),adapterHash,
+      transportArtifacts:{...transportArtifacts,'host.mjs':adapterHash}});
+  }
+  if(useWorldbook){
+    // The preceding main build and the local shared host had distinct transport bytes.
+    // Reconstruct complete predecessor descriptors. Model selection checks below still apply.
+    const previousBuilds=[
+      ['93cf6a08eeaeff30d3a7d3f0f57767e57687a8df542a11db6c3ce6097e42d166','32c6864b118923192dfb51086bd063d3f09679c3098f3d4e9a28f7cd55017c0b','1e1842759b1a81913ac5ae901be7ce4a5a11b690f7918f46e4cbbeba1219ee2c'],
+      ['b843b9122f320beeb915980bf6c4e1f8b7f2b5797f56a61c64d539d79ea4058d','5c01235a5259d51399cd0dd742bbf7e676d4f7ec6d571d39e851c56a139c1a23','9b1384bce515efe6386f87e0d8227ad8edd112daebd7d41ea57f64c7dfd8efb6']
+    ];
+    for(const [host,provider,budget] of previousBuilds){
+      const oldArtifacts={...transportArtifacts,'host.mjs':host,'transport/controlled-provider.mjs':provider,'transport/memory-budget.mjs':budget};
+      candidates.push({...descriptor,worldbookHash:previousWorldbookHash,adapterHash:host,transportArtifacts:oldArtifacts});
+    }
+  }
   for(const [adapterHash,continuityHash] of [["73fa1c2d0842164ab806f0343b1d8ba09e9d40809b3b152d7309ecbb9ad2f8c7","de4353dbc31160b64a90141cacc30b30a0a8ed20fec7208438e616d277326b33"],["ce550aa2abbe2d42fef7713fb1ab29f5d30d7ffbd9124dbf38dceeb0fe4c0389","5f6fa9d0a13a3236c5556036cc808c33f0a1b2c40144234a075d4f3b31405a40"]]){
     const previous={...base,adapterHash,transportArtifacts:{...transportArtifacts,'host.mjs':adapterHash,'continuity.mjs':continuityHash}};
     candidates.push(previous,previousJinyongDescriptor(previous),beforeSpeechDescriptor(previous,'jinyong-card/host.mjs'));
