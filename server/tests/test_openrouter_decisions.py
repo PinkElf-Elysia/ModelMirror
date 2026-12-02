@@ -108,6 +108,7 @@ async def test_decisions_proxy_uses_dedicated_openrouter_contract(
         "liquid/d1",
         "liquid/d1.2",
         "liquid/d1.2-ultra",
+        "liquid/d1.3-ultra",
         "respan/span-01",
         "respan/span-01-lite",
         "respan/span-01-lite:free",

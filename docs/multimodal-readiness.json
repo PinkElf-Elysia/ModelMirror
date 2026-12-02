@@ -2,17 +2,17 @@
   "schema_version": 1,
   "reviewed_at": "2026-11-21",
   "catalog": {
-    "snapshot_total": 859,
-    "serving_variant_total": 101,
+    "snapshot_total": 870,
+    "serving_variant_total": 99,
     "serving_variants_by_type": {
-      "batch": 101
+      "batch": 99
     },
     "serving_variants_counted_in_snapshot": false,
-    "live": 638,
-    "uncertain": 160,
-    "expired": 61,
-    "onsite_openrouter": 798,
-    "adaptation_denominator": 798,
+    "live": 632,
+    "uncertain": 171,
+    "expired": 67,
+    "onsite_openrouter": 803,
+    "adaptation_denominator": 803,
     "uncertain_included_in_onsite": true,
     "expired_excluded_from_onsite": true
   },

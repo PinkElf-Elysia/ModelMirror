@@ -108,9 +108,10 @@ def test_mai_transcribe_2_is_adapted_for_manual_verification() -> None:
     assert profile.smoke_languages == ("zh", "en")
 
 
-def test_muse_voice_transcribe_is_wav_only_pending_manual_verification() -> None:
-    model_id = "meta/muse-voice-transcribe-1.0"
-
+@pytest.mark.parametrize("model_id", [
+    "meta/muse-voice-transcribe-1.0", "microsoft/azure-llm-speech",
+])
+def test_manual_transcription_profiles_are_wav_only(model_id: str) -> None:
     assert model_id in MANUAL_TRANSCRIPTION_PROFILES
     assert model_id not in VERIFIED_TRANSCRIPTION_PROFILES
     assert MANUAL_TRANSCRIPTION_PROFILES[model_id].input_formats == ("wav",)

@@ -28,7 +28,7 @@ describe("November 6 refresh", () => {
     expect(carbonIndex).toBeLessThan(20);
     expect(models[carbonIndex]).toMatchObject({
       context_length: 1_048_576,
-      pricing: { input: 2, output: 10 },
+      pricing: { input: 4, output: 20 },
       input_modalities: ["audio", "file", "image", "text", "video"],
       output_modalities: ["text"],
       ui_entrypoint: "chat",
@@ -37,7 +37,7 @@ describe("November 6 refresh", () => {
     expect(models[carbonIndex]?.serving_variants.find((v) => v.type === "batch")).toMatchObject({
       catalog_id: "google/gemini-4-carbon:batch",
       request_model_id: "google/gemini-4-carbon",
-      pricing: { input: 1, output: 5 },
+      pricing: { input: 2, output: 10 },
       input_modalities: ["text"],
       output_modalities: ["text"],
     });
@@ -85,7 +85,7 @@ describe("November 6 refresh", () => {
     expect(model?.operations).not.toContain("generate_image");
   });
   it("retains explicit per-hour Nemotron transcription pricing", () => {
-    expect(models.find((model) => model.id === "nvidia/nemotron-3.5-transcribe")?.media_pricing).toEqual({unit:"audio_hour", usd:0.06000012});
+    expect(models.find((model) => model.id === "nvidia/nemotron-3.5-transcribe")?.media_pricing).toEqual({unit:"audio_hour", usd:0.059985});
   });
   it("adapts November 11 MiniMax H3 Image, Grok STT 2.0, Baidu ERNIE, KT Mi:dm, and Motif 3 below the first six rows", () => {
     for (const id of [
@@ -246,7 +246,7 @@ describe("November 6 refresh", () => {
 
     expect(
       models.find((m) => m.id === "z-ai/glm-5.2")?.serving_variants.filter((v) => v.type === "batch"),
-    ).toHaveLength(1);
+    ).toHaveLength(0);
     expect(
       models.find((m) => m.id === "deepseek/deepseek-v4.1-flash-1017")?.serving_variants.find((v) => v.type === "batch"),
     ).toMatchObject({
@@ -271,7 +271,7 @@ describe("November 6 refresh", () => {
       context_length: 1_048_576,
       input_modalities: ["text", "image"],
       output_modalities: ["text"],
-      pricing: { input: 0.035, output: 0.14049999999999999 },
+      pricing: { input: 0.07, output: 0.28099999999999997 },
       pricing_basis: "token",
       reasoning_declared: true,
       primary_operation: "chat",
@@ -551,7 +551,7 @@ describe("November 6 refresh", () => {
 
     for (const [id, contextLength] of [
       ["baseten/groundhog-1", 16_384],
-      ["baseten/bison-1", 32_768],
+      ["baseten/bison-1", 135_168],
     ] as const) {
       expect(models.find((m) => m.id === id)).toMatchObject({
         context_length: contextLength,

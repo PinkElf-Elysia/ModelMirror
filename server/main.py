@@ -3421,6 +3421,7 @@ class OpenRouterDecisionRequest(BaseModel):
         "microsoft/microsoft-decision-1.1",
         "antdigital/lingdt-decision-fast-1.0:free",
         "liquid/d1.2-ultra",
+        "liquid/d1.3-ultra",
         "liquid/d1.2",
         "heygen/heygen-decision-1",
         "heygen/heygen-decision-1-turbo",
@@ -33806,6 +33807,8 @@ async def get_openrouter_batch(batch_id: str):
 
 @app.post("/api/chat")
 async def chat(payload: ChatRequest, request: Request):
+    if payload.model_id == "scaledown/toolcall:free":
+        return JSONResponse(status_code=422, content={"error": "该模型必须提供工具定义且不返回聊天正文，本站暂未开放专用入口。"})
     if payload.model_id in {"scaledown/summarize", "scaledown/extract", "scaledown/classify-1"}:
         return JSONResponse(status_code=422, content={"error": "该模型需要专用摘要、提取或决策工作台，不支持普通流式聊天。"})
     if payload.response_format is not None:
