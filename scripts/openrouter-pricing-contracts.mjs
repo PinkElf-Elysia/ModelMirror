@@ -110,8 +110,8 @@ export const REQUIRED_AUDIO_HOUR_PRICING_OVERLAYS = new Map([
       }),
     }),
   ],
-  [
-    "microsoft/mai-transcribe-2",
+  ...["microsoft/mai-transcribe-2", "microsoft/azure-llm-speech"].map((id) => [
+    id,
     Object.freeze({
       unit: "audio_hour",
       pricingBasis: "media",
@@ -126,7 +126,7 @@ export const REQUIRED_AUDIO_HOUR_PRICING_OVERLAYS = new Map([
         pricingJsonKey: "microsoft_stt:audio_hours",
       }),
     }),
-  ],
+  ]),
 ]);
 
 // Speech units must never silently fall back to token prices.

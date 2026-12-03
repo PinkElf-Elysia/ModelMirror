@@ -11,7 +11,7 @@ describe("October 10 catalog contracts", () => {
   });
 
   it("preserves Step 5 multimodal understanding and reasoning", () => {
-    expect(models.find((entry) => entry.id === "stepfun/step-5-preview")).toMatchObject({ input_modalities: ["text", "image", "video"], output_modalities: ["text"], context_length: 1000000, pricing: { input: 1, output: 2.7 }, reasoning_declared: true, ui_entrypoint: "chat" });
+    expect(models.find((entry) => entry.id === "stepfun/step-5-preview")).toMatchObject({ input_modalities: ["text", "image", "video"], output_modalities: ["text"], context_length: 262144, pricing: { input: 1, output: 2.7 }, reasoning_declared: true, ui_entrypoint: "chat" });
     expect(models.findIndex((entry) => entry.id === "stepfun/step-5-preview")).toBeGreaterThanOrEqual(20);
   });
 

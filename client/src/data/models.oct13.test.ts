@@ -28,10 +28,10 @@ describe("October 13 contracts and placement", () => {
   });
   it("preserves Argon's reasoning and attaches only a text-only Batch serving tier", () => {
     const model = models.find((entry) => entry.id === "google/gemini-4-argon");
-    expect(model).toMatchObject({ context_length: 1048576, pricing: { input: 2, output: 10 }, input_modalities: ["audio", "file", "image", "text", "video"], output_modalities: ["text"], ui_entrypoint: "chat", reasoning_declared: true });
+    expect(model).toMatchObject({ context_length: 1048576, pricing: { input: 4, output: 20 }, input_modalities: ["audio", "file", "image", "text", "video"], output_modalities: ["text"], ui_entrypoint: "chat", reasoning_declared: true });
     expect(model?.serving_variants.find((variant) => variant.type === "batch")).toMatchObject({
       catalog_id: "google/gemini-4-argon:batch", request_model_id: "google/gemini-4-argon",
-      pricing: { input: 1, output: 5 }, input_modalities: ["text"], output_modalities: ["text"], completion_window: "24h", data_retention_days: 30,
+      pricing: { input: 2, output: 10 }, input_modalities: ["text"], output_modalities: ["text"], completion_window: "24h", data_retention_days: 30,
     });
     expect(models.some((entry) => entry.id.endsWith("argon:batch"))).toBe(false);
   });

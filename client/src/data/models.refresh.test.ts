@@ -230,11 +230,11 @@ describe("OpenRouter model refresh", () => {
   });
   it("reconciles the refreshed counted catalog totals", () => {
     const counted = models.filter((model) => model.catalog_counted);
-    expect(counted).toHaveLength(859);
+    expect(counted).toHaveLength(870);
     expect(counted.filter((model) => model.catalog_status === "live")).toHaveLength(662);
-    expect(counted.filter((model) => model.catalog_status === "uncertain")).toHaveLength(160);
+    expect(counted.filter((model) => model.catalog_status === "uncertain")).toHaveLength(171);
     expect(counted.filter((model) => model.catalog_status === "expired")).toHaveLength(37);
-    expect(counted.filter((model) => model.catalog_status !== "expired")).toHaveLength(822);
+    expect(counted.filter((model) => model.catalog_status !== "expired")).toHaveLength(833);
   });
 
   it("keeps October 7 decisions and media off the ordinary text-only route", () => {
@@ -564,7 +564,7 @@ describe("OpenRouter model refresh", () => {
       );
       expect(byId.get(modelId)).toMatchObject({
         catalog_counted: true,
-        catalog_status: "live",
+        catalog_status: ["nex-agi/nex-n2.5-mini", "nex-agi/nex-n2.5-pro", "nex-agi/nex-n2.6"].includes(modelId) ? "uncertain" : "live",
         active: true,
         output_modalities: ["text"],
         primary_operation: "chat",
@@ -653,10 +653,10 @@ describe("OpenRouter model refresh", () => {
       input_modalities: ["text"],
     });
     expect(byId.get("~deepseek/deepseek-pro-latest")?.pricing.input).toBeCloseTo(0.0999);
-    expect(byId.get("~deepseek/deepseek-pro-latest")?.pricing.output).toBeCloseTo(5);
+    expect(byId.get("~deepseek/deepseek-pro-latest")?.pricing.output).toBeCloseTo(4.4);
     expect(byId.get("~deepseek/deepseek-flash-latest")).toMatchObject({
       context_length: 1_048_576,
-      pricing: {"input":0.036,"output":0.5},
+      pricing: {"input":0.02,"output":0.19999999999999998},
       input_modalities: ["text", "image"],
       operations: ["analyze_image", "chat"],
     });
@@ -756,12 +756,12 @@ describe("OpenRouter model refresh", () => {
       openrouter_market: {
         series: "Other",
         author: "nvidia",
-        providers: ["DeepInfra"],
+        providers: [],
         categories: [],
         discounted: false,
-        distillable: true,
-        zero_data_retention: true,
-        regions: ["us"],
+        distillable: false,
+        zero_data_retention: false,
+        regions: [],
         tool_call_success_rate: null,
       },
     });
@@ -1045,7 +1045,7 @@ describe("OpenRouter model refresh", () => {
       catalog_status: "live",
       active: true,
       context_length: 1_048_576,
-      pricing: { input: 0.050699999999999995, output: 0.20279999999999998 },
+      pricing: { input: 0.051, output: 0.5670000000000001 },
       input_modalities: ["text", "image"],
       output_modalities: ["text"],
       reasoning_declared: true,
@@ -1336,13 +1336,13 @@ describe("OpenRouter model refresh", () => {
       openrouter_market: { author: "z-ai" },
     });
     expect(byId.get("~z-ai/glm-latest")).toMatchObject({
-      input_modalities: ["text"],
+      input_modalities: ["text", "image", "video"],
       output_modalities: ["text"],
       primary_operation: "chat",
       interaction_status: "ready",
       ui_entrypoint: "chat",
       context_length: 1_048_576,
-      pricing: {"input":0.0699,"output":1.4},
+      pricing: {"input":0.39999999999999997,"output":2.464},
       reasoning_declared: true,
       openrouter_market: { author: "z-ai" },
     });
@@ -2296,12 +2296,12 @@ describe("OpenRouter model refresh", () => {
       ]),
     );
 
-    expect(byId.get("~deepseek/deepseek-v4-flash-latest")?.pricing.input).toBeCloseTo(0.044);
-    expect(byId.get("~deepseek/deepseek-v4-flash-latest")?.pricing.output).toBeCloseTo(0.132);
-    expect(byId.get("z-ai/glm-5.2")?.pricing.input).toBeCloseTo(0.62);
-    expect(byId.get("z-ai/glm-5.2")?.pricing.output).toBeCloseTo(2.42);
-    expect(byId.get("moonshotai/kimi-k2.7-code")?.pricing).toEqual({"input":0.6,"output":3});
-    expect(byId.get("deepseek/deepseek-v4-pro-0813")?.pricing).toEqual({"input":0.0999,"output":5});
+    expect(byId.get("~deepseek/deepseek-v4-flash-latest")?.pricing.input).toBeCloseTo(0.045599999999999995);
+    expect(byId.get("~deepseek/deepseek-v4-flash-latest")?.pricing.output).toBeCloseTo(0.27);
+    expect(byId.get("z-ai/glm-5.2")?.pricing.input).toBeCloseTo(0.007);
+    expect(byId.get("z-ai/glm-5.2")?.pricing.output).toBeCloseTo(5.800000000000001);
+    expect(byId.get("moonshotai/kimi-k2.7-code")?.pricing).toEqual({"input":0.63,"output":3.5});
+    expect(byId.get("deepseek/deepseek-v4-pro-0813")?.pricing).toEqual({"input":0.111,"output":4.300000000000001});
     expect(
       byId.get("deepseek/deepseek-v4-pro-0813")?.openrouter_market,
     ).toMatchObject({
@@ -2309,11 +2309,11 @@ describe("OpenRouter model refresh", () => {
       discounted: false,
       zero_data_retention: true,
     });
-    expect(byId.get("deepseek/deepseek-v4-pro")?.pricing.input).toBeCloseTo(0.80627);
-    expect(byId.get("deepseek/deepseek-v4-pro")?.pricing.output).toBeCloseTo(1.5381);
+    expect(byId.get("deepseek/deepseek-v4-pro")?.pricing.input).toBeCloseTo(0.888188);
+    expect(byId.get("deepseek/deepseek-v4-pro")?.pricing.output).toBeCloseTo(1.5082);
     expect(byId.get("tencent/hy3")?.pricing).toEqual({"input":0.13199999999999998,"output":0.5279999999999999});
-    expect(byId.get("qwen/qwen3.6-27b")?.pricing).toEqual({"input":0.32,"output":3.1999999999999997});
-    expect(byId.get("deepseek/deepseek-v4-flash")?.pricing).toEqual({"input":0.09,"output":0.18});
+    expect(byId.get("qwen/qwen3.6-27b")?.pricing).toEqual({"input":0.25,"output":2});
+    expect(byId.get("deepseek/deepseek-v4-flash")?.pricing).toEqual({"input":0.12,"output":0.16999999999999998});
     expect(byId.get("qwen/qwen3.5-122b-a10b")?.pricing).toEqual({"input":0.26,"output":2.08});
     expect(byId.get("deepseek/deepseek-v3.2")?.pricing).toEqual({"input":0.26,"output":0.38});
     expect(byId.get("mistralai/voxtral-small-24b-2507")?.context_length).toBe(
@@ -2346,7 +2346,7 @@ describe("OpenRouter model refresh", () => {
     expect(byId.get("qwen/qwen3.5-397b-a17b")?.pricing).toEqual({"input":0.5,"output":3.5999999999999996});
     expect(byId.get("z-ai/glm-4.6")?.pricing).toEqual({"input":0.5,"output":2});
     expect(byId.get("meta/muse-glimmer-30b")?.pricing).toEqual({"input":0.3,"output":1.2});
-    expect(byId.get("~moonshotai/kimi-latest")?.pricing).toEqual({"input":0.18239999999999998,"output":11.0055});
+    expect(byId.get("~moonshotai/kimi-latest")?.pricing).toEqual({"input":0.1453,"output":12.289399999999999});
     expect(byId.get("deepseek/deepseek-chat-v3.1")?.pricing).toEqual({"input":0.25,"output":0.95});
     expect(byId.get("qwen/qwen2.5-vl-72b-instruct")?.pricing).toEqual({"input":0.7999999999999999,"output":1});
     expect(byId.get("deepseek/deepseek-chat")?.pricing).toEqual({"input":0.2574,"output":1.0287});
@@ -2452,7 +2452,7 @@ describe("OpenRouter model refresh", () => {
       (model) => model.catalog_status === "expired",
     );
 
-    expect(uncertain).toHaveLength(160);
+    expect(uncertain).toHaveLength(171);
     expect(ling?.active).toBe(true);
     expect(
       uncertain.find((model) => model.id === "mistralai/ministral-8b")
@@ -2520,7 +2520,7 @@ describe("OpenRouter model refresh", () => {
       );
     const batchCatalogIds = batchVariants.map((variant) => variant.catalog_id);
 
-    expect(batchVariants).toHaveLength(101);
+    expect(batchVariants).toHaveLength(99);
     expect(batchCatalogIds).toContain("google/gemini-4-neon:batch");
     expect(batchCatalogIds).toContain("google/gemini-4-carbon:batch");
     expect(batchCatalogIds).toContain("google/gemini-4-hydrogen:batch");

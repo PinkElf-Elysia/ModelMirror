@@ -99,6 +99,9 @@ MANUAL_TRANSCRIPTION_PROFILES: dict[str, TranscriptionProfile] = {
 MANUAL_TRANSCRIPTION_PROFILES["meta/muse-voice-transcribe-1.0"] = (
     TranscriptionProfile(input_formats=("wav",))
 )
+MANUAL_TRANSCRIPTION_PROFILES["microsoft/azure-llm-speech"] = (
+    TranscriptionProfile(input_formats=("wav",))
+)
 MANUAL_TRANSCRIPTION_PROFILES["assemblyai/universal-3-5-pro"] = (
     TranscriptionProfile(input_formats=("wav",))
 )

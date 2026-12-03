@@ -9,6 +9,21 @@ from server.multimodal.scaledown import scaledown_result
 from server.model_router.model_ids import is_realtime_chat_model_id
 
 
+@pytest.mark.asyncio
+async def test_toolcall_only_model_is_not_ordinary_chat():
+    model_id = "scaledown/toolcall:free"
+    assert not is_realtime_chat_model_id(model_id)
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=main.app), base_url="http://test"
+    ) as client:
+        response = await client.post("/api/chat", json={
+            "model_id": model_id,
+            "messages": [{"role": "user", "content": "Public example"}],
+        })
+    assert response.status_code == 422
+    assert "不返回聊天正文" in response.json()["error"]
+
+
 @pytest.mark.parametrize("model", ["scaledown/summarize", "scaledown/extract"])
 @pytest.mark.asyncio
 async def test_text_contract(model, monkeypatch):
