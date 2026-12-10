@@ -1,0 +1,4 @@
+normal/*.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+raw/*.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+mods/*.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+manifest.json text eol=lf

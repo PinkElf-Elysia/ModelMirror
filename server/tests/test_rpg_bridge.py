@@ -71,7 +71,7 @@ def setup(tmp_path, monkeypatch, request):
     response = {"status": 200, "content": stream(model=model_id), "type": "text/event-stream"}
     def upstream(request):
         captured.append(json.loads(request.content))
-        return httpx.Response(response["status"], content=response["content"], headers={"content-type": response["type"]})
+        return httpx.Response(response["status"], content=response["content"], headers={"content-type": response["type"], **response.get("headers", {})})
     monkeypatch.setattr(stable.transport, "client_kwargs", lambda: {"transport": httpx.MockTransport(upstream), "trust_env": False, "follow_redirects": False})
     app = FastAPI()
     app.include_router(bridge.router)
@@ -251,6 +251,71 @@ def test_failed_or_unknown_one_dispatch_never_retry(setup, monkeypatch, kind):
     assert len(captured) == 1
     if kind == "credential":
         assert result.json()["raw"] == result.json()["sse"] == ""
+
+
+@pytest.mark.parametrize("reason,source", [
+    ("weight_exceeds_budget", "openrouter_credits"),
+    ("in_flight_budget_exhausted", "openrouter_in_flight_budget"),
+    ("PRIVATE_PROVIDER_MESSAGE", "PRIVATE_KEY_OR_PROMPT"),
+])
+def test_payment_receipt_records_only_whitelisted_evidence(setup, monkeypatch, caplog, reason, source):
+    client, stable, repo, _, captured, response = setup
+    original = stable.begin_rpg_certified
+
+    async def begin(model, **kwargs):
+        decision = await original(model, **kwargs)
+        target = replace(decision.dispatch.target, provider_kind="openrouter")
+        return replace(decision, dispatch=replace(decision.dispatch, target=target))
+
+    monkeypatch.setattr(stable, "begin_rpg_certified", begin)
+    request_id = "98f01234-1234-1234-1234-123456789abc"
+    response.update(status=402, type="application/json", headers={"x-request-id":request_id, "cf-ray":"PRIVATE_HEADER"},
+                    content=json.dumps({"error":{"message":"PRIVATE_ERROR", "metadata":{"reason":reason, "limit_source":source}}}))
+    value = payload(client)
+    result = client.post("/api/rpg/v1/chat/completions", headers=HEADERS, json=value)
+    receipt = result.json()["receipt"]
+    assert result.status_code == 502 and receipt["httpStatus"] == 402 and receipt["dispatched"]
+    expected = {"x-request-id": request_id}
+    if not reason.startswith("PRIVATE"):
+        expected.update(reason=reason, limit_source=source)
+    assert receipt["upstreamDiagnostic"] == expected
+    run = next(r for r in repo.list_chat_control_receipts("local")["runs"] if r["id"] == receipt["runId"])
+    assert "provider_chat_http_402" in run["reason_codes_json"]
+    if "reason" in expected:
+        assert all(expected[k] in run["reason_codes_json"] for k in ("reason", "limit_source"))
+    assert request_id in caplog.text and receipt["attemptId"] in caplog.text
+    assert "PRIVATE" not in result.text + caplog.text + str(run)
+    assert client.post("/api/rpg/v1/chat/completions", headers=HEADERS, json=value).status_code == 409
+    assert len(captured) == 1 and receipt["retries"] == 0
+
+
+@pytest.mark.parametrize("kind,keep", [("json", True), ("gzip", True), ("large", False),
+                                       ("large_gzip", False), ("invalid_json", False), ("html", False)])
+def test_payment_stream_bounds_and_header_redaction(kind, keep):
+    import asyncio
+    import gzip
+
+    body = b'{"error":{"metadata":{"limit_source":"openrouter_key_limit"}}}'
+    headers = {"content-type": "application/json", "x-request-id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"}
+    if kind.startswith("large"):
+        body += b" " * 20000
+    if kind.endswith("gzip"):
+        headers["content-encoding"] = "gzip"
+        body = gzip.compress(body)
+    if kind == "invalid_json":
+        body = b"unparseable"
+    if kind == "html":
+        headers["content-type"] = "text/html"
+
+    async def read():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(
+            lambda _: httpx.Response(402, headers=headers, stream=httpx.ByteStream(body))
+        )) as client:
+            async with client.stream("GET", "https://fixture.invalid/") as response:
+                assert not response.is_stream_consumed
+                return await bridge.openrouter_payment_details(response, [headers["x-request-id"]])
+
+    assert asyncio.run(read()) == ({"limit_source":"openrouter_key_limit"} if keep else {})
 
 
 def test_unpersisted_preflight_rejection_remains_unknown(setup, monkeypatch):
@@ -669,3 +734,43 @@ def test_total_deadline_after_headers_preserves_unknown_receipt_and_does_not_rep
     assert receipt["httpStatus"] == 200 and receipt["error"] == "rpg_upstream_timeout"
     assert client.post("/api/rpg/v1/chat/completions", headers=HEADERS, json=value).status_code == 409
     assert len(sent) == 1
+
+
+def test_published_hall_profile_capacity_scope_and_no_gateway_before_admission(setup):
+    client, _, _, metadata, captured, _ = setup
+    metadata["context_length"] = 4 * 1024 * 1024
+    headers = {**HEADERS, "X-Rpg-Published-Card": "hall-" + "a" * 48}
+    base = "/api/rpg/v1"
+    query = "?profile=published-hall-v1"
+    assert client.get(base + "/models" + query, headers=HEADERS).status_code == 403
+    assert client.get(base + "/models" + query, headers={"X-Rpg-Published-Card": headers["X-Rpg-Published-Card"]}).status_code == 401
+    selected = next(m for m in client.get(base + "/models" + query, headers=headers).json()["models"] if m["available"])
+    value = payload(client)
+    assert selected["selectionId"] != value["selectionId"]
+    assert selected["selectionRevision"] != value["selectionRevision"]
+    assert selected["parameters"] == value["parameters"]
+    value["messages"][0]["content"] = "a" * (bridge.MAX_REQUEST_BYTES + 32)
+    assert client.post(base + "/chat/completions", headers=headers, json=value).status_code == 413
+    assert client.post(base + "/chat/completions" + query, headers=headers, json=value).status_code == 409
+    value.update(selectionId=selected["selectionId"], selectionRevision=selected["selectionRevision"])
+    assert client.post(base + "/chat/completions" + query, headers=HEADERS, json=value).status_code == 403
+    malformed = {**value, "messages": [{"role":"user","content":"x"}, value["messages"][1]]}
+    assert client.post(base + "/chat/completions" + query, headers=headers, json=malformed).status_code == 422
+    too_large = {**value, "messages":[{"role":"system","content":"b" * (bridge.PUBLISHED_HALL_REQUEST_BYTES + 1)}, value["messages"][1]]}
+    assert client.post(base + "/chat/completions" + query, headers=headers, json=too_large).status_code == 413
+    effective = {**headers, "X-Rpg-Effective-Messages": "1"}
+    assert client.post(base + "/chat/completions" + query, headers=effective, json=too_large).status_code == 413
+    assert not captured
+    metadata["context_length"] = 128000
+    value["selectionRevision"] = next(m for m in client.get(base + "/models" + query, headers=headers).json()["models"] if m["available"])["selectionRevision"]
+    denied = client.post(base + "/chat/completions" + query, headers=headers, json=value)
+    assert (denied.status_code, denied.json()["detail"]) == (409, "rpg_context_capacity_exceeded")
+    assert not captured
+    metadata["context_length"] = 4 * 1024 * 1024
+    value["selectionRevision"] = selected["selectionRevision"]
+    completed = client.post(base + "/chat/completions" + query, headers=headers, json=value)
+    assert completed.status_code == 200, completed.text
+    assert completed.json()["receipt"]["requestHash"] == bridge.digest(value)
+    assert captured[0]["messages"] == value["messages"]
+    assert client.post(base + "/chat/completions" + query, headers=headers, json=value).status_code == 409
+    assert len(captured) == 1

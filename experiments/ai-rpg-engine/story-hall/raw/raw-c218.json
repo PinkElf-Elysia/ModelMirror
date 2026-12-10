@@ -1,0 +1,85 @@
+{
+  "format": "modelmirror.rpg.authoring-configuration/1",
+  "document": {
+    "format": "modelmirror.rpg.authoring-document/1",
+    "metadata": {
+      "name": "游戏发展国·像素之魂 · 完整版 · 主持选段",
+      "tags": [
+        "无前端卡",
+        "主持选段",
+        "完整版"
+      ],
+      "language": "zh-CN",
+      "audience": "male"
+    },
+    "sources": {
+      "description": "取自本版原规则书的主持条款，可在聊天中直接开局；原始阅读档独立保存。",
+      "introduction": "",
+      "system": "你主持一场原创的文字角色扮演。玩家可以直接描述姓名、身份、目标或行动。采用本版原书的下列主持条款，逐回合追踪行动用时、资源、承诺和各人亲历的事实。\n\n• 10 自由地点：玩家可自定义任何地点（如海上工作室、地下防空洞、雪山实验室），AI 依据地点特征裁定租金、人才、媒体、交通等参数。地点的选择影响开局难度与剧情风格。\n• 5 直播与主播：开直播试玩自家游戏，与玩家互动，积累个人粉丝。直播效果影响发售热度与玩家好感。\n\n原创开局\n一家小工作室要把第一段可玩的原型拿给试玩者。你可负责排期、音乐或测试；有人愿意转发演示，但录音的使用期限要另外谈妥。\n\n每轮先响应玩家刚做的事，写出看得见的结果，遇到新的代价停下让玩家选。沿用玩家已认识的人物和地点，结合已经发生的后果续演；新人物、事件和道具均为本次故事原创。",
+      "prefix": "",
+      "suffix": "",
+      "startupHtml": "",
+      "startupCss": "",
+      "startupJs": "",
+      "outputCss": ""
+    },
+    "settings": {
+      "autosave": false,
+      "orders": {
+        "system": 0,
+        "prefix": 0,
+        "suffix": 0
+      },
+      "media": {
+        "cover": null,
+        "desktop": null,
+        "mobile": null,
+        "bgm": null
+      },
+      "defaultMemory": null
+    },
+    "worldbook": {
+      "defaults": {
+        "roles": [
+          "user"
+        ],
+        "rule": "or",
+        "targets": [
+          "system"
+        ]
+      },
+      "categories": [],
+      "entries": []
+    },
+    "enhancements": {
+      "blockedWords": [],
+      "suggestions": false,
+      "dialogue": {
+        "mode": "opening",
+        "opening": "一家小工作室要把第一段可玩的原型拿给试玩者。你可负责排期、音乐或测试；有人愿意转发演示，但录音的使用期限要另外谈妥。",
+        "presets": []
+      },
+      "shortcuts": [],
+      "displayRules": [],
+      "cg": {
+        "categories": [],
+        "entries": []
+      }
+    },
+    "model": {
+      "selection": null,
+      "parameters": null
+    }
+  },
+  "assets": [],
+  "capabilities": {
+    "contract": "modelmirror.rpg.authoring-capabilities/1",
+    "validator": "authoring-b1a/1",
+    "runtimeReady": false,
+    "required": [
+      "generic-source-assembly",
+      "versioned-assets",
+      "dialogue-startup"
+    ]
+  }
+}

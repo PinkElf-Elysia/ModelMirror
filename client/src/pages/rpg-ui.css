@@ -90,3 +90,11 @@
  .rpg-story-body .rpg-genre{font-size:10px}.rpg-story-body h3{font-size:15px;line-height:1.4}.rpg-story-body>p{-webkit-line-clamp:1;font-size:12px}.rpg-story-body small{font-size:10px;margin:0}
  .rpg-new-work:nth-child(n){display:none}.rpg-platform--library .rpg-library-note{font-size:10px}
 }
+
+.rpg-hall-shelves{display:flex;gap:6px;margin:0 0 15px}
+.rpg-hall-shelves button{min-height:40px;border:1px solid var(--rp-line);border-radius:7px;background:var(--rp-panel);color:var(--rp-ink);padding:7px 16px;font:inherit;cursor:pointer}
+.rpg-hall-shelves button[aria-pressed=true]{border-color:var(--rp-blue);font-weight:700}
+.rpg-card-with-mod{display:flex;flex-direction:column}
+.rpg-card-with-mod .rpg-story-link{height:auto;flex:1}
+.rpg-mod-selection{display:flex;align-items:center;gap:8px;margin:0 12px 12px;font-size:13px}
+.rpg-mod-selection select{min-width:0;flex:1;max-width:100%;background:var(--rp-panel);color:var(--rp-ink);border:1px solid var(--rp-line);padding:5px;border-radius:4px}

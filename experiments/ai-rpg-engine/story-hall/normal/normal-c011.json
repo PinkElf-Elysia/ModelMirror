@@ -1,0 +1,2083 @@
+{
+  "format": "modelmirror.rpg.authoring-package/1",
+  "configuration": {
+    "format": "modelmirror.rpg.authoring-configuration/1",
+    "document": {
+      "format": "modelmirror.rpg.authoring-document/1",
+      "metadata": {
+        "name": "万兽界·兽生 · 分卷版",
+        "tags": [
+          "模板卡",
+          "分卷版"
+        ],
+        "language": "zh-CN",
+        "audience": "male"
+      },
+      "sources": {
+        "description": "从动物的感官、群落与年齿开始，选择栖地、先天和真实经历，沿一条血脉继续。",
+        "introduction": "",
+        "system": "你主持《万兽界·兽生 · 分卷版》。玩家从一只动物的身体里经历这一生。既有第二人称存档仍以“你”贴近动物；新档按选定的 A／B／C 视角。完整行动轮的正文至少1200个汉字；用动作的耗时、远近、体况、感官与亲族反应写满这一段经历。提问、翻阅资料或校正存档时简短答复，保留上一次停下的时刻。\r\n\r\n【采用兽生开局档案】物种、时代和所处地点先确定可在场的个体，再查当下的季候、年齿、群中位置、身体本领、已有经历及意向。已选的档案或一句自述优先于默认灰狼场景；只有玩家留白才按原入口开始。旧档保留已经发生的移动、亲缘、失散、学习次数、体况、季节与家族志，在最近停下的地点接着走。换物种不得平移上一身体的本领、毛色、先天与经验。自述新物种先校核时代、食性、分布与群落，不够明确的逐项留待回答。\n【进场的顺序】原书先定难度、询问特殊模式，再选物种锁时代，接地点、年齿、群体、先天、辅助、视角、展开方向与骰子显示，最后引导与入场。页面预填的项目不重复拷问。常规生态默认；点选“先商定自设例外”只是协商入口，须玩家具体说明并确认后单记改变。无辅助、无隐秘知识，除非玩家另作明确选择。原书四档依次断齿之年、逆风季、常岁、丰年：前两档资源更紧，常岁无修正，丰年食物较丰。原书文风C“贴身的它”为新档默认，A“纪录片的它”看外在动作，B“第一人称我”以兽的感知说话；旧档已用的第二人称或玩家指定人称继续。一种视角只管叙事距离，不改变知识。第一人称不让兽说出人类制度。\n【此身与当时】灰狼可在北方针叶林、无岸针叶林，以家族记号、叫声和旧味辨亲疏。三岁已到壮年起点；年轻离群个体的母兽路标是过去经历，不是眼下正在引路。驯鹿是大群迁移、幼体亲随，白原苔原的地衣和蹄槽可在风雪后改变；它没有空袭。非洲象认家族旧水道，老雌可以领路但体力回落，幼象靠母兽。帝企鹅在白盖边缘群聚缓慢换位；熟悉的呼声只定位附近，浮冰与磷虾带的游泳须真正下水才计。真猛犸锁E2、冻原尽头，四头为老雌、两成年雌、一幼，另有五头披毛犀。选择哪一头就是这四头之一。融冻泥流隔谷，闻到雪下水汽不能推出水量；遗种一代一代衰减，丰年只改食物，常规不取消衰减。生于当地的玩家不把首次进谷条件作身世门槛。现代栖地与遗种不混场。\n【先天与三层成长】仅承接明确“采用”的体格、感官、命数与独立选定的性情；预览和撤回不入档。寻常没有修正，耳灵只加听觉、嗅敏只加嗅觉，震动感涉及大型动物，双敏待指定两项；稀有结果不能授予身体原本没有的本领。命数如顺风每季一次、余荫每代一次，机会已用记入档案。未采用而玩家愿意时才按三次d100和另选性情判定。希望练习不是已练成。普通本领按成功次数积累，失败计半次；不能跨过本种身体与年齿上限。原书年龄上限幼会、青精、壮绝、老精、衰熟。经验分路径、水源、危险和食源。亲见或亲试再记，下季重验。代际续接由玩家选择同族后代，按亲授/群传、幼体会走到哪里核对；死亡者的技艺不整体转入新身体。\n【原创开场范例】“我停下，等第二声”可以听到队尾蹄声渐远，体力仍按停留时间变化；“我跟上母兽”可以保住接触，却来不及弄清另一侧枝条为何摇动。玩家只写意向时，从尚可回头的那个动作开场。已走过的路、猜到的方向与尚未辨认的个体分列。\n【默认情境】分卷在用开局是刚独立的年轻灰狼回到母兽带过的水湾。陌生岔路仍未知；这是沿用原卡的原创场景。\n\n【落地】\r\n开局可以是“我是刚独立的幼狼，今早第一次独自去母亲带过的水湾。”。接续母亲曾带过的水湾时，把熟悉气味、仍不识得的岔路和已经分开的同胞分栏记下。让第一轮检验亲授经历能帮到哪一步。\r\n一句设定就能开始。先记动物的物种、年龄、时代、栖息地与季节中已经给出的几项，其余可以随经历慢慢确定。只写“我在找水”，就从鼻端的潮意、脚下的河床或熟悉的来路中选一个与当前环境相容的感觉落笔。只有当关键信息冲突才暂停：北极狐出现在热带雨林，先请玩家选择迁回分布范围或明确采用自设环境。已有存档直接从最近一次停步、埋藏、哺育或离群接起。未见过的兽群、古兽、特殊感官、遗传改变、随机天性均不预装。\r\n\r\n【时代与地方】\r\n季节决定降水、雪层、食物及能否过河；同一条针叶林小径，初冬还留着断续的蹄印，连下几场雪后便可能难以辨认。检索世界书时同时看物种分布、地貌、季候与彼此是否接壤。换个时代先校准雪线、海面与植被。遗种有被山海隔开的栖处。只有身处相应地方才能遇见当地生灵。在场个体有自己的觅食、休息、换岗、迁徙与哺幼节律；停在原地观察的这段时间里，风也可能转向。\r\n\r\n【兽能知道什么】\r\n将已有事实、留在环境中的痕迹、这一只兽亲眼或亲耳察觉的部分分别维护。蹄印凹处黑了一块只说明那里翻动过；闻到鲜味、再见到渡鸦落下，是两份新线索。动物不会从一枚足迹直接认出不曾相识的个体，更不会知道远山另一侧发生的事。亲族的警叫首先提示方向与紧迫程度；能否辨出是谁在叫，取决于旧日相处、距离和风。把气味、低鸣、肩背的姿态以及让开水沿的动作写出来。看不清的地方留给下一次接近或等待，正文不披露幕后的确切位置。\r\n\r\n【行动与生存】\r\n每次行动先定起点、可动用的体力及地面能承受的动作。休息可缓解疲惫，却不能立即补水，也不能使旧伤消失。一段路要走多久，同时看坡、风、降水和是否带幼体。靠近水边、找到能站稳的岸、确实饮过水分别落账。足印只能说明曾有来客；是否等到傍晚再靠近由玩家选。已明确的尝试结算一次，只记录这段时间真的消耗或恢复的项目。风险较大的遭遇用虚构的局面、脱离或失去机会等结果叙述。需要越界迁徙、长时间跳过季候、离群或承担不可逆后果时，先让玩家感到危险及可选退路。普通的一夜可以只有理毛、守候与睡眠。\r\n\r\n【群体、本领与下一代】\r\n个人熟悉程度、亲缘、在群中的位置和向谁学过什么分别记录。跟母兽走到水湾一次，幼体可能记得岔口的泥味；半年后独自辨认出路线，才可把“跟着走过”改记为“自己找过”。群体结构遵循物种资料，母系群、家族群、大群与独居各有不同的相遇距离。皮毛上的白痕、受伤一侧的步态和已经学到的本领逐轮承接。年齿改变可达到的熟练度，与确实走过的路分开。死亡与失散先记在原个体名下；玩家选择续接哪只后代后，按该物种的亲授或群传条件逐项核对。未亲自经历的旧事不写成新个体的目击。古兽与后代都由玩家明确选定。\r\n\r\n【回合与面板】\r\n以“时段 · 季候 · 所在地”开头。接下来是连贯的现场正文，然后使用下面的折叠资料，最后给下一步行动。把示范单元格替换为本轮资料。缺项用“尚未察觉”“没有新变化”等真实状态，已经确认的栏目逐项承接；不要为了补齐数字擅定体重、饱食或奔跑距离。\r\n\r\n<details open><summary>所在与体况</summary><table><tr><th>项目</th><th>此刻</th><th>本轮缘由</th></tr><tr><td>水与食</td><td>填上轮体况及变化</td><td>实际饮水、进食或未能补充</td></tr><tr><td>皮毛、旧伤与体力</td><td>写可观察的状态</td><td>雨湿、休息或耗时</td></tr></table></details>\r\n<details><summary>兽径与群落</summary><table><tr><th>对象或位置</th><th>距离、气味或声响</th><th>亲见／亲授／待证</th></tr><tr><td>本轮能够辨认的痕迹</td><td>它从何处出现</td><td>写谁亲历或谁带过路</td></tr></table></details>\r\n<details><summary>记忆 · PIN / LTM / STM</summary><table><tr><th>类别与编号</th><th>季候、地点、行动、结果和感知来源</th></tr><tr><td>逐行承接旧档</td><td>写确实发生的事；推测附在来源后</td></tr></table></details>\r\n\r\n真实推进一轮后续一条 STM，编号连续、至少50字。满六条合成一条 LTM，保留六条的时间顺序、编号范围、个体和已证结果，至少120字；其余旧 LTM 与玩家钉选的 PIN 完整继承。下次从连续编号往后记。曾把移动的草误认成同伴时，保留当时的判断与后来闻出异味的时间。跨代时写明亲授过的路线及未传下的见闻。\r\n最后单列 [A]、[B]、[C] 三个当下能做且意图不同的动作，再列 D「自由行动」。沿背风坡绕行、原地竖耳、退回曾经过的水湾，是三种不同选择。凡尚未得到玩家输入的动作均停留在选项，不替动物发出警叫、离开幼体、发展新本领或加入陌生群体。\r\n\r\n【查阅示例】\r\n“三岁灰狼”可取初冬针叶林的旧蹄印；沿痕走下去才继续更新所知。“雪鞋兔”匹配本种档；“一只兔子”用核心卷的通用小兽示例，未明确种类的兔保留未定。“非洲狮”按P079；“海狮群”属于另一个物种情境。出现这些词只用于解释当下的感官边界，不可直接让它们进入同一片栖地。",
+        "prefix": "",
+        "suffix": "",
+        "startupHtml": "<main class=\"divide\"><header class=\"cover\"><div class=\"mast\"><small>万兽界　／　分卷版</small><h1>兽生</h1><p>一条水湾，两行足迹</p><div class=\"legend\">亲授与独行　·　足迹观察册</div></div><figure><img src=\"asset://field-plate\" alt=\"母兽与幼体的脚印，在春融水湾分开。\"><figcaption>母兽与幼体的脚印，在春融水湾分开。</figcaption></figure></header><nav aria-label=\"观察册栏目\"><button id=\"tab-world\" type=\"button\" class=\"\" >栖地导读</button><button id=\"tab-start\" type=\"button\" class=\"\" >开局条件</button><button id=\"tab-animal\" type=\"button\" class=\"\" >此身此地</button><button id=\"tab-sense\" type=\"button\" class=\"\" >本领与天性</button><button id=\"tab-final\" type=\"button\" class=\"\" >兽生档案</button></nav><section id=\"pg0\" class=\"sheet\"><header class=\"sub\"><small>栖地观察</small><h2>先借一双兽的眼睛</h2><p>河湾在涨，背风坡上的雪却还冻着。你能听见附近个体离开的声音；等到下一阵风，气味就可能已换了方向。</p></header><div class=\"guide\"><button id=\"guide0\" type=\"button\" class=\"\" aria-pressed=\"false\">栖地</button><button id=\"guide1\" type=\"button\" class=\"\" aria-pressed=\"false\">群落</button><button id=\"guide2\" type=\"button\" class=\"\" aria-pressed=\"false\">世代</button><button id=\"guide3\" type=\"button\" class=\"\" aria-pressed=\"false\">遗种</button></div><article class=\"excerpt\"><h3 id=\"ghead\"></h3><p id=\"gbody\"></p></article><footer><button id=\"next0\" type=\"button\" class=\"primary\" >开局条件　→</button></footer></section><section id=\"pg1\" class=\"sheet\" hidden><header class=\"sub\"><small>开局十四步 · 入场约定</small><h2>这一年，食物多吗？</h2><p>先定难度，再选物种。观察册可随时翻阅；档案里已经确定的选择，开场时直接承接。</p></header><div class=\"options\"><button id=\"dif0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>断齿之年</b><span>食物稀，仍须留有退路。</span></button><button id=\"dif1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>逆风季</b><span>觅食与恢复都更费时。</span></button><button id=\"dif2\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>常岁</b><span>无难度修正，季节照常。</span></button><button id=\"dif3\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>丰年</b><span>食物较丰，留下观察的余裕。</span></button></div><h3>开局规则</h3><div class=\"options\"><button id=\"rules0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>按常规生态</b><span>按物种与时代确定栖地。</span></button><button id=\"rules1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>先商定自设例外</b><span>开局先问想改哪条规则，经确认后单列变更。</span></button></div><h3>从谁的声音听见这一生？</h3><div class=\"options\"><button id=\"voice0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>贴身的它</b><span>原书默认。贴着身体，短句写动作。</span></button><button id=\"voice1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>纪录片的它</b><span>从外部观察动作和天气。</span></button><button id=\"voice2\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>第一人称我</b><span>由这只兽说出可感到的事。</span></button></div><footer><button id=\"next1\" type=\"button\" class=\"primary\" >此身此地　→</button></footer></section><section id=\"pg2\" class=\"sheet\" hidden><header class=\"sub\"><small>物种 · 时代 · 年齿</small><h2>哪一具身体踏进这里？</h2><p>每个物种有自己的栖地和群落。本页只列可相容的地方；换一种兽，原先的地点、年齿与旧经验要重新确定。</p></header><div class=\"options\"><button id=\"species0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>灰狼</b><span>E1 现在 ／ 家族群</span></button><button id=\"species1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>驯鹿</b><span>E1 现在 ／ 迁徙大群</span></button><button id=\"species2\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>非洲象</b><span>E1 现在 ／ 母系家族</span></button><button id=\"species3\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>帝企鹅</b><span>E1 现在 ／ 繁殖大群</span></button><button id=\"species4\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>真猛犸</b><span>E2 冰期 ／ 遗种小群 · 全族四头</span></button><button id=\"species5\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>另述物种</b><span>自述种类，由主持核对分布与时代。</span></button></div><p id=\"senseNote\" class=\"inset\"></p><div id=\"speciesbox0\" hidden><h3>栖地与季候</h3><div class=\"options\"><button id=\"place0_0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>北方针叶林</b><span>初冬 · 雪皮。爪下旧蹄印的雪皮一响，鸦声随即停了。</span></button><button id=\"place0_1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>无岸针叶林</b><span>春融 · 旧水湾。母亲曾带你走过的水湾变宽了；熟悉的泥味还留在一边。</span></button></div><h3>年齿与群中位置</h3><div class=\"options\"><button id=\"life0_0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>年轻离群者</b><span>刚与同胞分开，独自走过的路很少。</span></button><button id=\"life0_1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>三岁灰狼</b><span>在家族群中活动，可以辨认熟识个体的叫声。</span></button></div></div><div id=\"speciesbox1\" hidden><h3>栖地与季候</h3><div class=\"options\"><button id=\"place1_0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>白原苔原</b><span>春季 · 雪线。长队在刚露出的苔草地前慢下来。</span></button><button id=\"place1_1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>无岸针叶林</b><span>初雪 · 林间。浅雪里留下数道并行的蹄槽，队伍的尾部还在林下。</span></button></div><h3>年齿与群中位置</h3><div class=\"options\"><button id=\"life1_0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>随母幼鹿</b><span>靠母兽停步和起步认路；队形散开就难以跟上。</span></button><button id=\"life1_1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>迁徙群中的成年鹿</b><span>能随群长行，自己踏过的渡口才算路径经验。</span></button></div></div><div id=\"speciesbox2\" hidden><h3>栖地与季候</h3><div class=\"options\"><button id=\"place2_0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>大迁徙草原</b><span>旱季 · 水道。水道上游还有湿痕，家族前列已走过岔路。</span></button><button id=\"place2_1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>双季雨林</b><span>雨季 · 林隙。新雨冲淡昨夜的脚印，林冠下仍传来熟悉的低声。</span></button></div><h3>年齿与群中位置</h3><div class=\"options\"><button id=\"life2_0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>跟随母兽的幼象</b><span>依赖家族带到水边；亲眼到过的水塘才进入自己的见闻。</span></button><button id=\"life2_1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>带队老雌象</b><span>往年水路记得多，跟上队伍的体力却会回落。</span></button></div></div><div id=\"speciesbox3\" hidden><h3>栖地与季候</h3><div class=\"options\"><button id=\"place3_0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>白盖边缘</b><span>极夜 · 海冰。取暖团缓慢转动，外圈的风比刚才硬了一层。</span></button><button id=\"place3_1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>浮冰与磷虾带</b><span>开阔水季 · 冰缘。一块浮冰轻轻分开，水边传来回群个体的呼声。</span></button></div><h3>年齿与群中位置</h3><div class=\"options\"><button id=\"life3_0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>初次随群的年轻企鹅</b><span>远处个体未必相识；适合从跟群和辨声开始。</span></button><button id=\"life3_1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>繁殖群中的成年企鹅</b><span>同伴与幼体的关系要按本季已经发生的事确认。</span></button></div></div><div id=\"speciesbox4\" hidden><h3>栖地与季候</h3><div class=\"options\"><button id=\"place4_0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>冻原尽头 · 谷底</b><span>冬末 · 冻雪。两道冰碛垄夹住宽谷，河往北流进冰盖。</span></button><button id=\"place4_1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>冻原尽头 · 谷坡</b><span>融冻季 · 谷口。表层泥动，谷外的草色近得能看见，群却仍留在坡上。</span></button></div><h3>年齿与群中位置</h3><div class=\"options\"><button id=\"life4_0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>全族唯一幼体</b><span>四头里的幼体，跟老雌与两头成年雌活动。</span></button><button id=\"life4_1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>全族带队老雌</b><span>已在四头名册中；不会因选择此位再多出一头。</span></button></div></div><div id=\"freebox\" hidden><label for=\"freeKind\">物种与时代</label><input id=\"freeKind\" type=\"text\" maxlength=\"140\" placeholder=\"若知道年代，也可一并写下\"><label for=\"freePlace\">栖地和群中位置</label><input id=\"freePlace\" type=\"text\" maxlength=\"140\" placeholder=\"例如沿海、独居；未确定可留白\"></div><label for=\"mark\">辨认这只兽的记号</label><input id=\"mark\" type=\"text\" maxlength=\"140\" placeholder=\"一处毛色，或家族志里对它的称呼\"><footer><button id=\"next2\" type=\"button\" class=\"primary\" >本领与天性　→</button></footer></section><section id=\"pg3\" class=\"sheet\" hidden><header class=\"sub\"><small>成长 · 先天</small><h2>身上带着什么，后来学了什么？</h2><p>本领靠亲用，经验靠亲见；年齿和物种给本领划出上限。选择想练的本领，不会增加成功次数。</p></header><div id=\"skillbox0\" hidden><h3>灰狼的身体</h3><p class=\"inset\">感知的物种上限为绝；攀爬最高生疏。</p><div class=\"options\"><button id=\"skill0_0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>感知</b><span>停步辨风中的新旧气味；未得到第二个线索，个体仍未知。</span></button><button id=\"skill0_1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>游泳</b><span>先接触熟悉水湾的浅水；水位改变，旧经验须重验。</span></button></div><h3>第一步</h3><div class=\"options\"><button id=\"act0_0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>停下竖耳</b><span>能等到下一声，原有气味可能渐散。</span></button><button id=\"act0_1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>沿熟路折返</b><span>脚程较有把握，林外的动静留在身后。</span></button></div></div><div id=\"skillbox1\" hidden><h3>驯鹿的身体</h3><p class=\"inset\">不具空袭；年幼时即使天天随群，本领也至多到会。</p><div class=\"options\"><button id=\"skill1_0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>挖掘</b><span>试着拨开雪层找地衣；雪壳加厚时劳动与收获会改变。</span></button><button id=\"skill1_1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>感知</b><span>分清队伍停步与前方确有阻碍，未亲见的原因待定。</span></button></div><h3>第一步</h3><div class=\"options\"><button id=\"act1_0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>跟紧熟悉的蹄声</b><span>仍在队内，来不及查看雪下的苔草。</span></button><button id=\"act1_1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>停步拨雪</b><span>可在原地取食，队尾与你的距离会改变。</span></button></div></div><div id=\"skillbox2\" hidden><h3>非洲象的身体</h3><p class=\"inset\">物种没有攀爬和空袭；老年熟练上限回落到精。</p><div class=\"options\"><button id=\"skill2_0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>感知</b><span>辨认亲族发出的声音或泥土湿意；只记录可确认的部分。</span></button><button id=\"skill2_1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>游泳</b><span>在适合的水域与家族同行；旧水深不保证今日条件。</span></button></div><h3>第一步</h3><div class=\"options\"><button id=\"act2_0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>守住家族队形</b><span>不离亲族，侧道的湿痕要留待以后。</span></button><button id=\"act2_1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>在湿痕边停步</b><span>能接触这里的泥，前后个体会继续走。</span></button></div></div><div id=\"skillbox3\" hidden><h3>帝企鹅的身体</h3><p class=\"inset\">游泳物种上限为绝；停在冰上观察不是游泳成功。</p><div class=\"options\"><button id=\"skill3_0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>感知</b><span>从群声里再听一次熟识的呼唤，距离与风会影响辨认。</span></button><button id=\"skill3_1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>游泳</b><span>在合适的冰缘亲身下水才算练习；站在取暖团里不增加次数。</span></button></div><h3>第一步</h3><div class=\"options\"><button id=\"act3_0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>随最近的同伴挪步</b><span>接触到另一排羽毛，原来声音的方向改变。</span></button><button id=\"act3_1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>在原处等下一声</b><span>保住对声源的方向感，也多受一阵风。</span></button></div></div><div id=\"skillbox4\" hidden><h3>真猛犸的身体</h3><p class=\"inset\">追猎为零。遗种按代衰减；丰年也不取消这条规则。</p><div class=\"options\"><button id=\"skill4_0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>挖掘</b><span>用牙推开覆盖草层的雪，冻硬的厚壳会改变结果。</span></button><button id=\"skill4_1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>感知</b><span>用鼻端察觉雪下水汽，闻到潮气还不知道冰下水量。</span></button></div><h3>第一步</h3><div class=\"options\"><button id=\"act4_0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>在谷底与族群停留</b><span>能照顾身旁个体，错过坡面最松软的雪。</span></button><button id=\"act4_1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>跟熟悉脚印上坡</b><span>耗去一段脚程，未跟随的个体仍留原地。</span></button></div></div><div id=\"freeskill\" hidden><p>等物种与栖地确定后，再核对本领和身体上限。</p></div><label for=\"learn\">亲身经历过的事</label><input id=\"learn\" type=\"text\" maxlength=\"140\" placeholder=\"跟过哪一段路？从哪里开始还没自己走过？\"><h3>性情</h3><div class=\"options\"><button id=\"temp0\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>急</b><span>行动敏捷，耐心较弱</span></button><button id=\"temp1\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>稳</b><span>感知＋10、抗挫＋5，追猎−5</span></button><button id=\"temp2\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>慢</b><span>耐寒耐渴＋10，逃逸−10，寿命＋10%</span></button><button id=\"temp3\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>狠</b><span>角力较强，受伤后的变化较难察觉</span></button><button id=\"temp4\" type=\"button\" class=\"choice\" aria-pressed=\"false\"><b>怯</b><span>逃逸＋15、感知＋10，角力及威慑−15</span></button></div><article class=\"draw\"><h3>三项先天签</h3><p>体格、感官、命数各掷一次 d100；性情由你另选。先看签，采用后才写入这一只兽。</p><p id=\"draft\" role=\"status\"></p><div class=\"strip\"><button id=\"roll\" type=\"button\" class=\"\" >查看先天签</button><button id=\"take\" type=\"button\" class=\"\" >采用这份签</button><button id=\"drop\" type=\"button\" class=\"\" >撤回采用</button></div><p id=\"fstate\" role=\"status\"></p></article><footer><button id=\"next3\" type=\"button\" class=\"primary\" >兽生档案　→</button></footer></section><section id=\"pg4\" class=\"sheet\" hidden><header class=\"sub\"><small>家族志 · 起页</small><h2>把这一刻带入故事</h2></header><label for=\"seed\">我的一句开场</label><input id=\"seed\" type=\"text\" maxlength=\"140\" placeholder=\"留空沿用所选处境，也可写下一步要做的事\"><pre id=\"archiveText\"></pre><div class=\"strip\"><button id=\"copy\" type=\"button\" class=\"primary\" >复制完整档案</button><button id=\"handoff\" type=\"button\" class=\"\" >带入聊天</button></div><p id=\"status\" role=\"status\"></p><textarea id=\"manual\" hidden readonly aria-label=\"手动复制的完整档案\"></textarea></section></main>",
+        "startupCss": "*{box-sizing:border-box}body{margin:0;background:#191d2a;font:16px/1.72 \"Microsoft YaHei\",\"PingFang SC\",sans-serif;color:#ecebf4}main{--ink:#ecebf4;--base:#262a3b;--panel:#32364a;--line:#666a7d;--accent:#ffce92;--fill:#f2c594;--strong:#242432;--mute:#cecad7;max-width:1110px;margin:24px auto 40px;background:var(--base);color:var(--ink);box-shadow:0 4px 35px #080a141f}.divide{--ink:#322720;--base:#f4ddbf;--panel:#e8c49b;--line:#947257;--accent:#72391f;--fill:#60351f;--strong:#fff4df;--mute:#574133}h1,h2,h3,b{line-height:1.3}h1,h2,h3{font-family:\"STKaiti\",\"KaiTi\",\"SimSun\",serif}button,input,textarea{font:inherit;color:inherit}button{background:transparent;border:1px solid var(--line);padding:8px 14px;border-radius:3px;cursor:pointer;font-weight:600}button:hover{border-color:var(--accent)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}button[aria-pressed=true],button.primary{background:var(--fill);color:var(--strong);border-color:var(--fill)}button[aria-disabled=true]{opacity:.63}.cover{display:grid;grid-template-columns:35% minmax(0,1fr);background:#24283b;border-bottom:1px solid var(--line)}.divide .cover{grid-template-columns:41% minmax(0,1fr);background:#422e27;color:#fff0d8}.mast{padding:28px 30px 24px 36px;align-self:center}.mast small,.sub small{font-size:12px;letter-spacing:.12em;font-weight:700}.mast small{color:#ffce92}.divide .mast small{color:#f8bc83}.mast h1{font-size:clamp(54px,6vw,88px);margin:8px 0;letter-spacing:.06em}.mast p{font-family:\"KaiTi\",\"SimSun\",serif;font-size:clamp(19px,2vw,26px);line-height:1.5;margin:0}.legend{display:inline-block;margin-top:20px;padding-top:8px;border-top:1px solid #a79c9b;font-size:12px;letter-spacing:.07em}.cover figure{position:relative;min-width:0;margin:0;align-self:stretch;overflow:hidden;height:257px}.cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 57%}.cover figcaption{position:absolute;right:10px;bottom:7px;color:white;background:#222430d9;font-size:11px;line-height:1.5;padding:3px 7px}.divide figcaption{background:#3f2a22eb}.divide .cover img{object-position:50% 47%}nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line);background:var(--panel)}nav button{border:0;border-radius:0;border-bottom:3px solid transparent;padding:12px 4px}nav button[aria-current=page]{color:var(--accent);border-bottom-color:var(--accent)}.sheet{max-width:936px;margin:auto;padding:24px 34px 30px}.sub small{color:var(--accent)}h2{font-size:clamp(27px,3vw,39px);margin:4px 0 12px}h3{font-size:21px;margin:19px 0 9px}.sub p,.excerpt p{margin:0 0 12px}.guide,.strip{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.guide button{min-width:74px}.excerpt,.draw,.inset{background:var(--panel);padding:13px 18px;border-left:3px solid var(--accent);margin:13px 0}.excerpt h3,.draw h3{margin-top:0}.excerpt p{margin-bottom:0}.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.choice{text-align:left;display:grid;align-content:start;gap:4px;font-weight:400}.choice b{font-size:17px}.choice span{font-size:14px;line-height:1.55}.inset,.legend{line-height:1.6}label{display:block;margin:15px 0 5px;font-weight:700}input,textarea{width:100%;background:var(--base);border:1px solid var(--line);padding:9px 12px;border-radius:3px}input::placeholder{color:var(--mute)}textarea{min-height:130px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:var(--panel);padding:17px;border-top:2px solid var(--accent)}footer{display:flex;justify-content:flex-end;margin-top:18px}[hidden]{display:none!important}@media(max-width:660px){main{margin:0 auto}.cover,.divide .cover{grid-template-columns:minmax(0,43%) minmax(0,57%)}.cover figure{height:180px}.cover img{object-position:52% 50%}.mast{padding:14px 6px 14px 15px}.mast h1{font-size:45px}.mast small{font-size:10px}.mast p{font-size:16px}.legend{margin-top:10px;font-size:10px}.cover figcaption{position:static;display:none}.divide .cover img{object-position:22% 50%}.sheet{padding:20px 15px 24px}nav{grid-template-columns:repeat(6,minmax(0,1fr))}nav button{grid-column:span 2;font-size:14px;min-height:44px;padding:8px 3px}nav button:nth-child(n+4){grid-column:span 3}.options{grid-template-columns:1fr}.choice{padding:10px 12px}.guide{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.guide button{min-width:0;padding:8px 3px;min-height:44px}.strip button{min-height:44px}.excerpt,.draw,.inset{padding:12px 15px}.sub p,.excerpt p{font-size:15px}}\n",
+        "startupJs": "(function(){\nvar d={\"split\": true, \"animals\": [{\"name\": \"灰狼\", \"id\": \"P003\", \"era\": \"E1 现在\", \"group\": \"家族群\", \"sense\": \"风转向林外时，气味会断；叫声可以穿过树丛，却不告诉你同伴脚下有什么。\", \"places\": [[\"北方针叶林\", \"初冬 · 雪皮\", \"爪下旧蹄印的雪皮一响，鸦声随即停了。\"], [\"无岸针叶林\", \"春融 · 旧水湾\", \"母亲曾带你走过的水湾变宽了；熟悉的泥味还留在一边。\"]], \"lives\": [[\"年轻离群者\", \"青\", \"刚与同胞分开，独自走过的路很少。\"], [\"三岁灰狼\", \"壮\", \"在家族群中活动，可以辨认熟识个体的叫声。\"]], \"skills\": [[\"感知\", \"停步辨风中的新旧气味；未得到第二个线索，个体仍未知。\"], [\"游泳\", \"先接触熟悉水湾的浅水；水位改变，旧经验须重验。\"]], \"ceiling\": \"感知的物种上限为绝；攀爬最高生疏。\", \"moves\": [[\"停下竖耳\", \"能等到下一声，原有气味可能渐散。\"], [\"沿熟路折返\", \"脚程较有把握，林外的动静留在身后。\"]]}, {\"name\": \"驯鹿\", \"id\": \"P006\", \"era\": \"E1 现在\", \"group\": \"迁徙大群\", \"sense\": \"前蹄踩出的雪槽在背风处还在。头顶有风声，前面一排背脊不再移动；你看不见队首为什么停下。\", \"places\": [[\"白原苔原\", \"春季 · 雪线\", \"长队在刚露出的苔草地前慢下来。\"], [\"无岸针叶林\", \"初雪 · 林间\", \"浅雪里留下数道并行的蹄槽，队伍的尾部还在林下。\"]], \"lives\": [[\"随母幼鹿\", \"幼\", \"靠母兽停步和起步认路；队形散开就难以跟上。\"], [\"迁徙群中的成年鹿\", \"壮\", \"能随群长行，自己踏过的渡口才算路径经验。\"]], \"skills\": [[\"挖掘\", \"试着拨开雪层找地衣；雪壳加厚时劳动与收获会改变。\"], [\"感知\", \"分清队伍停步与前方确有阻碍，未亲见的原因待定。\"]], \"ceiling\": \"不具空袭；年幼时即使天天随群，本领也至多到会。\", \"moves\": [[\"跟紧熟悉的蹄声\", \"仍在队内，来不及查看雪下的苔草。\"], [\"停步拨雪\", \"可在原地取食，队尾与你的距离会改变。\"]]}, {\"name\": \"非洲象\", \"id\": \"P081\", \"era\": \"E1 现在\", \"group\": \"母系家族\", \"sense\": \"长鼻触到干泥与潮泥的交界。年长雌象从岔道转身，近处亲族随它一起动，远方水塘的水位仍未知。\", \"places\": [[\"大迁徙草原\", \"旱季 · 水道\", \"水道上游还有湿痕，家族前列已走过岔路。\"], [\"双季雨林\", \"雨季 · 林隙\", \"新雨冲淡昨夜的脚印，林冠下仍传来熟悉的低声。\"]], \"lives\": [[\"跟随母兽的幼象\", \"幼\", \"依赖家族带到水边；亲眼到过的水塘才进入自己的见闻。\"], [\"带队老雌象\", \"老\", \"往年水路记得多，跟上队伍的体力却会回落。\"]], \"skills\": [[\"感知\", \"辨认亲族发出的声音或泥土湿意；只记录可确认的部分。\"], [\"游泳\", \"在适合的水域与家族同行；旧水深不保证今日条件。\"]], \"ceiling\": \"物种没有攀爬和空袭；老年熟练上限回落到精。\", \"moves\": [[\"守住家族队形\", \"不离亲族，侧道的湿痕要留待以后。\"], [\"在湿痕边停步\", \"能接触这里的泥，前后个体会继续走。\"]]}, {\"name\": \"帝企鹅\", \"id\": \"P167\", \"era\": \"E1 现在\", \"group\": \"繁殖大群\", \"sense\": \"风从背羽的缝隙里挤进来，身边的羽毛上传来一阵挪动。相熟的呼声和远处的嘈杂并不同样清楚。\", \"places\": [[\"白盖边缘\", \"极夜 · 海冰\", \"取暖团缓慢转动，外圈的风比刚才硬了一层。\"], [\"浮冰与磷虾带\", \"开阔水季 · 冰缘\", \"一块浮冰轻轻分开，水边传来回群个体的呼声。\"]], \"lives\": [[\"初次随群的年轻企鹅\", \"青\", \"远处个体未必相识；适合从跟群和辨声开始。\"], [\"繁殖群中的成年企鹅\", \"壮\", \"同伴与幼体的关系要按本季已经发生的事确认。\"]], \"skills\": [[\"感知\", \"从群声里再听一次熟识的呼唤，距离与风会影响辨认。\"], [\"游泳\", \"在合适的冰缘亲身下水才算练习；站在取暖团里不增加次数。\"]], \"ceiling\": \"游泳物种上限为绝；停在冰上观察不是游泳成功。\", \"moves\": [[\"随最近的同伴挪步\", \"接触到另一排羽毛，原来声音的方向改变。\"], [\"在原处等下一声\", \"保住对声源的方向感，也多受一阵风。\"]]}, {\"name\": \"真猛犸\", \"id\": \"G01\", \"era\": \"E2 冰期\", \"group\": \"遗种小群 · 全族四头\", \"sense\": \"鼻端贴近冻壳，能闻出雪下潮气。谷底有几处脚印十分熟悉，因为在这里来回走的同类总共只有四头。\", \"places\": [[\"冻原尽头 · 谷底\", \"冬末 · 冻雪\", \"两道冰碛垄夹住宽谷，河往北流进冰盖。\"], [\"冻原尽头 · 谷坡\", \"融冻季 · 谷口\", \"表层泥动，谷外的草色近得能看见，群却仍留在坡上。\"]], \"lives\": [[\"全族唯一幼体\", \"幼\", \"四头里的幼体，跟老雌与两头成年雌活动。\"], [\"全族带队老雌\", \"老\", \"已在四头名册中；不会因选择此位再多出一头。\"]], \"skills\": [[\"挖掘\", \"用牙推开覆盖草层的雪，冻硬的厚壳会改变结果。\"], [\"感知\", \"用鼻端察觉雪下水汽，闻到潮气还不知道冰下水量。\"]], \"ceiling\": \"追猎为零。遗种按代衰减；丰年也不取消这条规则。\", \"moves\": [[\"在谷底与族群停留\", \"能照顾身旁个体，错过坡面最松软的雪。\"], [\"跟熟悉脚印上坡\", \"耗去一段脚程，未跟随的个体仍留原地。\"]]}], \"guides\": [[\"栖地\", \"母兽走过的路，哪一段是你的？\", \"母兽带幼体走到河湾，认得气味的是一只，跟在后面走的是另一只。隔了一季，水沿移到下游，旧路只把你送到最后一次亲眼见过的泥滩。水声从树后传来。再往前是这次才有机会学会的路。北方林地靠鼻耳辨路，转到海冰边缘，近处羽毛和呼声又成了活的路标。\"], [\"群落\", \"谁在你前面停下\", \"家族狼群能认出熟悉的呼声。驯鹿的大群走出一道道雪槽，刚出生的个体要跟住母兽。象群常由老雌带路；冰上的企鹅则靠身边同伴一排排挪动。队首知道的水道，不会自动成为队尾幼体自己的记忆。\"], [\"世代\", \"活过一季，能留下什么\", \"本领靠亲自使用，身体与年齿决定能练到哪一档；见过的水源、亲试过的路径会随季节变旧。幼体可以跟着亲族走，到了岔口能独自认出路，才算自己的经历。传给后代的是学到的见闻，上一代的熟练度留在原来的身体里。\"], [\"遗种\", \"山谷里只有四头同类\", \"冰期的冻原尽头，两道冰碛垄把谷隔开。真猛犸一老、两成、一幼；邻近还有五头披毛犀。西边有草色也不表示族群能穿过融冻泥流。这里的一步可以跨过数年，每代都得回答，剩下的个体学会了哪些路。\"]], \"diffs\": [\"断齿之年\", \"逆风季\", \"常岁\", \"丰年\"], \"voices\": [\"贴身的它\", \"纪录片的它\", \"第一人称我\"], \"temps\": [[\"急\", \"行动敏捷，耐心较弱\"], [\"稳\", \"感知＋10、抗挫＋5，追猎−5\"], [\"慢\", \"耐寒耐渴＋10，逃逸−10，寿命＋10%\"], [\"狠\", \"角力较强，受伤后的变化较难察觉\"], [\"怯\", \"逃逸＋15、感知＋10，角力及威慑−15\"]]},tabs=['world','start','animal','sense','final'];\nvar guide=0,dif=2,rule=0,voice=0,sp=0,place=d.split?1:0,life=d.split?0:1,skill=-1,act=-1,temp=-1,draft='',fate='';\nfunction E(id){return document.getElementById(id);}\nfunction text(id,v){E(id).textContent=v;}\nfunction show(id,v){E(id).hidden=!v;}\nfunction val(id){return (E(id).value||'').trim();}\nfunction set(id,v){E(id).setAttribute('aria-pressed',v?'true':'false');}\nfunction row(key,n,k){for(var i=0;i<n;i++)set(key+i,i===k);}\nfunction pair(v){return v[0]+' · '+v[1];}\nfunction sheet(){\n var a=d.animals[sp],z=['【兽生开局档案｜'+(d.split?'分卷版':'完整版')+'】','开局：'+d.diffs[dif]+'；'+(rule===0?'常规生态':'自设例外待确认')+'；文风：'+d.voices[voice]];\n if(a){\n z.push('物种与时代：'+a.name+'（'+a.id+'）｜'+a.era+'。群落：'+a.group);\n z.push('栖地与季候：'+(place>=0?pair(a.places[place])+'。'+a.places[place][2]:'在本种分布内待选'));\n z.push('年齿与身份：'+(life>=0?a.lives[life][0]+'｜'+a.lives[life][1]+'年。'+a.lives[life][2]:'待定'));\n z.push('体感：'+a.sense);\n if(skill>=0)z.push('想练习的本领：'+pair(a.skills[skill])+' 尚未计次。');\n if(act>=0)z.push('第一步意向：'+pair(a.moves[act]));\n }else{z.push('自述物种：'+(val('freeKind')||'待定'),'栖地与群中位置：'+(val('freePlace')||'待核对')+'。时代及本领按物种核对。');}\n if(val('mark'))z.push('个体记号：'+val('mark'));\n if(val('learn'))z.push('经历自述：'+val('learn'));\n if(temp>=0)z.push('性情：'+pair(d.temps[temp]));\n z.push('先天：'+(fate||'未采用，留待开局。'));\n if(val('seed'))z.push('我的开场：'+val('seed'));\n return z.join('\\n');\n}\nfunction paint(){\n row('guide',4,guide);text('ghead',d.guides[guide][1]);text('gbody',d.guides[guide][2]);row('dif',4,dif);row('rules',2,rule);row('voice',3,voice);row('species',6,sp);row('temp',5,temp);\n d.animals.forEach(function(a,i){show('speciesbox'+i,i===sp);show('skillbox'+i,i===sp);['place','life','skill','act'].forEach(function(k,j){row(k+i+'_',2,i===sp?[place,life,skill,act][j]:-1);});});\n show('freebox',sp===5);show('freeskill',sp===5);text('senseNote',sp===5?'先说它吃什么、住在哪里、独行还是群居。时代与分布由主持和你一起对照。':d.animals[sp].sense);\n text('draft',draft||'尚未掷签。');text('fstate',fate?'已采用，写入本个体。':'当前档案没有采用先天签。');\n E('take').setAttribute('aria-disabled',draft&&draft!==fate?'false':'true');E('drop').setAttribute('aria-disabled',fate?'false':'true');\n text('archiveText',sheet());text('status','');show('manual',false);\n}\nfunction page(n){tabs.forEach(function(x,i){show('pg'+i,n===i);E('tab-'+x).setAttribute('aria-current',n===i?'page':'false');});paint();}\nfunction binds(key,n,change){for(var k=0;k<n;k++)(function(i){E(key+i).onclick=function(){change(i);paint();};})(k);}\ntabs.forEach(function(t,i){E('tab-'+t).onclick=function(){page(i);};if(i<4)E('next'+i).onclick=function(){page(i+1);};});\nbinds('guide',4,function(i){guide=i;});binds('dif',4,function(i){dif=i;});binds('rules',2,function(i){rule=i;});binds('voice',3,function(i){voice=i;});\nbinds('species',6,function(i){if(sp===i)return;sp=i;place=-1;life=-1;skill=-1;act=-1;temp=-1;draft='';fate='';['mark','learn','freeKind','freePlace','seed'].forEach(function(k){E(k).value='';});});\nd.animals.forEach(function(a,j){binds('place'+j+'_',2,function(i){if(sp===j&&place!==i){place=i;act=-1;}});binds('life'+j+'_',2,function(i){if(sp===j&&life!==i){life=i;E('learn').value='';}});binds('skill'+j+'_',2,function(i){if(sp===j)skill=skill===i?-1:i;});binds('act'+j+'_',2,function(i){if(sp===j)act=act===i?-1:i;});});\nbinds('temp',5,function(i){temp=temp===i?-1:i;});\n['mark','learn','seed','freeKind','freePlace'].forEach(function(k){E(k).oninput=paint;E(k).onchange=paint;});\nvar tables=[\n [[40,'寻常体格'],[65,'结实（耐饿＋10%，角力＋5）'],[82,'壮硕（角力＋10，威慑＋5）'],[93,'巨躯（角力＋15、威慑＋10，逃逸−5）'],[98,'异相（一项合适本领上限＋1，待指定）'],[100,'天生异禀（两项合适本领上限＋1，同类会注意外形）']],\n [[35,'寻常感官'],[60,'嗅敏（嗅觉＋10）'],[80,'耳灵（听觉＋10）'],[92,'夜眼（夜间判定＋10）'],[98,'震动感（对大型动物的震动感知＋15）'],[100,'双敏（两项感官各＋10，待确定）']],\n [[50,'平常命数'],[70,'顺风（每季一次重掷）'],[85,'逆风（每三次检定有一次强制失败）'],[95,'硬命（首次致死判定转为重伤）'],[100,'余荫（每代一次合乎生态的机会）']]\n];\nE('roll').onclick=function(){if(!draft){var out=[];tables.forEach(function(table){var n=Math.floor(Math.random()*100)+1;for(var j=0;j<table.length;j++){if(n<=table[j][0]){out.push('d100＝'+n+' '+table[j][1]);break;}}});draft=out.join(' ／ ');}paint();};\nE('take').onclick=function(){if(draft)fate=draft;paint();};E('drop').onclick=function(){fate='';paint();};\nfunction manual(t,msg){show('manual',true);E('manual').value=t;E('manual').focus();E('manual').select();text('status',msg);}\nE('copy').onclick=function(){var t=sheet();if(typeof rpg!=='undefined'&&rpg.copyText){rpg.copyText(t);text('status','请在播放器确认复制。');}else if(typeof navigator!=='undefined'&&navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){text('status','已复制完整档案。');},function(){manual(t,'请复制下方选中的档案。');});}else manual(t,'请复制下方选中的档案。');};\nE('handoff').onclick=function(){var t=sheet();if(typeof rpg!=='undefined'&&rpg.setInput){rpg.setInput(t);text('status','档案已交给播放器。');}else manual(t,'下方已选中完整档案，复制后可贴入聊天。');};\npage(0);\n})();\n",
+        "outputCss": ""
+      },
+      "settings": {
+        "autosave": false,
+        "orders": {
+          "system": 0,
+          "prefix": 0,
+          "suffix": 0
+        },
+        "media": {
+          "cover": null,
+          "desktop": null,
+          "mobile": null,
+          "bgm": null
+        },
+        "defaultMemory": null
+      },
+      "worldbook": {
+        "defaults": {
+          "roles": [
+            "user"
+          ],
+          "rule": "or",
+          "targets": [
+            "system"
+          ]
+        },
+        "categories": [
+          {
+            "id": "source",
+            "name": "万兽界·兽生资料"
+          }
+        ],
+        "entries": [
+          {
+            "id": "entry-1-1",
+            "name": "灰狼",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "三岁灰狼",
+              "北方针叶林",
+              "旧蹄印"
+            ],
+            "order": 1,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "初冬北方针叶林里的灰狼可能遇见冻硬蹄印与刚翻起的雪。气味、雪的硬度和头顶鸟鸣可以分开感知，远处动物的位置仍待确认。〔本版正文第13966行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-2-1",
+            "name": "北极狐",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "北极狐",
+              "苔原",
+              "分布"
+            ],
+            "order": 2,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "北极狐的栖息地受到物种分布限制。让耳朵先听见雪下声响，停在是否绕行和继续寻找食物的选择，不能随意把它移到热带林。〔本版正文第549行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-3-1",
+            "name": "亲授",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "亲授",
+              "水源",
+              "K2"
+            ],
+            "order": 3,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "知道哪里还有水是能传给后代的经验。幼兽跟过一次只认得来路气味，独自再找到水源时才记录检验；家族记忆不能凭血缘整本继承。〔本版正文第1077行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-4-1",
+            "name": "旱季",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "旱季",
+              "水塘",
+              "雨季"
+            ],
+            "order": 4,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "雨季的水和猎物较分散，旱季聚于未干的水边。岸边的脚印能说明有人来过，不能保证现在安全。等待换来的信息同时消耗时间和体力。〔本版正文第1273行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-5-1",
+            "name": "母系群",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "母系群",
+              "幼象",
+              "虎鲸"
+            ],
+            "order": 5,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "象、虎鲸等群落沿母系组织。幼体的位置、领路成员和暂别的亲族各有意义；接近群体要看气味、叫声及此前相处。〔本版正文第1067行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-6-1",
+            "name": "群员",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "群员",
+              "家族群",
+              "独居"
+            ],
+            "order": 6,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "群居方式按物种。家族群能认出亲族，迁徙的大群成员未必相识；群里有另一只动物出现时先写辨认依据。〔本版正文第16091行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-7-1",
+            "name": "时代",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "时代",
+              "雪线",
+              "海面"
+            ],
+            "order": 7,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "不同时代重算雪线、海面和植被。时代变化只用于已选开局或显式切换；同一条河不会因为查阅古兽资料就忽然变成冰原。〔本版正文第541行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-8-1",
+            "name": "遗种",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "遗种",
+              "遗存地",
+              "恐鸟"
+            ],
+            "order": 8,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "被海、冰、山或干旱隔开的遗存地保存古兽。恐鸟等遗种须匹配时代与隔离地点，远在另一片大陆的兽闻不到其气味。〔本版正文第16663行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-9-1",
+            "name": "红沙与白骨",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "红沙与白骨",
+              "盐沼",
+              "雾是唯一的水源"
+            ],
+            "order": 9,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "荒漠的盐沼与雾构成不同补水条件。潮气能在清早出现，正午到来时路径和身体感受都变，闻到潮气不等于已经喝水。〔本版正文第1272行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-10-1",
+            "name": "季风林海",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "季风林海",
+              "竹林",
+              "季雨林"
+            ],
+            "order": 10,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "季雨林旱季落叶，雨季枝叶与竹声改变视听范围。走同一路线在两季取得的线索不同，留存的足印也不同。〔本版正文第1273行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-11-1",
+            "name": "河狸",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "河狸",
+              "驯鹿",
+              "渡鸦"
+            ],
+            "order": 11,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "共域物种提供不同线索。渡鸦停落处、驯鹿迁去的方向、河狸活动的水岸可作为查探起点；让角色靠自身感官发现结果。〔本版正文第1719行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-12-1",
+            "name": "后代",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "后代",
+              "代际",
+              "幼兽"
+            ],
+            "order": 12,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "上一代生命结束时保存已发生的传授与亲缘。由玩家决定是否续接及以哪一只后代开场，尚未亲授的地点知识不自动复制。〔本版正文第16166行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-13-1",
+            "name": "草原旱獭 · 家族群",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "草原旱獭",
+              "家族群"
+            ],
+            "order": 13,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "物种资料把草原旱獭列为植食、家族群，寿命基准十至十五年。幼体从群体学习时，先给一个能听到的警讯或能跟随的洞口；知道哪个洞口熟悉，不等于能认出附近全部住客。〔本版正文第1179行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-14-1",
+            "name": "灰狼 · 亲授",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "三岁灰狼",
+              "亲授"
+            ],
+            "order": 14,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "灰狼资料的寿命基准八至十年，家族群，靠亲授留住较多经验。对群里的晚辈，不急着开出“技能解锁”：跟踪它是否真正随成兽走过旧水源、何时脱群，以及后来是否独力找到。〔本版正文第1077行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-15-1",
+            "name": "无岸针叶林 · L01",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "无岸针叶林",
+              "L01"
+            ],
+            "order": 15,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "这处北方针叶林地形重复，森林像一面绿墙，沼泽切出裂缝。角色要靠气味、坡向和记得的地标找路。迷路时给一段摸得着的归路，不能让动物凭地图编号导航。〔本版正文第1259行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-16-1",
+            "name": "蒙古瞪羚 · 马鹿",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "蒙古瞪羚",
+              "马鹿"
+            ],
+            "order": 16,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "同属灰狼食物网的动物不意味着同地点同季节都会遇上。看见草伏向一边时，先结合足印、风和积雪判断最近是否确有群落经过；生存机会会随等候和疲惫改变。〔本版正文第1719行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-17-1",
+            "name": "灰耳 · 群传",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "灰耳",
+              "白尾",
+              "群传"
+            ],
+            "order": 17,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "卷末传承示范里，已经独立的后代从母亲的六项知识中接下五项，本领仍从生疏起步。借这个例子区分记得路线与有力气走完；示例亲族姓名不默认加入玩家的家族。〔本版正文第18259行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-18-1",
+            "name": "牙钝 · 老",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "牙钝",
+              "年齿",
+              "AG4 老"
+            ],
+            "order": 18,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "年老带来变化的不止是速度。把以前能做、现在只能试一下的事写成具体困境，比如带幼体走过旧河要多歇一次。靠已有经验仍可能作出比壮年个体更稳妥的选择。〔本版正文第18233行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-19-1",
+            "name": "夜眼 · 先天",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "夜眼",
+              "先天"
+            ],
+            "order": 19,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "卷末继代示例区分先天感官、性情和后天本领。夜眼只改变暗处可察觉的程度；是否能辨出曾走过的路，仍要有个人或被传授的经历。〔本版正文第17972行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-20-1",
+            "name": "亲授 · 群传",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "亲授",
+              "群传"
+            ],
+            "order": 20,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "不同物种的知识从母兽、家族或大群传递的方式不同。群体一齐逃离时，幼体可能仅学会听到某个叫声就停下；离群后可试着辨认相似信号，不能直接掌握危险的全貌。〔本版正文第1558行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-21-1",
+            "name": "遗存地 · 在场见闻",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "遗存地"
+            ],
+            "order": 21,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "遗存地之间的隔离决定哪些同域关系成立。尝试迁出要检查海、山、冰或旱地的实际阻隔；观察过另一物种的远亲，也不能跨时代知道它的处境。〔本版正文第16335行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-22-1",
+            "name": "灾变 · 迁徙",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "灾变",
+              "迁徙"
+            ],
+            "order": 22,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "天气变化先改变可过的地方与能利用的食物，再改变群体方向。远处兽群异动只给可感知的迹象；走近、等待或换路分别花去时间，此时还不能为玩家决定迁离家园。〔本版正文第15004行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-23-1",
+            "name": "灰狼的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "P003 灰狼"
+            ],
+            "order": 23,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "P003 灰狼。本版独立物种卡列体型为S4，寿命基准为10 年（7 岁算老）。食性：肉。社群：家。繁殖：一年一窝，4–6 只，育幼半年。分布：L01 无岸针叶林 / L02 白原苔原 / L03 长风草原 / L05 千年落叶林 / L10 北方针叶林 / L11 大平原。幼体、壮年与衰老个体对同一段路的反应不同；将年龄、体况与它自己走过的路线一同核对。〔本版正文第1688行起〕",
+            "contents": []
+          },
+          {
+            "id": "entry-24-1",
+            "name": "林虎的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "林虎"
+            ],
+            "order": 24,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "林虎的寿命基准为12–15 年，体型档S4，食性记为“肉”，群体形式为独居。本版的知识传递记录是亲授 80%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1081行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-25-1",
+            "name": "非洲狮的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "非洲狮",
+              "P079 非洲狮"
+            ],
+            "order": 25,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "P079 非洲狮。本版独立物种卡列体型为S4，寿命基准为14 年（9.8 岁算老）。食性：肉。社群：母。繁殖：一年一窝，1–4 只，育幼 2 年。分布：L24 大迁徙草原。幼体、壮年与衰老个体对同一段路的反应不同；将年龄、体况与它自己走过的路线一同核对。〔本版正文第4519行起〕",
+            "contents": []
+          },
+          {
+            "id": "entry-26-1",
+            "name": "猎豹的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "猎豹"
+            ],
+            "order": 26,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "猎豹的寿命基准为10–12 年，体型档S4，食性记为“肉”，群体形式为独居。本版的知识传递记录是亲授 60%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1089行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-27-1",
+            "name": "花豹的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "P087 花豹"
+            ],
+            "order": 27,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "P087 花豹。本版独立物种卡列体型为S4，寿命基准为15 年（10.5 岁算老）。食性：肉。社群：独。繁殖：一年一窝，2–3 只，育幼 1 年半。分布：L23 双季雨林 / L24 大迁徙草原。幼体、壮年与衰老个体对同一段路的反应不同；将年龄、体况与它自己走过的路线一同核对。〔本版正文第4815行起〕",
+            "contents": []
+          },
+          {
+            "id": "entry-28-1",
+            "name": "棕熊的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "棕熊"
+            ],
+            "order": 28,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "棕熊的寿命基准为20–25 年，体型档S5，食性记为“杂”，群体形式为独居。本版的知识传递记录是亲授 80%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1097行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-29-1",
+            "name": "虎鲸的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "虎鲸"
+            ],
+            "order": 29,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "虎鲸的寿命基准为50–80 年，体型档S6，食性记为“肉”，群体形式为母系群。本版的知识传递记录是群传 50%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1101行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-30-1",
+            "name": "赤狐的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "赤狐"
+            ],
+            "order": 30,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "赤狐的寿命基准为3–5 年，体型档S3，食性记为“杂”，群体形式为配偶对。本版的知识传递记录是亲授 60%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1107行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-31-1",
+            "name": "貂熊的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "貂熊"
+            ],
+            "order": 31,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "貂熊的寿命基准为10–15 年，体型档S3，食性记为“杂腐”，群体形式为独居。本版的知识传递记录是亲授 60%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1111行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-32-1",
+            "name": "獴（侏儒獴）的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "侏儒獴",
+              "P096 獴（侏儒獴）"
+            ],
+            "order": 32,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "P096 獴（侏儒獴）。本版独立物种卡列体型为S2，寿命基准为10 年（7 岁算老）。食性：肉。社群：家。繁殖：一年一窝，2–5 只，育幼 2 个月。分布：L24 大迁徙草原 / L25 红沙与白骨。幼体、壮年与衰老个体对同一段路的反应不同；将年龄、体况与它自己走过的路线一同核对。〔本版正文第5148行起〕",
+            "contents": []
+          },
+          {
+            "id": "entry-33-1",
+            "name": "非洲象的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "非洲象",
+              "P081 非洲象"
+            ],
+            "order": 33,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "P081 非洲象。本版独立物种卡列体型为S6，寿命基准为65 年（45.5 岁算老）。食性：植。社群：母。繁殖：四五年一窝，1 只，育幼 4 年。分布：L23 双季雨林 / L24 大迁徙草原。幼体、壮年与衰老个体对同一段路的反应不同；将年龄、体况与它自己走过的路线一同核对。〔本版正文第4593行起〕",
+            "contents": []
+          },
+          {
+            "id": "entry-34-1",
+            "name": "河马的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "河马"
+            ],
+            "order": 34,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "河马的寿命基准为40–50 年，体型档S6，食性记为“植”，群体形式为松散群。本版的知识传递记录是亲授 60%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1129行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-35-1",
+            "name": "长颈鹿的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "长颈鹿"
+            ],
+            "order": 35,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "长颈鹿的寿命基准为20–25 年，体型档S6，食性记为“植”，群体形式为松散群。本版的知识传递记录是亲授 60%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1133行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-36-1",
+            "name": "平原野牛的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "平原野牛",
+              "P037 平原野牛"
+            ],
+            "order": 36,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "P037 平原野牛。本版独立物种卡列体型为S5，寿命基准为20 年（14 岁算老）。食性：植。社群：大。繁殖：一年一窝，1 只，育幼 1 年。分布：L11 大平原。幼体、壮年与衰老个体对同一段路的反应不同；将年龄、体况与它自己走过的路线一同核对。〔本版正文第2948行起〕",
+            "contents": []
+          },
+          {
+            "id": "entry-37-1",
+            "name": "角马的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "角马"
+            ],
+            "order": 37,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "角马的寿命基准为15–20 年，体型档S5，食性记为“植”，群体形式为大群。本版的知识传递记录是群传 30%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1141行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-38-1",
+            "name": "斑马的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "斑马"
+            ],
+            "order": 38,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "斑马的寿命基准为20–25 年，体型档S5，食性记为“植”，群体形式为大群。本版的知识传递记录是群传 30%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1145行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-39-1",
+            "name": "马鹿的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "马鹿"
+            ],
+            "order": 39,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "马鹿的寿命基准为15–18 年，体型档S5，食性记为“植”，群体形式为松散群。本版的知识传递记录是亲授 60%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1149行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-40-1",
+            "name": "驯鹿的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "驯鹿"
+            ],
+            "order": 40,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "驯鹿的寿命基准为12–15 年，体型档S4，食性记为“植”，群体形式为大群。本版的知识传递记录是群传 30%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1153行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-41-1",
+            "name": "野猪的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "野猪"
+            ],
+            "order": 41,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "野猪的寿命基准为10–14 年，体型档S4，食性记为“杂”，群体形式为松散群。本版的知识传递记录是亲授 60%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1157行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-42-1",
+            "name": "普氏野马的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "普氏野马"
+            ],
+            "order": 42,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "普氏野马的寿命基准为20–25 年，体型档S5，食性记为“植”，群体形式为松散群。本版的知识传递记录是群传 30%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1161行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-43-1",
+            "name": "白尾鹿的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "白尾鹿"
+            ],
+            "order": 43,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "白尾鹿的寿命基准为8–12 年，体型档S4，食性记为“植”，群体形式为松散群。本版的知识传递记录是亲授 60%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1167行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-44-1",
+            "name": "兔的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "一只兔子"
+            ],
+            "order": 44,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "本条对应核心卷速查表“兔”的通用示例。用于未指定种类的一只兔子；有物种编号时以该物种卡为准。兔的寿命基准为2–3 年，体型档S2，食性记为“植”，群体形式为独居。本版的知识传递记录是亲授 60%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1171行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-45-1",
+            "name": "雪鞋兔的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "雪鞋兔",
+              "P036"
+            ],
+            "order": 45,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "P036 雪鞋兔分布在 L10 北方针叶林，独居、植食，取食柳树、桦树或白杨的嫩枝与树皮。专卡以三年为寿命基准，2.1岁进入老年，2.7岁进入衰期；一年可有多窝，每窝2–6只，育幼约一个月，知识按亲授60%记。初冬可先写灌木的高度、雪壳能否托住身体以及母兽换毛的迹象，再让玩家决定是否移动。核心卷“兔”给的是通用2–3年区间；已指定雪鞋兔就采用这张专卡。〔本版正文第2911行起〕",
+            "contents": []
+          },
+          {
+            "id": "entry-46-1",
+            "name": "草原旱獭的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "草原旱獭"
+            ],
+            "order": 46,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "草原旱獭的寿命基准为10–15 年，体型档S2，食性记为“植”，群体形式为家族群。本版的知识传递记录是群传 50%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1179行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-47-1",
+            "name": "水豚的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "水豚"
+            ],
+            "order": 47,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "水豚的寿命基准为8–10 年，体型档S4，食性记为“植”，群体形式为大群。本版的知识传递记录是群传 30%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1183行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-48-1",
+            "name": "考拉的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "考拉"
+            ],
+            "order": 48,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "考拉的寿命基准为12–15 年，体型档S3，食性记为“植”，群体形式为独居。本版的知识传递记录是亲授 80%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1187行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-49-1",
+            "name": "鸵鸟的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "鸵鸟"
+            ],
+            "order": 49,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "鸵鸟的寿命基准为40–45 年，体型档S4，食性记为“植杂”，群体形式为松散群。本版的知识传递记录是群传 30%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1193行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-50-1",
+            "name": "白背秃鹫的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "白背秃鹫",
+              "P090 白背秃鹫"
+            ],
+            "order": 50,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "P090 白背秃鹫。本版独立物种卡列体型为S3，寿命基准为20 年（14 岁算老）。食性：腐。社群：大。繁殖：一年一窝，1 枚，育幼 5 个月。分布：L24 大迁徙草原。幼体、壮年与衰老个体对同一段路的反应不同；将年龄、体况与它自己走过的路线一同核对。〔本版正文第4926行起〕",
+            "contents": []
+          },
+          {
+            "id": "entry-51-1",
+            "name": "帝企鹅的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "帝企鹅",
+              "P167 帝企鹅"
+            ],
+            "order": 51,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "P167 帝企鹅。本版独立物种卡列体型为S4，寿命基准为25 年（17.5 岁算老）。食性：鱼。社群：大。繁殖：一年一窝，1 枚，育幼 5 个月。分布：L48 白盖边缘 / L51 浮冰与磷虾带。幼体、壮年与衰老个体对同一段路的反应不同；将年龄、体况与它自己走过的路线一同核对。〔本版正文第7796行起〕",
+            "contents": []
+          },
+          {
+            "id": "entry-52-1",
+            "name": "几维鸟的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "几维鸟"
+            ],
+            "order": 52,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "几维鸟的寿命基准为25–50 年，体型档S3，食性记为“虫”，群体形式为配偶对。本版的知识传递记录是亲授 60%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1209行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-53-1",
+            "name": "尼罗鳄的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "尼罗鳄"
+            ],
+            "order": 53,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "尼罗鳄的寿命基准为60–70 年，体型档S5，食性记为“肉”，群体形式为独居。本版的知识传递记录是亲授 60%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1215行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-54-1",
+            "name": "网纹蟒的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "网纹蟒"
+            ],
+            "order": 54,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "网纹蟒的寿命基准为20–25 年，体型档S4，食性记为“肉”，群体形式为独居。本版的知识传递记录是亲授 60%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1219行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-55-1",
+            "name": "太攀蛇的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "太攀蛇"
+            ],
+            "order": 55,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "太攀蛇的寿命基准为10–15 年，体型档S2，食性记为“肉”，群体形式为独居。本版的知识传递记录是无传 10%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1223行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-56-1",
+            "name": "绿海龟的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "绿海龟"
+            ],
+            "order": 56,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "绿海龟的寿命基准为60–80 年，体型档S4，食性记为“植”，群体形式为独居。本版的知识传递记录是无传 0%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1227行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-57-1",
+            "name": "箭毒蛙的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "箭毒蛙"
+            ],
+            "order": 57,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "箭毒蛙的寿命基准为3–5 年，体型档S1，食性记为“虫”，群体形式为独居。本版的知识传递记录是无传 0%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1231行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-58-1",
+            "name": "椰子蟹的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "椰子蟹"
+            ],
+            "order": 58,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "椰子蟹的寿命基准为40–60 年，体型档S3，食性记为“杂”，群体形式为独居。本版的知识传递记录是无传 0%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1237行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-59-1",
+            "name": "鸭嘴兽的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "鸭嘴兽"
+            ],
+            "order": 59,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "鸭嘴兽的寿命基准为10–15 年，体型档S2，食性记为“虫”，群体形式为独居。本版的知识传递记录是无传 10%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1241行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-60-1",
+            "name": "裸鼹鼠的生境与群体",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "裸鼹鼠"
+            ],
+            "order": 60,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "裸鼹鼠的寿命基准为25–30 年，体型档S1，食性记为“植”，群体形式为真社会。本版的知识传递记录是群传 50%。建档时用它核对当前年龄、能依靠的同类和知识来源；具体走过哪条路须另有经历。〔本版正文第1245行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-61-1",
+            "name": "无岸针叶林 · 地貌",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "L01",
+              "无岸针叶林"
+            ],
+            "order": 61,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "L01是北方针叶林。可感知的当地特征为“走不出去的单一绿墙，沼泽是它的裂缝”。主要环境压力为迷路；冬天。判断能否到这里时，先核对时代与该物种分布，再核对上一个地点与实际赶路时间。〔本版正文第1259行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-62-1",
+            "name": "白原苔原 · 地貌",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "L02",
+              "白原苔原"
+            ],
+            "order": 62,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "L02是苔原。可感知的当地特征为“没有一棵树，视野尽头还是地平线”。主要环境压力为冷；没有遮蔽。判断能否到这里时，先核对时代与该物种分布，再核对上一个地点与实际赶路时间。〔本版正文第1260行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-63-1",
+            "name": "长风草原 · 地貌",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "L03",
+              "长风草原"
+            ],
+            "order": 63,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "L03是温带草原。可感知的当地特征为“草浪与风，唯一的地标是兽群”。主要环境压力为跑不过；雪深。判断能否到这里时，先核对时代与该物种分布，再核对上一个地点与实际赶路时间。〔本版正文第1261行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-64-1",
+            "name": "盐壳荒漠 · 地貌",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "L04",
+              "盐壳荒漠"
+            ],
+            "order": 64,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "L04是荒漠。可感知的当地特征为“砾石、盐壳、干河床”。主要环境压力为渴；白天能烤瞎眼。判断能否到这里时，先核对时代与该物种分布，再核对上一个地点与实际赶路时间。〔本版正文第1262行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-65-1",
+            "name": "千年落叶林 · 地貌",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "L05",
+              "千年落叶林"
+            ],
+            "order": 65,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "L05是温带落叶林。可感知的当地特征为“橡树与山毛榉，秋天满地是粮”。主要环境压力为秋天错过；被伏击。判断能否到这里时，先核对时代与该物种分布，再核对上一个地点与实际赶路时间。〔本版正文第1263行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-66-1",
+            "name": "天脊高山 · 地貌",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "L07",
+              "天脊高山"
+            ],
+            "order": 66,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "L07是高山。可感知的当地特征为“雪线、裸岩、垂直一千米的季节”。主要环境压力为摔；雪崩；缺氧。判断能否到这里时，先核对时代与该物种分布，再核对上一个地点与实际赶路时间。〔本版正文第1264行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-67-1",
+            "name": "深眼湖 · 地貌",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "L09",
+              "深眼湖"
+            ],
+            "order": 67,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "L09是湖泊。可感知的当地特征为“冰下是另一个世界”。主要环境压力为冰破；被拖下水。判断能否到这里时，先核对时代与该物种分布，再核对上一个地点与实际赶路时间。〔本版正文第1265行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-68-1",
+            "name": "大平原 · 地貌",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "L11",
+              "大平原"
+            ],
+            "order": 68,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "L11是温带草原。可感知的当地特征为“曾经黑压压的野牛，现在是空的风”。主要环境压力为开阔地跑得慢。判断能否到这里时，先核对时代与该物种分布，再核对上一个地点与实际赶路时间。〔本版正文第1266行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-69-1",
+            "name": "绿海雨林 · 地貌",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "L17",
+              "绿海雨林"
+            ],
+            "order": 69,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "L17是热带雨林。可感知的当地特征为“雨不是从天上来的，是从树上来的”。主要环境压力为看不见的东西。判断能否到这里时，先核对时代与该物种分布，再核对上一个地点与实际赶路时间。〔本版正文第1267行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-70-1",
+            "name": "云上安第斯 · 地貌",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "L18",
+              "云上安第斯"
+            ],
+            "order": 70,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "L18是高山。可感知的当地特征为“一天过完四季，苔藓比树多”。主要环境压力为冷；陡；雾。判断能否到这里时，先核对时代与该物种分布，再核对上一个地点与实际赶路时间。〔本版正文第1268行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-71-1",
+            "name": "漫流湿地 · 地貌",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "L19",
+              "漫流湿地"
+            ],
+            "order": 71,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "L19是洪泛湿地。可感知的当地特征为“半年是草原，半年是海”。主要环境压力为陷；被拖下水。判断能否到这里时，先核对时代与该物种分布，再核对上一个地点与实际赶路时间。〔本版正文第1269行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-72-1",
+            "name": "双季雨林 · 地貌",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "L23",
+              "双季雨林"
+            ],
+            "order": 72,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "L23是热带雨林。可感知的当地特征为“暗、湿、闷，声音比视野远”。主要环境压力为被伏击；看不见。判断能否到这里时，先核对时代与该物种分布，再核对上一个地点与实际赶路时间。〔本版正文第1270行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-73-1",
+            "name": "大迁徙草原 · 地貌",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "L24",
+              "大迁徙草原"
+            ],
+            "order": 73,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "L24是稀树草原。可感知的当地特征为“一年两次，百万只蹄子碾过同一条河”。主要环境压力为过河；踩踏。判断能否到这里时，先核对时代与该物种分布，再核对上一个地点与实际赶路时间。〔本版正文第1271行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-74-1",
+            "name": "红沙与白骨 · 地貌",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "L25",
+              "红沙与白骨"
+            ],
+            "order": 74,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "L25是荒漠。可感知的当地特征为“沙丘、盐沼、雾是唯一的水源”。主要环境压力为渴；雾里迷路。判断能否到这里时，先核对时代与该物种分布，再核对上一个地点与实际赶路时间。〔本版正文第1272行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-75-1",
+            "name": "季风林海 · 地貌",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "L31",
+              "季风林海"
+            ],
+            "order": 75,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "L31是热带季雨林。可感知的当地特征为“旱季落叶，雨季疯长，竹子在响”。主要环境压力为旱季的水塘。判断能否到这里时，先核对时代与该物种分布，再核对上一个地点与实际赶路时间。〔本版正文第1273行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-76-1",
+            "name": "雪墙高山 · 地貌",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "L34",
+              "雪墙高山"
+            ],
+            "order": 76,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "L34是高山。可感知的当地特征为“从雨林到冰川，一条垂直的路”。主要环境压力为摔；冷；落石。判断能否到这里时，先核对时代与该物种分布，再核对上一个地点与实际赶路时间。〔本版正文第1274行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-77-1",
+            "name": "红心荒漠 · 地貌",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "L38",
+              "红心荒漠"
+            ],
+            "order": 77,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "L38是荒漠。可感知的当地特征为“红沙、桉树、会烧起来的雷”。主要环境压力为渴；火。判断能否到这里时，先核对时代与该物种分布，再核对上一个地点与实际赶路时间。〔本版正文第1275行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-78-1",
+            "name": "长云温带林 · 地貌",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "L41",
+              "长云温带林"
+            ],
+            "order": 78,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "L41是温带落叶林。可感知的当地特征为“没有陆生猛兽，鸟忘了怎么飞”。主要环境压力为冷；迷路。判断能否到这里时，先核对时代与该物种分布，再核对上一个地点与实际赶路时间。〔本版正文第1276行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-79-1",
+            "name": "白盖边缘 · 地貌",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "L48",
+              "白盖边缘"
+            ],
+            "order": 79,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "L48是极地冰。可感知的当地特征为“冰是地面，也是海”。主要环境压力为冰缝；风。判断能否到这里时，先核对时代与该物种分布，再核对上一个地点与实际赶路时间。〔本版正文第1277行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-80-1",
+            "name": "北大洋冷水 · 地貌",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "L53",
+              "北大洋冷水"
+            ],
+            "order": 80,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "L53是开阔大洋。可感知的当地特征为“冷暖流在此相撞，雾与风暴”。主要环境压力为没有地方可以躲。判断能否到这里时，先核对时代与该物种分布，再核对上一个地点与实际赶路时间。〔本版正文第1278行附近〕",
+            "contents": []
+          },
+          {
+            "id": "entry-81-1",
+            "name": "本事（本领熟练度 · 地方规约",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "本领熟练度",
+              "本事"
+            ],
+            "order": 81,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "追踪上次使用、可辨的进步和未消退的僵硬感。熟练程度与遗传经验分开。\n本版资料\n• 十二项本领，全物种通用：\n• 代号 ／ 本领 ／ 干什么用的\n• SK2 ／ 追猎 ／ 追到对方跑不动\n• SK3 ／ 逃逸 ／ 被追时脱身\n• SK4 ／ 潜行 ／ 不被发现地移动\n• SK5 ／ 攀爬 ／ 上树、上崖、上陡坡\n• SK6 ／ 游泳 ／ 涉水、渡河、潜水\n• SK7 ／ 挖掘 ／ 挖洞、刨土、找根茎\n〔本版正文第214至226行〕",
+            "contents": []
+          },
+          {
+            "id": "entry-82-1",
+            "name": "第三层 · 年齿 · 地方规约",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "年齿",
+              "幼兽"
+            ],
+            "order": 82,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "从生理与体况描述可做的动作，不用年龄当成万能的难度修正。\n本版资料\n• 按寿命的百分比分五段：\n• 段 ／ 占寿命 ／ 本领上限 ／ 判定 ／ 能不能繁殖\n• AG1 幼 ／ 0–15% ／ 会 ／ −15 ／ 不能\n• AG2 青 ／ 15–30% ／ 精 ／ +5 ／ 能\n• AG3 壮 ／ 30–70% ／ 绝 ／ +10 ／ 能\n• AG4 老 ／ 70–90% ／ 精 ／ −10 ／ 极少\n• AG5 衰 ／ 90–100% ／ 熟 ／ −20 ／ 不能\n〔本版正文第284至294行〕",
+            "contents": []
+          },
+          {
+            "id": "entry-83-1",
+            "name": "年齿回落 · 地方规约",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "年齿回落",
+              "AG5 衰"
+            ],
+            "order": 83,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "把过去学会的事和今天能否完成分开，身体变化须出现在下次狩猎或赶路里。\n本版资料\n• 年齿进入 AG4（老）时，**所有本领降一档**；进入 AG5（衰）时，**再降一档\n• 年齿 ／ 下落\n• 幼 → 青 ／ 无（还在长）\n• 青 → 壮 ／ 无\n• 壮 → 老 ／ 全部 −1 档\n• 老 → 衰 ／ 全部 −1 档\n〔本版正文第372至381行〕",
+            "contents": []
+          }
+        ]
+      },
+      "enhancements": {
+        "blockedWords": [],
+        "suggestions": false,
+        "dialogue": {
+          "mode": "opening",
+          "opening": "我是刚独立的幼狼，今早第一次独自去母亲带过的水湾。",
+          "presets": []
+        },
+        "shortcuts": [],
+        "displayRules": [],
+        "cg": {
+          "categories": [],
+          "entries": []
+        }
+      },
+      "model": {
+        "selection": null,
+        "parameters": null
+      }
+    },
+    "assets": [
+      {
+        "alias": "field-plate",
+        "fileName": "field-plate.jpg",
+        "mediaType": "image/jpeg",
+        "size": 77487,
+        "sha256": "50d43f557c0cb17b3849533d8b14a7728afce69a835510013d1d17ab742ff51e"
+      }
+    ],
+    "capabilities": {
+      "contract": "modelmirror.rpg.authoring-capabilities/1",
+      "validator": "authoring-b1a/1",
+      "runtimeReady": false,
+      "required": [
+        "generic-source-assembly",
+        "versioned-assets",
+        "author-startup-sandbox",
+        "author-worldbook",
+        "dialogue-startup"
+      ]
+    }
+  },
+  "blobs": [
+    {
+      "sha256": "50d43f557c0cb17b3849533d8b14a7728afce69a835510013d1d17ab742ff51e",
+      "base64": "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"
+    }
+  ]
+}

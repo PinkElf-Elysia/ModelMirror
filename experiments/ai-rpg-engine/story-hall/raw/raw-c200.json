@@ -1,0 +1,85 @@
+{
+  "format": "modelmirror.rpg.authoring-configuration/1",
+  "document": {
+    "format": "modelmirror.rpg.authoring-document/1",
+    "metadata": {
+      "name": "仙剑奇侠传 · 完整版 · 主持选段",
+      "tags": [
+        "无前端卡",
+        "主持选段",
+        "完整版"
+      ],
+      "language": "zh-CN",
+      "audience": "male"
+    },
+    "sources": {
+      "description": "取自本版原规则书的主持条款，可在聊天中直接开局；原始阅读档独立保存。",
+      "introduction": "",
+      "system": "你主持一场原创的文字角色扮演。玩家可以直接描述姓名、身份、目标或行动。采用本版原书的下列主持条款，逐回合追踪行动用时、资源、承诺和各人亲历的事实。\n\n• 时间流速：日常对话与闲逛按日计；赶路按程计（每程一至三日）；修炼按旬计；闭关按月计。时间只增不减，NPC的日程随钟点推进（午时开饭、亥时打烊、子时鬼门开）。\n• 账本追踪纪律：每回合输出后，执掌者在账本中登记；若发现某变动无原因或事件，立即补记或撤销；玩家可随时要求查看账本全页。\n• 书信与信物。来源：剧情所得。效果：按信物具体内容触发事件或人情，不得凭空产生价值。稀有度：按来源。可交易：视内容。关联：各支线。\n\n原创开局\n师门约在渡口收一封信，送信人却想先寻回一个落在山道上的包袱。写出同行人与目的地，行程以天结算，修行以旬结算。\n\n每轮先响应玩家刚做的事，写出看得见的结果，遇到新的代价停下让玩家选。沿用玩家已认识的人物和地点，结合已经发生的后果续演；新人物、事件和道具均为本次故事原创。",
+      "prefix": "",
+      "suffix": "",
+      "startupHtml": "",
+      "startupCss": "",
+      "startupJs": "",
+      "outputCss": ""
+    },
+    "settings": {
+      "autosave": false,
+      "orders": {
+        "system": 0,
+        "prefix": 0,
+        "suffix": 0
+      },
+      "media": {
+        "cover": null,
+        "desktop": null,
+        "mobile": null,
+        "bgm": null
+      },
+      "defaultMemory": null
+    },
+    "worldbook": {
+      "defaults": {
+        "roles": [
+          "user"
+        ],
+        "rule": "or",
+        "targets": [
+          "system"
+        ]
+      },
+      "categories": [],
+      "entries": []
+    },
+    "enhancements": {
+      "blockedWords": [],
+      "suggestions": false,
+      "dialogue": {
+        "mode": "opening",
+        "opening": "师门约在渡口收一封信，送信人却想先寻回一个落在山道上的包袱。写出同行人与目的地，行程以天结算，修行以旬结算。",
+        "presets": []
+      },
+      "shortcuts": [],
+      "displayRules": [],
+      "cg": {
+        "categories": [],
+        "entries": []
+      }
+    },
+    "model": {
+      "selection": null,
+      "parameters": null
+    }
+  },
+  "assets": [],
+  "capabilities": {
+    "contract": "modelmirror.rpg.authoring-capabilities/1",
+    "validator": "authoring-b1a/1",
+    "runtimeReady": false,
+    "required": [
+      "generic-source-assembly",
+      "versioned-assets",
+      "dialogue-startup"
+    ]
+  }
+}

@@ -4,10 +4,12 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import logging
 import math
 import os
 import re
 import secrets
+import zlib
 
 import httpx
 
@@ -22,8 +24,12 @@ from .provider_catalog import text_parameter_policy, TEXT_PARAMETER_CAPABILITIES
 from . import rpg_parameters as typed_parameters
 
 router = APIRouter(prefix="/api/rpg/v1", tags=["rpg-service"])
+PUBLISHED_HALL_PROFILE = "published-hall-v1"
+PUBLISHED_HALL_REQUEST_BYTES = 4 * 1024 * 1024
 PARAMETERS = {"temperature": 0.7, "top_p": 0.8, "max_tokens": 16384}
 def parameters_for(model, profile="default"):
+    if profile == PUBLISHED_HALL_PROFILE:
+        return parameters_for(model, "default")
     if profile == "core-query-r3" and os.getenv("RPG_CORE_REAL_ENABLED") == "true":
         return {**PARAMETERS, "max_tokens": 8192} if model == "google/gemini-3.8-flash" else None
     if profile not in ("default", "god-long-v1"):
@@ -132,19 +138,35 @@ def catalog(stable, profile="default"):
 
 
 @router.get("/models", dependencies=[Depends(require_service)])
-def models(stable=Depends(get_stable), profile: str = "default"):
+def models(request: Request, stable=Depends(get_stable), profile: str = "default"):
+    published_request_limit(request, profile)
     return {"models": [{k: v for k, v in x.items() if not k.startswith("_")} for x in catalog(stable, profile)]}
 
 
+def published_request_limit(request, profile):
+    if profile != PUBLISHED_HALL_PROFILE:
+        return MAX_REQUEST_BYTES
+    if not re.fullmatch(r"hall-[0-9a-f]{48}", request.headers.get("X-Rpg-Published-Card", "")):
+        raise HTTPException(403, "rpg_published_host_required")
+    return PUBLISHED_HALL_REQUEST_BYTES
+
+
 async def body(request, profile="default"):
+    request_limit = published_request_limit(request, profile)
+    expanded = profile != PUBLISHED_HALL_PROFILE and request.headers.get("X-Rpg-Effective-Messages") == "1"
+    wire_limit = 2 * request_limit + 1024 if expanded else request_limit
+    if profile == PUBLISHED_HALL_PROFILE:
+        # The profile changes request capacity only. The exact catalog selection
+        # and sampling parameters are still checked by _completion before claim.
+        profile = "default"
     if profile not in ("default", "god-long-v1"):
         raise HTTPException(422, "rpg_parameter_profile_invalid")
     profile_parameters = parameters_for("google/gemini-3.8-flash", profile)
     data = bytearray()
     async for chunk in request.stream():
-        data.extend(chunk)
-        if len(data) > (2 * MAX_REQUEST_BYTES + 1024 if request.headers.get("X-Rpg-Effective-Messages") == "1" else MAX_REQUEST_BYTES):
+        if len(data) + len(chunk) > wire_limit:
             raise HTTPException(413, "rpg_request_too_large")
+        data.extend(chunk)
     try:
         value = json.loads(data)
     except (ValueError, UnicodeError):
@@ -169,7 +191,7 @@ async def body(request, profile="default"):
                 message["role"] != role or not isinstance(message["content"], str)):
             raise HTTPException(422, "rpg_messages_invalid")
     if custom is not None:
-        if max(len(json.dumps({**value, "messages": items}, ensure_ascii=False, separators=(",", ":")).encode()) for items in (custom, messages)) > MAX_REQUEST_BYTES:
+        if max(len(json.dumps({**value, "messages": items}, ensure_ascii=False, separators=(",", ":")).encode()) for items in (custom, messages)) > request_limit:
             raise HTTPException(413, "rpg_request_too_large")
         if not isinstance(custom, list) or len(custom) < 2 or len(custom) > len(messages) + 1:
             raise HTTPException(422, "rpg_custom_story_invalid")
@@ -181,7 +203,7 @@ async def body(request, profile="default"):
         if not custom[0]["content"].startswith(messages[0]["content"]):
             raise HTTPException(422, "rpg_custom_system_invalid")
         request.state.rpg_custom_story = custom
-    elif len(data) > MAX_REQUEST_BYTES:
+    elif len(data) > request_limit:
         raise HTTPException(413, "rpg_request_too_large")
     return value
 
@@ -253,6 +275,48 @@ def story_progress(session_id: str, request_id: str):
     return JSONResponse({"text": preview.visible() if preview else ""}, headers={"Cache-Control": "no-store"})
 
 
+async def openrouter_payment_details(response, credentials):
+    """Retain only known billing enums and opaque correlation IDs."""
+    details = {}
+    uuid = r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"
+    for header, pattern in (("x-openrouter-request-id", uuid), ("x-request-id", uuid),
+                            ("x-generation-id", r"gen-[0-9]{8,16}-[A-Za-z0-9]{6,64}"),
+                            ("cf-ray", r"[0-9a-fA-F]{16}(?:-[A-Z]{3})?")):
+        value = response.headers.get(header, "")
+        if re.fullmatch(pattern, value) and not any(key and key in value for key in credentials):
+            details[header] = value
+    limit = 16384
+    if response.headers.get("content-type", "").partition(";")[0].strip().lower() != "application/json":
+        return details
+    try:
+        if response.is_stream_consumed:
+            body = response.content
+        else:
+            body = bytearray()
+            async with asyncio.timeout(1):
+                async for chunk in response.aiter_raw():
+                    if len(body) + len(chunk) > limit:
+                        return details
+                    body.extend(chunk)
+            encoding = response.headers.get("content-encoding", "identity").lower()
+            if encoding in {"gzip", "deflate"}:
+                decoder = zlib.decompressobj(31 if encoding == "gzip" else 15)
+                body = decoder.decompress(body, limit + 1)
+                if not decoder.eof or decoder.unused_data:
+                    return details
+            elif encoding != "identity":
+                return details
+        if len(body) <= limit:
+            metadata = json.loads(body)["error"]["metadata"]
+            for field, allowed in (("reason", ("weight_exceeds_budget", "in_flight_budget_exhausted")),
+                                   ("limit_source", ("openrouter_credits", "openrouter_in_flight_budget", "openrouter_key_limit"))):
+                if metadata.get(field) in allowed:
+                    details[field] = metadata[field]
+    except (TimeoutError, httpx.HTTPError, ValueError, TypeError, KeyError, AttributeError, RecursionError, zlib.error):
+        pass  # Keep the original 402 even if its diagnostic body is unreadable.
+    return details
+
+
 def undispatched_response(value, selected, *, dispatch=None, reason="rpg_route_unavailable", custom=None, confirmed=True):
     """Return the same bound envelope as a dispatched request, without claiming success."""
     receipt = {"gateway": "rpg_scoped", "requestId": value["requestId"], "sessionId": value["sessionId"],
@@ -319,6 +383,7 @@ async def _completion(request, stable, profile, protocol=None):
         payload.update(provider=provider, transforms=[])
     raw, sse, actual, usage, error, sent = "", "", None, None, None, False
     http_status = None
+    payment = None
     parsed = {}
     progress_key = (value["sessionId"], value["requestId"])
     preview = rpg_progress.TextPreview(selected["model"], (dispatch.target.api_key, os.getenv("RPG_S2S_TOKEN")))
@@ -335,6 +400,10 @@ async def _completion(request, stable, profile, protocol=None):
             response = await stable.transport.send_authorized_stream(client, outbound)
             try:
                 http_status = response.status_code
+                if http_status == 402 and dispatch.target.provider_kind == "openrouter":
+                    payment = await openrouter_payment_details(response, (dispatch.target.api_key, os.getenv("RPG_S2S_TOKEN")))
+                    logging.getLogger(__name__).warning("RPG OpenRouter 402 run=%s attempt=%s details=%s",
+                                                        dispatch.run_id, dispatch.attempt_id, json.dumps(payment))
                 if not response.is_success or "text/event-stream" not in response.headers.get("content-type", ""):
                     raise ValueError("rpg_upstream_http")
                 chunks, size = [], 0
@@ -374,6 +443,8 @@ async def _completion(request, stable, profile, protocol=None):
         try:
             persisted = stable.complete(dispatch, status="cancelled" if cancelled else "failed" if error else "succeeded",
                 result_class=classification, error_code=error, hard_failure=hard_failure, client_cancelled=cancelled,
+                reason_codes=(["provider_chat_http_402", *[payment[k] for k in ("reason", "limit_source") if k in payment]]
+                              if payment is not None else None),
                 actual_model=actual, **(usage or {}))
             if not persisted:
                 error = "rpg_receipt_pending"
@@ -393,6 +464,8 @@ async def _completion(request, stable, profile, protocol=None):
                "status": "failed_or_unknown" if error else "complete"}
     if custom is not None:
         receipt["effectiveRequestHash"] = digest({**value, "messages": messages})
+    if payment:
+        receipt["upstreamDiagnostic"] = payment
     result = {"raw": raw, "sse": sse, "receipt": receipt}
     if protocol and not error:
         result.update(message=parsed["message"], finishReason=parsed["finishReason"])

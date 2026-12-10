@@ -9,6 +9,7 @@ import MatrixOasisPage from "./pages/MatrixOasisPage";
 import ModelListPage from "./pages/ModelListPage";
 import RuntimeOpsPage from "./pages/RuntimeOpsPage";
 import CultivationChat, { SummaryV2Chat } from './pages/CultivationChat';
+import HallChatPage from './pages/HallChatPage';
 import RpgPage from "./pages/RpgPage";
 import RpgPluginsPage from "./pages/RpgPluginsPage";
 import StudioHomePage from "./pages/StudioHomePage";
@@ -87,6 +88,7 @@ export default function App() {
       <Route element={<RpgPluginsPage />} path="/rpg/plugins" />
       <Route element={<SummaryV2Chat />} path="/rpg/:cardId/chat/summary/:id" />
       <Route element={<CultivationChat />} path="/rpg/cultivation/chat/:mode/:id" />
+      <Route element={<HallChatPage />} path="/rpg/hall/:workId/:versionId/chat/:sessionId?" />
       <Route element={<RpgPage />} path="/rpg/:cardId/chat/:sessionId" />
       <Route element={<RpgPage />} path="/rpg/:cardId/editor" />
       <Route element={<RpgPage />} path="/rpg/:cardId" />

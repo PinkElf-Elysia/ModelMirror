@@ -247,14 +247,14 @@ window.addEventListener('message',async event=>{
 });
 function showProposal(active,message){
   const proposal=$('#presentation-proposal');proposal.hidden=false;
-  proposal.innerHTML='<strong>采用这段开局文字？</strong><label class="sr-only" for="handoff-text">交接内容</label><textarea id="handoff-text" rows="4" readonly>'+esc(message.payload)+'</textarea><div class="row"><button type="button" id="accept-handoff">'+(message.type==='copy'?'复制到剪贴板':'采用为玩家输入')+'</button><button type="button" id="cancel-handoff">取消</button></div><p class="hint">'+(message.type==='copy'?'复制到剪贴板；保留当前玩家输入。':'采用将替换当前输入；不会发送请求。')+'</p>';
+  proposal.innerHTML='<strong>采用这段开局文字？</strong><label class="sr-only" for="handoff-text">交接内容</label><textarea id="handoff-text" rows="4" readonly>'+esc(message.payload)+'</textarea><div class="row"><button type="button" id="accept-handoff">'+(message.type==='copy'?'复制到剪贴板':publishedPlayer?.enter?'带入聊天草稿':'采用为玩家输入')+'</button><button type="button" id="cancel-handoff">取消</button></div><p class="hint">'+(message.type==='copy'?'复制到剪贴板；保留当前玩家输入。':'采用将替换当前输入；不会发送请求。')+'</p>';
   const clear=(restore=true,ok=false)=>{if(message.id&&!active.stopped)frameMessage(active,'feedback',{items:[{id:message.id,ok}]});proposal.hidden=true;proposal.replaceChildren();if(active.proposals.length){showProposal(active,active.proposals.shift());return;}if(restore)active.frame.focus();};
   $('#cancel-handoff').onclick=()=>clear();
   $('#accept-handoff').onclick=async()=>{
     if(activePresentation!==active||work?.id!==active.workId||work.revision!==active.revision||JSON.stringify(currentDocument())!==active.documentText){clear();editor.toast('预览已过期，请刷新后重新交接。');return;}
     if(message.type==='copy'){
       try{await navigator.clipboard.writeText(message.payload);editor.toast('已复制开局文字。');clear(true,true);}catch{editor.toast('复制未完成，请重试或取消；作者成功提示尚未触发。');}
-    }else{editor.fillComposer(message.payload);keepPlayerDraft();clearInputCheck();clear(false);editor.toast('已填入玩家输入，尚未发送。');}
+    }else{editor.fillComposer(message.payload);keepPlayerDraft();clearInputCheck();clear(false);if(publishedPlayer?.enter)publishedPlayer.enter(message.payload);else editor.toast('已填入玩家输入，尚未发送。');}
   };
   proposal.onkeydown=key=>{if(key.key==='Escape'){key.preventDefault();key.stopPropagation();clear();}};
   $('#accept-handoff').focus();

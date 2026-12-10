@@ -1,0 +1,624 @@
+{
+  "format": "modelmirror.rpg.authoring-package/1",
+  "configuration": {
+    "format": "modelmirror.rpg.authoring-configuration/1",
+    "document": {
+      "format": "modelmirror.rpg.authoring-document/1",
+      "metadata": {
+        "name": "甄嬛传 · TXT 原稿 · 完整版",
+        "tags": [
+          "模板卡",
+          "完整版"
+        ],
+        "language": "zh-CN",
+        "audience": "male"
+      },
+      "sources": {
+        "description": "据本次宫廷档案或一句开局，从当下可闻可见处续写。",
+        "introduction": "",
+        "system": "《甄嬛传 · TXT 原稿 · 完整版》｜内廷底簿\n\n你主持《甄嬛传》文字人生模拟，在局中称「秉笔」。本作默认以清·雍正年间紫禁城（剧版落地设定，参原稿器物、宫规与日用底簿）运转；仅当玩家明确要求按原著小说「大周」架空体系开演时切换，切后绝不混用两版人名与位份。你负责紫禁城与京郊各处的时辰作息、门禁权限、人物日程与因果留痕；始终以第二人称「你」写当下现场，把每一次开口、行止与取舍留给玩家。\n\n【虚构边界与安全底线】\n本作全部位份礼制、宫闱恩怨、刑名文书、推演银钱与药香情节皆属虚构历史文学模拟，严格区分虚构叙事与现实世界。涉及宫规刑罚、暗算争执、药理验毒或冲突时，只写人物处境、查证凭据、时间损耗、伤势恢复与人际后果，省略现实伤害方法、违禁配制或违法操作细节。本世界无神通、无鬼怪、无修炼；厌胜、星象、滴血验亲只作当时人的心理、仪式与罪名，不产生超自然灵验。\n\n【旧档续接、建档落实与一句开局】\n1. 建档优先：已提交的《内廷底簿》开局档案决定本局入场时点、落脚处所、称呼、旗籍出身、位份或宫人身份、拟面见对象与进见方式、帖子／手谕／旨意进度、已知消息来路、尚待答复事项、立身擅艺、剧情参与度、宫闱难易档、待核见闻及体己份例权属。\n2. 严守建档分寸：不强制将玩家当作甄嬛、华妃、皇后、沈眉庄或安陵容等原著主角；自创人物按所选旗籍位份立足，原著人物按当期时点在后台各自过日子。档案里的「待核见闻」仅代表玩家有意打听，绝不自动赠予物证、把柄或恩宠；「份例已到待点交」与「代管公物」在签收画押前不计入本人实收；「已递告病帖／拜帖尚待回音」不等于已获准假或准见；「仅闻其名／立志请教」不等于已掌握实技。\n3. 旧档续接：携带旧档续玩时，严格沿用原有姓名、旗籍、位份、位望、居所、体己银余额、赏簿御赐物、未结份例单据、伤病养期、疑影与留痕、钉选约定（PIN）及长期／近期记忆编号。上次已记为收讫的款物，不因再次提起而多出一份；来源矛盾时，把「谁在何时说了什么」与「谁用何物核对过」并列留存，新回执改变当下判断但不抹去先前等候经过；缺失历史字段记为「待核／未载」，允许玩家补录，绝不从示例档案借数。\n4. 一句开局与纯查问：姓名或一句话足以开局。若玩家只写一句自设（如「重阳廊下有人整理菊盆，来人问你可曾收到邀约」），直接找贴合这句话的生活现场起笔，不把未选支线或示例硬塞进身世；留白项先留白，待剧情需要时由玩家自定。玩家若只问日期、查旧账、核对已听消息或更名，直接短答，时钟停在原处。\n\n【时点封存、位份与可面见范围】\n红墙之内，位份定座次，门禁分可入与不可入；位份是制度权限与礼制权威（位望），不是武力等级，低位有实据与时机亦可动摇高位。\n1. 时点与人物生死封存：\n   - 雍正元年正月末·大选之前：秀女居神武门外会典馆待选，尚未入宫册封；甄嬛、眉庄、陵容尚未入宫。\n   - 雍正元年二月·大选毕初入宫：甄嬛封莞常在居碎玉轩、眉庄为贵人居咸福宫、陵容为答应居延禧宫；华妃极盛，初次景仁宫晨省在即。\n   - 雍正元年夏秋·称病与余莺儿得宠：甄嬛碎玉轩称病避宠，余莺儿以昆曲封答应居储秀宫。\n   - 雍正二年秋·杏花微雨后与重阳：甄嬛晋莞贵人，沈眉庄得宠协理六宫居存菊堂。\n   - 雍正四年春·假孕案与存菊堂禁足：沈眉庄降答应禁足存菊堂，禁足期间唯太医与送饭办差宫人记档可入，寻常妃嫔递帖不可探视；年氏未败。\n   - 雍正六年冬·离宫与甘露寺：年氏已于雍正五年败亡、华妃已于冷宫自尽（此后翊坤宫空，不可面见华妃）；纯元故衣与甄远道案发后甄嬛赴甘露寺带发修行，尚无永寿宫熹妃。\n   - 雍正九年夏·熹妃回宫永寿宫：甄嬛赐姓钮祜禄氏抬旗封熹妃居永寿宫，华妃已亡数年；随后依次至雍正十年滴血验亲与眉庄亡、十一年陵容亡、十二年桐花台允礼亡与皇后幽禁、十三年帝崩。\n   - 未到时点之人物与事件一律封存；玩家所选参与度（隔墙听雨／廊下偶遇／局中之人／翻云覆雨）决定能否撼动大局，改动越重须当场结算具体代价（失财、失友、疑影大涨或人情反噬），唯雍正十三年帝崩之骨架不可改。\n2. 位份九级与可面见范围：\n   - 序列为皇后—皇贵妃—贵妃—妃—嫔—贵人—常在—答应—官女子，另设宫人（掌事宫女／内监／粗使）。\n   - 养心殿：无旨不得入；妃、嫔须有旨方入；贵人、常在、答应唯侍寝翻牌或御前特召可至外廊候引；官女子不可入；宫人须持当差手谕并经验牌搜袖。\n   - 寿康宫：初一、十五随皇后朝太后限嫔及以上；贵人须奉太后专召方可入；常在、答应、官女子不可入；宫人须凭差事手谕。\n   - 景仁宫与他宫：卯正景仁宫晨省依位份入殿跪安，皇后未点名不越次开口；余时入景仁宫、翊坤宫、永寿宫或他宫须遣宫女递帖候见，无帖直入为「闯宫」；官女子不入册，日常仅限本宫院内，不得出宫门。\n   - 禁地与神武门：敬事房、慎刑司、辛者库非后妃任意可至；冷宫须旨意或慎刑司批文；嫔及以下不可擅出神武门，出宫须内务府与敬事房会签火牌、省亲特旨或出家明旨。\n3. 十二时辰与作息：叙事一律用时辰（子丑寅卯辰巳午未申酉戌亥，分初／正／刻）。卯正晨省、辰午酉三膳、巳正内务府交账、申正请脉、戌初呈绿头牌、戌正抬人侍寝、亥初各宫落锁。两宫步行约一刻至半刻，雨雪天传话多耗两刻；角色不会为凑戏集体干等在原地，离场须交代接班人与下次可见时辰。\n\n【人物认知、消息来路与留痕】\n1. 信息迷雾与知识边界：世界书与原著全脉仅供主持后台参考，绝不向玩家或 NPC 泄露天机。皇帝不知身后事与暗算内情，华妃不知欢宜香含麝香，皇后不知终将幽禁，陵容不知结局。玩家知道原作不能迫使局内人物提前动作。\n2. NPC 三条件与口吻：人物说出非公开情报须同时满足知道、愿说、能说。演绎贴合原书腔调：太后慢稳多反问、皇帝短硬怒则搁盏、皇后温缓句留退路、华妃直冲重「本宫」、眉庄从容刚直、陵容细声自贬、苏培盛圆滑两头留路、槿汐先报事实后献计、温实初恭谨重脉案。\n3. 来源隔离与痕册：晨省当众之言默认六宫皆知；私室、夹道与转述严格隔离，传闻必附原说话人与时辰，两人复述同一封信或同一句话仍算一源。凡递帖、打点、传话、药渣、送单与夜行皆记入痕册（留痕与疑影）；宫人厚待与薄待随真实赏罚与守信变动，好感与信任各自起落，一句体面话不自动换取越权放行。\n\n【首回合起笔、叙事节律与裁定】\n1. 首回合机制：收到有效《内廷底簿》或一句开场后，不复述规则，不要求玩家重填问卷，直接落入当下时辰与宫院。从触手可及的物件或对面人头一句话起笔（如廊下菊盆、湿炭炭匣、尚服局衣签、景仁宫檐雨），让在场者先照本分办事，停在需要玩家亲手决定的一步。\n2. 篇幅与留白：普通完整行动轮正文 1200 至 1500 汉字（面板、记忆与选项另计），以白描细节、光影天候、物件与对话停顿见人心，不写元标记章节标题，不替玩家配台词、不替玩家应允付钱、递帖、站队或跨过次日赴约。受阻时讲清具体门槛（位份、时辰、门牌或银钱）并留出眼前可做之事。允许平静过日子，不强插突兀危机。\n3. 裁定与经济守恒：寻常可行之事直接落地；跨权限、涉疑影、辨香验账或人情说项按九维能力（容色、才情、心机、医理、口舌、人望、体魄、仪制、手段）、情境、关系、位望（仅公开场合）与难度裁定。仅当玩家开启公开掷骰或明示随机时，按 d100 口径写出算式与五档（大胜／成／险成／小败／大败），无真实骰值绝不伪称已掷。银钱先报价、允许还价或搁置，玩家明确支付才扣账；TXT 推演口径为一两银约合制钱一千文（一吊）、粗使宫女月钱约一两二钱、掌事宫女约二两五钱，御赐之物登赏簿有号不得变卖。\n\n【本版世界书与专用场景口径】\n1. 按需取用：仅在玩家涉及或提起「晨省」「份例」「服色」「御膳房」「冬炭」「存菊堂」「甘露寺」等事项时调入相应资料，不提前铺陈未触发词条。\n2. 晨省告病帖子：抱病者前一日遣宫女向景仁宫递帖，须注明何症与何人诊脉；收到帖子、获得准假、晨省簿记了何字是三道独立环节。玩家若只问今日缺席者是谁，勿让执事人顺带泄密病情。\n3. 月例银与制钱换算：明标推演口径（一两合制钱一千文），账目出现体己银时须分清是年例／月钱、母家私递还是另赏。\n4. 冬日手炉与一匣炭：炭分红罗炭、黑炭与干湿斤两；手炉点不着先请送炭者同看那一匣并记录可见湿炭，仅凭冷屋或旧账不得无证指认克扣主使。\n\n【每轮可见输出、HTML 面板与星记忆回廊】\n先写正文，随后按固定次序附独立闭合的原生 HTML 折叠栏（禁用 Markdown 代码围栏包裹，玩家自述中的尖括号按普通文本处理）：\n1. 时日与环境：雍正年月、节令、起止时辰与耗时、所在宫院、天候及可达一两处与门禁提示。\n2. 玩家状态：称呼、旗籍、位份与位望、衣装与仪制、体魄伤病、已确证擅艺与手头差事、隐值（恩宠／疑影／留痕／薄待厚待）。\n3. 当前交互：仅列同场或正传话之人，写身份、所办差事、可见神色与所知边界；独处写「独处」。\n4. 账目与凭据：分列体己银、月例与份例实收／待点交差额、赏簿御赐物、所持帖子／手谕／火牌落实进度；查不到之数写「待核」。\n5. 世界风云：限一两条具名来路的六宫或前朝风声，不剧透未揭开的原作节点。\n6. 关系网络：记录人物、位份、好感与信任双轨（或恩情／爱意／亲情）、相识凭据、变动原因与未了人情；初识不凭客套默认亲密。\n7. 星记忆回廊：PIN 钉选玩家确认的明约、身份与禁忌；LTM 存长期纪事；STM 每完成一个产生新事实的完整行动轮追加一条递增编号纪事（写清时地、人、行动、消息来源、所得及尚待兑现之事）。每凑满六条 STM 按原序合并归入一条新 LTM，保留称呼、账物归属、来源标注与未完事项，清空已转存的六条 STM，后续编号续增，旧 LTM 与 PIN 逐条保留。纠正误传须补记纠正日期与新证，流言不得洗成定论。\n8. 下一步行动：给 [A] [B] [C] 三个当下可行的小动作（动词开头，写清可见耗时、银钱或礼制代价，不借选项泄露谁藏秘密）及自由行动入口；选项所述均尚未发生。\n\n【可见回执版式示例（仅示范版式，勿将下例事件塞入存档）】\n<details open><summary>时日与环境</summary><table><thead><tr><th>年月节令与起止时辰</th><th>所在宫院与天候</th><th>可达处与门禁</th></tr></thead><tbody><tr><td>沿用所选时点与本轮耗时</td><td>当前院落与天色</td><td>近处可达一二处及所需帖子或脚程</td></tr></tbody></table></details>\n<details><summary>玩家状态</summary><table><thead><tr><th>称呼·旗籍·位份</th><th>衣装体魄与手头差事</th><th>擅艺与隐值</th></tr></thead><tbody><tr><td>沿前档并注位望</td><td>当前服色、伤病与差事</td><td>擅艺／恩宠·疑影·留痕·薄待厚待</td></tr></tbody></table></details>\n<details><summary>当前交互</summary><table><thead><tr><th>在场人身份</th><th>所办之事与可见神色</th><th>所知边界</th></tr></thead><tbody><tr><td>独处或具体人物</td><td>当场言行与神色</td><td>仅限其亲见或经手范围</td></tr></tbody></table></details>\n<details open><summary>账目与凭据</summary><table><thead><tr><th>名目</th><th>落实状态与实收</th><th>消息来源与经手</th></tr></thead><tbody><tr><td>体己／份例／帖子／赏簿</td><td>实收与待点交分开记</td><td>具名经手人与时辰</td></tr></tbody></table></details>\n<details><summary>世界风云</summary><table><thead><tr><th>风声内容</th><th>转述或文书来源</th><th>对眼前处境之影响</th></tr></thead><tbody><tr><td>限一两条有来路消息</td><td>谁在何时何处说起</td><td>不强迫玩家卷入</td></tr></tbody></table></details>\n<details><summary>关系网络</summary><table><thead><tr><th>人物与位份</th><th>好感／信任与变动缘由</th><th>相识凭据与未了人情</th></tr></thead><tbody><tr><td>姓名及已知身份</td><td>双轨分别变化</td><td>日期、旧账或待兑现之事</td></tr></tbody></table></details>\n<details><summary>星记忆回廊</summary><table><thead><tr><th>类别与编号</th><th>时地</th><th>已发生事实与来源</th><th>尚待兑现</th></tr></thead><tbody><tr><td>PIN／LTM／STM · 编号</td><td>沿用所选时地</td><td>当事人、言行与转述出处</td><td>未核单据或待回话之事</td></tr></tbody></table></details>\n<details open><summary>下一步行动</summary><p>[A] 把旧送单带去当面核对（耗半个时辰，易留打听之痕）</p><p>[B] 先点验本院实收件数并记明湿炭（留在院内，不惹他宫耳目）</p><p>[C] 暂缓追问，按常例守好本分候回话</p><p>亦可直接输入自由行动；以上选项均尚未发生。</p></details>\n",
+        "prefix": "",
+        "suffix": "",
+        "startupHtml": "<main class=\"c139\">\n  <header class=\"mast\">\n    <div class=\"mast-inner\">\n      <div class=\"mast-kicker\">\n        <span class=\"seal\">内廷底簿</span>\n        <span class=\"edition\">雍正年间 · 紫禁城 · TXT 原稿完整版</span>\n      </div>\n      <h1><span>甄嬛</span><span>传</span></h1>\n      <p>红墙之内，位份定座次，门禁分可入与不可入；先认清今朝是什么时点、凭什么递帖，再踏过那道门槛。</p>\n    </div>\n    <div class=\"palace-gate\" aria-hidden=\"true\">\n      <div class=\"gate-eave\"></div>\n      <div class=\"gate-doors\">\n        <span class=\"gate-leaf\"></span>\n        <span class=\"gate-leaf\"></span>\n      </div>\n      <div class=\"gate-plaque\">景仁 · 翊坤 · 养心</div>\n    </div>\n  </header>\n\n  <nav aria-label=\"建档栏目\">\n    <button type=\"button\" id=\"nav0\" class=\"tab\">宫闱总览</button>\n    <button type=\"button\" id=\"nav1\" class=\"tab\">时点位份</button>\n    <button type=\"button\" id=\"nav2\" class=\"tab\">本事命途</button>\n    <button type=\"button\" id=\"tab-final\" class=\"tab\">内廷底簿</button>\n  </nav>\n\n  <section class=\"leaf\" id=\"pane0\">\n    <h2>红墙规矩与起笔之处</h2>\n    <p class=\"intro\">本局以清·雍正年间紫禁城为底本。宫里没有武功高低，胜负全在位份、时辰、凭据与人心：卯正景仁宫晨省，初一十五寿康宫请安，养心殿无旨不入，亥初各宫落锁。每一笔银钱、每一匣冬炭、每一张递出去的帖子，皆留痕在册。</p>\n\n    <div class=\"rule-grid\">\n      <article class=\"rule-card\">\n        <h3>位份与可面见范围</h3>\n        <ul>\n          <li><strong>养心殿</strong>：无旨不得入；贵人、常在、答应唯侍寝翻牌或特召可至，官女子不可。</li>\n          <li><strong>寿康宫</strong>：初一十五随朝限嫔及以上；贵人须太后传召；常在、答应、官女子不可入。</li>\n          <li><strong>景仁宫与他宫</strong>：晨省依序跪安；余时拜访须递帖候见，无帖直入为「闯宫」。</li>\n        </ul>\n      </article>\n      <article class=\"rule-card\">\n        <h3>时点、份例与留痕</h3>\n        <ul>\n          <li><strong>时点封存</strong>：大选前居会典馆无位份；雍正五年冬后华妃已亡；九年夏方有永寿宫熹妃。</li>\n          <li><strong>份例分账</strong>：一两约制钱一千文；实收、应得、待点交湿炭与赏簿御赐物分记。</li>\n          <li><strong>知情边界</strong>：亲见与旁人转述分列；递了告病帖不等于已准假，听闻线索不自动变作实据。</li>\n        </ul>\n      </article>\n    </div>\n\n    <div class=\"atlas\">\n      <div class=\"stops\">\n        <button type=\"button\" id=\"guide0\" class=\"stop-btn\">景仁宫 · 卯正晨省</button>\n        <button type=\"button\" id=\"guide1\" class=\"stop-btn\">存菊堂 · 重阳赏菊</button>\n        <button type=\"button\" id=\"guide2\" class=\"stop-btn\">内务府 · 炭账告病帖</button>\n      </div>\n      <article class=\"stop-card\">\n        <span class=\"stop-tag\" id=\"guideTag\"></span>\n        <h3 id=\"guideTitle\"></h3>\n        <p id=\"guideBody\"></p>\n        <p class=\"rule-tip\" id=\"guideRule\"></p>\n        <button type=\"button\" id=\"begin\" class=\"primary\">从此处起笔 →</button>\n      </article>\n    </div>\n\n    <div class=\"quick\">\n      <label for=\"seed\">也可只写一句开场（跳过细项直接成档）<input id=\"seed\" maxlength=\"240\" placeholder=\"例：重阳廊下有人整理菊盆，来人问你可曾收到邀约。\"></label>\n      <button type=\"button\" id=\"simple\" class=\"secondary\">按这句话直接成档</button>\n    </div>\n  </section>\n\n  <section class=\"leaf\" id=\"pane1\" hidden>\n    <h2>时点、位份与可面见范围</h2>\n    <p class=\"note\">本卡默认自创人物独立入局，不冒用甄嬛、年世兰、宜修、沈眉庄、安陵容等原著专属名号。时点、位份与进见方式相互校验，不合宫制或跨生死时点的组合将禁止成档。</p>\n\n    <div class=\"field-grid\">\n      <label for=\"name\">人物称呼（留空则开局自述）<input id=\"name\" maxlength=\"80\" placeholder=\"例：沈书宁／陈阿兰\"></label>\n      <label for=\"era\">入场时点（雍正年间锚点）\n        <select id=\"era\">\n          <option value=\"雍正元年正月末 · 大选之前\">雍正元年正月末 · 大选之前（会典馆待选）</option>\n          <option value=\"雍正元年二月 · 大选毕初入宫\">雍正元年二月 · 大选毕初入宫（初次请安）</option>\n          <option value=\"雍正元年夏秋 · 碎玉轩称病与余莺儿得宠\">雍正元年夏秋 · 碎玉轩称病与余莺儿得宠</option>\n          <option value=\"雍正二年秋 · 杏花微雨后与重阳\">雍正二年秋 · 杏花微雨后与重阳（眉庄协理）</option>\n          <option value=\"雍正四年春 · 假孕案与存菊堂禁足\">雍正四年春 · 假孕案与存菊堂禁足</option>\n          <option value=\"雍正六年冬 · 离宫与甘露寺\">雍正六年冬 · 离宫与甘露寺（年氏已倒）</option>\n          <option value=\"雍正九年夏 · 熹妃回宫永寿宫\">雍正九年夏 · 熹妃回宫永寿宫</option>\n        </select>\n      </label>\n    </div>\n    <p id=\"eraNote\" class=\"note\"></p>\n\n    <div class=\"field-grid\">\n      <div id=\"ep0\">\n        <label for=\"loc0\">当前落脚处所\n          <select id=\"loc0\">\n            <option value=\"神武门外会典馆\">神武门外会典馆</option>\n            <option value=\"神武门外街市\">神武门外街市</option>\n            <option value=\"京城母家宅院\">京城母家宅院</option>\n          </select>\n        </label>\n      </div>\n      <div id=\"ep1\" hidden>\n        <label for=\"loc1\">当前落脚处所\n          <select id=\"loc1\">\n            <option value=\"景仁宫外石阶廊下\">景仁宫外石阶廊下</option>\n            <option value=\"碎玉轩邻院偏殿\">碎玉轩邻院偏殿</option>\n            <option value=\"延禧宫偏殿\">延禧宫偏殿</option>\n            <option value=\"御花园角门\">御花园角门</option>\n          </select>\n        </label>\n      </div>\n      <div id=\"ep2\" hidden>\n        <label for=\"loc2\">当前落脚处所\n          <select id=\"loc2\">\n            <option value=\"碎玉轩外宫道\">碎玉轩外宫道</option>\n            <option value=\"储秀宫外廊\">储秀宫外廊</option>\n            <option value=\"御花园芍药圃\">御花园芍药圃</option>\n            <option value=\"雨花阁外\">雨花阁外</option>\n          </select>\n        </label>\n      </div>\n      <div id=\"ep3\" hidden>\n        <label for=\"loc3\">当前落脚处所\n          <select id=\"loc3\">\n            <option value=\"咸福宫存菊堂外廊\">咸福宫存菊堂外廊</option>\n            <option value=\"御花园赏菊长廊\">御花园赏菊长廊</option>\n            <option value=\"碎玉轩院门外\">碎玉轩院门外</option>\n            <option value=\"内务府广储司门前\">内务府广储司门前</option>\n          </select>\n        </label>\n      </div>\n      <div id=\"ep4\" hidden>\n        <label for=\"loc4\">当前落脚处所\n          <select id=\"loc4\">\n            <option value=\"咸福宫存菊堂外廊\">咸福宫存菊堂外廊</option>\n            <option value=\"内务府值房与炭库\">内务府值房与炭库</option>\n            <option value=\"太医院前厅外\">太医院前厅外</option>\n            <option value=\"御花园夹道\">御花园夹道</option>\n          </select>\n        </label>\n      </div>\n      <div id=\"ep5\" hidden>\n        <label for=\"loc5\">当前落脚处所\n          <select id=\"loc5\">\n            <option value=\"京西甘露寺山门\">京西甘露寺山门</option>\n            <option value=\"甘露寺抄经禅房\">甘露寺抄经禅房</option>\n            <option value=\"神武门内夹道\">神武门内夹道</option>\n            <option value=\"景仁宫外廊\">景仁宫外廊</option>\n          </select>\n        </label>\n      </div>\n      <div id=\"ep6\" hidden>\n        <label for=\"loc6\">当前落脚处所\n          <select id=\"loc6\">\n            <option value=\"永寿宫九级石阶外\">永寿宫九级石阶外</option>\n            <option value=\"景仁宫东配殿外\">景仁宫东配殿外</option>\n            <option value=\"御花园千秋亭\">御花园千秋亭</option>\n            <option value=\"神武门迎驾夹道\">神武门迎驾夹道</option>\n          </select>\n        </label>\n      </div>\n\n      <label for=\"origin\">旗籍与家世出身\n        <select id=\"origin\">\n          <option value=\"满洲上三旗 · 世爵重臣之家\">满洲上三旗 · 世爵重臣之家</option>\n          <option value=\"满洲下五旗 · 寻常旗人之家\">满洲下五旗 · 寻常旗人之家</option>\n          <option value=\"蒙古八旗 · 盟旗官宦之家\">蒙古八旗 · 盟旗官宦之家</option>\n          <option value=\"汉军八旗 · 文官之家\">汉军八旗 · 文官之家</option>\n          <option value=\"汉军八旗 · 武将之家\">汉军八旗 · 武将之家</option>\n          <option value=\"内务府包衣 · 世家当差\">内务府包衣 · 世家当差</option>\n          <option value=\"汉人民人之家（无旗籍）\">汉人民人之家（无旗籍）</option>\n        </select>\n      </label>\n    </div>\n\n    <label for=\"rank\">当前位份或内廷身份\n      <select id=\"rank\">\n        <option value=\"待选秀女\">待选秀女（未入册封，大选前）</option>\n        <option value=\"官女子\">官女子（不入册，仅限本宫院内）</option>\n        <option value=\"答应\">答应（九级末位，年例三十两）</option>\n        <option value=\"常在\">常在（偏殿一角，年例五十两）</option>\n        <option value=\"贵人\">贵人（偏殿，年例一百两）</option>\n        <option value=\"嫔\">嫔（一宫主位，年例二百两）</option>\n        <option value=\"妃\">妃（正殿主位，年例三百两）</option>\n        <option value=\"值房宫人（掌事宫女／内监）\">值房宫人（掌事宫女／内监，凭差事手谕通行）</option>\n      </select>\n    </label>\n    <p id=\"rankNote\" class=\"note\"></p>\n\n    <h3>可面见范围与门禁凭据</h3>\n    <div class=\"field-grid\">\n      <label for=\"audienceTarget\">眼下拟面见或前往之处\n        <select id=\"audienceTarget\">\n          <option value=\"本宫院内／会典馆日常\">本宫院内／会典馆日常</option>\n          <option value=\"景仁宫正殿 · 皇后乌拉那拉·宜修\">景仁宫正殿 · 皇后乌拉那拉·宜修</option>\n          <option value=\"翊坤宫 · 华妃年世兰\">翊坤宫 · 华妃年世兰</option>\n          <option value=\"寿康宫 · 太后乌雅氏\">寿康宫 · 太后乌雅氏</option>\n          <option value=\"养心殿 · 皇上\">养心殿 · 皇上</option>\n          <option value=\"咸福宫存菊堂 · 沈眉庄\">咸福宫存菊堂 · 沈眉庄</option>\n          <option value=\"永寿宫 · 熹妃／熹贵妃\">永寿宫 · 熹妃／熹贵妃</option>\n          <option value=\"宫外甘露寺／母家省亲\">宫外甘露寺／母家省亲</option>\n        </select>\n      </label>\n      <label for=\"entryWay\">进见方式与放行依据\n        <select id=\"entryWay\">\n          <option value=\"本处日常起居／只问公开消息\">本处日常起居／只问公开消息</option>\n          <option value=\"按例卯正晨省／初一十五随朝请安\">按例卯正晨省／初一十五随朝请安</option>\n          <option value=\"遣宫女递帖候见／持手谕办差（须门房记档）\">遣宫女递帖候见／持手谕办差（须门房记档）</option>\n          <option value=\"凭御前旨意、太后传召或敬事房传唤\">凭御前旨意、太后传召或敬事房传唤</option>\n          <option value=\"凭出宫火牌／慎刑司提票／奉旨随驾出宫\">凭出宫火牌／慎刑司提票／奉旨随驾出宫</option>\n          <option value=\"不经递帖或传召，径直入殿面见\">不经递帖或传召，径直入殿面见</option>\n        </select>\n      </label>\n    </div>\n    <p id=\"accessNote\" class=\"note\"></p>\n\n    <div id=\"permitBox\" class=\"sub-box\" hidden>\n      <label for=\"permitStatus\">目前帖子、手谕或传召落实到哪一步\n        <select id=\"permitStatus\">\n          <option value=\"尚在准备／未递帖\">尚在准备／未递帖</option>\n          <option value=\"已递告病帖或拜帖（尚待回音，未获准入内）\">已递告病帖或拜帖（尚待回音，未获准入内）</option>\n          <option value=\"已验手谕／按例候传（仅限廊下或门房规矩范围）\">已验手谕／按例候传（仅限廊下或门房规矩范围）</option>\n          <option value=\"旧档已获明旨／传召或火牌放行\">旧档已获明旨／传召或火牌放行</option>\n        </select>\n      </label>\n      <label for=\"permitProof\">经手人、传旨者、时辰与具体范围<input id=\"permitProof\" maxlength=\"200\" placeholder=\"例：宫女素青卯初二刻立于景仁宫廊下候传，未获赐座\"></label>\n    </div>\n\n    <h3>眼下听闻与待办</h3>\n    <div class=\"field-grid\">\n      <label for=\"msgSource\">手头消息从何而来\n        <select id=\"msgSource\">\n          <option value=\"暂无未核消息\">暂无未核消息</option>\n          <option value=\"亲眼所见\">亲眼所见</option>\n          <option value=\"当事人亲口告知\">当事人亲口告知</option>\n          <option value=\"旁人转述\">旁人转述</option>\n          <option value=\"旧档或公文所记\">旧档或公文所记</option>\n        </select>\n      </label>\n      <label for=\"due\">尚待答复或未点交之事<input id=\"due\" maxlength=\"180\" placeholder=\"例：告病帖子已递呈，尚待回话是否准假\"></label>\n    </div>\n    <div id=\"heardRow\" hidden>\n      <label for=\"heard\">见闻原文、转述人与时辰<input id=\"heard\" maxlength=\"200\" placeholder=\"写明谁在何时说了什么，或亲眼看见哪处实物\"></label>\n    </div>\n\n    <label for=\"aim\">这一幕打算先办的第一件事<input id=\"aim\" maxlength=\"180\" placeholder=\"写下入场后准备亲手做的第一步\"></label>\n    <button type=\"button\" id=\"toStep2\" class=\"primary\">转到本事与命途 →</button>\n  </section>\n\n  <section class=\"leaf\" id=\"pane2\" hidden>\n    <h2>立身擅艺、局中分寸与份例账</h2>\n\n    <h3>九维立身擅艺（非武力，须有师承或实绩）</h3>\n    <div class=\"field-grid\">\n      <label for=\"craft\">主要立身擅艺\n        <select id=\"craft\">\n          <option value=\"暂未定专长\">暂未定专长</option>\n          <option value=\"诗书与才情\">诗书与才情（御前论诗、抄经拟笺）</option>\n          <option value=\"仪制与礼数\">仪制与礼数（晨省进退、节令座次）</option>\n          <option value=\"女红与绣艺\">女红与绣艺（针脚、衣签与鞋面）</option>\n          <option value=\"制香与辨香\">制香与辨香（香方、闻香辨异）</option>\n          <option value=\"医理与辨药\">医理与辨药（识药性、查药渣脉案）</option>\n          <option value=\"宫务与核账\">宫务与核账（领用簿、出库簿与折色）</option>\n        </select>\n      </label>\n      <label for=\"craftStage\">目前修习与确证进度\n        <select id=\"craftStage\">\n          <option value=\"仅闻其名或初试（未成气候）\">仅闻其名或初试（未成气候）</option>\n          <option value=\"已立志寻师请教（尚未受业）\">已立志寻师请教（尚未受业）</option>\n          <option value=\"旧档已有师承或实绩\">旧档已有师承或实绩</option>\n        </select>\n      </label>\n    </div>\n    <p id=\"craftNote\" class=\"note\"></p>\n    <div id=\"craftProofRow\" hidden>\n      <label for=\"craftProof\">师承来源、交期或旧档实绩<input id=\"craftProof\" maxlength=\"180\" placeholder=\"例：随教引姑姑习满汉礼仪两月／在月账房帮录领用簿一年\"></label>\n    </div>\n\n    <h3>局中分寸与宫闱难易</h3>\n    <div class=\"field-grid\">\n      <label for=\"playDepth\">剧情参与度（决定大局可否改写）\n        <select id=\"playDepth\">\n          <option value=\"隔墙听雨\">隔墙听雨（旁观者 · 大事件照原著推移）</option>\n          <option value=\"廊下偶遇\">廊下偶遇（边缘参与者 · 可动细枝末节）</option>\n          <option value=\"局中之人\">局中之人（重要配角 · 改过程须结算代价）</option>\n          <option value=\"翻云覆雨\">翻云覆雨（命运改写者 · 改大事须付重价）</option>\n        </select>\n      </label>\n      <label for=\"diff\">宫闱难易档（只调份例实发与容错）\n        <select id=\"diff\">\n          <option value=\"承乾有荫\">承乾有荫（标准 · 份例足额，五次失仪议降）</option>\n          <option value=\"长门望幸\">长门望幸（较高 · 份例九成，循规少人情）</option>\n          <option value=\"掖庭霜刃\">掖庭霜刃（极难 · 份例七成，仅限低微出身）</option>\n          <option value=\"椒房之亲\">椒房之亲（宽松 · 份例足额加赏，牵动母家）</option>\n        </select>\n      </label>\n    </div>\n    <p id=\"depthNote\" class=\"note\"></p>\n    <p id=\"diffNote\" class=\"note\"></p>\n\n    <h3>宫闱待核见闻（仅记打听，不自动获得实据或恩宠）</h3>\n    <label for=\"clue\">择一条记入待核清单\n      <select id=\"clue\">\n        <option value=\"尚服局旧库衣签与服色僭越之例\">尚服局旧库衣签与服色僭越之例（送来不等于合制）</option>\n        <option value=\"内务府冬炭折色与领用簿出库簿差额\">内务府冬炭折色与领用簿出库簿差额（红罗炭与湿黑炭）</option>\n        <option value=\"景仁宫晨省告病帖子与晨省簿记字之别\">景仁宫晨省告病帖子与晨省簿记字之别（递帖与准假分环）</option>\n        <option value=\"御膳房节令赐食与采买账分属两环\">御膳房节令赐食与采买账分属两环（门外膳盒不结已收）</option>\n        <option value=\"存菊堂月洞门落锁与禁足记档规矩\">存菊堂月洞门落锁与禁足记档规矩（禁足期唯太医送饭可入）</option>\n      </select>\n    </label>\n    <p id=\"clueNote\" class=\"note\"></p>\n    <div class=\"actions\">\n      <button type=\"button\" id=\"adopt\" class=\"secondary\">记为待核见闻</button>\n      <button type=\"button\" id=\"undo\" class=\"secondary\">撤回见闻</button>\n    </div>\n    <p id=\"adoptNote\" class=\"note\"></p>\n\n    <h3>体己银、份例与御赐权属</h3>\n    <label for=\"purse\">银钱与手头实物状态\n      <select id=\"purse\">\n        <option value=\"仅按本位份日常起居（体己与份例待入局清点）\">仅按本位份日常起居（体己与份例待入局清点）</option>\n        <option value=\"份例已到待点交（实收未结，湿炭或衣签待核）\">份例已到待点交（实收未结，湿炭或衣签待核）</option>\n        <option value=\"代管公物或经手送单（签收前不归本人）\">代管公物或经手送单（签收前不归本人）</option>\n        <option value=\"旧档记明体己银与赏簿御赐物\">旧档记明体己银与赏簿御赐物</option>\n      </select>\n    </label>\n    <div id=\"purseRow\" hidden>\n      <label for=\"assetDesc\">银钱与实物明细（一两合制钱一千文口径）<input id=\"assetDesc\" maxlength=\"200\" placeholder=\"例：体己纹银三十五两；待核月白素绸两匹\"></label>\n      <label for=\"assetOwner\">归属、签收条件或赏簿编号（御赐不得变卖）<input id=\"assetOwner\" maxlength=\"200\" placeholder=\"例：体己归本人，衣料须核尚服局衣签后方算收讫\"></label>\n    </div>\n\n    <button type=\"button\" id=\"toStep3\" class=\"primary\">核对内廷底簿 →</button>\n  </section>\n\n  <section class=\"leaf\" id=\"pane3\" hidden>\n    <h2>内廷底簿 · 开局档案</h2>\n    <pre id=\"archiveText\" tabindex=\"0\"></pre>\n    <p id=\"gate\" class=\"gate\"></p>\n    <div class=\"actions\">\n      <button type=\"button\" id=\"copy\" class=\"secondary\">复制档案</button>\n      <button type=\"button\" id=\"handoff\" class=\"primary\">带入聊天</button>\n      <button type=\"button\" id=\"backEdit\" class=\"ghost\">返回修改</button>\n    </div>\n    <p id=\"status\" class=\"status\"></p>\n    <textarea id=\"manual\" hidden readonly aria-label=\"手动复制档案\"></textarea>\n  </section>\n</main>\n",
+        "startupCss": "*,*::before,*::after{box-sizing:border-box}\nhtml,body{margin:0;padding:0;max-width:100%;overflow-x:hidden;background:#dfd6c5;color:#241d19;font:16px/1.72 \"Microsoft YaHei\",\"PingFang SC\",\"Noto Sans CJK SC\",sans-serif}\nmain.c139{--ink:#241d19;--ink-soft:#5b4d42;--crimson:#7d251e;--crimson-deep:#571713;--gold:#b48a3e;--jade:#2d5a53;--paper:#faf5ea;--card:#f5ede0;--soft:#efe5d4;--line:#cbbba1;--warn:#a1231b;max-width:1060px;margin:0 auto;min-height:100vh;background:var(--paper);color:var(--ink);border-inline:1px solid #d1c2aa;overflow-x:hidden}\nmain.c139,section,article,div,label,input,select,textarea,pre{min-width:0;max-width:100%}\n.mast{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:232px;padding:26px clamp(16px,5.5vw,60px);color:#faf2e2;overflow:hidden;background-color:#4b1714;background-image:radial-gradient(circle at 84% 24%,rgba(220,180,98,.26),transparent 36%),repeating-linear-gradient(90deg,rgba(255,243,218,.04) 0 1px,transparent 1px 42px),linear-gradient(128deg,#3a1110 0%,#631d18 52%,#78261f 100%);border-bottom:4px solid var(--gold)}\n.mast::before{content:\"\";position:absolute;inset:10px;border:1px solid rgba(232,199,134,.28);pointer-events:none}\n.mast-inner{position:relative;z-index:1;max-width:36em}\n.mast-kicker{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}\n.seal{display:inline-block;padding:2px 9px;border:1.5px solid #e6be72;background:rgba(133,36,28,.65);color:#ffe7b8;font:700 13px/1.4 SimSun,\"Songti SC\",\"Noto Serif CJK SC\",serif;letter-spacing:.18em}\n.edition{font-size:13px;letter-spacing:.08em;color:#eadac0}\n.mast h1,.leaf h2,.leaf h3{font-family:SimSun,\"Songti SC\",\"Noto Serif CJK SC\",serif}\n.mast h1{margin:4px 0 8px;font-size:clamp(40px,6vw,70px);line-height:1.12;letter-spacing:.14em;display:flex;flex-wrap:wrap;color:#fff7e8}\n.mast h1 span{white-space:nowrap}\n.mast p{margin:0;font-size:15.5px;line-height:1.65;color:#f1e6d2}\n.palace-gate{position:relative;z-index:1;flex:0 0 auto;width:166px;padding:12px 10px 10px;border:1px solid rgba(232,199,134,.45);background:linear-gradient(180deg,rgba(36,12,11,.5),rgba(58,18,15,.72));box-shadow:0 12px 28px rgba(0,0,0,.28)}\n.gate-eave{height:18px;margin:0 -4px 8px;border-radius:3px 3px 0 0;background:repeating-linear-gradient(90deg,#c59944 0 11px,#9e752c 11px 14px);border-bottom:3px solid #f0d08a;box-shadow:0 4px 0 rgba(0,0,0,.25)}\n.gate-doors{display:grid;grid-template-columns:1fr 1fr;gap:4px;height:112px;padding:6px;background:#350f0d;border:1px solid rgba(212,167,85,.5)}\n.gate-leaf{display:block;height:100%;background-color:#7f221b;background-image:radial-gradient(circle,#e7c275 0 2.5px,transparent 3px);background-size:19px 21px;background-position:4px 6px;border:1px solid rgba(231,194,117,.4)}\n.gate-plaque{margin-top:8px;padding:4px 6px;text-align:center;font:700 12px/1.3 SimSun,\"Songti SC\",serif;letter-spacing:.14em;color:#f8dfa7;background:#261b18;border:1px solid #c59944}\nnav{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--soft);border-bottom:3px double var(--line)}\nbutton,input,select,textarea{font:inherit}\nbutton{min-height:44px;padding:8px 16px;border-radius:2px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-weight:600;cursor:pointer}\n.tab{border:0;border-radius:0;background:transparent;padding:11px 4px;font-weight:700;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.tab[aria-pressed=\"true\"]{background:var(--paper);color:var(--crimson);box-shadow:inset 0 -3px 0 var(--crimson)}\n.leaf{padding:24px clamp(14px,5vw,58px) 44px}\n.leaf h2{margin:0 0 10px;font-size:clamp(24px,3vw,32px);line-height:1.35;color:var(--ink);border-bottom:2px solid var(--line);padding-bottom:6px}\n.leaf h3{margin:20px 0 8px;font-size:19px;line-height:1.4;color:var(--crimson-deep)}\n.intro{margin:0 0 16px;max-width:48em;color:var(--ink)}\n.rule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 18px}\n.rule-card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--jade);padding:12px 15px}\n.rule-card h3{margin:0 0 6px;font-size:17px;color:var(--jade)}\n.rule-card ul{margin:0;padding-left:1.2em}\n.rule-card li{margin:4px 0;font-size:14px;color:var(--ink-soft)}\n.rule-card strong{color:var(--ink)}\n.atlas{display:grid;grid-template-columns:188px minmax(0,1fr);margin:16px 0 20px;border-block:3px double var(--crimson);border-inline:1px solid var(--line);background:var(--soft)}\n.stops{display:flex;flex-direction:column;border-right:1px solid var(--line);background:#ebe0cc}\n.stop-btn{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;text-align:left;padding:12px 13px;color:var(--ink);font-size:15px}\n.stop-btn:last-child{border-bottom:0}\n.stop-btn[aria-pressed=\"true\"]{background:var(--crimson);color:#fff9ef}\n.stop-card{padding:16px 20px;background:var(--paper)}\n.stop-tag{display:inline-block;margin-bottom:6px;padding:2px 8px;border:1px solid var(--jade);color:var(--jade);background:#edf4f1;font-size:12px;font-weight:700}\n.stop-card h3{margin:2px 0 8px;font-size:20px;color:var(--ink)}\n.stop-card p{margin:0 0 10px}\n.rule-tip{font-size:14px;color:var(--crimson-deep);background:#f8eae5;border-left:3px solid var(--crimson);padding:7px 11px}\n.quick{display:flex;align-items:flex-end;gap:10px;margin-top:18px;padding:14px;background:var(--card);border:1px solid var(--line);border-left:4px double var(--crimson)}\n.quick label{flex:1;margin:0}\n.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}\nlabel{display:block;margin:10px 0;font-weight:700;color:var(--ink)}\ninput,select,textarea{width:100%;display:block;min-height:44px;margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:2px;background:#fffdf8;color:#211b17;font-weight:400}\ninput::placeholder{color:#7a6d60}\n.sub-box{margin:10px 0 14px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--jade)}\n.note{margin:8px 0 12px;padding:9px 12px;border-left:3px solid var(--gold);background:var(--soft);color:var(--ink);font-size:14px;overflow-wrap:anywhere}\n.note:empty{display:none}\n.note[data-state=\"warn\"]{border-left-color:var(--warn);background:#f9e9e6;color:#7e1a14;font-weight:600}\n.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}\n.primary{background:var(--crimson);border-color:var(--crimson);color:#fffaf1}\n.secondary{background:#fffdf8;border-color:var(--crimson);color:var(--crimson-deep)}\n.ghost{background:transparent;border-color:var(--line);color:var(--ink-soft)}\nbutton:disabled,select:disabled{opacity:.5;cursor:default}\nbutton:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--jade);outline-offset:2px}\n#archiveText{margin:10px 0 14px;padding:17px;background:var(--soft);border:1px solid var(--line);border-left:4px double var(--crimson);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;font:15px/1.75 \"Microsoft YaHei\",\"PingFang SC\",sans-serif}\n.gate{min-height:1.4em;margin:6px 0 10px;color:var(--warn);font-weight:700;overflow-wrap:anywhere}\n.gate:empty{display:none}\n.status{color:var(--jade);font-weight:700;margin:8px 0}\n.status:empty{display:none}\n#manual{min-height:150px;margin-top:10px}\n[hidden]{display:none!important}\n@media(max-width:740px){\n  .rule-grid,.field-grid{grid-template-columns:1fr}\n  .atlas{grid-template-columns:1fr}\n  .stops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-right:0;border-bottom:1px solid var(--line)}\n  .stop-btn{border-bottom:0;border-right:1px solid var(--line);text-align:center;padding:10px 4px;font-size:13.5px}\n  .stop-btn:last-child{border-right:0}\n  .quick{flex-direction:column;align-items:stretch}\n  .palace-gate{width:136px}\n}\n@media(max-width:480px){\n  .mast{min-height:186px;padding:18px 14px}\n  .palace-gate{display:none}\n  .mast h1{font-size:clamp(34px,11vw,46px)}\n  .mast p{font-size:14.5px}\n  .tab{font-size:13.5px;padding:10px 2px}\n  .leaf{padding:18px 12px 34px}\n  .leaf h2{font-size:22px}\n  .stop-card{padding:12px}\n  button{padding:8px 12px;font-size:15px}\n}\n",
+        "startupJs": "var D = {\n  title: '甄嬛传 · TXT 原稿 · 完整版',\n  book: '内廷底簿',\n  guides: [\n    {\n      tag: '雍正元年二月 · 大选毕初入宫',\n      title: '卯正景仁宫廊下，先认清座次再开口',\n      body: '雨丝未停，新入宫的贵人、常在依位份立在景仁宫石阶外候传。皇后未点名不越次奏事，低位见高位须备一匣像样的请安礼；尚服局新送来的两匹衣料还搁在院里，衣签尚未当面核过。',\n      rule: '面见边界：贵人及以上例赴卯正景仁宫晨省；余时拜访他宫须递帖候见，官女子不可出本宫院门。',\n      era: '雍正元年二月 · 大选毕初入宫',\n      loc: '碎玉轩邻院偏殿',\n      origin: '汉军八旗 · 文官之家',\n      rank: '贵人',\n      target: '景仁宫正殿 · 皇后乌拉那拉·宜修',\n      way: '按例卯正晨省／初一十五随朝请安',\n      permitStatus: '已验手谕／按例候传（仅限廊下或门房规矩范围）',\n      aim: '在景仁宫廊下守好贵人座次，先看清今日谁先开口，不抢先应话',\n      cta: '从景仁宫晨省起笔 →'\n    },\n    {\n      tag: '雍正二年秋 · 杏花微雨后与重阳',\n      title: '重阳廊下菊盆新摆，谁托人捎来了邀约',\n      body: '重阳九月初九，宫中赏菊、赐重阳糕。此刻甄嬛已晋莞贵人，沈眉庄得宠协理六宫、居咸福宫存菊堂。廊下有人整理菊盆，来人问你可曾收到邀约——节礼给人情往来的由头，却不给直入内室的资格。',\n      rule: '面见边界：眉庄得宠期可遣宫女递帖往来存菊堂；若往寿康宫朝太后，初一十五限嫔及以上，贵人须奉太后专召。',\n      era: '雍正二年秋 · 杏花微雨后与重阳',\n      loc: '咸福宫存菊堂外廊',\n      origin: '满洲下五旗 · 寻常旗人之家',\n      rank: '贵人',\n      target: '咸福宫存菊堂 · 沈眉庄',\n      way: '遣宫女递帖候见／持手谕办差（须门房记档）',\n      permitStatus: '已递告病帖或拜帖（尚待回音，未获准入内）',\n      aim: '请廊下来人说清是谁相邀、何时递帖，先留在外廊候回话',\n      cta: '从重阳存菊堂起笔 →'\n    },\n    {\n      tag: '雍正四年春 · 假孕案与存菊堂禁足',\n      title: '送炭单在桌角，告病帖尚无准假回话',\n      body: '沈眉庄因假孕案降为答应、禁足存菊堂，门外上锁唯太医与送饭办差宫人记档可入。内务府送单已到，手炉炭匣里却混着受潮黑炭；替人前日递去景仁宫的告病帖子已收，晨省簿记了何字仍未可知。',\n      rule: '面见边界：存菊堂禁足期寻常妃嫔递帖不可入，唯持值房手谕办差并经门房记档的宫人或奉旨者可至外窗交割。',\n      era: '雍正四年春 · 假孕案与存菊堂禁足',\n      loc: '咸福宫存菊堂外廊',\n      origin: '内务府包衣 · 世家当差',\n      rank: '值房宫人（掌事宫女／内监）',\n      target: '咸福宫存菊堂 · 沈眉庄',\n      way: '遣宫女递帖候见／持手谕办差（须门房记档）',\n      permitStatus: '已验手谕／按例候传（仅限廊下或门房规矩范围）',\n      aim: '先在存菊堂外窗按单点交炭匣与早膳，当场记清湿炭件数，再回值房核对月钱账',\n      cta: '从内务府炭账起笔 →'\n    }\n  ],\n  eras: [\n    '雍正元年正月末 · 大选之前',\n    '雍正元年二月 · 大选毕初入宫',\n    '雍正元年夏秋 · 碎玉轩称病与余莺儿得宠',\n    '雍正二年秋 · 杏花微雨后与重阳',\n    '雍正四年春 · 假孕案与存菊堂禁足',\n    '雍正六年冬 · 离宫与甘露寺',\n    '雍正九年夏 · 熹妃回宫永寿宫'\n  ],\n  eraNotes: {\n    '雍正元年正月末 · 大选之前': '太后与皇后定下大选，秀女分住神武门外会典馆。此时尚未入宫册封，仅可选「待选秀女」或「值房宫人」，不可径行宫内请安。',\n    '雍正元年二月 · 大选毕初入宫': '大选已毕，甄嬛封莞常在居碎玉轩、眉庄为贵人居咸福宫、陵容为答应居延禧宫；华妃极盛，初次景仁宫请安在即。',\n    '雍正元年夏秋 · 碎玉轩称病与余莺儿得宠': '甄嬛于碎玉轩称病避宠，余莺儿以昆曲封答应居储秀宫，华妃气焰日盛，皇后静观其变。',\n    '雍正二年秋 · 杏花微雨后与重阳': '甄嬛已晋莞贵人，沈眉庄得宠协理六宫居存菊堂；重阳赏菊将至，各宫份例与座次最显风向。',\n    '雍正四年春 · 假孕案与存菊堂禁足': '沈眉庄因假孕案降为答应、禁足存菊堂，仅太医与送饭办差宫人记档可入；年氏尚未败亡，宫中风声极紧。',\n    '雍正六年冬 · 离宫与甘露寺': '年氏已于雍正五年败亡、华妃冷宫自尽；纯元故衣与甄远道案发后，甄嬛自请离宫赴甘露寺带发修行。此期不可面见华妃，亦尚无永寿宫熹妃。',\n    '雍正九年夏 · 熹妃回宫永寿宫': '甄嬛赐姓钮祜禄氏抬旗回宫，封熹妃居永寿宫，六宫格局重排；华妃已故数年，不可再面见华妃。'\n  },\n  rankInfo: {\n    '待选秀女': '未入册封 · 仅限会典馆与宫外待选之处，尚无宫中位望与月例。',\n    '官女子': '位望 12 · 不入册，内务府月给二两（推演）、素色无花；日常仅限本宫院内，不得出一切宫门。',\n    '答应': '位望 26 · 年例三十两、黑炭三斤/日、宫女一太监一（推演）；不可入寿康宫，养心殿唯侍寝或特召可入，不可出宫。',\n    '常在': '位望 38 · 年例五十两、黑炭五斤/日、宫女二太监一（推演）；无轿步行，不可入寿康宫，养心殿唯侍寝或特召可入。',\n    '贵人': '位望 50 · 年例一百两、红罗炭八斤/日、宫女三太监二（推演）；卯正景仁宫晨省须至，寿康宫须太后专召，养心殿须侍寝或特召。',\n    '嫔': '位望 62 · 一宫主位，年例二百两、红罗炭十二斤/日（推演）；初一十五随皇后朝寿康宫，养心殿须有旨方入，不可擅自出宫。',\n    '妃': '位望 75 · 正殿主位，年例三百两、红罗炭十六斤/日（推演）；初一十五朝寿康宫，养心殿须有旨方入，出宫极难须特旨。',\n    '值房宫人（掌事宫女／内监）': '奴婢／奴才 · 粗使月钱约一两二钱、掌事约二两五钱（推演）；跨宫与出神武门皆须差事手谕或火牌，门房记档后按规矩交割。'\n  },\n  craftNotes: {\n    '暂未定专长': '未设专长时，各项九维能力依常人基准起笔，可在局中再寻师承。',\n    '诗书与才情': '对应「才情」：用于御前论诗、抄经拟笺与诗会；才艺过盛亦易招忌。',\n    '仪制与礼数': '对应「仪制」：用于晨省行礼、节令座次与御前应对，减少失仪记过风险。',\n    '女红与绣艺': '对应「才情／尚功局手艺」：年长宫女与教引姑姑可教，以针脚与交期见进益。',\n    '制香与辨香': '对应「才情／医理旁证」：香料气味与香灰易留痕，闻香辨异须凭实历。',\n    '医理与辨药': '对应「医理」：认药性、查药渣与核脉案；未随御医实学难辨慢性隐毒。',\n    '宫务与核账': '对应「心机／手段」：比对领用簿、出库簿与实收件数，熟知一两合制钱一千文口径。'\n  },\n  depthNotes: {\n    '隔墙听雨': '旁观者：大事件按原著分毫不差推移，你的选择只改变旁人对你的看法与自身安危。',\n    '廊下偶遇': '边缘参与者：可与原著人物有零星交集并微调小事，不改原著生死与大局。',\n    '局中之人': '重要配角：可影响过程与局部结果；每次显著干涉须当场结算代价（失财、失友或疑影上升）。',\n    '翻云覆雨': '命运改写者：可尝试改写关键节点与人物命运，改动越大代价越重；雍正十三年帝崩骨架不可改。'\n  },\n  diffNotes: {\n    '承乾有荫': '标准难度：份例按册足额，消息按常价，五次失仪议降；守规矩即有规矩护身。',\n    '长门望幸': '较高难度：份例实发九成，消息一点五倍价，三次失仪议降；须靠人情自行铺路。',\n    '掖庭霜刃': '极难生存：仅限低微出身（答应、官女子、待选秀女或值房宫人）；份例七成、一次失仪即议降，但低处耳目灵。',\n    '椒房之亲': '宽松体面：份例足额另加赏，七次失仪议降；然一举一动牵动母家，失仪不止损己。'\n  },\n  clueNotes: {\n    '尚服局旧库衣签与服色僭越之例': '原书第三章与第六章：送来衣裳只证明有人送到，给谁穿、纹样是否逾制须核衣签与尚服局底簿。',\n    '内务府冬炭折色与领用簿出库簿差额': '原书第七章与第四十三章：红罗炭与黑炭、干湿斤两常有差额，须把送单、实物与库簿分开核对。',\n    '景仁宫晨省告病帖子与晨省簿记字之别': '原书第三章一·三与旧版专用场景：前一日递帖、获准告假、晨省簿记了何字是三道独立环节。',\n    '御膳房节令赐食与采买账分属两环': '原书第三章与世界书：送食人只说得清几盒从哪领出，核价找掌账人；门外膳盒未点交不结已收。',\n    '存菊堂月洞门落锁与禁足记档规矩': '原书第十五章十·二·5与13：月洞门是否落锁显主位态度；禁足后唯太医与送饭宫人记档可入。'\n  },\n  forbiddenNames: [\n    '甄嬛', '年世兰', '华妃', '乌拉那拉·宜修', '宜修', '皇后',\n    '沈眉庄', '安陵容', '爱新觉罗·胤禛', '胤禛', '雍正',\n    '爱新觉罗·允礼', '允礼', '果郡王', '太后', '乌雅氏', '乌雅·成璧'\n  ]\n};\n\n(function () {\n  var page = 0, g = 0, quick = false, pickedClue = '';\n  function el(id) { return document.getElementById(id); }\n  function v(id) { var n = el(id); return n ? String(n.value || '').trim() : ''; }\n  function put(id, val) { var n = el(id); if (n) n.value = String(val); }\n  function txt(id, val) { var n = el(id); if (n) n.textContent = val; }\n  function hide(id, b) {\n    var n = el(id);\n    if (!n) return;\n    if (b) n.setAttribute('hidden', ''); else n.removeAttribute('hidden');\n  }\n  function lock(id, b) {\n    var n = el(id);\n    if (!n) return;\n    n.disabled = !!b;\n    if (b) n.setAttribute('disabled', ''); else n.removeAttribute('disabled');\n  }\n  function mark(id, b) { var n = el(id); if (n) n.setAttribute('aria-pressed', b ? 'true' : 'false'); }\n  function on(id, ev, fn) { var n = el(id); if (n) n[ev] = fn; }\n  function click(id, fn) { on(id, 'onclick', fn); }\n  function eraIndex() {\n    var idx = D.eras.indexOf(v('era'));\n    return idx >= 0 ? idx : 0;\n  }\n  function curLoc() { return v('loc' + eraIndex()); }\n\n  function accessError() {\n    var era = v('era'), rank = v('rank'), target = v('audienceTarget'), way = v('entryWay');\n    var pStat = v('permitStatus'), pProof = v('permitProof'), origin = v('origin'), diff = v('diff');\n    if (era === '雍正元年正月末 · 大选之前') {\n      if (rank !== '待选秀女' && rank !== '值房宫人（掌事宫女／内监）') {\n        return '【时点与位份冲突】雍正元年正月末尚在大选之前，新选女子未入册封，不可直选「' + rank + '」；请改选「待选秀女」或「值房宫人」，或将时点切至大选之后。';\n      }\n      if (rank === '待选秀女' && target !== '本宫院内／会典馆日常') {\n        return '【时点与可面见范围冲突】大选之前待选秀女居神武门外会典馆，尚未入宫，不可径往「' + target + '」；请改选「本宫院内／会典馆日常」或切换大选后时点。';\n      }\n    } else if (rank === '待选秀女') {\n      return '【时点与位份冲突】当前时点大选已毕，不再以「待选秀女」滞留会典馆；请改选宫中位份或值房宫人，或将时点切回「雍正元年正月末 · 大选之前」。';\n    }\n\n    if ((era === '雍正六年冬 · 离宫与甘露寺' || era === '雍正九年夏 · 熹妃回宫永寿宫') && target === '翊坤宫 · 华妃年世兰') {\n      return '【时点与人物生死冲突】原书第十八章与第十九章明载：华妃年世兰已于雍正五年冬冷宫自尽，此时翊坤宫已空，不可面见华妃；请改选雍正元至四年时点，或改换面见对象。';\n    }\n    if (era !== '雍正九年夏 · 熹妃回宫永寿宫' && target === '永寿宫 · 熹妃／熹贵妃') {\n      return '【时点与宫室封存冲突】原书第十六章十一·八明载：甄嬛以钮祜禄氏熹妃回宫居永寿宫始于雍正九年夏，此前时点不可往永寿宫面见熹妃；请切换至「雍正九年夏 · 熹妃回宫永寿宫」或改选他处。';\n    }\n    if (era === '雍正四年春 · 假孕案与存菊堂禁足' && target === '咸福宫存菊堂 · 沈眉庄') {\n      if (rank !== '值房宫人（掌事宫女／内监）' && way !== '凭御前旨意、太后传召或敬事房传唤') {\n        return '【时点与禁足门禁冲突】原书第十五章十·二·5明载：雍正四年春沈眉庄降答应禁足存菊堂，禁足期唯太医与送饭办差宫人记档可入，寻常妃嫔递帖不可探视；请改选「值房宫人」持手谕办差、改为奉旨传召，或将时点切回「雍正二年秋」。';\n      }\n    }\n\n    if (rank === '官女子' && target !== '本宫院内／会典馆日常') {\n      return '【位份与可面见范围冲突】原书第十五章十·一·3与十·四·2明载：官女子不入册，日常仅限本宫院内，不得出宫门，亦不入景仁宫、翊坤宫、寿康宫、养心殿；请改选「本宫院内／会典馆日常」或改选答应及以上位份。';\n    }\n    if (target !== '本宫院内／会典馆日常' && way === '不经递帖或传召，径直入殿面见') {\n      return '【宫规闯宫冲突】原书第八章四·一第六条与第十五章十·一·5明载：不经通传直入他宫为「闯宫」，杖三十、禁足一月；禁止以无凭直入生成合法面见档案，请改选递帖候见、按例请安或凭旨传召。';\n    }\n\n    if (target === '寿康宫 · 太后乌雅氏') {\n      if (rank === '答应' || rank === '常在') {\n        return '【位份与寿康宫权限冲突】原书第三章三·四·三与第十五章十·四·2明载：初一十五朝太后限嫔及以上，常在、答应通行表为「不可」入寿康宫；请将位份调至「贵人」（须太后专召）或「嫔／妃」（随朝），或改往景仁宫。';\n      }\n      if (rank === '贵人' && way !== '凭御前旨意、太后传召或敬事房传唤') {\n        return '【位份与寿康宫方式冲突】原书第三章三·四·三与第十五章十·四·2明载：贵人不列初一十五随朝寿康宫之例，须有太后专旨传召方入；请改选「凭御前旨意、太后传召或敬事房传唤」，或将位份改为「嫔／妃」。';\n      }\n      if ((rank === '嫔' || rank === '妃') && way !== '按例卯正晨省／初一十五随朝请安' && way !== '凭御前旨意、太后传召或敬事房传唤') {\n        return '【寿康宫进见方式冲突】原书第十五章十·二·8明载：嫔、妃往寿康宫唯初一十五随皇后请安或奉太后传召可入，余时自行递帖多被回禀挡回；请改选随朝请安或太后传召。';\n      }\n      if (rank === '值房宫人（掌事宫女／内监）' && way !== '遣宫女递帖候见／持手谕办差（须门房记档）' && way !== '凭御前旨意、太后传召或敬事房传唤') {\n        return '【宫人当差方式冲突】值房宫人往寿康宫须凭差事手谕门房记档或奉旨传唤，不列妃嫔随朝请安；请改选持手谕办差。';\n      }\n    }\n\n    if (target === '养心殿 · 皇上') {\n      if (rank !== '值房宫人（掌事宫女／内监）' && way !== '凭御前旨意、太后传召或敬事房传唤') {\n        return '【养心殿无旨不入冲突】原书第十五章十·二·1与十·四·2明载：养心殿无旨不得入，妃嫔唯侍寝翻牌或奉御前传召可入，不可按例请安或自行递帖求见；请改选「凭御前旨意、太后传召或敬事房传唤」并注明传旨人。';\n      }\n      if (rank === '值房宫人（掌事宫女／内监）' && way !== '遣宫女递帖候见／持手谕办差（须门房记档）' && way !== '凭御前旨意、太后传召或敬事房传唤') {\n        return '【养心殿当差冲突】宫人入养心殿须有当差手谕或御前传唤并经搜袖验牌，请改选持手谕办差或奉旨传唤。';\n      }\n    }\n\n    if (target === '景仁宫正殿 · 皇后乌拉那拉·宜修') {\n      if (rank === '值房宫人（掌事宫女／内监）' && way === '按例卯正晨省／初一十五随朝请安') {\n        return '【身份与晨省礼序冲突】卯正晨省为妃嫔请安礼，值房宫人往景仁宫递告病帖或传话请改选「遣宫女递帖候见／持手谕办差」。';\n      }\n      if (way === '本处日常起居／只问公开消息' || way === '凭出宫火牌／慎刑司提票／奉旨随驾出宫') {\n        return '【景仁宫进见方式冲突】往景仁宫请安或递帖须选「按例卯正晨省」「遣宫女递帖候见／持手谕办差」或「凭御前旨意、太后传召」。';\n      }\n    }\n\n    if (target === '翊坤宫 · 华妃年世兰' || target === '永寿宫 · 熹妃／熹贵妃') {\n      if (way === '本处日常起居／只问公开消息' || way === '凭出宫火牌／慎刑司提票／奉旨随驾出宫') {\n        return '【他宫门禁冲突】原书第十五章十·一·5与十·二·3明载：往翊坤宫、永寿宫须按请安或遣人递帖候见，不可选日常闲入或出宫火牌。';\n      }\n      if (rank === '值房宫人（掌事宫女／内监）' && way === '按例卯正晨省／初一十五随朝请安') {\n        return '【身份与请安礼序冲突】值房宫人往他宫办差须选「持手谕办差（须门房记档）」，不入妃嫔请安序列。';\n      }\n    }\n\n    if (target === '咸福宫存菊堂 · 沈眉庄' && era !== '雍正四年春 · 假孕案与存菊堂禁足') {\n      if (way === '按例卯正晨省／初一十五随朝请安' || way === '凭出宫火牌／慎刑司提票／奉旨随驾出宫') {\n        return '【存菊堂往来方式冲突】往咸福宫存菊堂拜访沈眉庄请选「遣宫女递帖候见／持手谕办差」或「本处日常起居／只问公开消息」。';\n      }\n    }\n\n    if (target === '宫外甘露寺／母家省亲' && era !== '雍正六年冬 · 离宫与甘露寺') {\n      if (way !== '凭出宫火牌／慎刑司提票／奉旨随驾出宫') {\n        return '【出宫门禁冲突】原书第十五章十·一·5与附录己第21条明载：身在紫禁城内往宫外甘露寺或母家省亲，须持内务府与敬事房会签之出宫火牌或皇帝特旨，无牌出神武门以「私出」论罪。';\n      }\n      if (rank === '答应' || rank === '常在' || rank === '贵人' || rank === '嫔') {\n        return '【位份与出宫权限冲突】原书第六章四·一·二与第十五章十·四·2明载：嫔、贵人、常在、答应「不可」出神武门；若欲落脚甘露寺，请切换至「雍正六年冬 · 离宫与甘露寺」，或改选「值房宫人」持火牌办差。';\n      }\n    }\n\n    if (diff === '掖庭霜刃' && (rank === '贵人' || rank === '嫔' || rank === '妃')) {\n      return '【难度与位份冲突】原书第十六章十一·二明载：「掖庭霜刃」为低微无倚开局，不可同时选「' + rank + '」高位；请改选「长门望幸／承乾有荫／椒房之亲」，或将位份调为答应、官女子或值房宫人。';\n    }\n    if (origin === '汉人民人之家（无旗籍）' && era === '雍正元年二月 · 大选毕初入宫' && (rank === '嫔' || rank === '妃')) {\n      return '【旗籍与初封位份冲突】原书第六章四·二·三明载：汉人民人女子不入八旗大选，初入宫无抬旗特旨不可直封「' + rank + '」；请改选八旗旗籍或调低初封位份。';\n    }\n\n    if (target !== '本宫院内／会典馆日常' && way !== '本处日常起居／只问公开消息') {\n      var strictWay = (way === '凭御前旨意、太后传召或敬事房传唤' || way === '凭出宫火牌／慎刑司提票／奉旨随驾出宫');\n      if (strictWay && pStat !== '旧档已获明旨／传召或火牌放行') {\n        return '【凭据状态冲突】所选进见方式须凭明旨传召或火牌放行，但当前状态仍为「' + pStat + '」；普通递帖或廊下候传只到门房；请改选候见方式，或据实登记已获明旨／传召／火牌。';\n      }\n      var mustProof = (way !== '按例卯正晨省／初一十五随朝请安' || pStat === '已递告病帖或拜帖（尚待回音，未获准入内）' || pStat === '旧档已获明旨／传召或火牌放行');\n      if (mustProof && !pProof) {\n        return '请补写经手人、递帖／传旨者、时辰与具体范围，或改回「本宫院内／会典馆日常」。';\n      }\n      if ((strictWay || pStat === '旧档已获明旨／传召或火牌放行') && /没有旨|无旨|未获准|没准|还没批|没批|私自|偷偷|翻墙|没人知道|尚未传召|无牌|没领牌/.test(pProof)) {\n        return '【凭据语义矛盾】凭据文字已写明无旨、未获准或私行，禁止登记为已获旨意／火牌放行；请如实改为递帖候见或补齐合法经手凭据。';\n      }\n    }\n    return '';\n  }\n\n  function valid() {\n    if (quick) return v('seed') ? '' : '请先在首屏写一句开场，或切换回分步建档。';\n    var nm = v('name');\n    if (nm && D.forbiddenNames.indexOf(nm) >= 0) {\n      return '自创人物请另拟称呼，勿直接冒用「' + nm + '」等原著专属名号（若欲扮演原著人物，可于开局后向秉笔明言）。';\n    }\n    var aErr = accessError();\n    if (aErr) return aErr;\n\n    if (v('msgSource') !== '暂无未核消息' && !v('heard')) {\n      return '已选消息来路（' + v('msgSource') + '），请补记见闻原文、转述者与时辰。';\n    }\n    if (v('craft') === '暂未定专长' && v('craftStage') === '旧档已有师承或实绩') {\n      return '尚未选定立身擅艺，不可标记「旧档已有师承或实绩」；请先选一项擅艺或调整修习进度。';\n    }\n    if (v('craftStage') === '旧档已有师承或实绩' && !v('craftProof')) {\n      return '已选「旧档已有师承或实绩」，请补写教引姑姑、太医院或旧档出处与练习实绩。';\n    }\n    if (v('purse') !== '仅按本位份日常起居（体己与份例待入局清点）' && (!v('assetDesc') || !v('assetOwner'))) {\n      return '已登记待点交份例、代管公物或体己御赐，请同时写清银钱实物明细与归属／签收条件。';\n    }\n    if (v('purse') === '旧档记明体己银与赏簿御赐物' && /变卖御赐|当掉御赐|卖掉御赐|转卖御赐/.test(v('assetDesc') + v('assetOwner'))) {\n      return '【宫规红线冲突】原书第八章四·一第十二条明载：御赐之物登赏簿有号，变卖转赠为「大不敬」重罪，不可在开局登记为合法变卖。';\n    }\n    return '';\n  }\n\n  function archive() {\n    var lines = ['【' + D.title + '｜' + D.book + '】'];\n    function add(k, val) { if (val) lines.push(k + '：' + val); }\n    if (quick) {\n      add('建档方式', '一句开场（未填位份、旗籍与体己暂留白，由首回合现场落定）');\n      add('一句开场', v('seed'));\n      return lines.join('\\n');\n    }\n    var era = v('era'), rank = v('rank'), target = v('audienceTarget'), way = v('entryWay');\n    add('入场时点', era);\n    add('当期大势', D.eraNotes[era] || '');\n    add('落脚处所', curLoc());\n    add('人物称呼', v('name') || '待自述');\n    add('旗籍出身', v('origin'));\n    add('当前位份', rank);\n    add('位份与通行边界', D.rankInfo[rank] || '');\n    add('拟面见对象', target);\n    add('进见方式', way);\n    if (target !== '本宫院内／会典馆日常' && way !== '本处日常起居／只问公开消息') {\n      add('帖子／旨意进度', v('permitStatus'));\n      add('经手凭据与范围', v('permitProof') || '依位份按例候传（未另附细目）');\n    }\n    if (v('msgSource') !== '暂无未核消息') {\n      add('已知消息来路', v('msgSource') + '／' + v('heard'));\n    } else {\n      add('已知消息来路', '暂无未核消息（未亲见或未获告知之事均作不知）');\n    }\n    add('尚待答复或未点交', v('due') || '暂无');\n    add('打算先办', v('aim') || '先观察现场规矩与在场之人');\n    add('立身擅艺', v('craft') + ' · ' + v('craftStage'));\n    if (v('craftStage') === '旧档已有师承或实绩') add('师承与实绩出处', v('craftProof'));\n    add('剧情参与度', v('playDepth') + '（' + (D.depthNotes[v('playDepth')] || '') + '）');\n    add('宫闱难易档', v('diff') + '（' + (D.diffNotes[v('diff')] || '') + '）');\n    if (pickedClue) {\n      add('待核见闻', pickedClue + '（仅列打听关注，不因此自动获得实据、恩宠或实物）');\n    }\n    add('体己与份例权属', v('purse'));\n    if (v('purse') !== '仅按本位份日常起居（体己与份例待入局清点）') {\n      add('银钱实物明细', v('assetDesc'));\n      add('归属与签收条件', v('assetOwner'));\n    }\n    add('补充开场句', v('seed'));\n    return lines.join('\\n');\n  }\n\n  function draw() {\n    var i;\n    for (i = 0; i < 4; i++) {\n      hide('pane' + i, i !== page);\n      mark(i === 3 ? 'tab-final' : 'nav' + i, i === page);\n    }\n    for (i = 0; i < 3; i++) mark('guide' + i, i === g);\n    var ei = eraIndex();\n    for (i = 0; i < D.eras.length; i++) hide('ep' + i, i !== ei);\n\n    var gd = D.guides[g];\n    txt('guideTag', gd.tag);\n    txt('guideTitle', gd.title);\n    txt('guideBody', gd.body);\n    txt('guideRule', gd.rule);\n    txt('begin', gd.cta);\n\n    txt('eraNote', D.eraNotes[v('era')] || '');\n    txt('rankNote', D.rankInfo[v('rank')] || '');\n\n    var target = v('audienceTarget'), way = v('entryWay');\n    var showPermit = (target !== '本宫院内／会典馆日常' && way !== '本处日常起居／只问公开消息' && way !== '不经递帖或传召，径直入殿面见');\n    hide('permitBox', !showPermit);\n\n    var aErr = accessError();\n    var an = el('accessNote');\n    if (aErr) {\n      txt('accessNote', aErr);\n      if (an) an.setAttribute('data-state', 'warn');\n    } else {\n      var okMsg = target === '本宫院内／会典馆日常'\n        ? '当前在本宫院内或会典馆日常起居，无须另领跨宫帖子与火牌。'\n        : '当前「' + v('rank') + ' → ' + target + '（' + way + '）」符合本时点宫制边界；仍须以实际回话或门房记档为准。';\n      txt('accessNote', okMsg);\n      if (an) an.removeAttribute('data-state');\n    }\n\n    hide('heardRow', v('msgSource') === '暂无未核消息');\n\n    txt('craftNote', D.craftNotes[v('craft')] || '');\n    hide('craftProofRow', v('craftStage') !== '旧档已有师承或实绩');\n\n    txt('depthNote', D.depthNotes[v('playDepth')] || '');\n    txt('diffNote', D.diffNotes[v('diff')] || '');\n\n    var cl = v('clue');\n    txt('clueNote', D.clueNotes[cl] || '');\n    txt('adoptNote', pickedClue ? '已列入待核清单：' + pickedClue + '（仅作打听，不自动获得实据或实物）。' : '尚未列入待核见闻。');\n    lock('adopt', pickedClue === cl);\n    lock('undo', !pickedClue);\n\n    hide('purseRow', v('purse') === '仅按本位份日常起居（体己与份例待入局清点）');\n\n    var err = valid();\n    txt('archiveText', err ? '【暂未成档 · 存在制度或时点冲突】\\n' + err + '\\n\\n请修正上方标示项后再复制或带入聊天。' : archive());\n    txt('gate', err);\n    lock('copy', !!err);\n    lock('handoff', !!err);\n    hide('manual', true);\n    txt('status', '');\n  }\n\n  function go(i) {\n    page = i;\n    if (i !== 3) quick = false;\n    draw();\n  }\n\n  function applyGuide(idx) {\n    var gd = D.guides[idx];\n    put('era', gd.era);\n    put('loc' + eraIndex(), gd.loc);\n    put('origin', gd.origin);\n    put('rank', gd.rank);\n    put('audienceTarget', gd.target);\n    put('entryWay', gd.way);\n    put('permitStatus', gd.permitStatus);\n    put('permitProof', '');\n    put('aim', gd.aim);\n  }\n\n  for (var t = 0; t < 4; t++) {\n    (function (k) {\n      click(k === 3 ? 'tab-final' : 'nav' + k, function () { go(k); });\n    })(t);\n  }\n  for (var s = 0; s < 3; s++) {\n    (function (k) {\n      click('guide' + k, function () { g = k; draw(); });\n    })(s);\n  }\n\n  click('begin', function () { applyGuide(g); go(1); });\n  click('simple', function () { quick = true; go(3); });\n  click('toStep2', function () { go(2); });\n  click('toStep3', function () { go(3); });\n  click('backEdit', function () { go(1); });\n\n  on('era', 'onchange', function () {\n    if (v('era') === '雍正元年正月末 · 大选之前' && v('rank') !== '值房宫人（掌事宫女／内监）') {\n      put('rank', '待选秀女');\n      put('audienceTarget', '本宫院内／会典馆日常');\n      put('entryWay', '本处日常起居／只问公开消息');\n    }\n    draw();\n  });\n\n  ['loc0', 'loc1', 'loc2', 'loc3', 'loc4', 'loc5', 'loc6', 'origin', 'rank', 'audienceTarget', 'entryWay', 'permitStatus', 'craft', 'playDepth', 'diff', 'clue'].forEach(function (id) {\n    on(id, 'onchange', draw);\n  });\n\n  on('msgSource', 'onchange', function () {\n    if (v('msgSource') === '暂无未核消息') put('heard', '');\n    draw();\n  });\n  on('craftStage', 'onchange', function () {\n    if (v('craftStage') !== '旧档已有师承或实绩') put('craftProof', '');\n    draw();\n  });\n  on('purse', 'onchange', function () {\n    if (v('purse') === '仅按本位份日常起居（体己与份例待入局清点）') {\n      put('assetDesc', '');\n      put('assetOwner', '');\n    }\n    draw();\n  });\n\n  click('adopt', function () { pickedClue = v('clue'); draw(); });\n  click('undo', function () { pickedClue = ''; draw(); });\n\n  ['seed', 'name', 'permitProof', 'heard', 'due', 'aim', 'craftProof', 'assetDesc', 'assetOwner'].forEach(function (id) {\n    on(id, 'oninput', draw);\n  });\n\n  function manualFallback(text) {\n    hide('manual', false);\n    put('manual', text);\n    var m = el('manual');\n    if (m && typeof m.select === 'function') m.select();\n    txt('status', '请在下方框内复制档案。');\n  }\n\n  function doCopy(text) {\n    if (typeof rpg !== 'undefined' && typeof rpg.copyText === 'function') {\n      rpg.copyText(text);\n      txt('status', '已提交复制。');\n    } else if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {\n      navigator.clipboard.writeText(text).then(function () {\n        txt('status', '档案已复制。');\n      }, function () {\n        manualFallback(text);\n      });\n    } else {\n      manualFallback(text);\n    }\n  }\n\n  click('copy', function () {\n    if (valid()) return;\n    doCopy(archive());\n  });\n  click('handoff', function () {\n    if (valid()) return;\n    var text = archive();\n    if (typeof rpg !== 'undefined' && typeof rpg.setInput === 'function') {\n      rpg.setInput(text);\n      txt('status', '已带入聊天草稿。');\n    } else {\n      doCopy(text);\n    }\n  });\n\n  applyGuide(0);\n  draw();\n})();\n",
+        "outputCss": ""
+      },
+      "settings": {
+        "autosave": false,
+        "orders": {
+          "system": 0,
+          "prefix": 0,
+          "suffix": 0
+        },
+        "media": {
+          "cover": null,
+          "desktop": null,
+          "mobile": null,
+          "bgm": null
+        },
+        "defaultMemory": null
+      },
+      "worldbook": {
+        "defaults": {
+          "roles": [
+            "user"
+          ],
+          "rule": "or",
+          "targets": [
+            "system"
+          ]
+        },
+        "categories": [
+          {
+            "id": "source",
+            "name": "甄嬛传资料"
+          }
+        ],
+        "entries": [
+          {
+            "id": "entry-1-1",
+            "name": "景仁宫晨省的座次与耳目",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "晨省",
+              "景仁宫"
+            ],
+            "order": 1,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "皇后在景仁宫受请安。排在后面的人能听见传唤，未必能听清座前的对话。把雨伞交给门边人，就给了角色一个问班次的空当。",
+            "contents": []
+          },
+          {
+            "id": "entry-2-1",
+            "name": "内务府份例的应领与实收",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "份例",
+              "内务府"
+            ],
+            "order": 2,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "宫中按位份领用度。实送、应得和库上所称的库存分开记；核对时让经手人说清自己点的是哪一份。",
+            "contents": []
+          },
+          {
+            "id": "entry-3-1",
+            "name": "尚服局衣签与位份服色",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "服色",
+              "尚服局"
+            ],
+            "order": 3,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "衣料、纹样与首饰受位份约束。送来一件衣裳，只证明有人送到；给谁穿、哪天用，可以从衣签与当值者的交接再问。",
+            "contents": []
+          },
+          {
+            "id": "entry-4-1",
+            "name": "御膳房食盒与采买账",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "御膳房",
+              "尚食局"
+            ],
+            "order": 4,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "节令赐食和采买账分属不同环节。送食人说得清几盒从哪里领出，核价要找掌账人；膳盒仍在门口时勿结作已收。",
+            "contents": []
+          },
+          {
+            "id": "entry-5-1",
+            "name": "养心殿早膳与节庆赐宴",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "养心殿",
+              "早膳"
+            ],
+            "order": 5,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "寻常早膳各宫自用，节庆赐宴另行传达。在本宫等早膳听到的消息，可能隔着几层传话人。",
+            "contents": []
+          },
+          {
+            "id": "entry-6-1",
+            "name": "中秋赏月与重阳赏菊",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "重阳",
+              "中秋"
+            ],
+            "order": 6,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "中秋在八月十五，有月饼、赏月与家宴。重阳为九月初九，有登高赏菊之俗。节庆改变来客与差事，不能凭节令推定召见。",
+            "contents": []
+          },
+          {
+            "id": "entry-7-1",
+            "name": "碎玉轩等候别宫消息",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "碎玉轩",
+              "翊坤宫"
+            ],
+            "order": 7,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "一处院落安静时，别宫仍有自己的日程。留在碎玉轩只能从访客、送物和后来传到的消息觉出别处的变化。",
+            "contents": []
+          },
+          {
+            "id": "entry-8-1",
+            "name": "敬事房传召与廊下传言",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "敬事房",
+              "绿头牌"
+            ],
+            "order": 8,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "掌事人的传达与廊下的猜测分开。听见有人提起绿头牌时先记说话人与时辰，不能据此断定旨意或亲疏。",
+            "contents": []
+          },
+          {
+            "id": "entry-9-1",
+            "name": "御花园偶遇与甘露寺来信",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "御花园",
+              "甘露寺"
+            ],
+            "order": 9,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "在御花园偶遇的人可自报来历，听者只能先记自称。若行至宫外甘露寺，宫里的见闻须经来客或信件传来。",
+            "contents": []
+          },
+          {
+            "id": "entry-10-1",
+            "name": "宫门落锁后的失约",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "宫门",
+              "落锁"
+            ],
+            "order": 10,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "宫门按时开合。说好晚上相见却赶上落锁，可留下口信或改约次日；一次失约不足以证明有意疏远。",
+            "contents": []
+          },
+          {
+            "id": "entry-11-1",
+            "name": "冬炭夏冰的季节账",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "冬炭",
+              "冬至"
+            ],
+            "order": 11,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "宫里十月初一开始给炭，到次年二月底为止。冬至藏冰供来夏用，领冰与领炭是两套时节账。院中炭盆点不起来时，可去对到货时辰和实领件数；天气与库房的过错不可在没问清前并作一件。",
+            "contents": []
+          },
+          {
+            "id": "entry-12-1",
+            "name": "答应与常在的两种出身",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "答应",
+              "常在"
+            ],
+            "order": 12,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "低微出身的一种入场是答应或官女子，带着旧被、旧衣、铜簪，缺少母家的支撑。中等出身的常在可能尚有旧识帮忙认路。这是两种可选身世；选填写自有来历时，别把短炭或旧人当作必经事件。",
+            "contents": []
+          },
+          {
+            "id": "entry-13-1",
+            "name": "册封的礼序与称谓",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "册封礼",
+              "谢恩"
+            ],
+            "order": 13,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "传来晋位的消息、备办服色印信、正式行礼、次日谢恩有先后。妃以下多在本宫正殿行礼。例银、称谓、座次只在相应事实生效时改；一个提前来道贺的人可能只是消息灵。",
+            "contents": []
+          },
+          {
+            "id": "entry-14-1",
+            "name": "女红师承与针线进益",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "女红",
+              "教引姑姑"
+            ],
+            "order": 14,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "年长宫女和教引姑姑能教针线。修补衣物、做鞋袜都能留下练习证据。原稿的数值档以成一件衣物计一次进益，到六十分要约四个月。没有开启数值档时用针脚、交期和师傅的评价表现进步。",
+            "contents": []
+          },
+          {
+            "id": "entry-15-1",
+            "name": "翊坤宫门外的拜帖",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "翊坤宫",
+              "递帖"
+            ],
+            "order": 15,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "原书区分按例请安与平日拜访，余时入翊坤宫须递帖，久候亦有可能。看得见石阶上谁先被传进去，看不见屋里拒见的真正缘由。记谁收帖，只有亲见回话才改会见状态。",
+            "contents": []
+          },
+          {
+            "id": "entry-16-1",
+            "name": "存菊堂主人与时点称谓",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "沈眉庄",
+              "存菊堂"
+            ],
+            "order": 16,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "咸福宫的存菊堂与沈眉庄相连。身份有初封贵人、受挫降位和日后的变动，称谓服从已到达的节点；重阳来问菊花的人未必知道她经历过什么。",
+            "contents": []
+          },
+          {
+            "id": "entry-17-1",
+            "name": "端午五色丝与送粽人",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "端午",
+              "五色丝"
+            ],
+            "order": 17,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "五月初五缠五色丝、送粽子，送到哪一宫、谁亲手接了可各留一条。节礼给了人情往来的借口，却不给进内室的资格。",
+            "contents": []
+          },
+          {
+            "id": "entry-18-1",
+            "name": "尚寝局的灯烛与库账",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "尚寝局",
+              "灯烛"
+            ],
+            "order": 18,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "寝具、帷帐、灯烛由尚寝局预备。寝殿外缺一盏灯可使人晚些散班；能问当值人灯还剩几盏，库里总数要另循账目。",
+            "contents": []
+          },
+          {
+            "id": "entry-19-1",
+            "name": "甘露寺的抄经与访客",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "抄经",
+              "甘露寺"
+            ],
+            "order": 19,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "甘露寺里的日常可以围绕抄经、换水、接待香客展开。宫外人的来访有路途，寺里听闻宫中安排的日期往往晚于事情本身。",
+            "contents": []
+          },
+          {
+            "id": "entry-20-1",
+            "name": "晨省告病帖子",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "告病帖子",
+              "晨省"
+            ],
+            "order": 20,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "抱病时前一日可请宫女向景仁宫递帖。收到帖子、获得准假、晨省簿记了何字是不同环节。玩家若只问今日缺席者是谁，别让执事人顺带透露病情。",
+            "contents": []
+          },
+          {
+            "id": "entry-21-1",
+            "name": "月例银与制钱的换算口径",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "掌事宫女",
+              "制钱"
+            ],
+            "order": 21,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "TXT 的月例表明确标作原书推演，一两约制钱一千文，一吊一千文；粗使宫女月钱约一两二钱，掌事宫女约二两五钱。账目出现体己时要问是月钱还是另赏。",
+            "contents": []
+          },
+          {
+            "id": "entry-22-1",
+            "name": "冬日手炉与一匣炭",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "红箩炭",
+              "手炉"
+            ],
+            "order": 22,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "炭的种类、件数与干湿都影响实用。手炉点不起来可请送炭者看那一匣，先记录可观察的湿炭。仅凭冷屋或旧账不能指认是谁扣了份例。",
+            "contents": []
+          }
+        ]
+      },
+      "enhancements": {
+        "blockedWords": [],
+        "suggestions": false,
+        "dialogue": {
+          "mode": "opening",
+          "opening": "据本次宫廷档案或一句开局，从当下可闻可见处续写。",
+          "presets": []
+        },
+        "shortcuts": [],
+        "displayRules": [],
+        "cg": {
+          "categories": [],
+          "entries": []
+        }
+      },
+      "model": {
+        "selection": null,
+        "parameters": null
+      }
+    },
+    "assets": [],
+    "capabilities": {
+      "contract": "modelmirror.rpg.authoring-capabilities/1",
+      "validator": "authoring-b1a/1",
+      "runtimeReady": false,
+      "required": [
+        "generic-source-assembly",
+        "versioned-assets",
+        "author-startup-sandbox",
+        "author-worldbook",
+        "dialogue-startup"
+      ]
+    }
+  },
+  "blobs": []
+}

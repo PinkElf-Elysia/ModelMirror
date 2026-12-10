@@ -103,7 +103,23 @@ const currentMainBases=["afd2204a6fa78049f37ce2d02de7a06bdb03e0cc608a0ab92e1ce44
 const {groups:sharedBefore}=JSON.parse(await readFile(new URL('./shared-runtime-baselines.json',import.meta.url),'utf8'));
 const newBases=[earthRuntime,modelRuntime,historyRuntime,summaryRuntime,memoryRuntime].map(r=>r.hash);
 const current=Object.fromEntries(await Promise.all([...new Set(['studio/provider.mjs','studio/memory-composition.mjs','studio/memory-composition-compat.mjs',...Object.keys(compositionBefore),...Object.keys(beforeVoiceLibrary),...Object.keys(beforeSpeechUpgrade),...Object.keys(beforeSpeechSynced),...Object.keys(beforeSpeechShop),...Object.keys(beforeSpeechRelease),...Object.keys(beforeSpeechMain),...Object.keys(beforeSpeech),...Object.keys(before),...Object.keys(mainBefore),...Object.keys(latestBefore),...Object.keys(recoveryBefore),...Object.keys(upgradeBefore),...Object.keys(currentMainBefore),...sharedBefore.flatMap(([p])=>Object.keys(p)),'studio/summary-v2-runtime-compat.mjs','studio/free-opening-runtime-compat.mjs','studio/default-summary-v2.mjs','plugins/auto-summary-v2.mjs','studio/output-edits.mjs'])].map(async p=>[p,sha(await readFile(new URL('../'+p,import.meta.url)))])));
-const beforeDeadline=beforeGenerationDeadline(current);
+// The hall adds a separately routed host. The original earth/god archive assembly
+// and their controlled model contracts remain byte-for-byte the same.
+const serverPath='studio/server.mjs';
+const previousServer={
+ 'a531d5ddbf19ec4aa47bcd36b861a6f25d5674d772202b67a43e8fc37a428d87':'663a4f15733313656bc653ea6c60764142ed0dcbf446c2f89d583779c26674e6',
+ '738a68a789d98f9d9193ee7271f7cb46584991c9f155549ff4595db42862f202':'45438df34e219c007485dc0734bd82f2ca2587a20e86cf9324238d1dd2e7ab71',
+}[current[serverPath]];
+const beforeDeadline=beforeGenerationDeadline(previousServer ? {...current,[serverPath]:previousServer} : current);
+const hallBases=[];
+if(previousServer){
+ for(const runtime of [earthRuntime,modelRuntime,historyRuntime,summaryRuntime,memoryRuntime]){
+  const previous=structuredClone(runtime.descriptor);
+  if(previous.hostArtifacts?.[serverPath]===current[serverPath])previous.hostArtifacts[serverPath]=previousServer;
+  if(previous.baseRuntimeHash===newBases[hallBases.length-1] && previous.baseRuntimeHash)previous.baseRuntimeHash=hallBases.at(-1);
+  hallBases.push(sha(canonical(previous)));
+ }
+}
 export function preserveOutputEditRuntime(store){
  const original=store.status.bind(store);
  store.status=s=>{
@@ -137,6 +153,11 @@ export function preserveOutputEditRuntime(store){
    if(sharedBefore.some(([p])=>p===previous)&&descriptor.cardId==='earth')for(const p of ['studio/summary-v2-runtime-compat.mjs', 'studio/free-opening-runtime-compat.mjs', 'studio/default-summary-v2.mjs', 'plugins/auto-summary-v2.mjs'])if(descriptor.hostArtifacts&&[earthRuntime,modelRuntime,historyRuntime,summaryRuntime,memoryRuntime][descriptor.format-1]?.descriptor.hostArtifacts?.[p]&&!Object.hasOwn(descriptor.hostArtifacts,p))descriptor.hostArtifacts[p]=current[p];
    if(descriptor.format===5&&descriptor.hostArtifacts?.['studio/memory-runtime.mjs']){
     for(const path of ['studio/memory-composition.mjs','studio/memory-composition-compat.mjs'])descriptor.hostArtifacts[path]??=current[path];
+   }
+   const hallIndex=hallBases.indexOf(descriptor.baseRuntimeHash);
+   if(hallIndex>=0 && hallBases[hallIndex]!==newBases[hallIndex]){
+    descriptor.baseRuntimeHash=newBases[hallIndex];
+    changed=true;
    }
    const index=bases.indexOf(descriptor.baseRuntimeHash);
    if(index>=0)descriptor.baseRuntimeHash=newBases[index];

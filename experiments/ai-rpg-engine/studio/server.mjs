@@ -46,7 +46,7 @@ export function archiveChatOptions(env){
  const control=prefix=>env[prefix+'_ENABLED']==='true'
    ?{baseURL:env.RPG_CONTROL_URL,serviceToken:env.RPG_S2S_TOKEN,enabled:true,limit:Number(env[prefix+'_CALL_LIMIT']||0)}:null;
  const rewrite=control('RPG_ILLUSTRATION_REWRITE');
- return {rewriteControl:rewrite&&{...rewrite,model:env.RPG_ILLUSTRATION_REWRITE_MODEL},xingjianControl:control('RPG_XINGJIAN'),archiveControls:{
+ return {hallDirectory:env.RPG_HALL_DIRECTORY || null,hallControl:control('RPG_HALL_CHAT'),rewriteControl:rewrite&&{...rewrite,model:env.RPG_ILLUSTRATION_REWRITE_MODEL},xingjianControl:control('RPG_XINGJIAN'),archiveControls:{
    'harry-potter':control('RPG_HARRY_POTTER_CHAT'),elderland:control('RPG_ELDERLAND_CHAT'),medieval:control('RPG_MEDIEVAL_CHAT'),jinyong:control('RPG_JINYONG_CHAT'),ancient:control('RPG_ANCIENT_CHAT'),cultivation:control('RPG_CULTIVATION_CHAT'),'lord-of-mysteries':control('RPG_MYSTERIES_CHAT'),douluo:control('RPG_DOULUO_CHAT'),'dragon-raja':control('RPG_DRAGON_CHAT')
  }};
 }
@@ -57,7 +57,7 @@ export async function start(options={}){
  try{return await startCore({...options,directory,ownArchiveDirectory:ownLocalDirectory,localRootLease:lease});}
  catch(error){await lease.fd.close();throw error;}
 }
-async function startCore({localRootLease=null,port=18420,host='127.0.0.1',directory=resolve(root,'.rpg04-work/studio'),key='',enabled=false,limit=1,origins=[],fetcher,modelControl=null,historyWindow=false,rollingSummary=false,memoryPalace=false,autoSummaryV2=false,godCard=false,godBranches=false,godPlugins=false,godControl=null,godGenerate=offlineGenerate,cardDist=null,cultivationControl=null,xingjianControl=null,archiveControls={},ancientOfflineAtlas=null,mysteriesOfflineStory,messageTools=false,transcript=false,rewriteControl=null,speech=null,illustrationService=null,ownArchiveDirectory=null,generationCards=null,shop=false}={}){
+async function startCore({localRootLease=null,port=18420,host='127.0.0.1',directory=resolve(root,'.rpg04-work/studio'),key='',enabled=false,limit=1,origins=[],fetcher,modelControl=null,historyWindow=false,rollingSummary=false,memoryPalace=false,autoSummaryV2=false,godCard=false,godBranches=false,godPlugins=false,godControl=null,godGenerate=offlineGenerate,cardDist=null,cultivationControl=null,xingjianControl=null,archiveControls={},hallDirectory=null,hallPublishedCatalog=null,hallControl=null,ancientOfflineAtlas=null,mysteriesOfflineStory,messageTools=false,transcript=false,rewriteControl=null,speech=null,illustrationService=null,ownArchiveDirectory=null,generationCards=null,shop=false}={}){
  if(memoryPalace)rollingSummary=true;
  if(rollingSummary)historyWindow=true;
  const cultivation=cultivationControl?await (await import('../cultivation-card/runtime.mjs')).createCultivationRuntime(join(directory,'cultivation'),cultivationControl):null;
@@ -154,7 +154,11 @@ async function startCore({localRootLease=null,port=18420,host='127.0.0.1',direct
  }
  const speechHandler=createSpeech(join(directory,'speech'),speech);
  const voiceHandler=createVoiceLibrary(join(directory,'voice-library'),speech?.voices);
- const illustrations=createIllustrations(join(directory,'illustrations'),illustrationService,illustrationService&&await createIllustrationWriter(directory,rewriteControl));
+ const illustrations=createIllustrations(join(directory,'illustrations'),illustrationService,illustrationService&&await createIllustrationWriter(directory,rewriteControl,hallDirectory && hallControl ? {...hallControl,publishedDispatchDirectory:join(directory,'published-archive','dispatches')} : null));
+ const hall=hallDirectory ? await (await import('./published-archive-http.mjs')).openPublishedArchiveHttp({
+  catalogDirectory:hallDirectory, publishedCatalog:hallPublishedCatalog, directory, cardDist:cardDist||join(root,'card-replica/dist'),
+  openArchive, control:hallControl, autoSummaryV2, features:archiveFeatures, illustrations, speechHandler, voiceHandler,
+ }) : null;
  const server=http.createServer(async(req,res)=>{
   const send=(status,value)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(value));};
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
@@ -172,8 +176,11 @@ async function startCore({localRootLease=null,port=18420,host='127.0.0.1',direct
    if(medievalPath!==null&&isMedievalAsset(medievalPath)&&await serveMedievalAsset(req,res,medievalPath))return;
    const allowed=new Set(origins.length?origins:[`http://127.0.0.1:${server.address().port}`]);
    if(req.headers['sec-fetch-site']==='cross-site'||(req.headers.origin&&!allowed.has(req.headers.origin)))return send(403,{error:'ORIGIN_REJECTED'});
+   const published = hall?.match(assetPath);
+   if (assetPath.startsWith('/rpg-app/hall/') && !published) return send(404,{error:'HALL_VERSION_NOT_FOUND'});
+   const publishedTransfer = published?.route.match(/^api\/sessions\/([a-zA-Z0-9-]{1,80})\/transcript\/(import|export)$/);
    const transfer=new URL(req.url,'http://rpg').pathname.match(/^\/rpg-app\/(earth|god|xingjian|(?:ancient|cultivation|lord-of-mysteries|douluo|dragon-raja|jinyong|medieval|elderland|harry-potter)\/chat)\/api\/sessions\/([a-zA-Z0-9-]{1,80})\/transcript\/(import|export)$/);
-   if(req.method!=='GET'&&(!allowed.has(req.headers.origin)||req.headers['content-type']!==(transfer?.[3]==='import'?'text/plain':'application/json')))return send(403,{error:'ORIGIN_REJECTED'});
+   if(req.method!=='GET'&&(!allowed.has(req.headers.origin)||req.headers['content-type']!==((publishedTransfer?.[2] || transfer?.[3])==='import'?'text/plain':'application/json')))return send(403,{error:'ORIGIN_REJECTED'});
    const pathname=new URL(req.url,'http://rpg').pathname;
    if(req.method==='GET'&&pathname==='/rpg-app/elderland/')return await serveElderland(req,res,pathname,[...allowed]);
    if (req.method === 'GET' && ['/rpg-app/ancient/', '/rpg-app/ancient/landscape.jpg'].includes(pathname)) {
@@ -185,12 +192,17 @@ async function startCore({localRootLease=null,port=18420,host='127.0.0.1',direct
    }
    if(generationHost&&req.method==='GET'&&pathname==='/rpg-app/api/status')return send(200,{cards:await Promise.all([...generationHost.hosts.values()].map(h=>h.http.publicStatus()))});
    if(req.method==='GET'&&pathname==='/rpg-app/api/status')return send(200,{cards:[{id:'harry-potter',title:archiveNames['harry-potter'],enabled:!!archiveControls['harry-potter']},{id:'elderland',title:archiveNames.elderland,enabled:!!archiveControls.elderland},{id:'medieval',title:archiveNames.medieval,enabled:!!archiveControls.medieval},{id:'jinyong',title:archiveNames.jinyong,enabled:!!archiveControls.jinyong},{id:'dragon-raja',title:archiveNames['dragon-raja'],enabled:!!archiveControls['dragon-raja']},{id:'douluo',title:archiveNames.douluo,enabled:!!archiveControls.douluo},{id:'lord-of-mysteries',title:archiveNames['lord-of-mysteries'],enabled:!!archiveControls['lord-of-mysteries']},{id:'ancient',title:'古代人生 · 命运卷轴',enabled:false,remaining:0,used:0},{id:'cultivation',title:'超级修仙大世界',...(cultivation?await cultivation.status():{enabled:false,remaining:0,used:0})},...await Promise.all(Object.keys(models).map(async id=>({id,...models[id],...await (id==='earth'?earthBudget():provider.status(id))}))),...(godHost?[await godHost.publicStatus()]:[])]});
+   if (published && publishedTransfer) {
+    if (!transcript) return send(404,{error:'NOT_FOUND'});
+    return await hall.handle(published,{req,res,send,transfer:publishedTransfer});
+   }
    if(transfer&&transcript){
     const host=generationHost?.hosts.get(transfer[1].split('/')[0])?{store:generationHost.hosts.get(transfer[1].split('/')[0]).store,plugins:generationHost.plugins}:transfer[1]==='earth'?{store:earth,plugins}:transfer[1]==='god'?{store:godHost?.store,plugins}:transfer[1]==='xingjian'?await xingjian():await archiveHost(transfer[1].split('/')[0]);
     attachSessionLifecycle(host.store);return await transcriptHttp({req,res,send,match:transfer.slice(1),store:host.store,plugins:host.plugins});
    }
    let data={};
    if(req.method==='POST'){const bodyLimit=/\/voice-library\/create$/.test(pathname)?14001024:pathname==='/rpg-app/earth/api/shop/activate'?32*1024*1024:pathname==='/rpg-app/earth/api/shop/preview-transcript'?8*1024*1024:1000000;let size=0;const chunks=[];for await(const chunk of req){size+=chunk.length;if(size>bodyLimit)return send(413,{error:'REQUEST_TOO_LARGE'});chunks.push(chunk);}data=JSON.parse(Buffer.concat(chunks).toString('utf8'));}
+   if (published) return await hall.handle(published,{req,res,send,data});
    const voiceRoute=pathname.match(/^\/rpg-app\/(earth|god|xingjian|ancient|cultivation|lord-of-mysteries|douluo|dragon-raja|jinyong|elderland|medieval|harry-potter)\/(?:chat\/)?api\/sessions\/([a-zA-Z0-9-]{1,80})\/voice-library\/([a-zA-Z0-9-]+)$/);
    if(voiceRoute&&speech){
     const [,card,id,action]=voiceRoute;
@@ -360,7 +372,7 @@ async function startCore({localRootLease=null,port=18420,host='127.0.0.1',direct
    res.writeHead(200,{'Content-Type':({'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.jpg':'image/jpeg','.webp':'image/webp'}[extname(file)]||'application/octet-stream')});res.end(bytes);
   }catch(e){send(e.status||(e.code==='ENOENT'?404:400),{error:e.status?(e.code||e.message):'REQUEST_FAILED'});}
  });
- const closed=new Promise(done=>server.once('close',()=>{void Promise.allSettled([shopHost?.close(),generationHost?.close(),...Array.from(archiveHosts.values(),host=>host.then(card=>card.close())),xingjianPromise?.then(card=>card.close()),plugins?.close()]).finally(async()=>{try{await localRootLease?.fd.close();}finally{done();}});}));
+ const closed=new Promise(done=>server.once('close',()=>{void Promise.allSettled([hall?.close(),shopHost?.close(),generationHost?.close(),...Array.from(archiveHosts.values(),host=>host.then(card=>card.close())),xingjianPromise?.then(card=>card.close()),plugins?.close()]).finally(async()=>{try{await localRootLease?.fd.close();}finally{done();}});}));
  try{await new Promise((ok,no)=>{server.once('error',no);server.listen(port,host,ok);});}catch(e){await shopHost?.close();await plugins?.close();throw e;}
  return {server,closed,provider,earth,legacy,plugins,control,generationHost,shop:shopHost,god:godHost?.store||null};
 }

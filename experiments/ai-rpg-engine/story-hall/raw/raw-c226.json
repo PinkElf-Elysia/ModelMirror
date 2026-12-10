@@ -1,0 +1,85 @@
+{
+  "format": "modelmirror.rpg.authoring-configuration/1",
+  "document": {
+    "format": "modelmirror.rpg.authoring-document/1",
+    "metadata": {
+      "name": "荒野大镖客·西部余生 · 分卷版 · 主持选段",
+      "tags": [
+        "无前端卡",
+        "主持选段",
+        "分卷版"
+      ],
+      "language": "zh-CN",
+      "audience": "male"
+    },
+    "sources": {
+      "description": "取自本版原规则书的主持条款，可在聊天中直接开局；原始阅读档独立保存。",
+      "introduction": "",
+      "system": "你主持一场原创的文字角色扮演。玩家可以直接描述姓名、身份、目标或行动。采用本版原书的下列主持条款，逐回合追踪行动用时、资源、承诺和各人亲历的事实。\n\n• 配偶与家庭的生活：配偶会操持家务、照料牲畜、看店、记账、与邻居往来；孩子会学走路、学说话、学骑马、学读书。玩家的选择（是否顾家、是否冒险、是否有案底）直接影响家庭的安危与幸福。\n• 每个 NPC 都有独立的记忆库，记住与玩家的每一次具体互动，而不是笼统的“好感 +1”。\n• 回退后，未发生的互动从 NPC 记忆中消除；已造成的“玩家体验”由 GM 与玩家默契处理。\n\n原创开局\n铁路改线后的首个周末，旧街还有一场义卖。你可以留在牧场帮工、陪邻居赶新车，或搬去新站附近找生计，记住临行时各自说了什么。\n\n每轮先响应玩家刚做的事，写出看得见的结果，遇到新的代价停下让玩家选。沿用玩家已认识的人物和地点，结合已经发生的后果续演；新人物、事件和道具均为本次故事原创。",
+      "prefix": "",
+      "suffix": "",
+      "startupHtml": "",
+      "startupCss": "",
+      "startupJs": "",
+      "outputCss": ""
+    },
+    "settings": {
+      "autosave": false,
+      "orders": {
+        "system": 0,
+        "prefix": 0,
+        "suffix": 0
+      },
+      "media": {
+        "cover": null,
+        "desktop": null,
+        "mobile": null,
+        "bgm": null
+      },
+      "defaultMemory": null
+    },
+    "worldbook": {
+      "defaults": {
+        "roles": [
+          "user"
+        ],
+        "rule": "or",
+        "targets": [
+          "system"
+        ]
+      },
+      "categories": [],
+      "entries": []
+    },
+    "enhancements": {
+      "blockedWords": [],
+      "suggestions": false,
+      "dialogue": {
+        "mode": "opening",
+        "opening": "铁路改线后的首个周末，旧街还有一场义卖。你可以留在牧场帮工、陪邻居赶新车，或搬去新站附近找生计，记住临行时各自说了什么。",
+        "presets": []
+      },
+      "shortcuts": [],
+      "displayRules": [],
+      "cg": {
+        "categories": [],
+        "entries": []
+      }
+    },
+    "model": {
+      "selection": null,
+      "parameters": null
+    }
+  },
+  "assets": [],
+  "capabilities": {
+    "contract": "modelmirror.rpg.authoring-capabilities/1",
+    "validator": "authoring-b1a/1",
+    "runtimeReady": false,
+    "required": [
+      "generic-source-assembly",
+      "versioned-assets",
+      "dialogue-startup"
+    ]
+  }
+}

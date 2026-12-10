@@ -1,0 +1,62 @@
+import {readFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {REVIEWED_PLUGIN_IDS, SPEECH_ID, VOICE_LIBRARY_ID} from '../plugins/catalog.mjs';
+import {archivePluginHttp} from './archive-plugin-http.mjs';
+import {attachSessionLifecycle} from './session-lifecycle.mjs';
+import {transcriptHttp} from './transcript.mjs';
+import {loadPublishedArchiveLibrary} from './published-archive-library.mjs';
+
+const installable = new Set([...REVIEWED_PLUGIN_IDS, SPEECH_ID, VOICE_LIBRARY_ID]);
+const escapeHtml = text => text.replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+
+export async function openPublishedArchiveHttp({catalogDirectory, publishedCatalog, directory, cardDist, openArchive, control, autoSummaryV2, features, illustrations, speechHandler, voiceHandler}) {
+  const library = await loadPublishedArchiveLibrary(catalogDirectory,publishedCatalog);
+  const opened = new Map();
+  const settings = control && {...control, publishedDispatchDirectory: join(directory, 'published-archive', 'dispatches')};
+  function host(record) {
+    if (!opened.has(record.workId)) {
+      const pending = (async () => {
+        const card = await library.card(record);
+        const {createPublishedArchiveHost} = await import('./published-archive-host.mjs');
+        const location = join(directory, 'published-archive', record.workId, record.versionId, settings ? 'real' : 'offline');
+        return openArchive(location, path => createPublishedArchiveHost(path, settings, {card, autoSummaryV2, pluginFeatures: features}));
+      })().catch(error => { opened.delete(record.workId); throw error; });
+      opened.set(record.workId, pending);
+    }
+    return opened.get(record.workId);
+  }
+  return {
+    match: library.match,
+    async close() { await Promise.allSettled([...opened.values()].map(p => p.then(h => h.close()))); },
+    async handle({record, route}, {req, res, send, data, transfer}) {
+      if (req.method === 'GET' && !route) {
+        const title = escapeHtml(record.name);
+        const html = (await readFile(join(cardDist, 'index.html'), 'utf8'))
+          .replace(/(src|href)="\.\/assets\//g, '$1="/rpg-app/earth/assets/')
+          .replace(/<html\b/i, () => '<html data-hall-title="' + title + '"')
+          .replace(/<title>[^<]*<\/title>/, () => '<title>' + title + '</title>');
+        res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'self'; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; frame-ancestors 'self'");
+        res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'});
+        return res.end(html);
+      }
+      const card = await host(record);
+      const query = new URL(req.url, 'http://rpg').searchParams;
+      if (transfer && features.transcript) {
+        attachSessionLifecycle(card.store);
+        return transcriptHttp({req, res, send, match:[record.cardId, ...transfer.slice(1)], ...card});
+      }
+      const media = route.match(/^api\/sessions\/([a-zA-Z0-9-]{1,80})\/(speech|voice-library)\/([a-zA-Z0-9-]+)$/);
+      if (media && features.speech) {
+        const [, id, kind, action] = media;
+        return (kind === 'speech' ? speechHandler : voiceHandler)({card:record.cardId, id, action, method:req.method, data, query, ...card, res, send});
+      }
+      if (route === 'api/plugins' && req.method === 'GET') return send(200, await card.plugins.catalog());
+      const install = route.match(/^api\/plugins\/(rpg\.[a-z-]+)\/(install|uninstall|upgrade)$/);
+      if (install && req.method === 'POST' && installable.has(install[1]) && data?.pluginId === install[1]) {
+        return send(200, await card.plugins.change(install[2], data));
+      }
+      if (await archivePluginHttp({route, req, res, data, send, cardId:record.cardId, host:card, control:settings, features, illustrations})) return;
+      return card.handle({route, method:req.method, data, plugins:card.plugins, send, query});
+    },
+  };
+}

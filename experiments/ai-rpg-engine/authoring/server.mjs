@@ -118,6 +118,14 @@ export async function startAuthoringServer({directory, port = 0, recoverDeadOwne
   if (typeof creatorExperience !== 'boolean' || typeof chatParameters !== 'boolean') fail('AUTHORING_SERVER_OPTIONS');
   if (chatParameters && (creatorExperience || !jointSettings || !modelSettings || !historySettings)) fail('CHAT_PARAMETER_SERVER_OPTIONS');
   if (!directory || !Number.isInteger(port) || port < 0 || port > 65535) fail('AUTHORING_SERVER_OPTIONS');
+  const hallOrigin=process.env.RPG_HALL_CHAT_ORIGIN;
+  let hallVersions=null;
+  if(creatorExperience&&hallOrigin){
+    if(!isLoopbackOrigin(hallOrigin))fail('AUTHORING_SERVER_OPTIONS');
+    const catalog=JSON.parse(await readFile(process.env.RPG_HALL_CATALOG||resolve(directory,'rpg-hall.json'),'utf8'));
+    if(catalog.format!=='modelmirror.rpg.hall/1'||!Array.isArray(catalog.entries)||(catalog.retainedEntries!==undefined&&!Array.isArray(catalog.retainedEntries)))fail('AUTHORING_SERVER_OPTIONS');
+    hallVersions=new Set([...catalog.entries,...(catalog.retainedEntries??[])].flatMap(entry=>[entry,...entry.mods].map(ref=>ref.id+'/'+ref.versionId)));
+  }
   const store = await AuthoringStore.open(directory, {recoverDeadOwner, ...(fault ? {fault} : {})});
   let sessionHost=null,modelControl=null,historyControl=null,historyUI=null,summaryUI=null,jointUI=null,jointBudget=null,jointApi=null,turnPlayback=null,branchStore=null,parameterPresets=null,comparisonHost=null;
   const presentations = createPresentationCache();
@@ -209,8 +217,13 @@ export async function startAuthoringServer({directory, port = 0, recoverDeadOwne
       if (!libraryOrigin && !characterNavigation && ((suppliedOrigin && suppliedOrigin !== origin) || site === 'cross-site')) fail('AUTHORING_ORIGIN_REJECTED');
       if (libraryOrigin) { res.setHeader('Access-Control-Allow-Origin',suppliedOrigin); res.setHeader('Vary','Origin'); }
       if (libraryRead) {
+        if (path === api+'/library') {
+          query(url,['shelf']);
+          const shelf = url.searchParams.get('shelf');
+          if (shelf !== null && shelf !== 'personal') fail('AUTHORING_QUERY_INVALID', 'shelf');
+          return send({format:'modelmirror.rpg.library/1',works:await listPublished(store,{personalOnly:shelf === 'personal'})});
+        }
         query(url,[]);
-        if (path === api+'/library') return send({format:'modelmirror.rpg.library/1',works:await listPublished(store)});
         const [,workId,versionId] = path.match(/library\/(work-[a-f0-9]{64})\/(version-[a-f0-9]{64})\/cover$/);
         const snapshot = await store.exportConfiguration(workId,versionId);
         const alias = snapshot.document.settings.media.cover;
@@ -241,7 +254,15 @@ export async function startAuthoringServer({directory, port = 0, recoverDeadOwne
           if(!/^work-[a-f0-9]{64}$/.test(workId||'')||!/^version-[a-f0-9]{64}$/.test(versionId||''))fail('AUTHORING_VERSION_ID_INVALID');
           await publishedWork(store,workId,versionId);
           const shell=await page(origin,sessionHost!==null,!!historyUI,!!summaryUI,true,!!jointApi,!!turnPlayback,sessionHost?.readiness?.realProvider===true);
-          return send(shell.replace('data-authoring="persistent"','data-authoring="persistent" data-player="true" data-player-view="opening"')
+          let chatOrigin=hallOrigin;
+          if(hallOrigin&&url.searchParams.has('library')){
+            try{
+              const library=new URL(url.searchParams.get('library'));
+              if(isLoopbackOrigin(library.origin)&&library.port===new URL(hallOrigin).port&&library.href===library.origin+'/rpg')chatOrigin=library.origin;
+            }catch{/* Use the configured local destination when a return link is malformed. */}
+          }
+          const hallTarget=hallVersions?.has(workId+'/'+versionId)?' data-hall-chat="'+chatOrigin+'/rpg/hall/'+workId+'/'+versionId+'/chat"':'';
+          return send(shell.replace('data-authoring="persistent"','data-authoring="persistent" data-player="true" data-player-view="opening"'+hallTarget)
             .replace('<title>RPG 创作工作台</title>','<title>RPG · 作品游玩</title>')
             .replace('</head>','<link rel="stylesheet" href="/published-player.css"><link rel="stylesheet" href="/player-chat-workspace.css"><link rel="stylesheet" href="/published-chat.css"></head>'),200,'text/html; charset=utf-8');
         }
@@ -275,7 +296,7 @@ export async function startAuthoringServer({directory, port = 0, recoverDeadOwne
           '/browser-api.mjs': [resolve(here, 'browser-api.mjs'), 'text/javascript; charset=utf-8'],
         };
         for(const name of ['variable-panel-ui.mjs','variable-frame-ui.mjs','variable-panel-ui.css'])files['/'+name]=[resolve(here,name),name.endsWith('.css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8'];
-        if(creatorExperience)for(const name of ['creator-guide.html','creator-experience.css','published-player.css','published-player.mjs','published-chat.mjs','published-chat.css','joint-client.mjs'])files['/'+name]=[resolve(here,name),name.endsWith('.html')?'text/html; charset=utf-8':name.endsWith('.mjs')?'text/javascript; charset=utf-8':'text/css; charset=utf-8'];
+        if(creatorExperience)for(const name of ['creator-guide.html','creator-experience.css','hall-chat-link.mjs','published-player.css','published-player.mjs','published-chat.mjs','published-chat.css','joint-client.mjs'])files['/'+name]=[resolve(here,name),name.endsWith('.html')?'text/html; charset=utf-8':name.endsWith('.mjs')?'text/javascript; charset=utf-8':'text/css; charset=utf-8'];
         if(creatorExperience)files['/player-chat-workspace.css']=[resolve(here,'../card-replica/src/chat-workspace.css'),'text/css; charset=utf-8'];
         if(summaryUI)for(const name of ['session-ui.mjs','session-client.mjs','session-ui.css'])files['/'+name]=[resolve(here,name),name.endsWith('.css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8'];
         if(turnPlayback)for(const name of ['playback-ui.mjs','playback-ui.css','special-cg-ui.mjs'])files['/'+name]=[resolve(here,name),name.endsWith('.css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8'];

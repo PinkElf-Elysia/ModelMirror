@@ -79,7 +79,7 @@ export function createPublishedChat({api,getWork,getInput,setInput,openModels,op
  function render(next){state=next;const s=state?.view?.session,id=s?.id||null,changed=currentId!==id;currentId=id;if(changed){selectedPage=0;try{const draft=localStorage.getItem(draftKey(id));if(draft!==null)setInput(draft);}catch{}void refreshList();}
   $('[data-world]').textContent=getWork()?.draft.metadata.name||'我的故事';$('[data-title]').textContent=s?.binding.openingText.slice(0,36)||'新的故事';$('[data-subtitle]').textContent=(s?.turns.length||0)+' 回合 · '+(getWork()?.draft.metadata.name||'RPG');
   $('[data-model]').textContent=(s?.models.current.story?.entry.name||'选择模型')+' ▾';$('[data-model]').disabled=!!state?.busy;for(const selector of ['[data-plugins]','[data-memory]','[data-records]','[data-recover]'])$(selector).disabled=!s||!!state?.busy;
-  $('[data-new]').disabled=!state?.canSwitch;$('[aria-label="发送"]').disabled=!state?.canSend;input.disabled=!!state?.busy;$('[data-cost]').textContent=state?.controlled?'可用 '+(state.view?.budget.remaining??'待核对')+' 次':'离线测试 · 不调用模型';
+  $('[data-new]').disabled=!state?.canSwitch;$('[aria-label="发送"]').disabled=!state?.canSend;input.disabled=!getWork()?.id||!!state?.busy;$('[data-cost]').textContent=state?.controlled?'可用 '+(state.view?.budget.remaining??'待核对')+' 次':'离线测试 · 不调用模型';
   const last=s?.operations.at(-1),problem=storyProblem(last);const message=state?.error||(state?.reading?'正在读取会话…':state?.busy?'正在生成…':problem?'本轮未完成。原输入与记录保留，请核对记录。':state?.view?.pending?'有请求结果待核对，请先核对记录。':!controller?'会话服务尚未开启，暂时无法发送。':!s?'填写开局后选择模型，创建会话即可开始。':'');$('[data-status]').textContent=message;$('[data-status]').hidden=!message;
   syncInput();renderList();renderTurns();
  }
