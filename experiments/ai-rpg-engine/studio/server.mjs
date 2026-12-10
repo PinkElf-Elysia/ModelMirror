@@ -36,6 +36,7 @@ import {VOICE_LIBRARY_ID} from '../plugins/catalog.mjs';
 import {createIllustrations,imageService} from './illustrations.mjs';
 import {transcriptHttp} from './transcript.mjs';
 import {preserveOutputEditRuntime} from './output-edit-compatibility.mjs';
+import {branchOrdinal,visibleImportedTurns} from './imported-turns.mjs';
 import {visibleTurns} from './output-edits.mjs';
 import {editOutput,forkMessage,storyProgress} from './message-tools.mjs';
 import {archivePluginHttp} from './archive-plugin-http.mjs';
@@ -315,6 +316,8 @@ async function startCore({localRootLease=null,port=18420,host='127.0.0.1',direct
    const match=pathname.match(/^\/rpg-app\/(earth|rpg05)\/(.*)$/);if(!match)return send(404,{error:'NOT_FOUND'});
    const [,card,route]=match;
    if(card==='earth'){
+    const overview=route.match(/^api\/sessions\/([a-zA-Z0-9-]{1,80})\/plugin-overview$/);
+    if(overview&&req.method==='GET'&&plugins)return send(200,await plugins.sessionOverview(overview[1]));
     const pluginSession=route.match(/^api\/sessions\/([a-zA-Z0-9-]+)\/plugins\/([a-z0-9.-]+)(?:\/(enable|disable))?$/);
     if(pluginSession){
      await earth.read(pluginSession[1]);
@@ -328,7 +331,7 @@ async function startCore({localRootLease=null,port=18420,host='127.0.0.1',direct
      }
     }
 
-    const view=s=>({...projection(s),...(s.importedTurns?{importedTurns:s.importedTurns}:{}),...summaryProjection(s),...memoryProjection(s),runtime:earth.status(s),...(s.historyWindow?{historyWindow:{config:s.historyWindow.config,configRevision:s.historyWindow.revision,pendingOperationId:s.historyWindow.pending}}:{}),...(s.modelState?{modelSelection:{revision:s.modelState.revision,current:s.modelState.current}}:{}),...(s.provenance?{parentId:s.provenance.parentId,branchTurn:s.provenance.turn}:{}),turns:visibleTurns(s).map(t=>({...t,html:cardDisplay(t.raw,'earth')}))});
+    const view=s=>({...projection(s),...(s.importedTurns?{importedTurns:visibleImportedTurns(s,raw=>cardDisplay(raw,'earth'))}:{}),...summaryProjection(s),...memoryProjection(s),runtime:earth.status(s),...(s.historyWindow?{historyWindow:{config:s.historyWindow.config,configRevision:s.historyWindow.revision,pendingOperationId:s.historyWindow.pending}}:{}),...(s.modelState?{modelSelection:{revision:s.modelState.revision,current:s.modelState.current}}:{}),...(s.provenance?{parentId:s.provenance.parentId,branchTurn:branchOrdinal(s)}:{}),turns:visibleTurns(s).map(t=>({...t,html:cardDisplay(t.raw,'earth')}))});
     if(memoryPalace&&await memoryHttp({route,method:req.method,data,query:new URL(req.url,'http://rpg').searchParams,store:earth,plugins,view,send}))return;
     if(rollingSummary&&await summaryHttp({route,method:req.method,data,query:new URL(req.url,'http://rpg').searchParams,store:earth,plugins,view,send}))return;
     const historyRoute=route.match(/^api\/sessions\/([a-zA-Z0-9-]+)\/history-window$/);
@@ -374,7 +377,7 @@ async function startCore({localRootLease=null,port=18420,host='127.0.0.1',direct
  });
  const closed=new Promise(done=>server.once('close',()=>{void Promise.allSettled([hall?.close(),shopHost?.close(),generationHost?.close(),...Array.from(archiveHosts.values(),host=>host.then(card=>card.close())),xingjianPromise?.then(card=>card.close()),plugins?.close()]).finally(async()=>{try{await localRootLease?.fd.close();}finally{done();}});}));
  try{await new Promise((ok,no)=>{server.once('error',no);server.listen(port,host,ok);});}catch(e){await shopHost?.close();await plugins?.close();throw e;}
- return {server,closed,provider,earth,legacy,plugins,control,generationHost,shop:shopHost,god:godHost?.store||null};
+ return {server,closed,illustrations:illustrationService?illustrations:null,provider,earth,legacy,plugins,control,generationHost,shop:shopHost,god:godHost?.store||null};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  let key=process.env.OPENROUTER_API_KEY||'';

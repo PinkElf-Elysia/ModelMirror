@@ -1,3 +1,4 @@
+import { createGzip } from "node:zlib";
 import { createServer, request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { pipeline } from "node:stream/promises";
@@ -162,9 +163,18 @@ async function serveStatic(req, res) {
       "X-Robots-Tag": "noindex, nofollow",
     });
   }
+  const versioned = /^\/assets\/[^/]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/.test(requestPath) && filePath === requestedPath;
+  if (versioned) {
+    headers["Cache-Control"] = "public, max-age=31536000, immutable";
+    headers.Vary = "Accept-Encoding";
+    const gzip = (req.headers["accept-encoding"] || "").split(",")
+      .some(part => /^gzip(?:\s*;\s*q=(?:1(?:\.0*)?|0\.\d*[1-9]\d*))?$/i.test(part.trim()));
+    if (gzip) headers["Content-Encoding"] = "gzip";
+  }
   res.writeHead(200, headers);
-
-  createReadStream(filePath).pipe(res);
+  if (req.method === "HEAD") return res.end();
+  if (headers["Content-Encoding"]) await pipeline(createReadStream(filePath), createGzip({level:1}), res);
+  else await pipeline(createReadStream(filePath), res);
 }
 
 function serveRuntimeConfig(req, res) {

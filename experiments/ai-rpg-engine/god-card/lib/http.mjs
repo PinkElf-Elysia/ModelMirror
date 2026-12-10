@@ -1,3 +1,4 @@
+import {branchOrdinal,visibleImportedTurns} from '../../studio/imported-turns.mjs';
 import {visibleTurns} from '../../studio/output-edits.mjs';
 import {memoryHttp,memoryProjection} from '../../studio/memory-http.mjs';
 import {createGodStore} from './adapter.mjs';
@@ -17,10 +18,12 @@ export async function createGodHost({directory,generate,branches=false,features=
 
 export function createCardHttp({store,integrated,features,branches,realControl,cardId='god',name='神临凡尘',render=raw=>cardDisplay(raw,'god')}){
  const status=()=>({id:cardId,name,providerEnabled:false,enabled:false,mode:'offline-only',model:null,parameters:null,used:0,limit:0,remaining:0,contextPolicy:features?'default:complete-raw-history; actual policy is per-session':'complete-raw-history',offlineSimulation:features,pluginCompatibility:features?Object.fromEntries(REVIEWED_PLUGIN_IDS.map(id=>[id,'offline-candidate'])):branches?{'rpg.branch-save':'available',other:'not-compatible'}:'pending-B3',...(realControl?{providerEnabled:true,enabled:true,mode:'controlled-real',offlineSimulation:false,model:integrated.profile.initialSelection().model,parameters:integrated.profile.initialSelection().parameters,pluginCompatibility:Object.fromEntries(REVIEWED_PLUGIN_IDS.map(id=>[id,'real-candidate']))}:{})});
- const view=s=>({...projection(s),...integrated?.profile?.project?.(s),...(s.importedTurns?{importedTurns:s.importedTurns}:{}),...(features?memoryProjection(s):{}),...(s.historyWindow?{historyWindow:{config:s.historyWindow.config,configRevision:s.historyWindow.revision,pendingOperationId:s.historyWindow.pending}}:{}),...(s.modelState?{modelSelection:{revision:s.modelState.revision,current:s.modelState.current}}:{}),cardId,runtime:store.status(s),...(s.provenance?{parentId:s.provenance.parentId,branchTurn:s.provenance.turn}:{}),turns:visibleTurns(s).map(({atlasCheckpoint,...t})=>({...t,html:render(t.raw)}))});
+ const view=s=>({...projection(s),...integrated?.profile?.project?.(s),...(s.importedTurns?{importedTurns:visibleImportedTurns(s,render)}:{}),...(features?memoryProjection(s):{}),...(s.historyWindow?{historyWindow:{config:s.historyWindow.config,configRevision:s.historyWindow.revision,pendingOperationId:s.historyWindow.pending}}:{}),...(s.modelState?{modelSelection:{revision:s.modelState.revision,current:s.modelState.current}}:{}),cardId,runtime:store.status(s),...(s.provenance?{parentId:s.provenance.parentId,branchTurn:branchOrdinal(s)}:{}),turns:visibleTurns(s).map(({atlasCheckpoint,...t})=>({...t,html:render(t.raw)}))});
  const pluginSession=async id=>{const s=await store.read(id);if(features&&s.runtime?.format===5)return store.pluginSession(id);return {id,cardId,revision:s.revision,completedTurns:s.turns.length,resourceHash:sha(canonical(s.runtime)),busy:store.running.has(id),pending:Object.values(s.requests).some(r=>r.status==='pending')};};
  async function handle({route,method,data,plugins,send,query=new URLSearchParams()}){
   if(method==='GET'&&route==='api/status'){const budget=features?await integrated.transport.status():null;return send(200,{...status(),...(realControl?budget:{}),...(features?{[realControl?'budget':'offlineBudget']:budget}:{})});}
+  const overview=route.match(/^api\/sessions\/([a-zA-Z0-9-]{1,80})\/plugin-overview$/);
+  if(overview&&method==='GET'&&plugins)return send(200,await plugins.sessionOverview(overview[1]));
   if(route==='api/sessions'){
    if(method==='GET')return send(200,await store.list());
    if(method==='POST')return send(201,view(await store.create(data)));

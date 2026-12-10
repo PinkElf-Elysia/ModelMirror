@@ -1,3 +1,4 @@
+import {importedIndex,isImportedId} from './imported-turns.mjs';
 import {deadlineRuntimeStatus} from './generation-deadline-compat.mjs';
 import {compositionSettings,compositionPreview} from './memory-composition.mjs';
 import {join} from 'node:path';
@@ -90,7 +91,7 @@ export function createMemoryStoreClass(profile=null){
  async pluginSession(id){
   const s=await this.read(id);if(s.runtime?.format!==5)return super.pluginSession(id);
   const compatible=this.status(s).compatible;
-  return {id,cardId:profile?.state.cardId||'earth',revision:s.revision,completedTurns:s.turns.length,resourceHash:sha(s.runtime.hash),memoryPalaceCompatible:compatible,historyWindowCompatible:compatible,rollingSummaryCompatible:compatible,busy:this.running.has(id),pending:bridgePending(s)||memoryTaskBlock(s)||summaryTaskBlock(s)||!!s.memoryPalace.pending||!!s.historyWindow.pending||!!s.rollingSummary.pending||Object.values(s.requests).some(r=>r.status==='pending')};
+  return {id,cardId:profile?.state.cardId||'earth',revision:s.revision,importedTurnCount:s.importedTurns?.length??0,completedTurns:s.turns.length,resourceHash:sha(s.runtime.hash),memoryPalaceCompatible:compatible,historyWindowCompatible:compatible,rollingSummaryCompatible:compatible,busy:this.running.has(id),pending:bridgePending(s)||memoryTaskBlock(s)||summaryTaskBlock(s)||!!s.memoryPalace.pending||!!s.historyWindow.pending||!!s.rollingSummary.pending||Object.values(s.requests).some(r=>r.status==='pending')};
  }
  async requireSummarySession(s){if(s.runtime?.format!==5)return super.requireSummarySession(s);await this.requireRuntime(s);if(memoryTaskBlock(s)||s.memoryPalace.pending)throw fail('MEMORY_TASK_UNCONFIRMED');return requireSummaryState(s);}
  async requireHistorySession(s){if(s.runtime?.format!==5)return super.requireHistorySession(s);await this.requireSelectable(s);return requireHistoryState(s);}
@@ -138,7 +139,7 @@ export function createMemoryStoreClass(profile=null){
   const {previewHash,omitGaps,...base}=input||{};
   if(!taskInput(base)||(!s.memoryComposition&&(previewHash!==undefined||omitGaps!==undefined))||
      previewHash!==undefined&&!/^[a-f0-9]{64}$/.test(previewHash)||omitGaps!==undefined&&(omitGaps!==true||!previewHash))throw fail('MEMORY_TASK_INPUT_INVALID',400);
-  await this.requireRuntime(s);if(s.dismissedRequests?.[input.operationId])throw fail('REQUEST_DISMISSED',409);const prior=s.memoryLegacyInputs?.[input.operationId];if(prior){if(prior.hash!==sha(canonical(input)))throw fail('MEMORY_OPERATION_COLLISION');if(prior.status==='not-applied')return {status:'not-applied',replayed:true};return this.summaryTasks.send(id,prior.mapped);}
+  await this.requireRuntime(s);if(s.retiredOperationIds?.[input.operationId]||s.dismissedRequests?.[input.operationId])throw fail('REQUEST_DISMISSED',409);const prior=s.memoryLegacyInputs?.[input.operationId];if(prior){if(prior.hash!==sha(canonical(input)))throw fail('MEMORY_OPERATION_COLLISION');if(prior.status==='not-applied')return {status:'not-applied',replayed:true};return this.summaryTasks.send(id,prior.mapped);}
   if(Object.hasOwn(s.memoryTasks.operations,input.operationId))return this.memoryTasks.send(id,input);
   const a=await this.memoryAuthorizations(id);
   return s.memoryComposition||a.memory.enabled||this.autoSummaryV2&&a.summary.enabled?this.memoryTasks.send(id,input):this.sendWithoutMemory(id,input);
@@ -187,11 +188,11 @@ export function createMemoryStoreClass(profile=null){
  }
  async createBranch(id,input,plugins=this.plugins){
   if((await this.read(id)).runtime?.format!==5)return super.createBranch(id,input,plugins);
-  if(!exact(input,['operationId','expectedSessionRevision','turn','name',...(input?.useComposition===true?['useComposition']:[])])||!operationId(input.operationId)||!revision(input.expectedSessionRevision)||!Number.isSafeInteger(input.turn)||input.turn<1||typeof input.name!=='string'||!input.name.trim()||input.name!==input.name.trim()||input.name.length>80)throw fail('BRANCH_OPERATION_INVALID',400);
+  if(!exact(input,['operationId','expectedSessionRevision','turn','name',...(input?.useComposition===true?['useComposition']:[])])||!operationId(input.operationId)||!revision(input.expectedSessionRevision)||(!isImportedId(input.turn)&&(!Number.isSafeInteger(input.turn)||input.turn<1))||typeof input.name!=='string'||!input.name.trim()||input.name!==input.name.trim()||input.name.length>80)throw fail('BRANCH_OPERATION_INVALID',400);
   return this.exclusive(id,async()=>{
    const operation={sessionId:id,...input},prior=await this.archive.find(operation);if(prior)return {session:await this.read(prior.session.id),snapshotHash:prior.snapshotHash,replayed:true};
    const s=await this.read(id);await this.requireSelectable(s);if(s.revision!==input.expectedSessionRevision)throw fail('BRANCH_SESSION_CONFLICT');
-   const ticket=await plugins.invoke({sessionId:id,capability:'session.branch.prepare',input:{turn:input.turn,name:input.name}}),envelope=this.archive.prepare(s,operation);
+   const ticket=await plugins.invoke({sessionId:id,capability:'session.branch.prepare',input:{turn:isImportedId(input.turn)?importedIndex(s,input.turn)+1:input.turn,name:input.name}}),envelope=this.archive.prepare(s,operation);
    await this.archive.publish(envelope,publish=>plugins.commitResult(ticket,()=>this.fileOperation(id,publish)));return {session:envelope.session,snapshotHash:envelope.snapshotHash,replayed:false};
   });
  }

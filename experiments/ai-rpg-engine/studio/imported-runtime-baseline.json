@@ -1,0 +1,86 @@
+{
+  "bases": [
+    "70ac51c0a1cc041b1927d316c59d6cb5150e6965e3e37444e561aeaf3b133990",
+    "bac415e1b4f30f47740fb4dead26fc4fc5825c9ec9c20b5232fdc5ad6b581fc0",
+    "c3a9839b53eff9c91cb519723221b4f8ee43b5d38f6c585fdd84a595124189eb",
+    "40134fab9b9136e5ed2084dafdff451e3a4948a49cb792a837578ad10bcb4db8",
+    "11bc13d12ca4aea82c7e04a4371ab01b51c14bfa6297ecd753880682a658ef35"
+  ],
+  "artifacts": {
+    "studio/output-edits.mjs": [
+      "edf2403d372f58382ef84a96e448fea375473bbe208374ad3c8f76a9c6196c85",
+      "8a726ff64b59e9336c790c29bcc0d07b539689757e5f1bef31042960659f9778"
+    ],
+    "studio/branch-archive.mjs": [
+      "51287ca0ef01c6aa8508d2437d933de0f1d4817cf59c210085b99e1f0d9eaccb",
+      "106e7fdc512b95297c92775cd25d50a501d32c86743c4a56f1d4f65b875697b1"
+    ],
+    "studio/server.mjs": [
+      "a531d5ddbf19ec4aa47bcd36b861a6f25d5674d772202b67a43e8fc37a428d87",
+      "40cd209f4882648b4303838eaf15a3ac3df764e6bf3d410cc617c06134ee757e"
+    ],
+    "studio/history-branch-archive.mjs": [
+      "14d8c46d520cbe77eab558572bb1a007b31c535a6932ba09296f0fa7df4b3c60",
+      "a6dff14e4e5b866351569ee2ab63c402341ee88cf933c80d95be3ea504865da4"
+    ],
+    "plugins/host.mjs": [
+      "937ee64f41a821c82e082e20890a8b6aa349a3a52af1b894d054c66cdc2bb2ba",
+      "dfc131372bf3e3232bffd71afa3d13698793af210656d4ec3103df7073e39ad9"
+    ],
+    "studio/history-state.mjs": [
+      "624d9cbcb274376ee84661e20f9e20189e59e0198b5d16cbe162e73dc7c78c8a",
+      "ec91b3f81fc9310d8849ebf8b32a0823513cf081d38ebf3409083241f586b089",
+      "690fec56a8193c09c0c0da54ef2201fc2ddb8f87da53f6c48bbaabdf9462eda2"
+    ],
+    "studio/history-assembly.mjs": [
+      "b448d85dae970ceab3fe9c8005910cef49752ac390bc54b318f856b4f648c9f4",
+      "8b21ca1abe0a348330c2364d8d53b94dcf34b30421b78ccb880f1e3b38c7ad94"
+    ],
+    "studio/history-session-store.mjs": [
+      "70d752fcafa163e6d39d68395709443280c221cc3126e865656f591032d70895",
+      "7e28be799a572b2162186e9a9c6fb9259019b9b341c527a0c27ae09adc093489"
+    ],
+    "studio/summary-branch-archive.mjs": [
+      "a57aae0dbbe59244a8c06f2c3c0b3ae058c801db533b7c8fc79e440eab4901e7",
+      "f896c77fe43c68b46e79ac288238f17e8de15aed2c0745ffb20a0bbe6e2684e9"
+    ],
+    "studio/summary-operations.mjs": [
+      "b517dff677be8643fe83407627a45f96f2f8868fd56a2cf12ed82cb1ff681f08",
+      "076da67e41e9a18531b3ab8e522a273a15a6943793b96375b99eebc2fb9a3426"
+    ],
+    "studio/summary-session-store.mjs": [
+      "fdd21d5bc5877e4003545d29a7b43b0c53d9aea874bc93e6df926fdc7067c853",
+      "4dfee6bd280950a32ffd3d030532ed88c11648468879850cf37b64194c6a3650"
+    ],
+    "studio/memory-composition.mjs": [
+      "4f6cce3567da20eb37497f1d16f0cabe230b1dc95222a88ffc7021b0d9bea1b5",
+      "ce05332f514b2e9c1cd625b84320d6424b00cfe2715f0115546d279c8730ee6e"
+    ],
+    "studio/memory-assembly.mjs": [
+      "5e325b657ae62337a4dd00351bb1636f77b7f64ec63231fefe9a47036babac76",
+      "c57ce60fc6126a092cf685fc36d61366ee35ccb99d99ba1618333485664a1984",
+      "567e835aa24a408a143a60e61914efe65c26da5590735d81e321bb7f94f3ca90"
+    ],
+    "studio/memory-branch-archive.mjs": [
+      "6d133850e7a4cead5ea03513e5445454b946c06841ed38a2be4a9a21737138b1",
+      "ae79bbb7af21c5e30aed70e58f82fe910684f28f7ac895ea513b58efee8b51d2"
+    ],
+    "studio/memory-session-store.mjs": [
+      "c337adfd980c516690c0f044504a4fa6f4e83afeb9f7c8d38dd3140cb65fdcdf",
+      "8a8919a0eeb7edfc7fa181a4ffcb64538d2f3e7374f9dde6f00fac21196343be"
+    ],
+    "god-card/lib/http.mjs": [
+      "e151a8efe6a0022c7c332b40ffbdc30a79d893a3f28d79a41d25abe45f9cefed",
+      "d0cc224a21f2e4637b67d21fc3c258b3997b57e3a0a8694d8f177ec35d88fc89"
+    ],
+    "studio/summary-assembly.mjs": [
+      "45ed736a23258609c75c544281eef347cbb1cf5bad0a027db76db63763e2d244",
+      "3fa2659e5b791e4f4d675594d0a4ad5e81e8cd8d0362faa6d37af1d65fcf2b81",
+      "45ed736a23258609c75c544281eef347cbb1cf5bad0a027db76db63763e2d244"
+    ],
+    "studio/message-tools.mjs": [
+      "5df3cd611d15b754de069d3ac0fd83e603065cf008d2b2873e87ea57a936530c",
+      "74845392e2783f4b416ed34110161022f491b1211e2fefa755357e1edcf6a03a"
+    ]
+  }
+}

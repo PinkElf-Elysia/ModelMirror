@@ -1,3 +1,4 @@
+import {beforeTranscriptImport} from './generation-deadline-compat.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -30,6 +31,7 @@ for(const fixture of runtimes)test(`shared ${fixture.cardId} format ${fixture.fo
 
 test('the hall host restores the main #534 earth descriptor and rejects unrelated byte changes',()=>{
  const descriptor=structuredClone(memoryRuntime.descriptor);
+ descriptor.hostArtifacts=beforeTranscriptImport(descriptor.hostArtifacts);
  descriptor.hostArtifacts['studio/server.mjs']='663a4f15733313656bc653ea6c60764142ed0dcbf446c2f89d583779c26674e6';
  descriptor.baseRuntimeHash='8feb7f77d8299f454efae4fa0bd77f8c42154deadbb26bcf2bb9f7dc18eb31fe';
  const hash=sha(canonical(descriptor));

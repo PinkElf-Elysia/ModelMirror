@@ -109,6 +109,19 @@ test('M2+M3 single system ordered data, M1 override, controlled update order and
  await f.change('disable',s.id,R);await f.send(s.id,'旧码头再见');assert.equal(f.wires.at(-2).messages[0].content.includes('【历史摘要'),false);assert.equal(f.wires.at(-2).messages.length,4);
 });
 
+test('branch on an imported key freezes just that transcript prefix, remains playable, and replays idempotently',async t=>{
+ const f=await fixture(t),start=await f.create();start.transcriptDigest=sha('synthetic transcript');
+ start.importedTurns=Array.from({length:8},(_,i)=>({input:'进口'+i,raw:'回复'+i}));await f.store.write(start);
+ const {s:parent}=await f.send(start.id,'不能带入分支的续写');const {importedId}=await import('./imported-turns.mjs');
+ const origin=importedId(parent,2),{session:child,x}=await f.branch(parent.id,origin);
+ assert.deepEqual(child.importedTurns,parent.importedTurns.slice(0,3));assert.deepEqual(child.turns,[]);assert.deepEqual(child.requests,{});assert.equal(child.provenance.turn,3);assert.equal(importedId(child,2),origin);
+ assert.equal((await f.store.createBranch(parent.id,x)).replayed,true);await assert.rejects(f.store.createBranch(parent.id,{...x,turn:importedId(parent,3)}),/BRANCH_OPERATION_COLLISION/);
+ const {s:continued}=await f.send(child.id,'分支的下一步');assert.equal(continued.turns.length,1);assert.deepEqual(continued.importedTurns,child.importedTurns);
+ assert.ok(f.wires.at(-1).messages.some(m=>m.content==='回复2'));assert.ok(!JSON.stringify(f.wires.at(-1).messages).includes('回复3'));
+ const grandchild=await f.branch(child.id,importedId(continued,0));assert.deepEqual(grandchild.session.importedTurns,child.importedTurns.slice(0,1));
+ assert.deepEqual((await f.store.read(parent.id)).turns,parent.turns);assert.deepEqual((await f.store.read(parent.id)).importedTurns,start.importedTurns);
+});
+
 test('branch freezes used and settled memory; parent future edits and model changes never leak',async t=>{
  const f=await fixture(t,{onCall:updateLibrary}),s=await f.create({memory:true,history:true});
  await f.send(s.id,'旧码头开始');await f.configure(s.id,0);await f.send(s.id,'第二步旧码头');await f.send(s.id,'父路线的未来');
@@ -356,4 +369,17 @@ test('an explicitly abandoned unknown summary retains the published story, recei
  const view=await f.store.memoryTasks.status(s.id);
  await f.store.memoryTasks.regenerate(s.id,{operationId:randomUUID(),summaryTurn:1,expectedSessionRevision:view.sessionRevision,expectedMemoryRevision:view.memoryRevision,expectedContextPolicyRevision:view.effectivePolicy.revision});
  assert.equal(f.wires.length,3);assert.equal(f.wires[2].messages[0].content,smallMessages({input:'',raw:''})[0].content);
+});
+
+test('repeated verified snapshots avoid replay while same-revision changes recheck receipts',async t=>{
+ const f=await fixture(t),session=await f.create();
+ const {s}=await f.send(session.id,'fixture');
+ const {earthAssembly}=await import('./history-assembly.mjs');
+ let calls=0;
+ const counted=(...args)=>{calls++;return earthAssembly(...args);};
+ requireMemoryEvidence(s,counted);const first=calls;assert.ok(first>0);
+ requireMemoryEvidence(structuredClone(s),counted);assert.equal(calls,first);
+ const changed=structuredClone(s);changed.turns[0].input+=' changed';
+ assert.throws(()=>requireMemoryEvidence(changed,counted),/BINDING_INVALID/);
+ assert.ok(calls>first);
 });

@@ -41,6 +41,15 @@ export async function createArchiveHost(directory,control,{cardId,name,system,au
     const bound=s.runtime?.descriptor?.model;
     if(!modelPolicy.validChoice(bound)||canonical({...bound,selectionRevision:initial.selectionRevision,configHash:initial.configHash})!==canonical(initial))return false;
     if(s.runtime.hash===sha(canonical({...descriptor,model:bound})))return true;
+    // The released shared catalog and the repository catalog have distinct
+    // adapter bytes. Accept only descriptors reconstructed for the same
+    // validated model, parameters, author content, mode and transport.
+    for (const adapterHash of [
+      'f20464bae0783df4dc6404270db7b356b55b31a06e94f5113428fc8579b0e47e',
+      '55dba9024ea43182da884b7c02ffbfe70953f3bb29aeb9cd6bf1a0ea0ea8a9a1'
+    ]) {
+      if (s.runtime.hash === sha(canonical({...descriptor, model:bound, adapterHash}))) return true;
+    }
     // Sessions saved before narrative-only worldbook matching retain their binding.
     const previous={...descriptor,model:bound,
       adapterHash:'be943d123381d9bcde52ab745ce586dc8a3e68d2e41a0366ca90d687f265c08e',

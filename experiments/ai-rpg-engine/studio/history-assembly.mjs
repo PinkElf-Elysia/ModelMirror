@@ -1,3 +1,4 @@
+import {visibleImportedTurns} from './imported-turns.mjs';
 import {editedHistory,outputCorrections} from './output-edits.mjs';
 import {assemble} from '../card-replica/lib/assembly.mjs';
 import {selectHistory,validConfig,POLICY_VERSION} from '../plugins/history-window.mjs';
@@ -19,7 +20,7 @@ function selectChatHistory(session,policy){
 export function assembleHistoryRequest(session,input,policy,baseAssembly=earthAssembly){
  completeHistory(session);
  if(policy.runtimeHash!==session.runtime.hash)throw fail('HISTORY_POLICY_RUNTIME_MISMATCH');
- const imported=(session.importedTurns||[]).flatMap(t=>[{role:'user',content:t.input},{role:'assistant',content:t.raw}]);
+ const imported=(session.outputEdits?.length?visibleImportedTurns(session):(session.importedTurns||[])).flatMap(t=>[{role:'user',content:t.input},{role:'assistant',content:t.raw}]);
  const history=editedHistory(session);
  const original=baseAssembly({...session,history:[...imported,...history]},input);
  const corrections=outputCorrections(session);

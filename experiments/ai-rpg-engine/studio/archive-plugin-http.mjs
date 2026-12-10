@@ -1,6 +1,6 @@
 import {sessionLifecycleHttp} from './session-lifecycle.mjs';
 import {canonical,sha,fail} from '../plugins/catalog.mjs';
-import {forkMessage,storyProgress} from './message-tools.mjs';
+import {editOutput,forkMessage,storyProgress} from './message-tools.mjs';
 
 // Uses the same reviewed implementations and the selected card's own store/grants.
 // Transcript streams are handled before the server's JSON body reader.
@@ -12,9 +12,12 @@ export async function archivePluginHttp({route,req,res,data,send,cardId,host,con
     await illustrations({card:cardId,id:picture[1],action:picture[2],method:req.method,data,plugins,store,res,send});
     return true;
   }
-  const tools=route.match(/^api\/sessions\/([a-zA-Z0-9-]{1,80})\/message-tools\/(fork|progress)$/);
+  const tools=route.match(/^api\/sessions\/([a-zA-Z0-9-]{1,80})\/message-tools\/(fork|progress|edit-output)$/);
   if(!tools||!features.messageTools)return false;
   const [,id,action]=tools;
+  if(action==='edit-output'&&cardId==='doupo'&&req.method==='POST'){
+    send(200,await editOutput(store,plugins,id,data));return true;
+  }
   if(action==='fork'&&req.method==='POST'){
     send(200,await forkMessage(store,plugins,id,data));return true;
   }

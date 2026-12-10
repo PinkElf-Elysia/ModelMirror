@@ -50,6 +50,10 @@ for(const [card,mode] of [['earth','legacy'],['god',0],['god',2],['god',5]])test
     assert.equal((await sendImport(source.id,'其他名称',op,file)).status,409);
     assert.equal(captured.length,0);
     const path=sessionPath(imported.id),child=await api(path);assert.equal(child.name,name);
+    const displayed=child.importedTurns??child.turns;
+    assert.equal(displayed.length,rows.length);
+    assert.equal(new Set(displayed.map(t=>t.requestId)).size,rows.length,'every visible reply has a distinct action target');
+    assert(displayed.every(t=>typeof t.html==='string'&&!t.html.includes('<script>')),'imported replies use the safe card projection');
     assert.equal((await api(sessionPath(source.id))).turns.length,0);
     await grant(child.id,false);
     const download=async()=>{const r=await fetch(base+'/rpg-app/'+path+'/transcript/export');assert.equal(r.status,200);return parse(Buffer.from(await r.arrayBuffer())).turns;};

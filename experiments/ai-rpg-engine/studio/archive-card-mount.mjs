@@ -2,12 +2,12 @@ import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createSpeech} from '../studio/speech.mjs';
 import {createVoiceLibrary} from '../studio/voice-library.mjs';
-import {REVIEWED_PLUGIN_IDS,SPEECH_ID,VOICE_LIBRARY_ID} from '../plugins/catalog.mjs';
+import {REVIEWED_PLUGIN_IDS,SPEECH_ID,VOICE_LIBRARY_ID,ILLUSTRATIONS_ID} from '../plugins/catalog.mjs';
 import {archivePluginHttp} from '../studio/archive-plugin-http.mjs';
 import {transcriptHttp} from '../studio/transcript.mjs';
-export function installArchiveCard(server,{cardId,name,serveAsset,createArchiveHost,systemPrompt},{directory,control=null,origins=[],ownDirectory,autoSummaryV2=true,transcript=true,messageTools=true,speech=null,cardDist=new URL('../card-replica/dist/',import.meta.url)}={}){
+export function installArchiveCard(server,{cardId,name,serveAsset,createArchiveHost,systemPrompt},{directory,control=null,origins=[],ownDirectory,autoSummaryV2=true,transcript=true,messageTools=true,speech=null,illustrations=null,cardDist=new URL('../card-replica/dist/',import.meta.url)}={}){
  const previous=server.listeners('request');server.removeAllListeners('request');
- const features={transcript,messageTools,illustrations:false,speech:!!speech};let pending;
+ const features={transcript,messageTools,illustrations:!!illustrations,speech:!!speech};let pending;
  const speechHandler=createSpeech(join(directory,'speech'),speech),voiceHandler=createVoiceLibrary(join(directory,'voice-library'),speech?.voices);
  const getHost=()=>pending??=(async()=>{
   const dir=join(directory,'archive-chat',cardId,control?'real':'offline'),lease=await ownDirectory?.(join(dir,'plugins'));let host;
@@ -41,8 +41,8 @@ export function installArchiveCard(server,{cardId,name,serveAsset,createArchiveH
    if(voiceRoute&&speech){const [,id,kind,action]=voiceRoute;return (kind==='speech'?speechHandler:voiceHandler)({card:cardId,id,action,method:req.method,data,query:url.searchParams,...host,res,send});}
    if(route==='api/plugins'&&req.method==='GET')return send(200,await host.plugins.catalog());
    const install=route.match(/^api\/plugins\/(rpg\.[a-z-]+)\/(install|uninstall|upgrade)$/);
-   if(install&&req.method==='POST'&&data?.pluginId===install[1]&&[...REVIEWED_PLUGIN_IDS,SPEECH_ID,VOICE_LIBRARY_ID].includes(install[1]))return send(200,await host.plugins.change(install[2],data));
-   if(await archivePluginHttp({route,req,res,data,send,cardId,host,control,features}))return;
+   if(install&&req.method==='POST'&&data?.pluginId===install[1]&&[...REVIEWED_PLUGIN_IDS,SPEECH_ID,VOICE_LIBRARY_ID,...(illustrations?[ILLUSTRATIONS_ID]:[])].includes(install[1]))return send(200,await host.plugins.change(install[2],data));
+   if(await archivePluginHttp({route,req,res,data,send,cardId,host,control,features,illustrations}))return;
    await host.handle({route,method:req.method,data,plugins:host.plugins,send,query:url.searchParams});
   })().catch(e=>{if(!res.headersSent)send(e.status||500,{error:e.code||cardId.toUpperCase()+'_UNAVAILABLE'});else res.destroy();});
  });

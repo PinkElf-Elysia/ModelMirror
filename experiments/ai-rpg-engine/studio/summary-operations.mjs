@@ -1,3 +1,4 @@
+import {importedIndex,isImportedId} from './imported-turns.mjs';
 import {atomicJson} from './branch-archive.mjs';
 import {exact,operationId,revision,requireHistoryState} from './history-state.mjs';
 import {requireModelState,controlledChoice,validChoice} from './model-runtime.mjs';
@@ -28,7 +29,7 @@ export async function selectSummaryModel(id,input,plugins){
   });
  }
 export async function createSummaryBranch(id,input,plugins){
-  if(!exact(input,['operationId','expectedSessionRevision','turn','name'])||!operationId(input.operationId)||!revision(input.expectedSessionRevision)||!Number.isSafeInteger(input.turn)||input.turn<1||typeof input.name!=='string'||!input.name.trim()||input.name!==input.name.trim()||input.name.length>80)throw fail('BRANCH_OPERATION_INVALID',400);
+  if(!exact(input,['operationId','expectedSessionRevision','turn','name'])||!operationId(input.operationId)||!revision(input.expectedSessionRevision)||(!isImportedId(input.turn)&&(!Number.isSafeInteger(input.turn)||input.turn<1))||typeof input.name!=='string'||!input.name.trim()||input.name!==input.name.trim()||input.name.length>80)throw fail('BRANCH_OPERATION_INVALID',400);
   if(!plugins)throw fail('PLUGIN_HOST_UNAVAILABLE',503);
   return this.exclusive(id,async()=>{
    const operation={sessionId:id,...input},prior=await this.archive.find(operation);
@@ -37,7 +38,7 @@ export async function createSummaryBranch(id,input,plugins){
    if(requireHistoryState(s).pending||s.rollingSummary.pending||summaryTaskBlock(s))throw fail('SUMMARY_OPERATION_UNCONFIRMED');
    if(s.revision!==input.expectedSessionRevision)throw fail('BRANCH_SESSION_CONFLICT');
    if(Object.values(s.requests).some(r=>r.status==='pending'))throw fail('BRANCH_UNCONFIRMED_REQUEST');
-   const ticket=await plugins.invoke({sessionId:id,capability:'session.branch.prepare',input:{turn:input.turn,name:input.name}});
+   const ticket=await plugins.invoke({sessionId:id,capability:'session.branch.prepare',input:{turn:isImportedId(input.turn)?importedIndex(s,input.turn)+1:input.turn,name:input.name}});
    const envelope=this.archive.prepare(s,operation);
    await this.archive.publish(envelope,publish=>plugins.commitResult(ticket,async()=>{await this.requireRuntime(await this.read(id));return this.fileOperation(id,publish);}));
    return {session:envelope.session,replayed:false,snapshotHash:envelope.snapshotHash};
