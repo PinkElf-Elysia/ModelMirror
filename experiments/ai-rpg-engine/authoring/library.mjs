@@ -35,9 +35,9 @@ export async function publishedWork(store,workId,versionId) {
   return {id:work.id,revision:version.sourceRevision,draft:snapshot.document,assets:snapshot.assets,
     versions:[version],publishedVersionId:version.id,pending:null};
 }
-export async function listPublished(store) {
+export async function listPublished(store, options) {
   const entries=[];
-  for(const item of await store.list()) {
+  for(const item of await store.list(options)) {
     if(!item.versions)continue;
     const work=await store.read(item.id),version=work.versions.at(-1);
     if(version)entries.push(libraryEntry(work.id,version,await store.exportConfiguration(work.id,version.id)));

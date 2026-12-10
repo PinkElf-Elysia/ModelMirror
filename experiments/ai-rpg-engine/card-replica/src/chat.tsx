@@ -19,6 +19,7 @@ import {GenerationParameters} from './generation-parameters';
 import {ModPanel} from './mod-panel';
 import {SessionPlugins} from './session-plugins';
 import {SessionSidebar} from './session-sidebar';
+import {currentHall} from './hall-route';
 import {worlds,worldId} from './presentation';
 import './chat-workspace.css';
 import './daomu-chat.css';
@@ -69,7 +70,9 @@ function LegacyChatView({sessionId,exit,opened}:{sessionId:string;exit:()=>void;
  const [sidebar,setSidebar]=useState(()=>window.innerWidth>800),[listError,setListError]=useState('');
  const [reading,setReading]=useState(()=>{try{const v=JSON.parse(localStorage.getItem('rpg-reading')||'{}');return {dark:v.dark===true,font:[15,16,17,18,19,20].includes(v.font)?v.font:17,wide:v.wide===true};}catch{return {dark:false,font:17,wide:false};}});
  useEffect(()=>{try{localStorage.setItem('rpg-reading',JSON.stringify(reading));}catch{/* Reading preferences must never block the session. */}},[reading]);
- const world=worlds.find(w=>w.id===worldId(cardStoragePrefix()));
+ const hall=currentHall();
+ const title=document.documentElement.dataset.hallTitle;
+ const world=hall?{id:'hall',name:title||'故事馆作品'}:worlds.find(w=>w.id===worldId(cardStoragePrefix()));
  useEffect(()=>{if(inStudioCard()&&window.parent!==window)window.parent.postMessage({type:'rpg-chat-route',card:cardStoragePrefix(),id:sessionId},location.origin);},[sessionId]);
  const frontierPreview=cardStoragePrefix()==='ancient'&&document.documentElement.dataset.ancientFrontier==='1';
  const [atlasOpen,setAtlasOpen]=useState(()=>frontierPreview && new URLSearchParams(location.search).get('atlas')==='1');
@@ -284,7 +287,7 @@ function LegacyChatView({sessionId,exit,opened}:{sessionId:string;exit:()=>void;
   <p className="sidebar-label">已保存的会话</p><div className="sidebar-sessions">{list.map(item=><div className="sidebar-session-row" key={item.id}><button aria-current={item.id===sessionId?'page':undefined} disabled={busy||!!local.lifecycle||!!storageError} onClick={()=>navigate(()=>{if(item.id!==sessionId)opened(item.id);if(window.innerWidth<=800)setSidebar(false);})}><strong>{item.name}</strong><small>{item.turns} 回合{item.parentId?' · 分支':''}</small></button><button hidden={frontierPreview} className="session-trash-button" aria-label={'删除会话：'+item.name} title="移入回收站" disabled={busy||!!local.lifecycle||!!storageError||pending&&!trashed} onClick={()=>chooseSessionChange({action:'delete',id:item.id,name:item.name})}>⌫</button></div>)}</div>
   <button className="text-button" disabled={busy||!!local.lifecycle} onClick={()=>setPanel('trash')}>回收站</button>
   {listError?<p role="status">{listError}<button onClick={()=>void refreshList()}>重新读取</button></p>:!list.length&&<p className="sidebar-label">还没有其他存档</p>}
-  <footer><a href="/rpg" target="_top">← 故事馆</a><a href="/help/play-rpg-cards" target="_top">使用帮助 ↗</a></footer>
+  <footer><a href="/rpg" target="_top">← 故事馆</a>{hall&&window.parent!==window&&<button className="text-button" onClick={()=>navigate(()=>window.parent.postMessage({type:'rpg-hall-legacy',card:hall.storage},location.origin))}>旧版会话</button>}<a href="/help/play-rpg-cards" target="_top">使用帮助 ↗</a></footer>
  </SessionSidebar>
  <div className="chat-main"><header className="chat-header">
   <button className="secondary" aria-label="会话列表" aria-expanded={sidebar} disabled={busy||!!storageError} onClick={showList}>☰</button><div className="chat-heading"><strong title={s?.name}>{s?.name||'正在读取故事…'}</strong><small>{s?.turns.length??0} 回合 · {world?.name||'RPG'}</small></div>
@@ -330,7 +333,7 @@ function LegacyChatView({sessionId,exit,opened}:{sessionId:string;exit:()=>void;
  {panel==='parameters'&&s?.generationParameters&&<GenerationParameters sessionId={sessionId} close={close} changed={async()=>{accept(await api('sessions/'+sessionId));await loadPlugin();}}/>}
  {panel==='models'&&s?.modelSelection&&<ModelPicker current={s.modelSelection.current} models={modelList} loading={modelLoading} error={modelError||(!modelCanSelect?'当前会话暂不能切换模型':'')} locked={busy} refresh={loadModels} choose={m=>void selectModel(m)} close={close}/>}
  {panel==='plugins'&&<Modal title="会话插件" className="chat-dialog plugin-drawer" close={close}>
- <SessionPlugins market={'/rpg/plugins?card='+worldId(cardStoragePrefix())} open={setPanel} change={id=>{const p=catalog?.plugins.find(p=>p.id===id);if(p)void changePlugin(p);}} rows={(catalog?.plugins||[]).map(p=>{
+ <SessionPlugins market={hall?'/rpg/plugins?hall='+encodeURIComponent(hall.key)+'&session='+encodeURIComponent(sessionId):'/rpg/plugins?card='+worldId(cardStoragePrefix())} open={setPanel} change={id=>{const p=catalog?.plugins.find(p=>p.id===id);if(p)void changePlugin(p);}} rows={(catalog?.plugins||[]).map(p=>{
   const g=grants[p.id],window=p.id==='rpg.history-window',model=p.id==='rpg.model-selector',mem=p.id==='rpg.memory-palace',sum=p.id==='rpg.rolling-summary',parameters=p.id==='rpg.generation-parameters',comparison=p.id==='rpg.model-comparison';
   const supported=parameters||comparison?!!s?.generationParameters:window?!!s?.historyWindow:model?!!s?.modelSelection:mem?!!s?.memoryPalace:sum?!!s?.rollingSummary:true;
   const locked=busy||(!g?.enabled&&(pending||historyPending||incompatible||!!local.selection||!!local.branch||(mem&&(memory.blocked||summary.blocked))||(sum&&summary.blocked)));

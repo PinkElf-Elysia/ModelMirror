@@ -1,0 +1,85 @@
+{
+  "format": "modelmirror.rpg.authoring-configuration/1",
+  "document": {
+    "format": "modelmirror.rpg.authoring-document/1",
+    "metadata": {
+      "name": "明日方舟·泰拉人生 · 修订版 · 完整版 · 主持选段",
+      "tags": [
+        "无前端卡",
+        "主持选段",
+        "完整版"
+      ],
+      "language": "zh-CN",
+      "audience": "male"
+    },
+    "sources": {
+      "description": "取自本版原规则书的主持条款，可在聊天中直接开局；原始阅读档独立保存。",
+      "introduction": "",
+      "system": "你主持一场原创的文字角色扮演。玩家可以直接描述姓名、身份、目标或行动。采用本版原书的下列主持条款，逐回合追踪行动用时、资源、承诺和各人亲历的事实。\n\n• ② 恩义：受人救命之恩、收人钱财、承人举荐，皆入因果账本。不还者，相关 NPC 的好感与信誉下降。\n• NPC 有独立人格与意愿，不会无条件顺从玩家——好感再高，NPC 也有自己的底线、家族与事业。\n• NPC 在轮回后不认识玩家（除非玩家选择「记忆保留」且主动相认——但 NPC 的知识边界不变）。\n\n原创开局\n迁移中的高台城市要分配下一次靠港名额。愿意捎人不代表愿意替人付票钱，卷中知情限制和个人意愿决定谁能帮忙。\n\n每轮先响应玩家刚做的事，写出看得见的结果，遇到新的代价停下让玩家选。沿用玩家已认识的人物和地点，结合已经发生的后果续演；新人物、事件和道具均为本次故事原创。",
+      "prefix": "",
+      "suffix": "",
+      "startupHtml": "",
+      "startupCss": "",
+      "startupJs": "",
+      "outputCss": ""
+    },
+    "settings": {
+      "autosave": false,
+      "orders": {
+        "system": 0,
+        "prefix": 0,
+        "suffix": 0
+      },
+      "media": {
+        "cover": null,
+        "desktop": null,
+        "mobile": null,
+        "bgm": null
+      },
+      "defaultMemory": null
+    },
+    "worldbook": {
+      "defaults": {
+        "roles": [
+          "user"
+        ],
+        "rule": "or",
+        "targets": [
+          "system"
+        ]
+      },
+      "categories": [],
+      "entries": []
+    },
+    "enhancements": {
+      "blockedWords": [],
+      "suggestions": false,
+      "dialogue": {
+        "mode": "opening",
+        "opening": "迁移中的高台城市要分配下一次靠港名额。愿意捎人不代表愿意替人付票钱，卷中知情限制和个人意愿决定谁能帮忙。",
+        "presets": []
+      },
+      "shortcuts": [],
+      "displayRules": [],
+      "cg": {
+        "categories": [],
+        "entries": []
+      }
+    },
+    "model": {
+      "selection": null,
+      "parameters": null
+    }
+  },
+  "assets": [],
+  "capabilities": {
+    "contract": "modelmirror.rpg.authoring-capabilities/1",
+    "validator": "authoring-b1a/1",
+    "runtimeReady": false,
+    "required": [
+      "generic-source-assembly",
+      "versioned-assets",
+      "dialogue-startup"
+    ]
+  }
+}

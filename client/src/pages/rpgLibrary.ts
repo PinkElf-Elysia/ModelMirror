@@ -1,6 +1,6 @@
 import {worlds} from '../../../experiments/ai-rpg-engine/card-replica/src/presentation';
 import {localAuthoringHref} from './rpgAuthoringLink';
-export type LibraryWork = {kind?:'world'|'character'; id:string; name:string; description:string; tags:string[]; art:string; artPosition?:string; mark:string; href:string; source:'builtin'|'published'; version?:number; publishedAt?:string};
+export type LibraryWork = {kind?:'world'|'character'; id:string; name:string; description:string; tags:string[]; art:string; artPosition?:string; mark:string; href:string; source:'builtin'|'published'|'hall'; category?:'normal'|'no-frontend'; mods?:{name:string;href:string}[]; version?:number; publishedAt?:string};
 // Library-only covers do not alter saved-session runtime fingerprints.
 const libraryCovers:Record<string,string>={
   'harry-potter':'/rpg-covers/harry-potter-user.png',

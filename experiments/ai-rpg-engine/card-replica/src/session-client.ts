@@ -1,3 +1,4 @@
+import {currentHall} from './hall-route';
 export type LifecycleRecord={id:string;body:{action:'rewind'|'delete-turn'|'dismiss-request'|'restore-version'|'delete'|'restore-trash';operationId:string;expectedRevision:number;turn?:number;cancelledSummaryId?:string;requestId?:string;versionId?:string}};
 export type GenerationExpectation={parameterRevision:number;authorizationRevision:string};
 export type RequestRecord={previewHash?:string;omitGaps?:true;expectedGeneration?:GenerationExpectation;input:string;requestId:string;revision:number;expectedSelectionRevision?:number;expectedMemoryRevision?:number;expectedContextPolicyRevision?:string;expectedHistoryPolicyRevision?:string};
@@ -12,13 +13,21 @@ export type ClientState={failed?:{requestId:string;input:string;partial?:string;
 export type Session={memoryComposition?:{version:string;summaryTail:0|1;fullHistory:boolean};frontier?:import('./ancient-frontier').FrontierView|null;requirements?:{sessionRevision:number;revision:number;text:string};generationParameters?:{revision:number;enabled:boolean;expected:GenerationExpectation};importedTurns?:{input:string;outputEdited?:boolean;raw:string}[];id:string;name:string;characterText:string;revision:number;mode:string;parentId?:string;branchTurn?:number;memoryPalace?:{supported:boolean};rollingSummary?:{supported:boolean};historyWindow?:{config:HistoryConfig;configRevision:number;pendingOperationId:string|null};runtime?:{compatible:boolean;code:string|null};modelSelection?:{revision:number;current:ModelChoice};turns:{origin?:string;model?:{actualModel:string|null;requestedModel:string};requestId:string;input:string;outputEdited?:boolean;raw:string;html:string;at:string}[];requests:Record<string,{status:string;error?:string;input?:string;partial?:string;outcome?:string;dismissed?:boolean;position?:{afterTurn:number;attemptOrder:number}}>};
 export class ApiError extends Error{constructor(message:string,public status:number){super(message);}}
 const studioPath=()=>typeof location==='undefined'?null:location.pathname.match(/^\/rpg-app\/(earth|god|xingjian|ancient|cultivation|lord-of-mysteries|blue-fish|douluo|dragon-raja|jinyong|ai-girls|type-moon|american-horror|slime|modern-life|doupo|star-rail|naruto|genshin|cyberpunk|oasis|daomu|medieval|elderland|harry-potter)\//);
-export const cardStoragePrefix=()=>studioPath()?.[1]||'earth';
-export const inStudioCard=()=>!!studioPath();
-export const archiveRoot=()=>{const id=cardStoragePrefix();return '/rpg-app/'+id+(['ancient','cultivation','lord-of-mysteries','blue-fish','douluo','dragon-raja','jinyong','ai-girls','type-moon','american-horror','slime','modern-life','doupo','star-rail','naruto','genshin','cyberpunk','oasis','daomu','medieval','elderland','harry-potter'].includes(id)?'/chat/':'/');};
+export const cardStoragePrefix=()=>currentHall()?.storage||studioPath()?.[1]||'earth';
+export const inStudioCard=()=>!!currentHall()||!!studioPath();
+export const archiveRoot=()=>{const hall=currentHall();if(hall)return hall.root;const id=cardStoragePrefix();return '/rpg-app/'+id+(['ancient','cultivation','lord-of-mysteries','blue-fish','douluo','dragon-raja','jinyong','ai-girls','type-moon','american-horror','slime','modern-life','doupo','star-rail','naruto','genshin','cyberpunk','oasis','daomu','medieval','elderland','harry-potter'].includes(id)?'/chat/':'/');};
 export const localCatalog=()=>!['earth','god'].includes(cardStoragePrefix());
 export const supportsCustomConfig=()=>inStudioCard();
-export const customScope=(id:string)=>supportsCustomConfig()?cardStoragePrefix()+':'+(['earth','god'].includes(cardStoragePrefix())?'classic':'archive')+':'+id:'';
-export async function api(path:string,body?:unknown){const modSend=body&&inStudioCard()?/^sessions\/([\w-]+)\/send$/.exec(path):null;const request=modSend?async(url:string,options:RequestInit)=>(await import('./mod-library')).modRequest(cardStoragePrefix(),modSend[1],url,options,customScope(modSend[1])):fetch;const response=await request((inStudioCard()?archiveRoot()+'api/':'/api/')+path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await response.json();if(!response.ok)throw new ApiError(data.error||'本地请求未完成',response.status);return data;}
+export function customScope(id:string){
+ if(!supportsCustomConfig())return '';
+ const card=currentHall()?.config||cardStoragePrefix();
+ return card+':'+(['earth','god'].includes(card)?'classic':'archive')+':'+id;
+}
+export async function api(path:string,body?:unknown){const modSend=body&&inStudioCard()?/^sessions\/([\w-]+)\/send$/.exec(path):null;const request=modSend?async(url:string,options:RequestInit)=>(await import('./mod-library')).modRequest(cardStoragePrefix(),modSend[1],url,options,customScope(modSend[1])):fetch;const response=await request((inStudioCard()?archiveRoot()+'api/':'/api/')+path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await response.json();if(!response.ok){
+ const capacity=currentHall()&&[409,413].includes(response.status)&&
+  ['PUBLISHED_REQUEST_TOO_LARGE','PUBLISHED_CONTEXT_CAPACITY_EXCEEDED'].includes(data.error)&&typeof data.message==='string';
+ throw new ApiError(capacity?data.message.slice(0,600):data.error||'本地请求未完成',response.status);
+}return data;}
 export async function catalogApi(){const r=await fetch(localCatalog()?archiveRoot()+'api/plugins':'/rpg-app/api/plugins');if(!r.ok)throw Error('插件目录暂不可用，聊天仍可使用。');return r.json();}
 export const emptyClientState=():ClientState=>({draft:'',request:null,branch:null});
 const key=(id:string)=>cardStoragePrefix()+'-chat-v1:'+id;

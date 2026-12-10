@@ -400,11 +400,27 @@ export class AuthoringStore {
       return {...visible, pending: await this.#pending()};
     });
   }
-  list() {
+  async #hallIds() {
+    const record = await readJson(join(this.#root, 'hall-owned-works.json'), 4 * 1024 * 1024);
+    if (record === null) return new Set();
+    if (!Array.isArray(record)) fail('AUTHORING_STORE_CORRUPT');
+    return new Set(record.map(identifier));
+  }
+  rememberHallWorks(workIds) {
     return this.#run(async () => {
+      const ids = await this.#hallIds();
+      for (const id of workIds) ids.add(identifier(id));
+      await replace(join(this.#root, 'hall-owned-works.json'), bytesFor([...ids].sort()));
+    });
+  }
+  list({personalOnly = false} = {}) {
+    return this.#run(async () => {
+      const excluded = personalOnly ? await this.#hallIds() : null;
       const works = [];
       for (const name of (await readdir(join(this.#root, 'works'))).filter(name => /^work-[a-f0-9]{64}\.json$/.test(name))) {
-        const work = await this.#readWork(name.slice(0, -5));
+        const id = name.slice(0, -5);
+        if (excluded?.has(id)) continue;
+        const work = await this.#readWork(id);
         works.push({id: work.id, name: work.draft.metadata.name, revision: work.revision, updatedAt: work.updatedAt, versions: work.versions.length, assets: work.assets.length, tags: work.draft.metadata.tags.filter(tag => !tagIssue(tag))});
       }
       return works.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id));

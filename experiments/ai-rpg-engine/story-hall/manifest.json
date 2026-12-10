@@ -1,0 +1,3724 @@
+{
+  "format": "modelmirror.rpg.hall-import/1",
+  "entries": [
+    {
+      "id": "normal-c002",
+      "category": "normal",
+      "name": "NBA篮球世界·职业人生 · 完整版",
+      "config": "normal/normal-c002.json",
+      "configSha256": "67dbd5f0d4d790502a7373054daea7925b6be82e375194b295efd46b5caf1ab2"
+    },
+    {
+      "id": "raw-c002",
+      "category": "no-frontend",
+      "name": "NBA篮球世界·职业人生 · 完整版 · 无前端卡",
+      "config": "raw/raw-c002.json",
+      "configSha256": "dab2065504ff61a897b74034a4a1c3d00846f9832924c69b6d247c1560a982c8"
+    },
+    {
+      "id": "normal-c003",
+      "category": "normal",
+      "name": "NBA篮球世界·职业人生 · 分卷版",
+      "config": "normal/normal-c003.json",
+      "configSha256": "089570fee66e3c6b164b5ef8e95e7fa334c5c3bfc0b52ff76e9c97df9a53322b"
+    },
+    {
+      "id": "raw-c003",
+      "category": "no-frontend",
+      "name": "NBA篮球世界·职业人生 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c003.json",
+      "configSha256": "e70bfc1d5d89749cf5ec449ca305014fe868e04f2966db807167afa3b02d4bb4"
+    },
+    {
+      "id": "normal-c020",
+      "category": "normal",
+      "name": "东京老吃家 · 完整版",
+      "config": "normal/normal-c020.json",
+      "configSha256": "f787b8ef4b22c8e7c29a4f8faff59dea72fc782cc0c163870e57b2afb546cb96"
+    },
+    {
+      "id": "raw-c020",
+      "category": "no-frontend",
+      "name": "东京老吃家 · 完整版 · 无前端卡",
+      "config": "raw/raw-c020.json",
+      "configSha256": "2b1da648923e38a3d580e66f95b6f849477c94253f065dccf6ff898190a0b0dd"
+    },
+    {
+      "id": "normal-c021",
+      "category": "normal",
+      "name": "东京老吃家 · 分卷版",
+      "config": "normal/normal-c021.json",
+      "configSha256": "f64e2e6af66cf128a8d40b7bf025fda67cd0ee87e133fb614c0a52aef0412a03"
+    },
+    {
+      "id": "raw-c021",
+      "category": "no-frontend",
+      "name": "东京老吃家 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c021.json",
+      "configSha256": "ca196b0bfd4e66aaea56ea62148f73fb5380371a3bf67a9c74b630c55e35d0f9"
+    },
+    {
+      "id": "normal-c029",
+      "category": "normal",
+      "name": "偶像活动 · 完整版",
+      "config": "normal/normal-c029.json",
+      "configSha256": "116bfa3328bd587c70ee754e4670b5b63125e1540ecacb8fa65455f5d18c201b"
+    },
+    {
+      "id": "raw-c029",
+      "category": "no-frontend",
+      "name": "偶像活动 · 完整版 · 无前端卡",
+      "config": "raw/raw-c029.json",
+      "configSha256": "46269ccea841e11a0fb202905a3b3254fba9265fc7f68e18b65dcbbfa27275c5"
+    },
+    {
+      "id": "normal-c030",
+      "category": "normal",
+      "name": "偶像活动 · 分卷版",
+      "config": "normal/normal-c030.json",
+      "configSha256": "9894b71d14ebd1a2c0112572ef8bae85df3e8a105b65d524a9a0adb6fcae55af"
+    },
+    {
+      "id": "raw-c030",
+      "category": "no-frontend",
+      "name": "偶像活动 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c030.json",
+      "configSha256": "604acfd7b1d51c0143ddd1c46cae75db6fc13f932f3fa0fc288d10f92de88cc6"
+    },
+    {
+      "id": "normal-c056",
+      "category": "normal",
+      "name": "卡牌商店模拟器 · 完整版",
+      "config": "normal/normal-c056.json",
+      "configSha256": "690fd0fe727eddd8cc208632f39a5d06c48ad46f08cc48776365ef183aa1c8a0"
+    },
+    {
+      "id": "raw-c056",
+      "category": "no-frontend",
+      "name": "卡牌商店模拟器 · 完整版 · 无前端卡",
+      "config": "raw/raw-c056.json",
+      "configSha256": "3d9d148337227f4078ff0356351ab47df2ff4d745130a31d4de2dd5465867717"
+    },
+    {
+      "id": "normal-c059",
+      "category": "normal",
+      "name": "反恐精英职业选手 · 完整版",
+      "config": "normal/normal-c059.json",
+      "configSha256": "392c150d92fa7aa1283472826a45a04aabe2dbeaa5a497d067ba600a06e8551b"
+    },
+    {
+      "id": "raw-c059",
+      "category": "no-frontend",
+      "name": "反恐精英职业选手 · 完整版 · 无前端卡",
+      "config": "raw/raw-c059.json",
+      "configSha256": "3c0c482be82a459b6023726b4c401515eb5727880a9920c31775152ff0e48989"
+    },
+    {
+      "id": "normal-c060",
+      "category": "normal",
+      "name": "反恐精英职业选手 · 分卷版",
+      "config": "normal/normal-c060.json",
+      "configSha256": "d78dc2259a7efe1683ee190fe6716e6c07bd6f0076ddb499b713e2d1cb852955"
+    },
+    {
+      "id": "raw-c060",
+      "category": "no-frontend",
+      "name": "反恐精英职业选手 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c060.json",
+      "configSha256": "ad09b1dd9868182ae8cbfb9a1fa840ab1efeca3dc70c37ff6955220a6f16c6ee"
+    },
+    {
+      "id": "normal-c066",
+      "category": "normal",
+      "name": "声浪纪年 · 完整版",
+      "config": "normal/normal-c066.json",
+      "configSha256": "a6ccfa125ff092666da71b23c13eacc38a019477c601a05c373afe2defdf07f8"
+    },
+    {
+      "id": "raw-c066",
+      "category": "no-frontend",
+      "name": "声浪纪年 · 完整版 · 无前端卡",
+      "config": "raw/raw-c066.json",
+      "configSha256": "2f079c8dab05e54c598d24b877e42505acff02301057874dd5d5c32943aa4020"
+    },
+    {
+      "id": "normal-c067",
+      "category": "normal",
+      "name": "声浪纪年 · 分卷版",
+      "config": "normal/normal-c067.json",
+      "configSha256": "b9beb3ba8210e7b714037b6534796bcda6a6810e95e4a6640972cbaad16d4c79"
+    },
+    {
+      "id": "raw-c067",
+      "category": "no-frontend",
+      "name": "声浪纪年 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c067.json",
+      "configSha256": "fc76bda8b1854ba89f1dc9d97d3461dc8a21db7062db327310fe9c1e49c4c113"
+    },
+    {
+      "id": "normal-c078",
+      "category": "normal",
+      "name": "小说家人生模拟 · 完整版",
+      "config": "normal/normal-c078.json",
+      "configSha256": "c58fa1497ea16871e24ca146295d3758dbbb22ff2d57020a88b2cb0dab9effba"
+    },
+    {
+      "id": "raw-c078",
+      "category": "no-frontend",
+      "name": "小说家人生模拟 · 完整版 · 无前端卡",
+      "config": "raw/raw-c078.json",
+      "configSha256": "5649d61eaaec46c163c3653211c255a0165df4301f9118042f3e7d0edcdfe43b"
+    },
+    {
+      "id": "normal-c093",
+      "category": "normal",
+      "name": "排球少年 · 完整版",
+      "config": "normal/normal-c093.json",
+      "configSha256": "7deee5ddc5c363a8fdfc020423b248f158fce30a3b96aa23a8e8bd42bebfd7f0"
+    },
+    {
+      "id": "raw-c093",
+      "category": "no-frontend",
+      "name": "排球少年 · 完整版 · 无前端卡",
+      "config": "raw/raw-c093.json",
+      "configSha256": "fb03a943a376ed973e731700689a5a6a88eb4aae146fe47bd1bd4a55e87487c9"
+    },
+    {
+      "id": "normal-c134",
+      "category": "normal",
+      "name": "王者荣耀职业选手模拟器 · DOCX 原稿 · 完整版",
+      "config": "normal/normal-c134.json",
+      "configSha256": "aefac28eb90b6b7db2b16ac6f040dbff9a24ef28e5c796b7959be621bf9d0e8d"
+    },
+    {
+      "id": "raw-c134",
+      "category": "no-frontend",
+      "name": "王者荣耀职业选手模拟器 · DOCX 原稿 · 完整版 · 无前端卡",
+      "config": "raw/raw-c134.json",
+      "configSha256": "d9280e3a6e03fa1d4d7279f70afaecf85f7545007291842e9d7e27484b56dc01"
+    },
+    {
+      "id": "normal-c135",
+      "category": "normal",
+      "name": "王者荣耀职业选手模拟器 · TXT 原稿 · 完整版",
+      "config": "normal/normal-c135.json",
+      "configSha256": "d32d028c4fc462df6a6e6d7797e7a70dc2b7b91ee6dbf5872081dc67fdbbc0cd"
+    },
+    {
+      "id": "raw-c135",
+      "category": "no-frontend",
+      "name": "王者荣耀职业选手模拟器 · TXT 原稿 · 完整版 · 无前端卡",
+      "config": "raw/raw-c135.json",
+      "configSha256": "e0a01ae8fabcf9dfe999fc47775c925c587996dd3d93159c30d576619a04fe20"
+    },
+    {
+      "id": "normal-c136",
+      "category": "normal",
+      "name": "王者荣耀职业选手模拟器 · 分卷版",
+      "config": "normal/normal-c136.json",
+      "configSha256": "5339b96b2861cba43e0be04747ea3e1e8efbf3b5b4dc9f0f45fff3879526126c"
+    },
+    {
+      "id": "raw-c136",
+      "category": "no-frontend",
+      "name": "王者荣耀职业选手模拟器 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c136.json",
+      "configSha256": "f2a1269d847a04acf88499f6273027e1fa51cc2766bbe95f80427172e43f7997"
+    },
+    {
+      "id": "normal-c145",
+      "category": "normal",
+      "name": "直播 · 完整版",
+      "config": "normal/normal-c145.json",
+      "configSha256": "8ba40f9cf82942f220f02b786ebbfd36e1615a52331a10bd5c4d607b47cdb843"
+    },
+    {
+      "id": "raw-c145",
+      "category": "no-frontend",
+      "name": "直播 · 完整版 · 无前端卡",
+      "config": "raw/raw-c145.json",
+      "configSha256": "274b22d2fa6ffd47f16dd731fa30471914ae64c80f1e1037a9b2e310459d703f"
+    },
+    {
+      "id": "normal-c158",
+      "category": "normal",
+      "name": "英雄联盟职业选手人生 · 完整版",
+      "config": "normal/normal-c158.json",
+      "configSha256": "c281eeb6fe2ca06daf3b395deb8b7ce5dfd203997c4c93437cfe7a5bf8a3b9f6"
+    },
+    {
+      "id": "raw-c158",
+      "category": "no-frontend",
+      "name": "英雄联盟职业选手人生 · 完整版 · 无前端卡",
+      "config": "raw/raw-c158.json",
+      "configSha256": "f9f204cac109f57ee831b3a88d37d51f23325bedad50ce53cdff1c8a4cb4cc23"
+    },
+    {
+      "id": "normal-c173",
+      "category": "normal",
+      "name": "超智能足球 · 完整版",
+      "config": "normal/normal-c173.json",
+      "configSha256": "25c3fe844c6c77744b99c611c8664e7eaea93189f50dd94eb840ef04261c6a6c"
+    },
+    {
+      "id": "raw-c173",
+      "category": "no-frontend",
+      "name": "超智能足球 · 完整版 · 无前端卡",
+      "config": "raw/raw-c173.json",
+      "configSha256": "bf9c04a6f6c158779f60b2505216dcc50b08ae1f88245186b8021a9e59551173"
+    },
+    {
+      "id": "normal-c174",
+      "category": "normal",
+      "name": "超智能足球 · 分卷版",
+      "config": "normal/normal-c174.json",
+      "configSha256": "126494ca3713f9fd7369d03ff8ed7cd30bcfc653a2b5cf14bb3d34084eaed249"
+    },
+    {
+      "id": "raw-c174",
+      "category": "no-frontend",
+      "name": "超智能足球 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c174.json",
+      "configSha256": "b9690f0f22b30505dddd43b23e9fae7d33ad152c1bd2715af2190970c1722bdc"
+    },
+    {
+      "id": "normal-c179",
+      "category": "normal",
+      "name": "钱潮·真实资本世界 · 完整版",
+      "config": "normal/normal-c179.json",
+      "configSha256": "15deae247f6f6201d55bbd8b189540f1efd95a03ae3b17aa53e7b43c6737cd87"
+    },
+    {
+      "id": "raw-c179",
+      "category": "no-frontend",
+      "name": "钱潮·真实资本世界 · 完整版 · 无前端卡",
+      "config": "raw/raw-c179.json",
+      "configSha256": "5af024a493babbc3012b0cc1db8cee11f9598b39a0a8b29a61f1d111909c0b9e"
+    },
+    {
+      "id": "normal-c180",
+      "category": "normal",
+      "name": "钱潮·真实资本世界 · 分卷版",
+      "config": "normal/normal-c180.json",
+      "configSha256": "d30223f1790d00a7e2a57ee302af03ab815be2d2611a6a9c448795740eaff3bb"
+    },
+    {
+      "id": "raw-c180",
+      "category": "no-frontend",
+      "name": "钱潮·真实资本世界 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c180.json",
+      "configSha256": "e39d9ab6a8df56b2f12b4e0af923b13f40d5679c1adf74a0d9223bfa7e13cf70"
+    },
+    {
+      "id": "normal-c181",
+      "category": "normal",
+      "name": "银球纪元 · 完整版",
+      "config": "normal/normal-c181.json",
+      "configSha256": "c632750b937b7148bb74cd2fee979f2f4ce336ce922eb36dccaaa218c808cace"
+    },
+    {
+      "id": "raw-c181",
+      "category": "no-frontend",
+      "name": "银球纪元 · 完整版 · 无前端卡",
+      "config": "raw/raw-c181.json",
+      "configSha256": "5993839827bf923158c8d48c5799bb76b5fec461a1114c903ed2f117bf78df53"
+    },
+    {
+      "id": "normal-c185",
+      "category": "normal",
+      "name": "顾氏家业·豪门修罗场 · 完整版",
+      "config": "normal/normal-c185.json",
+      "configSha256": "549563a425b4ca4ca5cd6327a55a34af56f92375aa438849531e33ec15c004b9"
+    },
+    {
+      "id": "raw-c185",
+      "category": "no-frontend",
+      "name": "顾氏家业·豪门修罗场 · 完整版 · 无前端卡",
+      "config": "raw/raw-c185.json",
+      "configSha256": "194d551b4e8841409c22628bf95f1e540da3512dc548ec1b811bdfcf18cdbbe0"
+    },
+    {
+      "id": "normal-c187",
+      "category": "normal",
+      "name": "黑子的篮球 · 完整版",
+      "config": "normal/normal-c187.json",
+      "configSha256": "f6a6eaa75930f241a46bf35d46d4e9644ed475e7c69b274ceb93aeb17fc8ba7c"
+    },
+    {
+      "id": "raw-c187",
+      "category": "no-frontend",
+      "name": "黑子的篮球 · 完整版 · 无前端卡",
+      "config": "raw/raw-c187.json",
+      "configSha256": "88ecf47048d6dd92cd390052dfd984378dfd4e96f6255bcb5a5e630daaedeb12"
+    },
+    {
+      "id": "normal-c193",
+      "category": "normal",
+      "name": "地球Online · 分卷版",
+      "config": "normal/normal-c193.json",
+      "configSha256": "83a2ae69d647288ac28b50d4d5bccac95a1f2be6ede038637783ba04e5032c93"
+    },
+    {
+      "id": "raw-c193",
+      "category": "no-frontend",
+      "name": "地球Online · 分卷版 · 无前端卡",
+      "config": "raw/raw-c193.json",
+      "configSha256": "8b91e92267ce6f4a2754ef33238de6ff576be181692d1e355814cf98a6b85e76"
+    },
+    {
+      "id": "normal-c016",
+      "category": "normal",
+      "name": "东京卍复仇者 · DOCX 原稿 · 完整版",
+      "config": "normal/normal-c016.json",
+      "configSha256": "9a331ce16616a12b37622f41ad24ad3d6c4de669cbb853a885b6789a95d693c6"
+    },
+    {
+      "id": "raw-c016",
+      "category": "no-frontend",
+      "name": "东京卍复仇者 · DOCX 原稿 · 完整版 · 无前端卡",
+      "config": "raw/raw-c016.json",
+      "configSha256": "eb05340accd0c66e7ae33c572ded2265d1554b5e82e31f45a78a9b840fc487b8"
+    },
+    {
+      "id": "normal-c017",
+      "category": "normal",
+      "name": "东京卍复仇者 · TXT 原稿 · 完整版",
+      "config": "normal/normal-c017.json",
+      "configSha256": "51f66a0a9c247a1a413f0ebb86ba6eda85a897113c9eb30da5a29f81393ffc7e"
+    },
+    {
+      "id": "raw-c017",
+      "category": "no-frontend",
+      "name": "东京卍复仇者 · TXT 原稿 · 完整版 · 无前端卡",
+      "config": "raw/raw-c017.json",
+      "configSha256": "ddbbaefd2f92ad62738bbd621ebb04789d02a6d4fb13940a2afad29527695ada"
+    },
+    {
+      "id": "normal-c018",
+      "category": "normal",
+      "name": "东京卍复仇者 · RAR 解包稿 · 分卷版",
+      "config": "normal/normal-c018.json",
+      "configSha256": "82d0f5c8328285c6876802e036c8ee853bbc807fc864ce1736b420da9579da2e"
+    },
+    {
+      "id": "raw-c018",
+      "category": "no-frontend",
+      "name": "东京卍复仇者 · RAR 解包稿 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c018.json",
+      "configSha256": "9cb481af9df5eed7396c143daf54f328c244fe96aec5c5e4b8effdeaed074b5e"
+    },
+    {
+      "id": "normal-c019",
+      "category": "normal",
+      "name": "东京卍复仇者 · ZIP 解包稿 · 分卷版",
+      "config": "normal/normal-c019.json",
+      "configSha256": "dad5b2ac54b362035ebc7b26f14b195a9d22df7c44cce999cb27c66ecbaa96af"
+    },
+    {
+      "id": "raw-c019",
+      "category": "no-frontend",
+      "name": "东京卍复仇者 · ZIP 解包稿 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c019.json",
+      "configSha256": "70e436b5a09213a1d0d49fd9e2707b75caa6ef5d5a34b7509d2d5b7b148424d0"
+    },
+    {
+      "id": "normal-c024",
+      "category": "normal",
+      "name": "亮剑 · 完整版",
+      "config": "normal/normal-c024.json",
+      "configSha256": "d87291df7019d4c8d5f9a75f653f0e97f3735c00fda4db7a1c7685c864f14677"
+    },
+    {
+      "id": "raw-c024",
+      "category": "no-frontend",
+      "name": "亮剑 · 完整版 · 无前端卡",
+      "config": "raw/raw-c024.json",
+      "configSha256": "e491dcd47659fdf32a8ef290ba336c64d90c3bda4476d2c336ebe911495412f0"
+    },
+    {
+      "id": "normal-c045",
+      "category": "normal",
+      "name": "出嚟行·湾仔（古惑仔电影版） · DOCX 原稿 · 完整版",
+      "config": "normal/normal-c045.json",
+      "configSha256": "4afed35d3412d7fa86e535bc49213759fa20bee3ea14c19ff00f256a3a2579fd"
+    },
+    {
+      "id": "raw-c045",
+      "category": "no-frontend",
+      "name": "出嚟行·湾仔（古惑仔电影版） · DOCX 原稿 · 完整版 · 无前端卡",
+      "config": "raw/raw-c045.json",
+      "configSha256": "2499f7321475a8f69b5ab997adc9d507d247164463c74b434700d1ad01b7087e"
+    },
+    {
+      "id": "normal-c046",
+      "category": "normal",
+      "name": "出嚟行·湾仔（古惑仔电影版） · TXT 原稿 · 完整版",
+      "config": "normal/normal-c046.json",
+      "configSha256": "b7ad83a7ee0a39ddc4426874fab51609d4c1c03cb918afedf42cd2ccc86e18d0"
+    },
+    {
+      "id": "raw-c046",
+      "category": "no-frontend",
+      "name": "出嚟行·湾仔（古惑仔电影版） · TXT 原稿 · 完整版 · 无前端卡",
+      "config": "raw/raw-c046.json",
+      "configSha256": "96d055d23a2379e243419e330cbc01ac760846e0b775930a4342f4b21d92a5dc"
+    },
+    {
+      "id": "normal-c047",
+      "category": "normal",
+      "name": "出嚟行·湾仔（古惑仔电影版） · 分卷版",
+      "config": "normal/normal-c047.json",
+      "configSha256": "59fc1f4370a3d64b245e2ee1db3217690c238a2adb5f3bfa92ecbf7e689d4dd6"
+    },
+    {
+      "id": "raw-c047",
+      "category": "no-frontend",
+      "name": "出嚟行·湾仔（古惑仔电影版） · 分卷版 · 无前端卡",
+      "config": "raw/raw-c047.json",
+      "configSha256": "0bcb551640f89686779cacf4318727fdc17b3109f1d95b08aa385ecb1a94955c"
+    },
+    {
+      "id": "normal-c048",
+      "category": "normal",
+      "name": "出嚟行·铜锣湾（古惑仔漫画版） · DOCX 原稿 · 完整版",
+      "config": "normal/normal-c048.json",
+      "configSha256": "248cfdffc1d7852cbc18b7a04b62d03ca33b6d6782ce85b7969f80946093829e"
+    },
+    {
+      "id": "raw-c048",
+      "category": "no-frontend",
+      "name": "出嚟行·铜锣湾（古惑仔漫画版） · DOCX 原稿 · 完整版 · 无前端卡",
+      "config": "raw/raw-c048.json",
+      "configSha256": "f3b486a0eece68ce6fad07cdf2974eb3395874d17d439217ddaad691ccc2a4f6"
+    },
+    {
+      "id": "normal-c049",
+      "category": "normal",
+      "name": "出嚟行·铜锣湾（古惑仔漫画版） · TXT 原稿 · 完整版",
+      "config": "normal/normal-c049.json",
+      "configSha256": "1ca33378a20f8b0c3428496c32b76e5cfdbe6421098e7b3bd2a469f988f9a13e"
+    },
+    {
+      "id": "raw-c049",
+      "category": "no-frontend",
+      "name": "出嚟行·铜锣湾（古惑仔漫画版） · TXT 原稿 · 完整版 · 无前端卡",
+      "config": "raw/raw-c049.json",
+      "configSha256": "11c08f29c757a2cce4920ff16959e33fc4cf6d07f41b2f9ca85249f28eb31f17"
+    },
+    {
+      "id": "normal-c050",
+      "category": "normal",
+      "name": "出嚟行·铜锣湾（古惑仔漫画版） · 分卷版",
+      "config": "normal/normal-c050.json",
+      "configSha256": "28184dd6f8176358980936f24ebe912b08c90114b1a213477db7924314cb4109"
+    },
+    {
+      "id": "raw-c050",
+      "category": "no-frontend",
+      "name": "出嚟行·铜锣湾（古惑仔漫画版） · 分卷版 · 无前端卡",
+      "config": "raw/raw-c050.json",
+      "configSha256": "50f25e356b12eebf99fd322fad613736d790b76fadf4dc60da916fc108b00da8"
+    },
+    {
+      "id": "normal-c069",
+      "category": "normal",
+      "name": "大明 · 完整版",
+      "config": "normal/normal-c069.json",
+      "configSha256": "3a50d92a8e03ac98894067675e177380189a7932f2f0e91eb2c2e58292e8aa0b"
+    },
+    {
+      "id": "raw-c069",
+      "category": "no-frontend",
+      "name": "大明 · 完整版 · 无前端卡",
+      "config": "raw/raw-c069.json",
+      "configSha256": "033c2e444e17a30f027c41e757c89eedf993c15764a82bd99e92cd78b3bfebba"
+    },
+    {
+      "id": "normal-c079",
+      "category": "normal",
+      "name": "庆余年 · 小说版 · 完整版",
+      "config": "normal/normal-c079.json",
+      "configSha256": "631e8f109e7a8a0910e779bd8f484f51dbd69c1b357506a104fa141d8fbb5846"
+    },
+    {
+      "id": "raw-c079",
+      "category": "no-frontend",
+      "name": "庆余年 · 小说版 · 完整版 · 无前端卡",
+      "config": "raw/raw-c079.json",
+      "configSha256": "d414e9788c43a9fe40c838590991628eaa29896e824f01f9eeb36cc6e5d54b8e"
+    },
+    {
+      "id": "normal-c080",
+      "category": "normal",
+      "name": "庆余年 · 电视剧版 · 完整版",
+      "config": "normal/normal-c080.json",
+      "configSha256": "12622e0b0c95cdc2bb4d6c90dee0348edebac1f0de6b9b74aeafc31836e227ec"
+    },
+    {
+      "id": "raw-c080",
+      "category": "no-frontend",
+      "name": "庆余年 · 电视剧版 · 完整版 · 无前端卡",
+      "config": "raw/raw-c080.json",
+      "configSha256": "7d58b663b0ade4dfff9ce32a919660c289e247e6742157c4ee5b1eac50b52b69"
+    },
+    {
+      "id": "normal-c081",
+      "category": "normal",
+      "name": "庆余年 · 小说版 · 分卷版",
+      "config": "normal/normal-c081.json",
+      "configSha256": "fb9d5da84f008496bd4c15f8d24de0d783423f7436433744fe32b50e27c25f98"
+    },
+    {
+      "id": "raw-c081",
+      "category": "no-frontend",
+      "name": "庆余年 · 小说版 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c081.json",
+      "configSha256": "43a2e257d1a12603c4590254d7d8f88aedad27aa437041370aa718fd0e1438a5"
+    },
+    {
+      "id": "normal-c082",
+      "category": "normal",
+      "name": "庆余年 · 电视剧版 · 分卷版",
+      "config": "normal/normal-c082.json",
+      "configSha256": "35b988af7426640cc16f467e1570dd8eb66d14ea615eef2e32c21c9c8ef4a2a1"
+    },
+    {
+      "id": "raw-c082",
+      "category": "no-frontend",
+      "name": "庆余年 · 电视剧版 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c082.json",
+      "configSha256": "45eda373d1c0d38676866774f0b3f4c847766afcef99ab42e3c30cf5289e3ff8"
+    },
+    {
+      "id": "normal-c085",
+      "category": "normal",
+      "name": "我不是大师·民国骗术江湖 · 完整版",
+      "config": "normal/normal-c085.json",
+      "configSha256": "0c3e02db4b83c3d8c754eb74b147f7c8f5ed922d8ad2e45f989a064af1fd557e"
+    },
+    {
+      "id": "raw-c085",
+      "category": "no-frontend",
+      "name": "我不是大师·民国骗术江湖 · 完整版 · 无前端卡",
+      "config": "raw/raw-c085.json",
+      "configSha256": "58585f416b2e88da840fea627dca2af5d67520a5880c969774a8a55017251c78"
+    },
+    {
+      "id": "normal-c086",
+      "category": "normal",
+      "name": "我不是大师·民国骗术江湖 · 分卷版",
+      "config": "normal/normal-c086.json",
+      "configSha256": "0afad9c8bba1b0d5f907064096cd0f3235f32c79f05922b87244e5f4be581c32"
+    },
+    {
+      "id": "raw-c086",
+      "category": "no-frontend",
+      "name": "我不是大师·民国骗术江湖 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c086.json",
+      "configSha256": "77d33be0ab0e72bf6a3df1e397351b5840180b4f23afac3ac4c966c97b35a774"
+    },
+    {
+      "id": "normal-c094",
+      "category": "normal",
+      "name": "放課後恋物語 · 完整版",
+      "config": "normal/normal-c094.json",
+      "configSha256": "31b4b89c4e450605903996c5db82caa971c73c9330af11fbdf6e72ae9c5f593d"
+    },
+    {
+      "id": "raw-c094",
+      "category": "no-frontend",
+      "name": "放課後恋物語 · 完整版 · 无前端卡",
+      "config": "raw/raw-c094.json",
+      "configSha256": "66d7c393f4196d1761f99b37c3bcc682a5b2db88a7b2fff1f85bb11b2ee1ae08"
+    },
+    {
+      "id": "normal-c110",
+      "category": "normal",
+      "name": "欢迎来到实力至上主义的教室 · DOCX 原稿 · 完整版",
+      "config": "normal/normal-c110.json",
+      "configSha256": "75c63912d355f999afcd3096a090004d13992bf25049637cae12a5ee86c0eb12"
+    },
+    {
+      "id": "raw-c110",
+      "category": "no-frontend",
+      "name": "欢迎来到实力至上主义的教室 · DOCX 原稿 · 完整版 · 无前端卡",
+      "config": "raw/raw-c110.json",
+      "configSha256": "42d0057ced6c67cb9e3e287b359c054f818f4fc2f7e1cfd6313f719ac422fb1f"
+    },
+    {
+      "id": "normal-c111",
+      "category": "normal",
+      "name": "欢迎来到实力至上主义的教室 · TXT 原稿 · 完整版",
+      "config": "normal/normal-c111.json",
+      "configSha256": "27c140fff4ab3741c738321ebd92524293f1a6b82355feaaec6d9a6e06544d04"
+    },
+    {
+      "id": "raw-c111",
+      "category": "no-frontend",
+      "name": "欢迎来到实力至上主义的教室 · TXT 原稿 · 完整版 · 无前端卡",
+      "config": "raw/raw-c111.json",
+      "configSha256": "b27f58c18297c31451d8549806ea4c0ea9b6778220c797777e1da5551cab15d2"
+    },
+    {
+      "id": "normal-c112",
+      "category": "normal",
+      "name": "欢迎来到实力至上主义的教室 · 分卷版",
+      "config": "normal/normal-c112.json",
+      "configSha256": "2051e4d7cac0875e1c65ebf73608e02b1cac420687cd0f8b3932d9f9ca97ea1b"
+    },
+    {
+      "id": "raw-c112",
+      "category": "no-frontend",
+      "name": "欢迎来到实力至上主义的教室 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c112.json",
+      "configSha256": "38eb9901da25fa8329e74eb2962b02d015651f6b77ee05427c8698b13d034f6b"
+    },
+    {
+      "id": "normal-c123",
+      "category": "normal",
+      "name": "浴血黑帮 · 完整版",
+      "config": "normal/normal-c123.json",
+      "configSha256": "a08b302c3ed68916ddd6e243d9c3fe94ff9a6c9c830be741a94a5ea7ecffa506"
+    },
+    {
+      "id": "raw-c123",
+      "category": "no-frontend",
+      "name": "浴血黑帮 · 完整版 · 无前端卡",
+      "config": "raw/raw-c123.json",
+      "configSha256": "b0a4f7daa99a894575b0701d499b2d0ad100dfceb3b3b7dc1348bbcfc67a29ab"
+    },
+    {
+      "id": "normal-c126",
+      "category": "normal",
+      "name": "火武·香江 · 完整版",
+      "config": "normal/normal-c126.json",
+      "configSha256": "b6f077b06de9f6d71f316c9964359d847f9bb4c891f67fc56cf49784614b8e71"
+    },
+    {
+      "id": "raw-c126",
+      "category": "no-frontend",
+      "name": "火武·香江 · 完整版 · 无前端卡",
+      "config": "raw/raw-c126.json",
+      "configSha256": "1a2daaccacc33fd8d8858bb4841dc1347fc2ab33944e81a55b570540a7e5a1ea"
+    },
+    {
+      "id": "normal-c127",
+      "category": "normal",
+      "name": "火武·香江 · 分卷版",
+      "config": "normal/normal-c127.json",
+      "configSha256": "d438e9cde6b1d61ddcb121898e6cfce18df27fab16184fba8b4bf2ce58bb18ca"
+    },
+    {
+      "id": "raw-c127",
+      "category": "no-frontend",
+      "name": "火武·香江 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c127.json",
+      "configSha256": "d7feb401bab46923e9bad04d3cdc7f097fee7903fb876121d4f244802332baf6"
+    },
+    {
+      "id": "normal-c130",
+      "category": "normal",
+      "name": "热血高校·乌鸦之魂 · 完整版",
+      "config": "normal/normal-c130.json",
+      "configSha256": "7fb04beb68f1b30750c5f87caa2b457d349d7b69ba2032aba435798312b4027e"
+    },
+    {
+      "id": "raw-c130",
+      "category": "no-frontend",
+      "name": "热血高校·乌鸦之魂 · 完整版 · 无前端卡",
+      "config": "raw/raw-c130.json",
+      "configSha256": "ef005674165856a60342af455a1e55224db2f7f18c617e2c8e96da781180a7ea"
+    },
+    {
+      "id": "normal-c131",
+      "category": "normal",
+      "name": "热血高校·乌鸦之魂 · 分卷版",
+      "config": "normal/normal-c131.json",
+      "configSha256": "0bbf8e9842e5b177fe9a3c3b73d07280418cf58666c6ea9e1af5bc33a5998aec"
+    },
+    {
+      "id": "raw-c131",
+      "category": "no-frontend",
+      "name": "热血高校·乌鸦之魂 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c131.json",
+      "configSha256": "73cf58ced81f64866510d64b11da2f8f53b95705f71f42e4919daaa43df53ccf"
+    },
+    {
+      "id": "normal-c133",
+      "category": "normal",
+      "name": "王朝逐鹿 · 完整版",
+      "config": "normal/normal-c133.json",
+      "configSha256": "5e81220b6e5229451cc0aea542e677bdf1e8b00ac4cae979128f843ee84d2d45"
+    },
+    {
+      "id": "raw-c133",
+      "category": "no-frontend",
+      "name": "王朝逐鹿 · 完整版 · 无前端卡",
+      "config": "raw/raw-c133.json",
+      "configSha256": "55b346e8da2cfdf76b86ad0d0bddd463cc2e56a32e7509d6364b6f9eb55c8131"
+    },
+    {
+      "id": "normal-c138",
+      "category": "normal",
+      "name": "甄嬛传 · DOCX 原稿 · 完整版",
+      "config": "normal/normal-c138.json",
+      "configSha256": "73bb5ec650f8206a99f92baa7a689b6310a20f510eeed4c34cc6cf9d93f1b1d2"
+    },
+    {
+      "id": "raw-c138",
+      "category": "no-frontend",
+      "name": "甄嬛传 · DOCX 原稿 · 完整版 · 无前端卡",
+      "config": "raw/raw-c138.json",
+      "configSha256": "fd5da59761714339582c3a4e94121e381ad6aa101344045f06ce35a8a64c1491"
+    },
+    {
+      "id": "normal-c139",
+      "category": "normal",
+      "name": "甄嬛传 · TXT 原稿 · 完整版",
+      "config": "normal/normal-c139.json",
+      "configSha256": "6dfb55a9e7b63f80c68dca059a041b5552a466f479d7bb8cdb3cfd6348757f57"
+    },
+    {
+      "id": "raw-c139",
+      "category": "no-frontend",
+      "name": "甄嬛传 · TXT 原稿 · 完整版 · 无前端卡",
+      "config": "raw/raw-c139.json",
+      "configSha256": "a87fa3fd44497c29b423ae4a14fb548dc2cd5c04aab35093f4db5268244e42e0"
+    },
+    {
+      "id": "normal-c140",
+      "category": "normal",
+      "name": "甄嬛传 · 分卷版",
+      "config": "normal/normal-c140.json",
+      "configSha256": "4275a0ff973575fa4d36cc336e7a666dc659622bc34603df584becc75a47fc07"
+    },
+    {
+      "id": "raw-c140",
+      "category": "no-frontend",
+      "name": "甄嬛传 · 分卷版 · 无前端卡（核心卷聊天）",
+      "config": "raw/raw-c140.json",
+      "configSha256": "470e72231c53f8712ccfebc0bd76f7d41d978b7f4812518bea7b11af9c0f68ed"
+    },
+    {
+      "id": "normal-c146",
+      "category": "normal",
+      "name": "知否 · 完整版",
+      "config": "normal/normal-c146.json",
+      "configSha256": "0a06d3c868d27633b1ecf6a39524fdb701ba1111cf0b708761b4f70145ffb8a0"
+    },
+    {
+      "id": "raw-c146",
+      "category": "no-frontend",
+      "name": "知否 · 完整版 · 无前端卡",
+      "config": "raw/raw-c146.json",
+      "configSha256": "7d4a275a2fda9d0e507c8bd998db962b3f4bcb8ecff439c44055b22843143f12"
+    },
+    {
+      "id": "normal-c147",
+      "category": "normal",
+      "name": "知否 · 分卷版",
+      "config": "normal/normal-c147.json",
+      "configSha256": "be5168200b623231e60f438ab5a21c6d32ed5d70268a8cac1c05486272d549a9"
+    },
+    {
+      "id": "raw-c147",
+      "category": "no-frontend",
+      "name": "知否 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c147.json",
+      "configSha256": "0884ca57f9512c96302b891747da297450cfac53eab3e7396a8db979f2fb802d"
+    },
+    {
+      "id": "normal-c148",
+      "category": "normal",
+      "name": "碧蓝之海 · 完整版",
+      "config": "normal/normal-c148.json",
+      "configSha256": "7530b1003e88e60195393d45aeca2df4ee8907e4c44d6d0a6ad37b23d8c9e705"
+    },
+    {
+      "id": "raw-c148",
+      "category": "no-frontend",
+      "name": "碧蓝之海 · 完整版 · 无前端卡",
+      "config": "raw/raw-c148.json",
+      "configSha256": "6881f58cb6acbe74e8e73db0b1a50b133d636b3c0238c6c2ddaf8f9d46f62976"
+    },
+    {
+      "id": "normal-c149",
+      "category": "normal",
+      "name": "碧蓝之海 · 分卷版",
+      "config": "normal/normal-c149.json",
+      "configSha256": "a2a83d9cb4e3fbfc05b237a5bf4e4b9632a85a5f6865198cf81e0d2f3b893432"
+    },
+    {
+      "id": "raw-c149",
+      "category": "no-frontend",
+      "name": "碧蓝之海 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c149.json",
+      "configSha256": "d3873937d0c6d3278100993a4d92c167fc2e3c2ba9097dd63ce2d782649e027e"
+    },
+    {
+      "id": "normal-c154",
+      "category": "normal",
+      "name": "纨绔求生日记 · 完整版",
+      "config": "normal/normal-c154.json",
+      "configSha256": "1ff2931e6802e2974f492a5ce7b645b0b6e71b7274821d7be748312e9a8186f7"
+    },
+    {
+      "id": "raw-c154",
+      "category": "no-frontend",
+      "name": "纨绔求生日记 · 完整版 · 无前端卡",
+      "config": "raw/raw-c154.json",
+      "configSha256": "bd64c1221fcce0c43e7a53158cda8058b546889e43c69c29935fadbf1684b46c"
+    },
+    {
+      "id": "normal-c155",
+      "category": "normal",
+      "name": "纨绔求生日记 · 分卷版",
+      "config": "normal/normal-c155.json",
+      "configSha256": "7088bc80c3df29e79a047f1d1c5057828b886f86a238674121901985589ec844"
+    },
+    {
+      "id": "raw-c155",
+      "category": "no-frontend",
+      "name": "纨绔求生日记 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c155.json",
+      "configSha256": "8de663c7fd218e549c296cff0b911c72f4c00d9258bb44cb06b558b02f031cd2"
+    },
+    {
+      "id": "normal-c007",
+      "category": "normal",
+      "name": "一人之下·异人江湖 · 完整版",
+      "config": "normal/normal-c007.json",
+      "configSha256": "d0ef980931d8ed5933fe38494f0d565acc59eec71bdacc362182aac40e0dddc7"
+    },
+    {
+      "id": "raw-c007",
+      "category": "no-frontend",
+      "name": "一人之下·异人江湖 · 完整版 · 无前端卡",
+      "config": "raw/raw-c007.json",
+      "configSha256": "21c1456f8075e7d32bfc83fb4704d8b4140ee2b9b0ece52f44884ddd90dcf696"
+    },
+    {
+      "id": "normal-c025",
+      "category": "normal",
+      "name": "仙族 · 完整版",
+      "config": "normal/normal-c025.json",
+      "configSha256": "97378fd2f0b80050440b7f07752850b17b924459e7d335990c364adbf780bc57"
+    },
+    {
+      "id": "raw-c025",
+      "category": "no-frontend",
+      "name": "仙族 · 完整版 · 无前端卡",
+      "config": "raw/raw-c025.json",
+      "configSha256": "d25f1f87b337262a875f5f52a1bd76d03b25d2748348672bb2187a5144fe03e8"
+    },
+    {
+      "id": "normal-c026",
+      "category": "normal",
+      "name": "仙逆 · 完整版",
+      "config": "normal/normal-c026.json",
+      "configSha256": "5ab7c96c9bc9287e9f6c5e1c3bfc54a982c6b6f43434c4f3045df9cb7c62f67f"
+    },
+    {
+      "id": "raw-c026",
+      "category": "no-frontend",
+      "name": "仙逆 · 完整版 · 无前端卡",
+      "config": "raw/raw-c026.json",
+      "configSha256": "4cc5c7938259ed9b9fb1fa34b28517b885a482c53c02fb9d8c81cceb81f24376"
+    },
+    {
+      "id": "normal-c027",
+      "category": "normal",
+      "name": "修真聊天群 · 完整版",
+      "config": "normal/normal-c027.json",
+      "configSha256": "bb66983d4abd0502565ad6d1c6d88dadd3f4d6c12bc25639730165bbed067c6a"
+    },
+    {
+      "id": "raw-c027",
+      "category": "no-frontend",
+      "name": "修真聊天群 · 完整版 · 无前端卡",
+      "config": "raw/raw-c027.json",
+      "configSha256": "80bf4995c741051587c48f27cf283faca2dd90ad1c7cd3aa97db7f8ab065b72e"
+    },
+    {
+      "id": "normal-c053",
+      "category": "normal",
+      "name": "剑来 · 完整版",
+      "config": "normal/normal-c053.json",
+      "configSha256": "aa296f50899cc10e67793f7a8e23b60dfe6928e79ffa309fcc6fe0475f67df46"
+    },
+    {
+      "id": "raw-c053",
+      "category": "no-frontend",
+      "name": "剑来 · 完整版 · 无前端卡",
+      "config": "raw/raw-c053.json",
+      "configSha256": "bea8caff5de11d1f3d3abde3511e70e216672c0ac03b126f6e60b538b0485774"
+    },
+    {
+      "id": "normal-c087",
+      "category": "normal",
+      "name": "我师兄实在太稳健了 · 完整版",
+      "config": "normal/normal-c087.json",
+      "configSha256": "63875d924c595d5f20db3fb7a7070fd92fde563811baf10e577a898b0ea868b3"
+    },
+    {
+      "id": "raw-c087",
+      "category": "no-frontend",
+      "name": "我师兄实在太稳健了 · 完整版 · 无前端卡",
+      "config": "raw/raw-c087.json",
+      "configSha256": "c47556a8161811e532750a083a64d4ef22dbbf74cfd85305adc838016fcd0146"
+    },
+    {
+      "id": "normal-c088",
+      "category": "normal",
+      "name": "我是大反派：天命截胡录 · 完整版",
+      "config": "normal/normal-c088.json",
+      "configSha256": "5e0134a503358746cf99cc9dff5ed08ee36b4de6999ec158e7dab6a59c566c63"
+    },
+    {
+      "id": "raw-c088",
+      "category": "no-frontend",
+      "name": "我是大反派：天命截胡录 · 完整版 · 无前端卡",
+      "config": "raw/raw-c088.json",
+      "configSha256": "28f9bc1dcc694a134f36e686c3ab744340ae5a3237fe56b45de97dbda5478fc4"
+    },
+    {
+      "id": "normal-c091",
+      "category": "normal",
+      "name": "我真不是圣人·洪荒大世界 · 完整版",
+      "config": "normal/normal-c091.json",
+      "configSha256": "0cade6d700458c5600969addcde7f1e937205db184a2ce1bd204814ce4ff1409"
+    },
+    {
+      "id": "raw-c091",
+      "category": "no-frontend",
+      "name": "我真不是圣人·洪荒大世界 · 完整版 · 无前端卡",
+      "config": "raw/raw-c091.json",
+      "configSha256": "827ba6645f22e352dbf26ca6ca0391486607680d90902e2269f05b485f9b8e06"
+    },
+    {
+      "id": "normal-c118",
+      "category": "normal",
+      "name": "洪荒·万天 · DOCX 原稿 · 完整版",
+      "config": "normal/normal-c118.json",
+      "configSha256": "25ec9f95b6e11b2487090d40495d972697d6c978a4840cf370775e698b636883"
+    },
+    {
+      "id": "raw-c118",
+      "category": "no-frontend",
+      "name": "洪荒·万天 · DOCX 原稿 · 完整版 · 无前端卡",
+      "config": "raw/raw-c118.json",
+      "configSha256": "921f30bf1159409c92b1c9fe796c478b3933bc0b1981a17206ae0b67c8ee6701"
+    },
+    {
+      "id": "normal-c119",
+      "category": "normal",
+      "name": "洪荒·万天 · TXT 原稿 · 完整版",
+      "config": "normal/normal-c119.json",
+      "configSha256": "05c00dd47287106d55fcba01c3fa2083e66c6b2bb3c52e47355b3b5c642b40a5"
+    },
+    {
+      "id": "raw-c119",
+      "category": "no-frontend",
+      "name": "洪荒·万天 · TXT 原稿 · 完整版 · 无前端卡",
+      "config": "raw/raw-c119.json",
+      "configSha256": "dfdc629c59eaf324a2080da29b3d44ecaf63c222fd35aa9c312c492a927960d7"
+    },
+    {
+      "id": "normal-c120",
+      "category": "normal",
+      "name": "洪荒·万天 · 分卷版",
+      "config": "normal/normal-c120.json",
+      "configSha256": "7d5795a3889523d3e4912f33a4c76096975627d3a7ab7b767e773e626ff58456"
+    },
+    {
+      "id": "raw-c120",
+      "category": "no-frontend",
+      "name": "洪荒·万天 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c120.json",
+      "configSha256": "1ae9e4a1be3dfa5bfd1aea0fd973061a533254ce0c7f6297e4c0de7aacca78ae"
+    },
+    {
+      "id": "normal-c141",
+      "category": "normal",
+      "name": "画江湖之不良人 · 完整版",
+      "config": "normal/normal-c141.json",
+      "configSha256": "e0aefb156531a6cd15dd471a03f4d7d165f6ab173beac6c202cfe163722f9d9c"
+    },
+    {
+      "id": "raw-c141",
+      "category": "no-frontend",
+      "name": "画江湖之不良人 · 完整版 · 无前端卡",
+      "config": "raw/raw-c141.json",
+      "configSha256": "39273a4b2996a77918b255e03039da91f3335830c3137b89c8b2279f3f5c2b85"
+    },
+    {
+      "id": "normal-c142",
+      "category": "normal",
+      "name": "画江湖之不良人 · 分卷版",
+      "config": "normal/normal-c142.json",
+      "configSha256": "549d0dcff7e4d0b780d53704dab0606ca7c38277ba00f2a4e8dabb9455e146aa"
+    },
+    {
+      "id": "raw-c142",
+      "category": "no-frontend",
+      "name": "画江湖之不良人 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c142.json",
+      "configSha256": "b47c715f41b34532280ac0a9ead0c380855f79bf8cf2adc2b8f3ed65173bb1ba"
+    },
+    {
+      "id": "normal-c152",
+      "category": "normal",
+      "name": "秦时明月 · 完整版",
+      "config": "normal/normal-c152.json",
+      "configSha256": "a6e4bc62b7be5bad391c7ca5314bc916addc931c72dc1d6a4ab002fffb31fe10"
+    },
+    {
+      "id": "raw-c152",
+      "category": "no-frontend",
+      "name": "秦时明月 · 完整版 · 无前端卡",
+      "config": "raw/raw-c152.json",
+      "configSha256": "7bb3c2f4be16f189410fa1f2cedf1440250caa7619c900d1d588b21e757083bb"
+    },
+    {
+      "id": "normal-c153",
+      "category": "normal",
+      "name": "秦时明月 · 分卷版",
+      "config": "normal/normal-c153.json",
+      "configSha256": "9e9bee168b87fb0d191fd4b1f07d3f6dce0b57b287c72cb46ca318157c778f41"
+    },
+    {
+      "id": "raw-c153",
+      "category": "no-frontend",
+      "name": "秦时明月 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c153.json",
+      "configSha256": "27322a3914f2f1a7c00e6ca1da05715612ac564f6d38ddcfd3ddb4c16abdaa0f"
+    },
+    {
+      "id": "normal-c156",
+      "category": "normal",
+      "name": "聚宝仙盆 · 完整版",
+      "config": "normal/normal-c156.json",
+      "configSha256": "5e78427ceda26e7cff790d201c2145d1954692c853635888025252ffaa3e0c0b"
+    },
+    {
+      "id": "raw-c156",
+      "category": "no-frontend",
+      "name": "聚宝仙盆 · 完整版 · 无前端卡",
+      "config": "raw/raw-c156.json",
+      "configSha256": "3d881cb21b8cbb80f9f8126fa661c18a65ea7bc8141df0a74c2b7f3a523471bc"
+    },
+    {
+      "id": "normal-c157",
+      "category": "normal",
+      "name": "聚宝仙盆 · 分卷版",
+      "config": "normal/normal-c157.json",
+      "configSha256": "fe1d74e071d0f2a8a34c16d2f6e7e872fc2ccd6dd043ba440748af230c03555e"
+    },
+    {
+      "id": "raw-c157",
+      "category": "no-frontend",
+      "name": "聚宝仙盆 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c157.json",
+      "configSha256": "2920c73a3115ae1b4a34b4c3aa2bafad2247da0aa01a28f0902f822e94bae3af"
+    },
+    {
+      "id": "normal-c161",
+      "category": "normal",
+      "name": "蛊真人 · 完整版",
+      "config": "normal/normal-c161.json",
+      "configSha256": "a957508144ebe13d90fc02e1da52815f1ae61a3eaf42e4dd5e35dde6301b5fe2"
+    },
+    {
+      "id": "raw-c161",
+      "category": "no-frontend",
+      "name": "蛊真人 · 完整版 · 无前端卡",
+      "config": "raw/raw-c161.json",
+      "configSha256": "105949a9fe9c2dc9f1f7ee6c5d19fd92b89ffd8d5b1598f42bc77156599feb13"
+    },
+    {
+      "id": "normal-c162",
+      "category": "normal",
+      "name": "蛊真人 · 分卷版",
+      "config": "normal/normal-c162.json",
+      "configSha256": "9a95238f03f3f9a698f2ef86accf612069bfa07430e66a83bce599b291a5c14e"
+    },
+    {
+      "id": "raw-c162",
+      "category": "no-frontend",
+      "name": "蛊真人 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c162.json",
+      "configSha256": "cee8de17659fc6c3380e204131857317c84fdc34190438fade5d3044ef2b0aeb"
+    },
+    {
+      "id": "normal-c166",
+      "category": "normal",
+      "name": "诛仙 · 完整版",
+      "config": "normal/normal-c166.json",
+      "configSha256": "3c848d15b0d0ec4796fe0f049f8eaf02f5d49753485a6534959a6bc4541a551a"
+    },
+    {
+      "id": "raw-c166",
+      "category": "no-frontend",
+      "name": "诛仙 · 完整版 · 无前端卡",
+      "config": "raw/raw-c166.json",
+      "configSha256": "5ab8c0d3d7f18fe4baaa658afa31e74648cfa980eb4799bd33820813049b742c"
+    },
+    {
+      "id": "normal-c167",
+      "category": "normal",
+      "name": "诛仙 · 分卷版",
+      "config": "normal/normal-c167.json",
+      "configSha256": "905550a613f2cdb8e8c5a100fed3598b7274669798f2b9f4071f22478e286669"
+    },
+    {
+      "id": "raw-c167",
+      "category": "no-frontend",
+      "name": "诛仙 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c167.json",
+      "configSha256": "b5a6472de2cf3e185145c988e1cae0a1caa62c23077b85e5ac6457d258af55b6"
+    },
+    {
+      "id": "normal-c178",
+      "category": "normal",
+      "name": "金庸综武 · 完整版",
+      "config": "normal/normal-c178.json",
+      "configSha256": "c59a42f936710994644b88c0717e2acffebcaa93236c8c59084980514a8a2fb0"
+    },
+    {
+      "id": "raw-c178",
+      "category": "no-frontend",
+      "name": "金庸综武 · 完整版 · 无前端卡",
+      "config": "raw/raw-c178.json",
+      "configSha256": "3f62999884edcd23051ce5c0488bd9ca6f4f54c617e2430545457885d8b2bcf5"
+    },
+    {
+      "id": "normal-c184",
+      "category": "normal",
+      "name": "雪中悍刀行·北凉江湖 · 完整版",
+      "config": "normal/normal-c184.json",
+      "configSha256": "6dfd063aefd0231b8205b291620b6fd2eb4e968ef6fe829af4864ccaff4d41d4"
+    },
+    {
+      "id": "raw-c184",
+      "category": "no-frontend",
+      "name": "雪中悍刀行·北凉江湖 · 完整版 · 无前端卡",
+      "config": "raw/raw-c184.json",
+      "configSha256": "83eb0e9e0932622649f7874ae3252a3d25d2e3a3895056f772a32178eaa40d3f"
+    },
+    {
+      "id": "normal-c031",
+      "category": "normal",
+      "name": "元尊 · 完整版",
+      "config": "normal/normal-c031.json",
+      "configSha256": "e77f820e3df9cacc551ec84153a32b5c50008eb844292a484ccd5d6fdb75baea"
+    },
+    {
+      "id": "raw-c031",
+      "category": "no-frontend",
+      "name": "元尊 · 完整版 · 无前端卡",
+      "config": "raw/raw-c031.json",
+      "configSha256": "414a0718c846523e8c5a278c0a066d2c100ef97ba2a2e29ac41ca14c755d9956"
+    },
+    {
+      "id": "normal-c032",
+      "category": "normal",
+      "name": "元尊 · 分卷版",
+      "config": "normal/normal-c032.json",
+      "configSha256": "af97a975e06cad6f66db4ab7dbb70a5e5ce7c2066b46f527d6369644525f1a73"
+    },
+    {
+      "id": "raw-c032",
+      "category": "no-frontend",
+      "name": "元尊 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c032.json",
+      "configSha256": "844bb9c67619b8a9b2b6bd7ded8a190c3cb078c1987d6856cecb95f2ac7401ca"
+    },
+    {
+      "id": "normal-c062",
+      "category": "normal",
+      "name": "吞噬星空 · 完整版",
+      "config": "normal/normal-c062.json",
+      "configSha256": "d2c039c93ee01800de7a9b4ae2bf107251a461045311f408a5be685a98bca260"
+    },
+    {
+      "id": "raw-c062",
+      "category": "no-frontend",
+      "name": "吞噬星空 · 完整版 · 无前端卡",
+      "config": "raw/raw-c062.json",
+      "configSha256": "fb32499518bdad744d6c6c2e6182f26dec6a9588e8764057f013fb61b3a50570"
+    },
+    {
+      "id": "normal-c064",
+      "category": "normal",
+      "name": "唐门英雄传·大神圈 · 完整版",
+      "config": "normal/normal-c064.json",
+      "configSha256": "4f461cc7d6c75a92c9579d006fa4de0d97333c8c4dbb04b31b263850661b0826"
+    },
+    {
+      "id": "raw-c064",
+      "category": "no-frontend",
+      "name": "唐门英雄传·大神圈 · 完整版 · 无前端卡",
+      "config": "raw/raw-c064.json",
+      "configSha256": "4e4344d788bcc23df3eb17f49d37c3ec47843ffc9b9e6f510c790322b0ea8c18"
+    },
+    {
+      "id": "normal-c068",
+      "category": "normal",
+      "name": "大主宰 · 完整版",
+      "config": "normal/normal-c068.json",
+      "configSha256": "15ba2c3dbd77a1695f7604dae1cfd8c293a506e6d9180280c3c28c93ae74c0ff"
+    },
+    {
+      "id": "raw-c068",
+      "category": "no-frontend",
+      "name": "大主宰 · 完整版 · 无前端卡",
+      "config": "raw/raw-c068.json",
+      "configSha256": "e7ba5d5a5ea7229c6665298707d6bfcd434954b2d7a07b11b090eed5ccb40a74"
+    },
+    {
+      "id": "normal-c075",
+      "category": "normal",
+      "name": "完美世界 · DOCX 原稿 · 完整版",
+      "config": "normal/normal-c075.json",
+      "configSha256": "d718e4bb4173ef192e62d1433c6f6b632b4e86ec7c7fa862dc599ce8411dd4f1"
+    },
+    {
+      "id": "raw-c075",
+      "category": "no-frontend",
+      "name": "完美世界 · DOCX 原稿 · 完整版 · 无前端卡",
+      "config": "raw/raw-c075.json",
+      "configSha256": "ca683d0387e2e5f84d8ad9455e133facb816675a478dc1bbbbbaaeff93f85cc9"
+    },
+    {
+      "id": "normal-c076",
+      "category": "normal",
+      "name": "完美世界 · TXT 原稿 · 完整版",
+      "config": "normal/normal-c076.json",
+      "configSha256": "daeae37d466d83fe2e7ba56594bec6ac66ae888a02b54753fe6b8345aa2cfeb8"
+    },
+    {
+      "id": "raw-c076",
+      "category": "no-frontend",
+      "name": "完美世界 · TXT 原稿 · 完整版 · 无前端卡",
+      "config": "raw/raw-c076.json",
+      "configSha256": "669196173b556e4490ef5a1e3a5f30777d86b496fb973cc4494d2eb77c47df38"
+    },
+    {
+      "id": "normal-c077",
+      "category": "normal",
+      "name": "完美世界 · 分卷版",
+      "config": "normal/normal-c077.json",
+      "configSha256": "700d550d8c6bf950dec50121b9d02a59eb8ecaaf4d9fef46b5f7b13454c4e3d6"
+    },
+    {
+      "id": "raw-c077",
+      "category": "no-frontend",
+      "name": "完美世界 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c077.json",
+      "configSha256": "7e07eb90b1283efa096360876b5264852ee74307557d883b3a3b5dbb992c7721"
+    },
+    {
+      "id": "normal-c095",
+      "category": "normal",
+      "name": "斗罗大陆 · V5.0 完整版 · 完整版",
+      "config": "normal/normal-c095.json",
+      "configSha256": "22834cf0f0bdef25479f97eaf70128c00e3b003b71c7245feec4422e9e87bcaf"
+    },
+    {
+      "id": "raw-c095",
+      "category": "no-frontend",
+      "name": "斗罗大陆 · V5.0 完整版 · 完整版 · 无前端卡",
+      "config": "raw/raw-c095.json",
+      "configSha256": "e4e77821f26b383f13025ff71a270bda210f66b66f1b65ddbccaa15645cda3b3"
+    },
+    {
+      "id": "normal-c096",
+      "category": "normal",
+      "name": "斗罗大陆 · V5.0 轻量版 · 完整版",
+      "config": "normal/normal-c096.json",
+      "configSha256": "31337530714dda0683822f333a7d3fb974febe80307bd7b6b084fa68b8c4e76f"
+    },
+    {
+      "id": "raw-c096",
+      "category": "no-frontend",
+      "name": "斗罗大陆 · V5.0 轻量版 · 完整版 · 无前端卡",
+      "config": "raw/raw-c096.json",
+      "configSha256": "ebd3c406623bc64e8e7187f7da2b364efdb03ede3489e0b3ae2584d230ca37c5"
+    },
+    {
+      "id": "normal-c097",
+      "category": "normal",
+      "name": "斗罗大陆 · 分卷版",
+      "config": "normal/normal-c097.json",
+      "configSha256": "6951c417e0a21076389925bd5dbaca86c3f67ca0f4d219031fe99958b64f2900"
+    },
+    {
+      "id": "raw-c097",
+      "category": "no-frontend",
+      "name": "斗罗大陆 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c097.json",
+      "configSha256": "497b5832224703a94fdcd482f84f8cdfd461d295eaa962f97425080e6816351f"
+    },
+    {
+      "id": "normal-c098",
+      "category": "normal",
+      "name": "斗罗大陆3龙王传说 · 完整版",
+      "config": "normal/normal-c098.json",
+      "configSha256": "5c053bd0d3bc6c7f1de461ec08a81e15bb997796bd8f71313ad47cfd16abe82a"
+    },
+    {
+      "id": "raw-c098",
+      "category": "no-frontend",
+      "name": "斗罗大陆3龙王传说 · 完整版 · 无前端卡",
+      "config": "raw/raw-c098.json",
+      "configSha256": "9903f5a017b11cbb349b0f225264927f05a317462cc84ed3224502abe0190b52"
+    },
+    {
+      "id": "normal-c099",
+      "category": "normal",
+      "name": "斗罗大陆II绝世唐门 · 动态漫版 · 完整版",
+      "config": "normal/normal-c099.json",
+      "configSha256": "3804098a2cb8d1265f98c2a547e68e0cc675ec648be319c5d8717b2670d7e9db"
+    },
+    {
+      "id": "raw-c099",
+      "category": "no-frontend",
+      "name": "斗罗大陆II绝世唐门 · 动态漫版 · 完整版 · 无前端卡",
+      "config": "raw/raw-c099.json",
+      "configSha256": "6a7290946b2a1df52beac385873981362f889d28b10a7103a9aea2dbbe403ac6"
+    },
+    {
+      "id": "normal-c100",
+      "category": "normal",
+      "name": "斗罗大陆II绝世唐门 · 最终重制版 v1.3 · 完整版",
+      "config": "normal/normal-c100.json",
+      "configSha256": "53c9740c370b5ff7a0e1884c309615e4747a47eb9d34120a8383f0118d0462b0",
+      "mods": [
+        {
+          "id": "huo-gender-c100",
+          "name": "小霍娘来啦 · 本地移植",
+          "config": "mods/huo-gender-c100.json",
+          "baseSha256": "53c9740c370b5ff7a0e1884c309615e4747a47eb9d34120a8383f0118d0462b0",
+          "configSha256": "88355642ba01292df8561988c1c0240fdebc9a355d6d4382e9cb853d254238cc"
+        }
+      ]
+    },
+    {
+      "id": "raw-c100",
+      "category": "no-frontend",
+      "name": "斗罗大陆II绝世唐门 · 最终重制版 v1.3 · 完整版 · 无前端卡",
+      "config": "raw/raw-c100.json",
+      "configSha256": "2d3a509b1b40e5fae8a077b2fd4973ed43bf6194019a843f150563f9194ea68a"
+    },
+    {
+      "id": "normal-c101",
+      "category": "normal",
+      "name": "斗罗大陆IV终极斗罗 · 完整版",
+      "config": "normal/normal-c101.json",
+      "configSha256": "97c703564f8078d57691478047c6293e2175f158f3682b49fb467c1946e6e129"
+    },
+    {
+      "id": "raw-c101",
+      "category": "no-frontend",
+      "name": "斗罗大陆IV终极斗罗 · 完整版 · 无前端卡",
+      "config": "raw/raw-c101.json",
+      "configSha256": "772624249018ce819971ee40e9e098f2160719293ffdecdbcbd954960a20e91d"
+    },
+    {
+      "id": "normal-c102",
+      "category": "normal",
+      "name": "斗罗大陆V重生唐三 · 完整版",
+      "config": "normal/normal-c102.json",
+      "configSha256": "771153404379524167251d5916f6465b467546fcb1eb539c790c1ae102bb18e4"
+    },
+    {
+      "id": "raw-c102",
+      "category": "no-frontend",
+      "name": "斗罗大陆V重生唐三 · 完整版 · 无前端卡",
+      "config": "raw/raw-c102.json",
+      "configSha256": "fb49c755da404dafa9b78f41cef7f858aef541cf1e73313f79ec76ec60c489a6"
+    },
+    {
+      "id": "normal-c103",
+      "category": "normal",
+      "name": "斗罗大陆外传·神界传说 · 纯神界版 · 完整版",
+      "config": "normal/normal-c103.json",
+      "configSha256": "da7a0134952596889297823cbe912abdb5a8f4044d6c272afbe0ab4803c2eb30"
+    },
+    {
+      "id": "raw-c103",
+      "category": "no-frontend",
+      "name": "斗罗大陆外传·神界传说 · 纯神界版 · 完整版 · 无前端卡",
+      "config": "raw/raw-c103.json",
+      "configSha256": "a4f06fb626761d8cbe5fd6b25b9e5cd8f6777aeab1f882d431ef4e4b79be1fab"
+    },
+    {
+      "id": "normal-c104",
+      "category": "normal",
+      "name": "斗罗大陆外传·神界传说 · 通行版 · 完整版",
+      "config": "normal/normal-c104.json",
+      "configSha256": "9460c618fbd04bf2359057a6598d2b65a7bb978baae22aea5d51faf9f16333f1"
+    },
+    {
+      "id": "raw-c104",
+      "category": "no-frontend",
+      "name": "斗罗大陆外传·神界传说 · 通行版 · 完整版 · 无前端卡",
+      "config": "raw/raw-c104.json",
+      "configSha256": "25c541c9aeb4badbbe68c1842d1f14d2b1fa14cb25d37fc2ac708693897e9e29"
+    },
+    {
+      "id": "normal-c113",
+      "category": "normal",
+      "name": "武动乾坤 · 完整版",
+      "config": "normal/normal-c113.json",
+      "configSha256": "873c865c28afe69a6ae98a5e91283687793eca497bdd844f1a272bba0c82e2fe"
+    },
+    {
+      "id": "raw-c113",
+      "category": "no-frontend",
+      "name": "武动乾坤 · 完整版 · 无前端卡",
+      "config": "raw/raw-c113.json",
+      "configSha256": "c48baf112581bcfe68bcc2ae4ec73f3ad971523f1fe47aafbab3d4eb78d7aa90"
+    },
+    {
+      "id": "normal-c116",
+      "category": "normal",
+      "name": "沧元图 · 动漫版 · 完整版",
+      "config": "normal/normal-c116.json",
+      "configSha256": "0248754775ac360722eba8290263b7819e9a6de181a3bd70b61d2559de56e307"
+    },
+    {
+      "id": "raw-c116",
+      "category": "no-frontend",
+      "name": "沧元图 · 动漫版 · 完整版 · 无前端卡",
+      "config": "raw/raw-c116.json",
+      "configSha256": "018cc83e312c933737af14fbeeeb6796ee040ace069a712cea261f703b0cf1f0"
+    },
+    {
+      "id": "normal-c117",
+      "category": "normal",
+      "name": "沧元图 · 纯小说版 · 完整版",
+      "config": "normal/normal-c117.json",
+      "configSha256": "be960affc73a80c927d7feaeb6f86b776c9d8e83dc0149d74651e63d2beeddd8"
+    },
+    {
+      "id": "raw-c117",
+      "category": "no-frontend",
+      "name": "沧元图 · 纯小说版 · 完整版 · 无前端卡",
+      "config": "raw/raw-c117.json",
+      "configSha256": "1e51752ad9c72432acfe0c85617c5ff82a629590183ca48464cdaa504315c258"
+    },
+    {
+      "id": "normal-c132",
+      "category": "normal",
+      "name": "牧神记 · 完整版",
+      "config": "normal/normal-c132.json",
+      "configSha256": "855797f69c334febe66e95da3a3731e2a371575a40c00c0ffd6d1acb46de1dec"
+    },
+    {
+      "id": "raw-c132",
+      "category": "no-frontend",
+      "name": "牧神记 · 完整版 · 无前端卡",
+      "config": "raw/raw-c132.json",
+      "configSha256": "e433c79202f54682e7223378b46366d040e8e6f089debd8005ef4c1dbb134ed8"
+    },
+    {
+      "id": "normal-c137",
+      "category": "normal",
+      "name": "琴帝·龙崎努斯 · 完整版",
+      "config": "normal/normal-c137.json",
+      "configSha256": "eb40a22978ebd23669c103f2d1e78549b7c32a8bd7236c0e21528dd750e90a89"
+    },
+    {
+      "id": "raw-c137",
+      "category": "no-frontend",
+      "name": "琴帝·龙崎努斯 · 完整版 · 无前端卡",
+      "config": "raw/raw-c137.json",
+      "configSha256": "4b68a6a1a624fe1ed64b314feda81b36ffd96904dc8293b87409c8d1c4324250"
+    },
+    {
+      "id": "normal-c150",
+      "category": "normal",
+      "name": "神印王座 · 完整版",
+      "config": "normal/normal-c150.json",
+      "configSha256": "03b7b1b900812d571eac238bb0c4e6ddf6b4224cade12875fbc9466f5f118a19"
+    },
+    {
+      "id": "raw-c150",
+      "category": "no-frontend",
+      "name": "神印王座 · 完整版 · 无前端卡",
+      "config": "raw/raw-c150.json",
+      "configSha256": "95a006b6dbeac1cbe89faba0c3674c9a2f1115124a10ea5caf2ff546ca0d5518"
+    },
+    {
+      "id": "normal-c177",
+      "category": "normal",
+      "name": "遮天 · 完整版",
+      "config": "normal/normal-c177.json",
+      "configSha256": "1b4557617ddcf9bc3ad182fdf2f9759e70b271779ef7b73f5abc71177b8c2419"
+    },
+    {
+      "id": "raw-c177",
+      "category": "no-frontend",
+      "name": "遮天 · 完整版 · 无前端卡",
+      "config": "raw/raw-c177.json",
+      "configSha256": "d1ca8d39a902aa87d81988bab6f1706ea2a13676bd7220e332dc6d203ece4b28"
+    },
+    {
+      "id": "normal-c004",
+      "category": "normal",
+      "name": "OVERLORD · 完整版",
+      "config": "normal/normal-c004.json",
+      "configSha256": "f1d1e0fb7318e24400f467e2c6211c8ac243709ca6795a20af53a15a264d16d7"
+    },
+    {
+      "id": "raw-c004",
+      "category": "no-frontend",
+      "name": "OVERLORD · 完整版 · 无前端卡",
+      "config": "raw/raw-c004.json",
+      "configSha256": "22a742afb238910a68a3ad64ae9e91d7e79bbe54365fed07664cb78e1be26f68"
+    },
+    {
+      "id": "normal-c005",
+      "category": "normal",
+      "name": "RE：0 · 完整版",
+      "config": "normal/normal-c005.json",
+      "configSha256": "a74c11806d783e035d830b6722c128dac5433b4a9b23c4c1a65454680b709e81"
+    },
+    {
+      "id": "raw-c005",
+      "category": "no-frontend",
+      "name": "RE：0 · 完整版 · 无前端卡",
+      "config": "raw/raw-c005.json",
+      "configSha256": "5c4806e449fdfbe4625ad4cbfeac9a1ee318464d82c8837d9ffa4ccd96645885"
+    },
+    {
+      "id": "normal-c006",
+      "category": "normal",
+      "name": "RE：0 · 分卷版",
+      "config": "normal/normal-c006.json",
+      "configSha256": "2053be61743b2f037ff5abbe5feaef581936a7f2bacdb2f97009d950c204de7b"
+    },
+    {
+      "id": "raw-c006",
+      "category": "no-frontend",
+      "name": "RE：0 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c006.json",
+      "configSha256": "e223a746ee66e9b59040a0cdecc22ca981829225c68249f64eff36f5121488dd"
+    },
+    {
+      "id": "normal-c010",
+      "category": "normal",
+      "name": "万兽界·兽生 · 完整版",
+      "config": "normal/normal-c010.json",
+      "configSha256": "cfd6a04ee6cd61ffbc47e15d846387b160b35c3ad7c9e2066c960774d1ec514f"
+    },
+    {
+      "id": "raw-c010",
+      "category": "no-frontend",
+      "name": "万兽界·兽生 · 完整版 · 无前端卡",
+      "config": "raw/raw-c010.json",
+      "configSha256": "774b1596a2a5909cf7fa46fe58d6eb209cc4dd9b16692a3264aecbff7ff8293c"
+    },
+    {
+      "id": "normal-c011",
+      "category": "normal",
+      "name": "万兽界·兽生 · 分卷版",
+      "config": "normal/normal-c011.json",
+      "configSha256": "f2ecb5146b4e7684001b23177c445fc2dedc9522a2d94e2bed29841d404563b3"
+    },
+    {
+      "id": "raw-c011",
+      "category": "no-frontend",
+      "name": "万兽界·兽生 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c011.json",
+      "configSha256": "1062ac40f7f25e62adc1b55720dbfa24f9c97032bd203535f1b75dbd18ead5ec"
+    },
+    {
+      "id": "normal-c022",
+      "category": "normal",
+      "name": "京剧猫 · 完整版",
+      "config": "normal/normal-c022.json",
+      "configSha256": "e5acc33dcf694940f867be219f00c4e91fe9a6a88038c92a3e9863de4e2733d4"
+    },
+    {
+      "id": "raw-c022",
+      "category": "no-frontend",
+      "name": "京剧猫 · 完整版 · 无前端卡",
+      "config": "raw/raw-c022.json",
+      "configSha256": "4149e6fc1d9ed19896571d1a88ba187e478041cdb5c0a2d1b9eb6a0ec33b373c"
+    },
+    {
+      "id": "normal-c023",
+      "category": "normal",
+      "name": "京剧猫 · 分卷版",
+      "config": "normal/normal-c023.json",
+      "configSha256": "eb6369bb616646e48c85da233080b30991a0d726683ee39b3634a3fca923fbf1"
+    },
+    {
+      "id": "raw-c023",
+      "category": "no-frontend",
+      "name": "京剧猫 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c023.json",
+      "configSha256": "a5edb4bae35835564d165766a760f6edae67e734d17a75158c3cf8196107526a"
+    },
+    {
+      "id": "normal-c034",
+      "category": "normal",
+      "name": "全民神祇 · 完整版",
+      "config": "normal/normal-c034.json",
+      "configSha256": "9128c37a529f787587b5d3ba37b24c9a9337578d97bed5a66cac8fdb78ca539d"
+    },
+    {
+      "id": "raw-c034",
+      "category": "no-frontend",
+      "name": "全民神祇 · 完整版 · 无前端卡",
+      "config": "raw/raw-c034.json",
+      "configSha256": "51311350ef961dcca39a683ed0e3a5e60b6d107583c0dca7923d82b1b40580af"
+    },
+    {
+      "id": "normal-c042",
+      "category": "normal",
+      "name": "全职法师 · 完整版",
+      "config": "normal/normal-c042.json",
+      "configSha256": "cfe03322332484ae94ccc44adcfbdeaea7a369d77a4753c36baf1fead8eb5843"
+    },
+    {
+      "id": "raw-c042",
+      "category": "no-frontend",
+      "name": "全职法师 · 完整版 · 无前端卡",
+      "config": "raw/raw-c042.json",
+      "configSha256": "6b586faacf5f18fc61c47bee7b37939834c577f4debbe78d3b3da9fb90cfcaa8"
+    },
+    {
+      "id": "normal-c043",
+      "category": "normal",
+      "name": "关于我转生成为史莱姆这档事 · 完整版",
+      "config": "normal/normal-c043.json",
+      "configSha256": "8b7ebd9f1c8aa1e9eada34243e0affc543d61a4eb53e6c76549d502d3c0c7e67"
+    },
+    {
+      "id": "raw-c043",
+      "category": "no-frontend",
+      "name": "关于我转生成为史莱姆这档事 · 完整版 · 无前端卡",
+      "config": "raw/raw-c043.json",
+      "configSha256": "a12617594055f1c9d813230bf3a3495f697c7aca851ef25d4b1896daa61637cc"
+    },
+    {
+      "id": "normal-c044",
+      "category": "normal",
+      "name": "关于我转生成为史莱姆这档事 · 分卷版",
+      "config": "normal/normal-c044.json",
+      "configSha256": "d6767c2e0f548605814d9fbd7601593b231bfc3963acc8b2da118144ab4070fc"
+    },
+    {
+      "id": "raw-c044",
+      "category": "no-frontend",
+      "name": "关于我转生成为史莱姆这档事 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c044.json",
+      "configSha256": "50c52b6b90e1c9397cf7b925cfcd97235cc33474dcc55347ad21e2a91df00ccd"
+    },
+    {
+      "id": "normal-c051",
+      "category": "normal",
+      "name": "刀剑神域 · 完整版",
+      "config": "normal/normal-c051.json",
+      "configSha256": "1e82e7194b381117937d782dcdd06fd2145f36f72ef628872cf7e3832adaa016"
+    },
+    {
+      "id": "raw-c051",
+      "category": "no-frontend",
+      "name": "刀剑神域 · 完整版 · 无前端卡",
+      "config": "raw/raw-c051.json",
+      "configSha256": "dfe6a99c8ee15ff8c3214d3c47ba82e5025c70f0b26a014bf6981cb877e2b97b"
+    },
+    {
+      "id": "normal-c052",
+      "category": "normal",
+      "name": "刀剑神域 · 分卷版",
+      "config": "normal/normal-c052.json",
+      "configSha256": "b7352bbafca40998366f4a2b13856fb27f0f58ab4a1734db9fceec338857eb52"
+    },
+    {
+      "id": "raw-c052",
+      "category": "no-frontend",
+      "name": "刀剑神域 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c052.json",
+      "configSha256": "00de0e12efccef63f1176417fbb94d822b65712d3fcb21a8b8fe88084c604322"
+    },
+    {
+      "id": "normal-c063",
+      "category": "normal",
+      "name": "哈利波特 · 完整版",
+      "config": "normal/normal-c063.json",
+      "configSha256": "7e8ec4d8b7262975d83c64a75fed4db54f34339c489a5ed672876e8cd668a549"
+    },
+    {
+      "id": "raw-c063",
+      "category": "no-frontend",
+      "name": "哈利波特 · 完整版 · 无前端卡",
+      "config": "raw/raw-c063.json",
+      "configSha256": "86023ea4de35302285c46bd900975b0f8d492890c4bbe23a474a0037bad255ac"
+    },
+    {
+      "id": "normal-c073",
+      "category": "normal",
+      "name": "妖精的尾巴 · 完整版",
+      "config": "normal/normal-c073.json",
+      "configSha256": "f05ba2a5919dc4e1c709e97a52936adb7368fdf1164e21fed20e0e82f7d7873e"
+    },
+    {
+      "id": "raw-c073",
+      "category": "no-frontend",
+      "name": "妖精的尾巴 · 完整版 · 无前端卡",
+      "config": "raw/raw-c073.json",
+      "configSha256": "154c400250d679b376700ef23901edbdd6ac3463088c64b7db0dce8c8ef195f8"
+    },
+    {
+      "id": "normal-c074",
+      "category": "normal",
+      "name": "妖精的尾巴 · 分卷版",
+      "config": "normal/normal-c074.json",
+      "configSha256": "e0686e762e0b77e46441a8a5d006852ddd7a187af8c53df7cd1c034db34a0bd1"
+    },
+    {
+      "id": "raw-c074",
+      "category": "no-frontend",
+      "name": "妖精的尾巴 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c074.json",
+      "configSha256": "eb04af0037227a90068157b52c5ebae016a5ffc46233fa1000d05b126841dd32"
+    },
+    {
+      "id": "normal-c083",
+      "category": "normal",
+      "name": "异世界迷宫·深渊回廊 · 完整版",
+      "config": "normal/normal-c083.json",
+      "configSha256": "4f85b4a506a21b3f4bd48fccd6664214eb7604ef31d9c981f9ca2ea7d8fe4617"
+    },
+    {
+      "id": "raw-c083",
+      "category": "no-frontend",
+      "name": "异世界迷宫·深渊回廊 · 完整版 · 无前端卡",
+      "config": "raw/raw-c083.json",
+      "configSha256": "82a89d88b57cb8d4651690ddedd1db4fc756d9b05c177d00484d5495060485e7"
+    },
+    {
+      "id": "normal-c106",
+      "category": "normal",
+      "name": "无职转生 · 完整版",
+      "config": "normal/normal-c106.json",
+      "configSha256": "f60ec9d97d3a99c482b041af359869571fe5665814501d83b77fdeda3c32ed62"
+    },
+    {
+      "id": "raw-c106",
+      "category": "no-frontend",
+      "name": "无职转生 · 完整版 · 无前端卡",
+      "config": "raw/raw-c106.json",
+      "configSha256": "c5a38b02e982ceacf1e422288926f3ebf96886d40437c0fc8a6cf33febc4485e"
+    },
+    {
+      "id": "normal-c107",
+      "category": "normal",
+      "name": "无职转生 · 分卷版",
+      "config": "normal/normal-c107.json",
+      "configSha256": "91df610d43dba40cc06e6b9b03cc63e41f8e1bbc9c743fa6a252de83a88b9c09"
+    },
+    {
+      "id": "raw-c107",
+      "category": "no-frontend",
+      "name": "无职转生 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c107.json",
+      "configSha256": "3c2b8826c8e13885295cf6fdab6f3ba80c2f309857b74e7a4be7ebafcd65f9b6"
+    },
+    {
+      "id": "normal-c151",
+      "category": "normal",
+      "name": "神权纪：天位之章 · 完整版",
+      "config": "normal/normal-c151.json",
+      "configSha256": "110a6456eeb27222e08b1e14948f0da1552070b0299825b666a5a72b341839d3"
+    },
+    {
+      "id": "raw-c151",
+      "category": "no-frontend",
+      "name": "神权纪：天位之章 · 完整版 · 无前端卡",
+      "config": "raw/raw-c151.json",
+      "configSha256": "b541c8cffb1400fa639c56d70a4fbd0380241236e3faad04a1ee1eff181b1fdc"
+    },
+    {
+      "id": "normal-c171",
+      "category": "normal",
+      "name": "起源大陆·万族领主 · 完整版",
+      "config": "normal/normal-c171.json",
+      "configSha256": "83d079d95172b30b97be710fcbc1ec540d6df6d45dda754f5a81cd114c0124db"
+    },
+    {
+      "id": "raw-c171",
+      "category": "no-frontend",
+      "name": "起源大陆·万族领主 · 完整版 · 无前端卡",
+      "config": "raw/raw-c171.json",
+      "configSha256": "ba00e9dd362eca4d901ea9252991ace65a8a2877874aeda060767ec65668a09f"
+    },
+    {
+      "id": "normal-c172",
+      "category": "normal",
+      "name": "起源大陆·万族领主 · 分卷版",
+      "config": "normal/normal-c172.json",
+      "configSha256": "5abb40ee19dd4c8bea6de7070060f4a545d9219c7b47117293b1995053e6f1c1"
+    },
+    {
+      "id": "raw-c172",
+      "category": "no-frontend",
+      "name": "起源大陆·万族领主 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c172.json",
+      "configSha256": "7f4015c9cf7405e7c2ab38ac5ad967dfbac67a19fe7a5b27b4437b5f671775a6"
+    },
+    {
+      "id": "normal-c188",
+      "category": "normal",
+      "name": "黑色四叶草 · 完整版",
+      "config": "normal/normal-c188.json",
+      "configSha256": "1c5ab801d49cf4dbf6436202203a140cc8d9076dbc8857033dc9e7ae2deaa988"
+    },
+    {
+      "id": "raw-c188",
+      "category": "no-frontend",
+      "name": "黑色四叶草 · 完整版 · 无前端卡",
+      "config": "raw/raw-c188.json",
+      "configSha256": "bc76c9acfd4fd862de818b2b225f5ba1409e24dba13b4846fd5c415bde910945"
+    },
+    {
+      "id": "normal-c012",
+      "category": "normal",
+      "name": "三体 · 完整版",
+      "config": "normal/normal-c012.json",
+      "configSha256": "876a04a6003e0a560598ebf8195612f6f82dc2dfd884b7f95fb406ab7dab9e9e"
+    },
+    {
+      "id": "raw-c012",
+      "category": "no-frontend",
+      "name": "三体 · 完整版 · 无前端卡",
+      "config": "raw/raw-c012.json",
+      "configSha256": "c1bca46924625b23c85032ca76e554e1d75abd8601a0c8e367d49fa90690c2f8"
+    },
+    {
+      "id": "normal-c013",
+      "category": "normal",
+      "name": "三体 · 分卷版",
+      "config": "normal/normal-c013.json",
+      "configSha256": "ffbb3748a450b585f70e05b71494fcf9dd4ab75b013ac1e7384839945729fa37"
+    },
+    {
+      "id": "raw-c013",
+      "category": "no-frontend",
+      "name": "三体 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c013.json",
+      "configSha256": "4eef34fd5b6f86e8c907665f1c186896fd1f173e58c64bd14fe0ff4a37ed8e94"
+    },
+    {
+      "id": "normal-c014",
+      "category": "normal",
+      "name": "世界树灾害清洁工 · 完整版",
+      "config": "normal/normal-c014.json",
+      "configSha256": "2f0f3ff35ee26c2ab52f818aaefbd43f3540cad1bf5a0860d6352155aa5366ae"
+    },
+    {
+      "id": "raw-c014",
+      "category": "no-frontend",
+      "name": "世界树灾害清洁工 · 完整版 · 无前端卡",
+      "config": "raw/raw-c014.json",
+      "configSha256": "897f2f3cf8456c6fd26acb50aef6e88b2609861f816e3025e775c70bcbd46187"
+    },
+    {
+      "id": "normal-c015",
+      "category": "normal",
+      "name": "世界树灾害清洁工 · 分卷版",
+      "config": "normal/normal-c015.json",
+      "configSha256": "ef4cd51b7f779596f718e68d65bdaa00ca463ff9f05bcc325fa2ee85807c768a"
+    },
+    {
+      "id": "raw-c015",
+      "category": "no-frontend",
+      "name": "世界树灾害清洁工 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c015.json",
+      "configSha256": "3542613ad9f0efa81ebbc33c9c56835622b6c90cc33833b8b253612f2a165ce4"
+    },
+    {
+      "id": "normal-c033",
+      "category": "normal",
+      "name": "全民求生·木筏模拟器 · 完整版",
+      "config": "normal/normal-c033.json",
+      "configSha256": "53c0ce989d2d20a203509f921898642f29af34ce3203c69873999fe3dbe58639"
+    },
+    {
+      "id": "raw-c033",
+      "category": "no-frontend",
+      "name": "全民求生·木筏模拟器 · 完整版 · 无前端卡",
+      "config": "raw/raw-c033.json",
+      "configSha256": "1647214824bc103ea7f1833d4827a3f77391805fafc2fee2d4f3f8539ca77ee1"
+    },
+    {
+      "id": "normal-c035",
+      "category": "normal",
+      "name": "全民穿越·列车求生 · 完整版",
+      "config": "normal/normal-c035.json",
+      "configSha256": "64acc3260c944ca7c541691a52beafebfdee38c4477a3d8c77131f197c7e46d6"
+    },
+    {
+      "id": "raw-c035",
+      "category": "no-frontend",
+      "name": "全民穿越·列车求生 · 完整版 · 无前端卡",
+      "config": "raw/raw-c035.json",
+      "configSha256": "d208de7750c22f2aa92bc9487371666e5c606f424c657f747cf7fb0bd8c02e76"
+    },
+    {
+      "id": "normal-c036",
+      "category": "normal",
+      "name": "全民穿越·海岛求生 · 完整版",
+      "config": "normal/normal-c036.json",
+      "configSha256": "2d4053606db18f0d46cc9a5453df15c286e3a38afbdd1690abcd6d566fff4536"
+    },
+    {
+      "id": "raw-c036",
+      "category": "no-frontend",
+      "name": "全民穿越·海岛求生 · 完整版 · 无前端卡",
+      "config": "raw/raw-c036.json",
+      "configSha256": "db944287c3af508678e08546fed0c3562848909352df0063b393c832b53ab003"
+    },
+    {
+      "id": "normal-c037",
+      "category": "normal",
+      "name": "全民穿越·空岛求生 · 完整版",
+      "config": "normal/normal-c037.json",
+      "configSha256": "8de7eaecc0eac3623c30c67a4e93695586b9e7441ce273190832a1c3db644604"
+    },
+    {
+      "id": "raw-c037",
+      "category": "no-frontend",
+      "name": "全民穿越·空岛求生 · 完整版 · 无前端卡",
+      "config": "raw/raw-c037.json",
+      "configSha256": "79b6f792f9ab0be5754ef0b967e6589999aad75572af0ef7e0c78be97e4d2e50"
+    },
+    {
+      "id": "normal-c038",
+      "category": "normal",
+      "name": "全民穿越·阳光纪元 · 完整版",
+      "config": "normal/normal-c038.json",
+      "configSha256": "545f1241e2847a54e008e895e326f79b08ae347b8ee9b48e528de56233ae35c6"
+    },
+    {
+      "id": "raw-c038",
+      "category": "no-frontend",
+      "name": "全民穿越·阳光纪元 · 完整版 · 无前端卡",
+      "config": "raw/raw-c038.json",
+      "configSha256": "52e40745effd34860d5a065368fc5485299501838e3b364a9cf27ab8cc0f2de6"
+    },
+    {
+      "id": "normal-c039",
+      "category": "normal",
+      "name": "全民穿越·阳光纪元 · 分卷版",
+      "config": "normal/normal-c039.json",
+      "configSha256": "a4e19194c87f78398c3c069176d5fe98dd94210d1c464760f838921d81f04785"
+    },
+    {
+      "id": "raw-c039",
+      "category": "no-frontend",
+      "name": "全民穿越·阳光纪元 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c039.json",
+      "configSha256": "2cf7325ad72887567f04205e22fd2c4a2472f25e2f2acb91fec866d01f13c57e"
+    },
+    {
+      "id": "normal-c040",
+      "category": "normal",
+      "name": "全民迷雾求生 · 完整版",
+      "config": "normal/normal-c040.json",
+      "configSha256": "1488adebc502f85723092da0fced9c8d1d3a53590e1a2032de576e90ac5e740a"
+    },
+    {
+      "id": "raw-c040",
+      "category": "no-frontend",
+      "name": "全民迷雾求生 · 完整版 · 无前端卡",
+      "config": "raw/raw-c040.json",
+      "configSha256": "52d01319533525e5d838c9b721102183ef0c98953a960e96f6c2fd0a08eb2036"
+    },
+    {
+      "id": "normal-c041",
+      "category": "normal",
+      "name": "全民迷雾求生 · 分卷版",
+      "config": "normal/normal-c041.json",
+      "configSha256": "244f19760bed40614da9b008ae7abbe9a45a9028464b3329337c7a233cbfa129"
+    },
+    {
+      "id": "raw-c041",
+      "category": "no-frontend",
+      "name": "全民迷雾求生 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c041.json",
+      "configSha256": "0503ec20bf3f9689897b941010c12981328248031d9031acf20cef62e27cad7e"
+    },
+    {
+      "id": "normal-c057",
+      "category": "normal",
+      "name": "卡牌末日 · 完整版",
+      "config": "normal/normal-c057.json",
+      "configSha256": "79c938a768ba3eec6e6a886087271bfa21b0a804c691abf41f00882f45a94245"
+    },
+    {
+      "id": "raw-c057",
+      "category": "no-frontend",
+      "name": "卡牌末日 · 完整版 · 无前端卡",
+      "config": "raw/raw-c057.json",
+      "configSha256": "66ab79c19e1131655030bbe124b9d164abcbd220ba1211ba2e70ef5496ecbf6d"
+    },
+    {
+      "id": "normal-c058",
+      "category": "normal",
+      "name": "卡牌末日 · 分卷版",
+      "config": "normal/normal-c058.json",
+      "configSha256": "e8aab3e3205be66da96fae24b02dbc7561360f223de4aa8589c37315e9f3b8de"
+    },
+    {
+      "id": "raw-c058",
+      "category": "no-frontend",
+      "name": "卡牌末日 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c058.json",
+      "configSha256": "9b20e9d63599b258c9963c43bae973c1625d39bb5691fce4f4a69f7f63a6f31d"
+    },
+    {
+      "id": "normal-c092",
+      "category": "normal",
+      "name": "战锤 · 完整版",
+      "config": "normal/normal-c092.json",
+      "configSha256": "48d05309da46a0f6f34dae35867e068d65e444b9b21070ff41164c7e4c007872"
+    },
+    {
+      "id": "raw-c092",
+      "category": "no-frontend",
+      "name": "战锤 · 完整版 · 无前端卡",
+      "config": "raw/raw-c092.json",
+      "configSha256": "266a5a5ff5b10af075089d48778d5e97ec68eb37de7f2f3e58dae19016d344e0"
+    },
+    {
+      "id": "normal-c121",
+      "category": "normal",
+      "name": "流浪地球 · 完整版",
+      "config": "normal/normal-c121.json",
+      "configSha256": "7b906951f2a13371f090af1917bf323a9a1ac44f82c28bc51d5de127d7a19eea"
+    },
+    {
+      "id": "raw-c121",
+      "category": "no-frontend",
+      "name": "流浪地球 · 完整版 · 无前端卡",
+      "config": "raw/raw-c121.json",
+      "configSha256": "2597e0c81c72330c144de227f3fcf9331831c5e0f79618a15c10e82b2a57c87e"
+    },
+    {
+      "id": "normal-c122",
+      "category": "normal",
+      "name": "流浪地球 · 分卷版",
+      "config": "normal/normal-c122.json",
+      "configSha256": "4f252c87ce034b83b357e362cbdc2e020878ebffb05378e6a9410f8ef05ff08d"
+    },
+    {
+      "id": "raw-c122",
+      "category": "no-frontend",
+      "name": "流浪地球 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c122.json",
+      "configSha256": "c7aea945880deaebca526c596fb07709cc7a934290fb9c9029cf97182903d345"
+    },
+    {
+      "id": "normal-c124",
+      "category": "normal",
+      "name": "潮线·触潮者 · 完整版",
+      "config": "normal/normal-c124.json",
+      "configSha256": "43ff2dcec3a78d5f7f769c87464cc91611bafd43c726f89f8f859a9c96fba980"
+    },
+    {
+      "id": "raw-c124",
+      "category": "no-frontend",
+      "name": "潮线·触潮者 · 完整版 · 无前端卡",
+      "config": "raw/raw-c124.json",
+      "configSha256": "d9eaaacfccb3394c1b666a44fe9305e29ff36de976de2753a8b73aae69eb1736"
+    },
+    {
+      "id": "normal-c125",
+      "category": "normal",
+      "name": "潮线·触潮者 · 分卷版",
+      "config": "normal/normal-c125.json",
+      "configSha256": "8b43a460c0bebec3f4217d49d1a2622e16db4dadada2656d923110a4945a06d2"
+    },
+    {
+      "id": "raw-c125",
+      "category": "no-frontend",
+      "name": "潮线·触潮者 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c125.json",
+      "configSha256": "de7a4accf1eea9a96b5cc203f8c9ce98dcd4f9a0727c77120782b854dad222cd"
+    },
+    {
+      "id": "normal-c128",
+      "category": "normal",
+      "name": "灰烬环带 · 完整版",
+      "config": "normal/normal-c128.json",
+      "configSha256": "510b13eb995f138940e5600ebf5b8783e279d36f4c62ddea61df57ae9b5f852a"
+    },
+    {
+      "id": "raw-c128",
+      "category": "no-frontend",
+      "name": "灰烬环带 · 完整版 · 无前端卡",
+      "config": "raw/raw-c128.json",
+      "configSha256": "6c021681d26f50ecb61e0a81beb017a7b63d6d65189157be01acf1f1239a903c"
+    },
+    {
+      "id": "normal-c129",
+      "category": "normal",
+      "name": "灰烬环带 · 分卷版",
+      "config": "normal/normal-c129.json",
+      "configSha256": "0fb0abe544d0fcee7baca369420da637b81dd408364a15fe71fc9e98c5ea46c0"
+    },
+    {
+      "id": "raw-c129",
+      "category": "no-frontend",
+      "name": "灰烬环带 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c129.json",
+      "configSha256": "3ce69f2d1bfaa81495b8c6f4476535f1ee6f08370ba0dc379073d63711fac227"
+    },
+    {
+      "id": "normal-c159",
+      "category": "normal",
+      "name": "蚀界 · 完整版",
+      "config": "normal/normal-c159.json",
+      "configSha256": "6ca398b2bcb63dcb5c9cdc6d1acb73142ccffc6dafda96bd557916f53f91f43a"
+    },
+    {
+      "id": "raw-c159",
+      "category": "no-frontend",
+      "name": "蚀界 · 完整版 · 无前端卡",
+      "config": "raw/raw-c159.json",
+      "configSha256": "3cd6026deb47f87c6c67b4992eeb761a6ba33d7ef2124e16723e0970b95a4c1b"
+    },
+    {
+      "id": "normal-c160",
+      "category": "normal",
+      "name": "蚀界 · 分卷版",
+      "config": "normal/normal-c160.json",
+      "configSha256": "e7d36e363c8e69aa2e7b33f1dd662acb8ea2f5833a10f9e6796f64a294dda2de"
+    },
+    {
+      "id": "raw-c160",
+      "category": "no-frontend",
+      "name": "蚀界 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c160.json",
+      "configSha256": "ffc100888e2dedc4565fe021b9ba8675a92aff7e19a07b9de4a98a937863e7f2"
+    },
+    {
+      "id": "normal-c163",
+      "category": "normal",
+      "name": "裂隙纪元觉醒 · 完整版",
+      "config": "normal/normal-c163.json",
+      "configSha256": "75a4b3f6d76597e95b67e631cd23b4c20ff18ba1b33ffc32439103e78db2c19a"
+    },
+    {
+      "id": "raw-c163",
+      "category": "no-frontend",
+      "name": "裂隙纪元觉醒 · 完整版 · 无前端卡",
+      "config": "raw/raw-c163.json",
+      "configSha256": "e02318b8ead98a4416ebc1100c34f372f4be297c604ba46a01f6beb7a23e2b8e"
+    },
+    {
+      "id": "normal-c183",
+      "category": "normal",
+      "name": "雄兵连 · 完整版",
+      "config": "normal/normal-c183.json",
+      "configSha256": "af959981d95e8244d8d80c1e128112cb38578575987148efb795f523e03f6455"
+    },
+    {
+      "id": "raw-c183",
+      "category": "no-frontend",
+      "name": "雄兵连 · 完整版 · 无前端卡",
+      "config": "raw/raw-c183.json",
+      "configSha256": "5edb3151d0b7496f8269401a5a497d7b541ec71ecfedc604d7bf474514dbda29"
+    },
+    {
+      "id": "normal-c054",
+      "category": "normal",
+      "name": "十日终焉·终焉之地 · 完整版",
+      "config": "normal/normal-c054.json",
+      "configSha256": "0cb317afbce8eefe6e8391f618d6f46074f52adbe9295eb96ff07a73e9566afa"
+    },
+    {
+      "id": "raw-c054",
+      "category": "no-frontend",
+      "name": "十日终焉·终焉之地 · 完整版 · 无前端卡",
+      "config": "raw/raw-c054.json",
+      "configSha256": "880f1988d6d037ef4a4455325ddef12fb1606d3db3beaee1a5b938d48ea9e1a7"
+    },
+    {
+      "id": "normal-c055",
+      "category": "normal",
+      "name": "十日终焉·终焉之地 · 分卷版",
+      "config": "normal/normal-c055.json",
+      "configSha256": "90358e806591a773e3ee23eb7b9054d963c1bef1ed8cc962eafb2f6ba0ef8b2a"
+    },
+    {
+      "id": "raw-c055",
+      "category": "no-frontend",
+      "name": "十日终焉·终焉之地 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c055.json",
+      "configSha256": "f6a2117fc67c76253f2b87c079edc8416ace7ee9c345a78547431b6e828afa3b"
+    },
+    {
+      "id": "normal-c061",
+      "category": "normal",
+      "name": "名侦探柯南 · 完整版",
+      "config": "normal/normal-c061.json",
+      "configSha256": "bcf0e73c7c09a02eed27baa23b66273c405cdc12e3b715bbee6ccf34aa81d370"
+    },
+    {
+      "id": "raw-c061",
+      "category": "no-frontend",
+      "name": "名侦探柯南 · 完整版 · 无前端卡",
+      "config": "raw/raw-c061.json",
+      "configSha256": "d839f8828f56820bbf826058ca5d45248a4a40d2a6e455a05150d0c3c665c608"
+    },
+    {
+      "id": "normal-c065",
+      "category": "normal",
+      "name": "地球上线 · 完整版",
+      "config": "normal/normal-c065.json",
+      "configSha256": "18584c563345a247fcfc5a205ed14ec8dbd801c89b35a90a068318e390bb41d8"
+    },
+    {
+      "id": "raw-c065",
+      "category": "no-frontend",
+      "name": "地球上线 · 完整版 · 无前端卡",
+      "config": "raw/raw-c065.json",
+      "configSha256": "cc4c0fc90cf81bccaf00b8a5f2b57b4585590f7e20ce972f6b0b3dbebef84e0f"
+    },
+    {
+      "id": "normal-c084",
+      "category": "normal",
+      "name": "异兽迷城 · 完整版",
+      "config": "normal/normal-c084.json",
+      "configSha256": "2222427bb8a895b1e174889d11172ae3384aa101441fd2235c9c4bab85f5498f"
+    },
+    {
+      "id": "raw-c084",
+      "category": "no-frontend",
+      "name": "异兽迷城 · 完整版 · 无前端卡",
+      "config": "raw/raw-c084.json",
+      "configSha256": "7c4d6f2d2fd736836b5458dd58a9c669b713483fd723ada096950dcd52a6ce48"
+    },
+    {
+      "id": "normal-c089",
+      "category": "normal",
+      "name": "我有一座冒险屋 · 完整版",
+      "config": "normal/normal-c089.json",
+      "configSha256": "b8a0829c09df84e677782648a6c5afb4c435ec468de9a298e7e19dc403b1974b"
+    },
+    {
+      "id": "raw-c089",
+      "category": "no-frontend",
+      "name": "我有一座冒险屋 · 完整版 · 无前端卡",
+      "config": "raw/raw-c089.json",
+      "configSha256": "8c25828332bfbc132b537bd41d30992592ebbc39b1f5870930f351cb4430842e"
+    },
+    {
+      "id": "normal-c090",
+      "category": "normal",
+      "name": "我有一座冒险屋 · 分卷版",
+      "config": "normal/normal-c090.json",
+      "configSha256": "ab9d5746538c867571bca8756fea680c4e6aa9b3b516722d1b1c0c24dd95995b"
+    },
+    {
+      "id": "raw-c090",
+      "category": "no-frontend",
+      "name": "我有一座冒险屋 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c090.json",
+      "configSha256": "8a90faaf6ba02bb65b74d7cbf70cbb46020f77398eadd70c9da0884f46fbfc7f"
+    },
+    {
+      "id": "normal-c105",
+      "category": "normal",
+      "name": "斩神 · 完整版",
+      "config": "normal/normal-c105.json",
+      "configSha256": "c7e67855dd41b6e536517d5e3c15dae31cb181ac50661654a84ecd7880d5bdc9"
+    },
+    {
+      "id": "raw-c105",
+      "category": "no-frontend",
+      "name": "斩神 · 完整版 · 无前端卡",
+      "config": "raw/raw-c105.json",
+      "configSha256": "5baf5a7a102dd78a9a9207f9b89c50e846f73e0984dbeee8f11b5cdc5d4e0690"
+    },
+    {
+      "id": "normal-c114",
+      "category": "normal",
+      "name": "死亡游戏：开局欺诈师，假扮神明 · 完整版",
+      "config": "normal/normal-c114.json",
+      "configSha256": "f98330a3297b893f871e6982d0b6e0540f6a0d1359dd5ba4686ef9afa309944e"
+    },
+    {
+      "id": "raw-c114",
+      "category": "no-frontend",
+      "name": "死亡游戏：开局欺诈师，假扮神明 · 完整版 · 无前端卡",
+      "config": "raw/raw-c114.json",
+      "configSha256": "debc5127cbdf1b16efdaa631c2304e960f5419c8f89a8e1f87d3c508796540c7"
+    },
+    {
+      "id": "normal-c115",
+      "category": "normal",
+      "name": "死亡游戏：开局欺诈师，假扮神明 · 分卷版",
+      "config": "normal/normal-c115.json",
+      "configSha256": "e8697d0ebcdb3df489252ccf0c2965f65b2355b3791098d716544eec96626693"
+    },
+    {
+      "id": "raw-c115",
+      "category": "no-frontend",
+      "name": "死亡游戏：开局欺诈师，假扮神明 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c115.json",
+      "configSha256": "d9c2cf5018b998a75254a48dd032aa9b28e0af7682c93cc5502da969364d58bd"
+    },
+    {
+      "id": "normal-c143",
+      "category": "normal",
+      "name": "盗墓笔记 · 完整版",
+      "config": "normal/normal-c143.json",
+      "configSha256": "090dc998f6670fdedec1d65f289f65a8dc89143a41080d070b83d2302fa3f5ba"
+    },
+    {
+      "id": "raw-c143",
+      "category": "no-frontend",
+      "name": "盗墓笔记 · 完整版 · 无前端卡",
+      "config": "raw/raw-c143.json",
+      "configSha256": "861c50d0ed3206874e2eb9e3c4f7eb819261483dc81bdd36dfed10c7fb0887fc"
+    },
+    {
+      "id": "normal-c144",
+      "category": "normal",
+      "name": "盗墓笔记 · 分卷版",
+      "config": "normal/normal-c144.json",
+      "configSha256": "7e1d6ce4ae1b22a5e326a69a213d6512972670c326682c65931500e5782b7d34"
+    },
+    {
+      "id": "raw-c144",
+      "category": "no-frontend",
+      "name": "盗墓笔记 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c144.json",
+      "configSha256": "7f5e5f2e89e43ded1ece62afeb3d3db1de0013363ab05a0c26c3fbd62f93e078"
+    },
+    {
+      "id": "normal-c164",
+      "category": "normal",
+      "name": "规则怪谈：诡域之主 · 完整版",
+      "config": "normal/normal-c164.json",
+      "configSha256": "90d1376cea056da53690f17a4bf9c8736b43175f0d36e7c6b8171ed5e52f6a9b"
+    },
+    {
+      "id": "raw-c164",
+      "category": "no-frontend",
+      "name": "规则怪谈：诡域之主 · 完整版 · 无前端卡",
+      "config": "raw/raw-c164.json",
+      "configSha256": "a6b29b7f13eb8500a56bd7ad2499280acd301a10cb61bb38dd2188072ed9d8e4"
+    },
+    {
+      "id": "normal-c165",
+      "category": "normal",
+      "name": "规则怪谈：诡域之主 · 分卷版",
+      "config": "normal/normal-c165.json",
+      "configSha256": "d799a4d09fc2e8180491c60011223ed91656596a8c918849ff93252efb9820a7"
+    },
+    {
+      "id": "raw-c165",
+      "category": "no-frontend",
+      "name": "规则怪谈：诡域之主 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c165.json",
+      "configSha256": "daca8eaa13395579daedf39c6f0404647fa4448cc60305342f68ed255545dd91"
+    },
+    {
+      "id": "normal-c168",
+      "category": "normal",
+      "name": "诡秘之主 · 完整版",
+      "config": "normal/normal-c168.json",
+      "configSha256": "d65e21062315e14c3cc2a613bd5db84d3979812dd8f4d811d5936f484b37d3be"
+    },
+    {
+      "id": "raw-c168",
+      "category": "no-frontend",
+      "name": "诡秘之主 · 完整版 · 无前端卡",
+      "config": "raw/raw-c168.json",
+      "configSha256": "67a3d5b08cd214a33cab5b8f709b410edf583ce84e72addd2e1a3c57f1c90e5d"
+    },
+    {
+      "id": "normal-c169",
+      "category": "normal",
+      "name": "诡秘之主 · 分卷版",
+      "config": "normal/normal-c169.json",
+      "configSha256": "fa386becb50d0b2b8e9bab2fc93903f90904a08950539280eeea42eb0af004c4"
+    },
+    {
+      "id": "raw-c169",
+      "category": "no-frontend",
+      "name": "诡秘之主 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c169.json",
+      "configSha256": "9601036ae31252b180e75b8b50906608da8b17ad8490cc7f26768a11cf2ed08a"
+    },
+    {
+      "id": "normal-c170",
+      "category": "normal",
+      "name": "诸神愚戏 · 完整版",
+      "config": "normal/normal-c170.json",
+      "configSha256": "ff1693fc4f01c3486d663a333ea5fdfb11c20f5d55a1b777b3661a7246e30164"
+    },
+    {
+      "id": "raw-c170",
+      "category": "no-frontend",
+      "name": "诸神愚戏 · 完整版 · 无前端卡",
+      "config": "raw/raw-c170.json",
+      "configSha256": "229b4e605547a62e44864e580f30ccb5b91e3698d76fdd31b0627a91a375c631"
+    },
+    {
+      "id": "normal-c175",
+      "category": "normal",
+      "name": "轮回乐园·猎杀者人生 · 完整版",
+      "config": "normal/normal-c175.json",
+      "configSha256": "3d057edcd0cebb184a234e9468c374c977ac66165398735b2238f90c68f2447b"
+    },
+    {
+      "id": "raw-c175",
+      "category": "no-frontend",
+      "name": "轮回乐园·猎杀者人生 · 完整版 · 无前端卡",
+      "config": "raw/raw-c175.json",
+      "configSha256": "9c2ea2cc94d0e225c3f05d6799bcb94a6ba2e882f7da0621e50c8b176ca7a4c1"
+    },
+    {
+      "id": "normal-c189",
+      "category": "normal",
+      "name": "龙族 · 完整版",
+      "config": "normal/normal-c189.json",
+      "configSha256": "dc2dad4016d5a214252fa1349f3900926d0475e2fe6c85e95403aeb463252ae4"
+    },
+    {
+      "id": "raw-c189",
+      "category": "no-frontend",
+      "name": "龙族 · 完整版 · 无前端卡",
+      "config": "raw/raw-c189.json",
+      "configSha256": "e242dbe72f43e5d08f54b95edb0ff678d84c3ae430603855616a3b86fd90ce1a"
+    },
+    {
+      "id": "normal-c190",
+      "category": "normal",
+      "name": "龙族Ⅰ火之晨曦 · 完整版",
+      "config": "normal/normal-c190.json",
+      "configSha256": "70bc8e2ab62b9a5638a2a242389913611bab2ab56526a139bf1da01569bf0822"
+    },
+    {
+      "id": "raw-c190",
+      "category": "no-frontend",
+      "name": "龙族Ⅰ火之晨曦 · 完整版 · 无前端卡",
+      "config": "raw/raw-c190.json",
+      "configSha256": "5795e010faba1c83b9914ff45b9831f281b220008ecee83b2cc7b2ee6b1858c7"
+    },
+    {
+      "id": "normal-c191",
+      "category": "normal",
+      "name": "龙族Ⅰ火之晨曦 · 分卷版",
+      "config": "normal/normal-c191.json",
+      "configSha256": "fe9ac8ea08c771b76d4db3a3757fb4efedaa42f811c0133f72f8160e84dc59f8"
+    },
+    {
+      "id": "raw-c191",
+      "category": "no-frontend",
+      "name": "龙族Ⅰ火之晨曦 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c191.json",
+      "configSha256": "e5637ac4599d9c3c74fb087bc54515d2686145878eebef17d2048fdcdadb61b2"
+    },
+    {
+      "id": "normal-c001",
+      "category": "normal",
+      "name": "BLEACH·死神 · 完整版",
+      "config": "normal/normal-c001.json",
+      "configSha256": "be1f98ec84bd7889743082d02a32265368cb2920be31a53980d19dda346deb1a"
+    },
+    {
+      "id": "raw-c001",
+      "category": "no-frontend",
+      "name": "BLEACH·死神 · 完整版 · 无前端卡",
+      "config": "raw/raw-c001.json",
+      "configSha256": "df83343562db8e76662ef6fd16d198f273597374610d43c589dad8c9467cae27"
+    },
+    {
+      "id": "normal-c008",
+      "category": "normal",
+      "name": "七环夜歌·地狱双幕 · 完整版",
+      "config": "normal/normal-c008.json",
+      "configSha256": "17293670fa799598ee37c0f859d46ecf225eff7d0d21f10d82525fc4b567253a"
+    },
+    {
+      "id": "raw-c008",
+      "category": "no-frontend",
+      "name": "七环夜歌·地狱双幕 · 完整版 · 无前端卡",
+      "config": "raw/raw-c008.json",
+      "configSha256": "9c904f27fed00fe07b49bc0be2e702d430f277269e242059ce48f658abc2541c"
+    },
+    {
+      "id": "normal-c009",
+      "category": "normal",
+      "name": "七环夜歌·地狱双幕 · 分卷版",
+      "config": "normal/normal-c009.json",
+      "configSha256": "3b0b259ddbdd7b49424c99683b37673c7c8fb82a7cd5bac8a85cd4d8ac4cab18"
+    },
+    {
+      "id": "raw-c009",
+      "category": "no-frontend",
+      "name": "七环夜歌·地狱双幕 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c009.json",
+      "configSha256": "053ed1d1057762047c7487c611a5d7f03cd8d8fd31414e75d7e495e9575eefae"
+    },
+    {
+      "id": "normal-c028",
+      "category": "normal",
+      "name": "假面骑士融合世界 · 完整版",
+      "config": "normal/normal-c028.json",
+      "configSha256": "bfc38ae6af0c7756fe8581e3bf76d5db99f414803615dad15fe8bb7f8472450c"
+    },
+    {
+      "id": "raw-c028",
+      "category": "no-frontend",
+      "name": "假面骑士融合世界 · 完整版 · 无前端卡",
+      "config": "raw/raw-c028.json",
+      "configSha256": "4c2bf91f626663706f57f9c4044f9a7dd390537e49d7bf69d3ff8bd2423d8684"
+    },
+    {
+      "id": "normal-c070",
+      "category": "normal",
+      "name": "奥特曼·光之传承 · 完整版",
+      "config": "normal/normal-c070.json",
+      "configSha256": "280568ab78c8e66778739ac7585c1d98563f9183e293d75e4f4e93d3b608f28e"
+    },
+    {
+      "id": "raw-c070",
+      "category": "no-frontend",
+      "name": "奥特曼·光之传承 · 完整版 · 无前端卡",
+      "config": "raw/raw-c070.json",
+      "configSha256": "930201d5287c83e865307c745e884a45d307d4632fea9b6f049fed4c27ebd02c"
+    },
+    {
+      "id": "normal-c071",
+      "category": "normal",
+      "name": "奥特银河大怪兽格斗 · 完整版",
+      "config": "normal/normal-c071.json",
+      "configSha256": "24a041386ad2aef07ade650f1fdc60417be3505332d1dbea8051c9b11a6cd6a8"
+    },
+    {
+      "id": "raw-c071",
+      "category": "no-frontend",
+      "name": "奥特银河大怪兽格斗 · 完整版 · 无前端卡",
+      "config": "raw/raw-c071.json",
+      "configSha256": "ed076b0ec34872f00f2d689235a0f211d8c879eb176bb21c2feaf1380ef5cdbc"
+    },
+    {
+      "id": "normal-c072",
+      "category": "normal",
+      "name": "奥特银河大怪兽格斗 · 分卷版",
+      "config": "normal/normal-c072.json",
+      "configSha256": "371179a80e2aef020e58dbaba2ecc2b64796079f8e5ed45add70541ed67cb52e"
+    },
+    {
+      "id": "raw-c072",
+      "category": "no-frontend",
+      "name": "奥特银河大怪兽格斗 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c072.json",
+      "configSha256": "56695778150c494559409ae79e2e07efbf99c59b2f7f6f53a326a18a1b711eec"
+    },
+    {
+      "id": "normal-c108",
+      "category": "normal",
+      "name": "某『个人现实』的学园都市 · 完整版",
+      "config": "normal/normal-c108.json",
+      "configSha256": "afbd55e14468c251dffaa859bf13a2afe6e1de0cff69ecdcb35c74d4274ab33c"
+    },
+    {
+      "id": "raw-c108",
+      "category": "no-frontend",
+      "name": "某『个人现实』的学园都市 · 完整版 · 无前端卡",
+      "config": "raw/raw-c108.json",
+      "configSha256": "f6a00c41061e82cc236fde502bcd53fa4a8a9c0f83a17a467ddf07108af47568"
+    },
+    {
+      "id": "normal-c109",
+      "category": "normal",
+      "name": "某『个人现实』的学园都市 · 分卷版",
+      "config": "normal/normal-c109.json",
+      "configSha256": "634976b4b467ebf7248c57841f0f0eabe5c1f270aac306e7b38ac4865cdf4d08"
+    },
+    {
+      "id": "raw-c109",
+      "category": "no-frontend",
+      "name": "某『个人现实』的学园都市 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c109.json",
+      "configSha256": "7204546b8574772adebdced4adc47adc93dd29f6aeffe6aa7718b617517ed508"
+    },
+    {
+      "id": "normal-c176",
+      "category": "normal",
+      "name": "进击的巨人 · 完整版",
+      "config": "normal/normal-c176.json",
+      "configSha256": "6feff4735977537ba6da085e4e65deef77cbe141b4e5f1b3586bfb0be4c19755"
+    },
+    {
+      "id": "raw-c176",
+      "category": "no-frontend",
+      "name": "进击的巨人 · 完整版 · 无前端卡",
+      "config": "raw/raw-c176.json",
+      "configSha256": "ff91b82904ed1743407ecdf5a803d0f245afb41aada346c2c4c222abe2690486"
+    },
+    {
+      "id": "normal-c182",
+      "category": "normal",
+      "name": "银魂 · 完整版",
+      "config": "normal/normal-c182.json",
+      "configSha256": "f5aec6c78fd0cba874a6e9a518ca58f84e555cb01f74505457546540e6d7b93a"
+    },
+    {
+      "id": "raw-c182",
+      "category": "no-frontend",
+      "name": "银魂 · 完整版 · 无前端卡",
+      "config": "raw/raw-c182.json",
+      "configSha256": "e5ec8b146ff3e517dfb85ce4ce6f0e707c83587cf3f5eec35c0dbcd092ee6f41"
+    },
+    {
+      "id": "normal-c186",
+      "category": "normal",
+      "name": "鬼灭之刃 · 完整版",
+      "config": "normal/normal-c186.json",
+      "configSha256": "6d2c9db9a8409d6288c378414b5e737001d6c0dce00a5fddc0763b12fb375e65"
+    },
+    {
+      "id": "raw-c186",
+      "category": "no-frontend",
+      "name": "鬼灭之刃 · 完整版 · 无前端卡",
+      "config": "raw/raw-c186.json",
+      "configSha256": "ef13540ba56900e9246ae5c9bd5bcc5125c57a5a8fd46ff5485c7041108744b7"
+    },
+    {
+      "id": "normal-c192",
+      "category": "normal",
+      "name": "龙珠 · 完整版",
+      "config": "normal/normal-c192.json",
+      "configSha256": "9f9d202343eb2feb63c40eb8480cb96aaf2be729897d77f75f1d27d85d6de6d7"
+    },
+    {
+      "id": "raw-c192",
+      "category": "no-frontend",
+      "name": "龙珠 · 完整版 · 无前端卡",
+      "config": "raw/raw-c192.json",
+      "configSha256": "633e575f820bb24b33e13ef0536ca73be2297f2a1967732f14e85262a38fda3a"
+    },
+    {
+      "id": "normal-c196",
+      "category": "normal",
+      "name": "GTA · 完整版",
+      "config": "normal/normal-c196.json",
+      "configSha256": "0caa443b5d11ab9b63b931be64bb76351080bb92cf2b0f22ea59981264aaa54f"
+    },
+    {
+      "id": "raw-c196",
+      "category": "no-frontend",
+      "name": "GTA · 完整版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c196.json",
+      "configSha256": "f66ec1e8a7115f1eda5334dcaf4d6e987bd70abe1d142e00bc9a0d931b58a6b1"
+    },
+    {
+      "id": "normal-c197",
+      "category": "normal",
+      "name": "GTA · 分卷版",
+      "config": "normal/normal-c197.json",
+      "configSha256": "1ff657c1b202565abe7d0544c70d1df3f4175f4c9d677a7aa2184fadbd6cc388"
+    },
+    {
+      "id": "raw-c197",
+      "category": "no-frontend",
+      "name": "GTA · 分卷版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c197.json",
+      "configSha256": "582c436b57fc7c75444cd910ecacb3486a2628e68ac4ba71225a0557e3e174f2"
+    },
+    {
+      "id": "normal-c204",
+      "category": "normal",
+      "name": "夜之城纪年 · 完整版",
+      "config": "normal/normal-c204.json",
+      "configSha256": "2f3c2ad67e17c62bb2f9f434e9d6543b4b630d21da55c0cd1b76f0b2739d301d"
+    },
+    {
+      "id": "raw-c204",
+      "category": "no-frontend",
+      "name": "夜之城纪年 · 完整版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c204.json",
+      "configSha256": "fdfc9480d8a6d27f531f2bec51062b6fccc7271a2468fcd35c345ea8a9ab185e"
+    },
+    {
+      "id": "normal-c205",
+      "category": "normal",
+      "name": "夜之城纪年 · 分卷版",
+      "config": "normal/normal-c205.json",
+      "configSha256": "82359eb4f7ccba6776173290bdbbad5d22e5dca40312d9b461a6fd018c0ae1b2"
+    },
+    {
+      "id": "raw-c205",
+      "category": "no-frontend",
+      "name": "夜之城纪年 · 分卷版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c205.json",
+      "configSha256": "428fbd81aaeaf894e90346c0715be972ee8b05cb706c9120f1e492dc285f95c3"
+    },
+    {
+      "id": "normal-c208",
+      "category": "normal",
+      "name": "小说家人生模拟 · 分卷版",
+      "config": "normal/normal-c208.json",
+      "configSha256": "fb951c01ff1648c5b158147f89bb05ca04772729ce25f0c6c1d16f00bf4cb342"
+    },
+    {
+      "id": "raw-c208",
+      "category": "no-frontend",
+      "name": "小说家人生模拟 · 分卷版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c208.json",
+      "configSha256": "e2846307e80aa012c5f8df8b8c0cde5f38a8dc7adef6d74969834c6c5e337fde"
+    },
+    {
+      "id": "normal-c218",
+      "category": "normal",
+      "name": "游戏发展国·像素之魂 · 完整版",
+      "config": "normal/normal-c218.json",
+      "configSha256": "8e9771c05c53dfcf095d470c7e157c5459eddfd6613fee72e4577eeb345dee6a"
+    },
+    {
+      "id": "raw-c218",
+      "category": "no-frontend",
+      "name": "游戏发展国·像素之魂 · 完整版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c218.json",
+      "configSha256": "212f8e8c95e391a66a2b8c71a6687c61df4b8b7dbba21b2197212a456394ca29"
+    },
+    {
+      "id": "normal-c198",
+      "category": "normal",
+      "name": "三角洲行动·阿萨拉 · 完整版",
+      "config": "normal/normal-c198.json",
+      "configSha256": "aec5fa9d24b93a34f96bc4ef8930c77dc5a83d23f25b6ba6efc0df76d3b5a721"
+    },
+    {
+      "id": "raw-c198",
+      "category": "no-frontend",
+      "name": "三角洲行动·阿萨拉 · 完整版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c198.json",
+      "configSha256": "58172df39008cb852e69004a131f506315e8f26a4b7fdd72a61dbb918a1ea824"
+    },
+    {
+      "id": "normal-c199",
+      "category": "normal",
+      "name": "三角洲行动·阿萨拉 · 分卷版",
+      "config": "normal/normal-c199.json",
+      "configSha256": "d8a75d3b089262f092d2dfbe81f2d59e7bdd709cc5459fdf00c974a4d21aad23"
+    },
+    {
+      "id": "raw-c199",
+      "category": "no-frontend",
+      "name": "三角洲行动·阿萨拉 · 分卷版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c199.json",
+      "configSha256": "7f47d921a38b60ca2a20f1861281573e5fdb4d0a17504a3c478f69e26981c2b8"
+    },
+    {
+      "id": "normal-c206",
+      "category": "normal",
+      "name": "大宋 · 完整版",
+      "config": "normal/normal-c206.json",
+      "configSha256": "9564d5f67627529e0835c402e14fafc756031b10a5becf10beec512e1116b36e"
+    },
+    {
+      "id": "raw-c206",
+      "category": "no-frontend",
+      "name": "大宋 · 完整版 · 无前端卡",
+      "config": "raw/raw-c206.json",
+      "configSha256": "804dac4c84499186f588c70aea9f21acaef602e713757310daf42e548a082f6b"
+    },
+    {
+      "id": "normal-c207",
+      "category": "normal",
+      "name": "大宋 · 分卷版",
+      "config": "normal/normal-c207.json",
+      "configSha256": "831e617a81b95800a482690bb2af10ca68fd5600a09a456e5c8cd643afe9c658"
+    },
+    {
+      "id": "raw-c207",
+      "category": "no-frontend",
+      "name": "大宋 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c207.json",
+      "configSha256": "20b0e3f97823d32213e326e30ce7008368bce2f492fc5fa57139593b0d00e52e"
+    },
+    {
+      "id": "normal-c225",
+      "category": "normal",
+      "name": "荒野大镖客·西部余生 · 完整版",
+      "config": "normal/normal-c225.json",
+      "configSha256": "b7245d63edfa4abd9ab4f7a9c9de52c196cb413d9e2bb11d256a520a3f1bdb0c"
+    },
+    {
+      "id": "raw-c225",
+      "category": "no-frontend",
+      "name": "荒野大镖客·西部余生 · 完整版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c225.json",
+      "configSha256": "2e231ceb2880735cc5cacc32751671cf0e92b04bf80db98bb00d731b65546b70"
+    },
+    {
+      "id": "normal-c226",
+      "category": "normal",
+      "name": "荒野大镖客·西部余生 · 分卷版",
+      "config": "normal/normal-c226.json",
+      "configSha256": "a3d708bc540444a0dd372c3084006750062b995c879b7e8bbb2bba191f4a95f9"
+    },
+    {
+      "id": "raw-c226",
+      "category": "no-frontend",
+      "name": "荒野大镖客·西部余生 · 分卷版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c226.json",
+      "configSha256": "a80ab941975d0ff34d13e9242605b8e5548857a1600c4220704de10963914170"
+    },
+    {
+      "id": "normal-c200",
+      "category": "normal",
+      "name": "仙剑奇侠传 · 完整版",
+      "config": "normal/normal-c200.json",
+      "configSha256": "b19b5dc5900ce1f7dd04915ceea0a3d15ca118bb5fba30345bb5b17fef6cf2b6"
+    },
+    {
+      "id": "raw-c200",
+      "category": "no-frontend",
+      "name": "仙剑奇侠传 · 完整版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c200.json",
+      "configSha256": "2429f19c50df4a03bb97edc8ec2da5b57e1f1242633c4493a492d1877d799ca0"
+    },
+    {
+      "id": "normal-c203",
+      "category": "normal",
+      "name": "地下城与勇士·阿拉德 · 完整版",
+      "config": "normal/normal-c203.json",
+      "configSha256": "b300435d409606ff24f71179426d536dd0b264939a575e5738cff26d1242aae7"
+    },
+    {
+      "id": "raw-c203",
+      "category": "no-frontend",
+      "name": "地下城与勇士·阿拉德 · 完整版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c203.json",
+      "configSha256": "14dc69ae107175f656c483acc51f9d67d0ee72d0278b16c43953c9318c1c9d28"
+    },
+    {
+      "id": "normal-c221",
+      "category": "normal",
+      "name": "王者荣耀大世界 · 完整版",
+      "config": "normal/normal-c221.json",
+      "configSha256": "6d25212baf1e990be7a72240fe181f433194d310f3a619b1776439a23b3ad96e"
+    },
+    {
+      "id": "raw-c221",
+      "category": "no-frontend",
+      "name": "王者荣耀大世界 · 完整版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c221.json",
+      "configSha256": "ea987e72336f8671ccb2e7ad72e00d56862370604cee268ef5a5a8c211f43d4a"
+    },
+    {
+      "id": "normal-c222",
+      "category": "normal",
+      "name": "王者荣耀大世界 · 分卷版",
+      "config": "normal/normal-c222.json",
+      "configSha256": "51b3f748dd9bc3bf6ac533b14fc2f74976c8b73428b16dc32366a8c2cbf9847f"
+    },
+    {
+      "id": "raw-c222",
+      "category": "no-frontend",
+      "name": "王者荣耀大世界 · 分卷版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c222.json",
+      "configSha256": "a7f4ffa84a8e40605594c69184e2345340de0a20320ca3e1a7b2d94c0625a928"
+    },
+    {
+      "id": "normal-c227",
+      "category": "normal",
+      "name": "驭灵师 · 完整版",
+      "config": "normal/normal-c227.json",
+      "configSha256": "aadf8b2f3f98365026496c7acde0504ac754d3f9d4cd8158efc36d2dcc537040"
+    },
+    {
+      "id": "raw-c227",
+      "category": "no-frontend",
+      "name": "驭灵师 · 完整版 · 无前端卡",
+      "config": "raw/raw-c227.json",
+      "configSha256": "c72f18988ce4ab52dbcc39380adae58d442e0b920deb5e06393508374c7f15e2"
+    },
+    {
+      "id": "normal-c228",
+      "category": "normal",
+      "name": "驭灵师 · 分卷版",
+      "config": "normal/normal-c228.json",
+      "configSha256": "395e5022c5708422f3ce18deff1918d2f803054ce3cb3a75427da19f979ed8b6"
+    },
+    {
+      "id": "raw-c228",
+      "category": "no-frontend",
+      "name": "驭灵师 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c228.json",
+      "configSha256": "d81553f1a6f397ba23a562e98626fbc12ed279f3bc5a4badbaca59ab9196c483"
+    },
+    {
+      "id": "normal-c194",
+      "category": "normal",
+      "name": "FateGrandOrder · 完整版",
+      "config": "normal/normal-c194.json",
+      "configSha256": "239f949fe78bd1b885781f539bbd393df5955ad69f4312b053853deed4832716"
+    },
+    {
+      "id": "raw-c194",
+      "category": "no-frontend",
+      "name": "FateGrandOrder · 完整版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c194.json",
+      "configSha256": "7d6b7e9896c3d708acc55f5b0c014390e7907100e53ca3d765a0628099df7eeb"
+    },
+    {
+      "id": "normal-c195",
+      "category": "normal",
+      "name": "FateGrandOrder · 分卷版",
+      "config": "normal/normal-c195.json",
+      "configSha256": "93a4764d88198f1eabb37040165729a87696f36af2826c899e17f31661310a2b"
+    },
+    {
+      "id": "raw-c195",
+      "category": "no-frontend",
+      "name": "FateGrandOrder · 分卷版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c195.json",
+      "configSha256": "f7db2888748626cfeb5700f6cfddefa2085150fa9a6665f14118238ad1765b8c"
+    },
+    {
+      "id": "normal-c211",
+      "category": "normal",
+      "name": "崩坏星穹铁道 · V1.2 · 完整版",
+      "config": "normal/normal-c211.json",
+      "configSha256": "56c169921b5b0710fac307b6d21818879a873e40b143e862ad2db77945f96085"
+    },
+    {
+      "id": "raw-c211",
+      "category": "no-frontend",
+      "name": "崩坏星穹铁道 · V1.2 · 完整版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c211.json",
+      "configSha256": "04ad902fc41e600b2db9a7161eb805014b3ce0e4f654c9fb74923a1e897b78fd"
+    },
+    {
+      "id": "normal-c212",
+      "category": "normal",
+      "name": "崩坏星穹铁道 · V1.3 瘦身版 · 完整版",
+      "config": "normal/normal-c212.json",
+      "configSha256": "f70f2d0c1824e7c8617bb4b0b075b8caea9ae23ed64b5cebd9a1890d0d7871e7"
+    },
+    {
+      "id": "raw-c212",
+      "category": "no-frontend",
+      "name": "崩坏星穹铁道 · V1.3 瘦身版 · 完整版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c212.json",
+      "configSha256": "6325155b75e83a54e2b03822192e94ba419bc1c950f5813cce421e4a03bae308"
+    },
+    {
+      "id": "normal-c216",
+      "category": "normal",
+      "name": "明日方舟·泰拉人生 · 修订版 · 完整版",
+      "config": "normal/normal-c216.json",
+      "configSha256": "dac4f6675e4cc067da5efc2df7e9ae7b095c4ebfec7c6edfffa834d1806b0c22"
+    },
+    {
+      "id": "raw-c216",
+      "category": "no-frontend",
+      "name": "明日方舟·泰拉人生 · 修订版 · 完整版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c216.json",
+      "configSha256": "b063e7310d802d66092871a37a0413a7d1f0c145e0eda53c9545b3fd513e1739"
+    },
+    {
+      "id": "normal-c217",
+      "category": "normal",
+      "name": "明日方舟·泰拉人生 · 原稿 · 完整版",
+      "config": "normal/normal-c217.json",
+      "configSha256": "ec74f4516f93c602073fd1da171f8db2191a4e9a3d772e5e3146b0289c766de5"
+    },
+    {
+      "id": "raw-c217",
+      "category": "no-frontend",
+      "name": "明日方舟·泰拉人生 · 原稿 · 完整版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c217.json",
+      "configSha256": "26c5b04ede8c71d4080c4121cac0631a213df6cbb14e5e1094e4014088a89b7e"
+    },
+    {
+      "id": "normal-c201",
+      "category": "normal",
+      "name": "全民穿越·公路求生 · 完整版",
+      "config": "normal/normal-c201.json",
+      "configSha256": "4eb3789cbb1fdb855af9a37979ea0df11f240cb628d2584c89784732ddd9a451"
+    },
+    {
+      "id": "raw-c201",
+      "category": "no-frontend",
+      "name": "全民穿越·公路求生 · 完整版 · 无前端卡",
+      "config": "raw/raw-c201.json",
+      "configSha256": "5031f902ef63bd1a65b0626fe56cb49741d4a047159dabb51278acc17cb0c1ad"
+    },
+    {
+      "id": "normal-c202",
+      "category": "normal",
+      "name": "全民穿越·我的世界 · 完整版",
+      "config": "normal/normal-c202.json",
+      "configSha256": "97a8a90a0abda3afd5362fdb3f5e7473b86b30b1efcf368d91bcf30b15e5d348"
+    },
+    {
+      "id": "raw-c202",
+      "category": "no-frontend",
+      "name": "全民穿越·我的世界 · 完整版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c202.json",
+      "configSha256": "27849acc1d633eb3b01302a355fefdcc4d306b09ab64e25ef763f32825f60e14"
+    },
+    {
+      "id": "normal-c209",
+      "category": "normal",
+      "name": "尸潮余生 · 完整版",
+      "config": "normal/normal-c209.json",
+      "configSha256": "9158f19da45763e68d8684fec0654cb8de1e3d0ca6a09e9e893bbd743f1b3d1a"
+    },
+    {
+      "id": "raw-c209",
+      "category": "no-frontend",
+      "name": "尸潮余生 · 完整版 · 无前端卡",
+      "config": "raw/raw-c209.json",
+      "configSha256": "365f37b0b4a46740e90b4b93e3a0f8149806891ae59c7b1fa6629eb6b9e186ee"
+    },
+    {
+      "id": "normal-c210",
+      "category": "normal",
+      "name": "尸潮余生 · 分卷版",
+      "config": "normal/normal-c210.json",
+      "configSha256": "3182889875333c7a3df6bf90f998894be89155e85657f0de72709df6497aebbf"
+    },
+    {
+      "id": "raw-c210",
+      "category": "no-frontend",
+      "name": "尸潮余生 · 分卷版 · 无前端卡",
+      "config": "raw/raw-c210.json",
+      "configSha256": "78f455c32b8d5975ff393a1555fe6e838573a2b90ab2d7ad7cc222eeb1c3af93"
+    },
+    {
+      "id": "normal-c223",
+      "category": "normal",
+      "name": "生化危机·丧尸末日 · 完整版",
+      "config": "normal/normal-c223.json",
+      "configSha256": "8684f6b17aead2191d55a62383f8860ff308360929afb11c61a7f2270c4cca4e"
+    },
+    {
+      "id": "raw-c223",
+      "category": "no-frontend",
+      "name": "生化危机·丧尸末日 · 完整版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c223.json",
+      "configSha256": "3c11335d398a275e1f92d1c411e0a9f2e4492b91809ba63b42cddc8e4c06724c"
+    },
+    {
+      "id": "normal-c224",
+      "category": "normal",
+      "name": "精灵降临 · 完整版",
+      "config": "normal/normal-c224.json",
+      "configSha256": "7a9f970ed2faae29fb96b4e4fc5331b95ef17105222c780d27d11f85d581ee52"
+    },
+    {
+      "id": "raw-c224",
+      "category": "no-frontend",
+      "name": "精灵降临 · 完整版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c224.json",
+      "configSha256": "b6c9edbeaad8ea70d724800305faf431d2dd07a8147c679587f0eae6c8c92f83"
+    },
+    {
+      "id": "normal-c213",
+      "category": "normal",
+      "name": "弹丸论破 · DOCX 原稿 · 完整版",
+      "config": "normal/normal-c213.json",
+      "configSha256": "e617825f87998a18571d6b01bef6d0330682386d3ed800fec38a8e64454863a2"
+    },
+    {
+      "id": "raw-c213",
+      "category": "no-frontend",
+      "name": "弹丸论破 · DOCX 原稿 · 完整版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c213.json",
+      "configSha256": "055d774959c2f443f01f87606abd0d234f9ee38ca8b5ac8cb96230b3594a53de"
+    },
+    {
+      "id": "normal-c214",
+      "category": "normal",
+      "name": "弹丸论破 · TXT 原稿 · 完整版",
+      "config": "normal/normal-c214.json",
+      "configSha256": "3e2d35ef44a245453fd6f5e7b3d195687e18b061d4f1e7a3bd9d693c978dbe2c"
+    },
+    {
+      "id": "raw-c214",
+      "category": "no-frontend",
+      "name": "弹丸论破 · TXT 原稿 · 完整版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c214.json",
+      "configSha256": "1f9304da225fe15273bba00e7249436622e99856644807178edd4c83ad7bf5cf"
+    },
+    {
+      "id": "normal-c215",
+      "category": "normal",
+      "name": "弹丸论破 · 分卷版",
+      "config": "normal/normal-c215.json",
+      "configSha256": "16936c1a51d562301673585fc2dbf7254bd69352a625e8bf7005ff41e4560c98"
+    },
+    {
+      "id": "raw-c215",
+      "category": "no-frontend",
+      "name": "弹丸论破 · 分卷版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c215.json",
+      "configSha256": "4605c33a7428474583755f23b15a4337e7589b57e1646eeb0affa689d16698f1"
+    },
+    {
+      "id": "normal-c219",
+      "category": "normal",
+      "name": "游戏王 · 原稿 · 完整版",
+      "config": "normal/normal-c219.json",
+      "configSha256": "c96ebece3649a1c893262a682760834282c59636a5d4094c518be3ddda3c2f7a"
+    },
+    {
+      "id": "raw-c219",
+      "category": "no-frontend",
+      "name": "游戏王 · 原稿 · 完整版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c219.json",
+      "configSha256": "b6483c832a5bde6778b433006d882f23baed368a8669a50d4c5b94c953897983"
+    },
+    {
+      "id": "normal-c220",
+      "category": "normal",
+      "name": "游戏王 · 纯净版 · 完整版",
+      "config": "normal/normal-c220.json",
+      "configSha256": "cff23fc502d22aefdb16c12a22eb9c9fb2f655ce8d835362ace5dd3da62456fd"
+    },
+    {
+      "id": "raw-c220",
+      "category": "no-frontend",
+      "name": "游戏王 · 纯净版 · 完整版 · 无前端卡（主持选段）",
+      "config": "raw/raw-c220.json",
+      "configSha256": "e7177afbf75f4a30531aadfe64417e121c64c3c2aafc233be20b73e07b39876d"
+    },
+    {
+      "id": "normal-earth-full",
+      "category": "normal",
+      "name": "地球Online · 完整版",
+      "config": "normal/normal-earth-full.json",
+      "configSha256": "2fedeacea5dcdda987840aff0df785b3258e8bf5846edc4a02f2e25d0eaab246"
+    },
+    {
+      "id": "raw-earth-full",
+      "category": "no-frontend",
+      "name": "地球Online · 完整版 · 无前端卡",
+      "config": "raw/raw-earth-full.json",
+      "configSha256": "0af4bf1531de1eff706f1c2ec9e5b31263e2ba5e98c8b522d447b8e4e9f8c3c9"
+    },
+    {
+      "id": "normal-n001",
+      "category": "normal",
+      "name": "三国争霸 · v1.3 · 完整版",
+      "config": "normal/normal-n001.json",
+      "configSha256": "bc88392177ffcfda7d5a2eeb770f26db9890da1047107041f1ae478ad9601a65"
+    },
+    {
+      "id": "raw-n001",
+      "category": "no-frontend",
+      "name": "三国争霸 · v1.3 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n001.json",
+      "configSha256": "6125df6407b0d56be8d0a7fe3aab01251f8786546c21d45de77c2dd7fd9bff3d"
+    },
+    {
+      "id": "normal-n002",
+      "category": "normal",
+      "name": "仙途 · v3.0 · 完整版",
+      "config": "normal/normal-n002.json",
+      "configSha256": "3c61c173d3d0edda73dd6b22149a8b0f02470f4c4cef11db8fcf3317c7097f38"
+    },
+    {
+      "id": "raw-n002",
+      "category": "no-frontend",
+      "name": "仙途 · v3.0 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n002.json",
+      "configSha256": "e690f09cc25c491f9e605181d948eadd54c3a02c61d0884f01fb322fed514222"
+    },
+    {
+      "id": "normal-n003",
+      "category": "normal",
+      "name": "全职高手 · v2.0 · 完整版",
+      "config": "normal/normal-n003.json",
+      "configSha256": "3c6a30dc4be359447bf0ea76073ebdaaed3a081493ca3282a135f7ebe24bb5fa"
+    },
+    {
+      "id": "raw-n003",
+      "category": "no-frontend",
+      "name": "全职高手 · v2.0 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n003.json",
+      "configSha256": "d2924ce3ad76a39c25a403b3d6475736bda4e49f72733538c80f96980f888c49"
+    },
+    {
+      "id": "normal-n004",
+      "category": "normal",
+      "name": "凡人修仙传 · v2.0 · 完整版",
+      "config": "normal/normal-n004.json",
+      "configSha256": "08380f591c25908b9d7823f4b9986762f138cdf2cfa9c7f4d6245a8b772b7956"
+    },
+    {
+      "id": "raw-n004",
+      "category": "no-frontend",
+      "name": "凡人修仙传 · v2.0 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n004.json",
+      "configSha256": "7fbbce60921430b0de98c76dfb7df528f208ea67f5d6f2cbf82c539dffc4e289"
+    },
+    {
+      "id": "normal-n005",
+      "category": "normal",
+      "name": "原神 · v1.9 · 完整版",
+      "config": "normal/normal-n005.json",
+      "configSha256": "af0cd00e0a444ad5e38e91f8280fe76b2dba9e17eeeb8892860351e9daea09e7"
+    },
+    {
+      "id": "raw-n005",
+      "category": "no-frontend",
+      "name": "原神 · v1.9 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n005.json",
+      "configSha256": "d1826f987c1c0b4445566b040f20ec71137b4afa70797d4f94550140dd190e1f"
+    },
+    {
+      "id": "normal-n006",
+      "category": "normal",
+      "name": "名侦探柯南 · v1.9 · 完整版",
+      "config": "normal/normal-n006.json",
+      "configSha256": "ecdbd3b4961b723febd5d4a0a6341428f805856aa32b49689e0db4ed789f6f57"
+    },
+    {
+      "id": "raw-n006",
+      "category": "no-frontend",
+      "name": "名侦探柯南 · v1.9 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n006.json",
+      "configSha256": "076e5b2ccef5e4add1fa2ae910a722c4d7f512c6d91d7efcb14007dc3b747eaa"
+    },
+    {
+      "id": "normal-n007",
+      "category": "normal",
+      "name": "咒术回战 · v1.0 · 完整版",
+      "config": "normal/normal-n007.json",
+      "configSha256": "917a6a984ad8a052f4a3d2516c4e0a2cb37cf48ab8aa6d7a9bd10165e98f0a70"
+    },
+    {
+      "id": "raw-n007",
+      "category": "no-frontend",
+      "name": "咒术回战 · v1.0 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n007.json",
+      "configSha256": "586c6cdaa8ddbfbd9753ea0f246f76d780b23a9c50f01854132f426a5a3c93f5"
+    },
+    {
+      "id": "normal-n008",
+      "category": "normal",
+      "name": "守护甜心！ · 校订版 · 分卷版",
+      "config": "normal/normal-n008.json",
+      "configSha256": "b252ff0604be40caaf7a82e278a9419550c9dff7dc5a911f42a73e5aba3f198a"
+    },
+    {
+      "id": "raw-n008",
+      "category": "no-frontend",
+      "name": "守护甜心！ · 校订版 · 分卷版 · 无前端卡（原文全文）",
+      "config": "raw/raw-n008.json",
+      "configSha256": "d30f12d3748699ced64d26ff06b84c3611d8d8d20e2ddeba08a6bd20e42759a4"
+    },
+    {
+      "id": "normal-n009",
+      "category": "normal",
+      "name": "守护甜心！ · 校订版 · 完整版",
+      "config": "normal/normal-n009.json",
+      "configSha256": "90d1c99306da773e3a074bbaec4355186618bf9fd258f1d4d64b4457af44ac24"
+    },
+    {
+      "id": "raw-n009",
+      "category": "no-frontend",
+      "name": "守护甜心！ · 校订版 · 完整版 · 无前端卡（原文全文）",
+      "config": "raw/raw-n009.json",
+      "configSha256": "35f9d38101c543816a16b880a04005acb5426c77a017f45957dc3f78ef0688db"
+    },
+    {
+      "id": "normal-n010",
+      "category": "normal",
+      "name": "宝可梦 · v1.4 · 完整版",
+      "config": "normal/normal-n010.json",
+      "configSha256": "4516ff934c754dbf67741d67db8539c8eb5667635ad51990ae7c891d9f0ab66b"
+    },
+    {
+      "id": "raw-n010",
+      "category": "no-frontend",
+      "name": "宝可梦 · v1.4 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n010.json",
+      "configSha256": "3f21f4645f66dd15e3215a6981063c0acefa647800b692427bfb1ad6f48dfed2"
+    },
+    {
+      "id": "normal-n011",
+      "category": "normal",
+      "name": "尼罗外史 · 定本 v1.0 · 分卷版",
+      "config": "normal/normal-n011.json",
+      "configSha256": "3162f8cff17f5d8e231a19f170728aa582f0a7fb92cb62284a333e83b0c7c8c2"
+    },
+    {
+      "id": "raw-n011",
+      "category": "no-frontend",
+      "name": "尼罗外史 · 定本 v1.0 · 分卷版 · 无前端卡（原文全文）",
+      "config": "raw/raw-n011.json",
+      "configSha256": "8885c76ad15d6f9a8f6998027fa48e978b772a0b4ffc376b8ab48e2100fc5eab"
+    },
+    {
+      "id": "normal-n012",
+      "category": "normal",
+      "name": "尼罗外史 · 定本 v1.0 · 完整版",
+      "config": "normal/normal-n012.json",
+      "configSha256": "d68d3c3273f28328d6a78fe167b5a77b5d38ddccb5909ccea4d2af3d00e10c0d"
+    },
+    {
+      "id": "raw-n012",
+      "category": "no-frontend",
+      "name": "尼罗外史 · 定本 v1.0 · 完整版 · 无前端卡（原文全文）",
+      "config": "raw/raw-n012.json",
+      "configSha256": "bbb7123b5aa32d5561e5b0ccfe9f4d46cfb23a3a2f5759096ff338008ffb6b29"
+    },
+    {
+      "id": "normal-n013",
+      "category": "normal",
+      "name": "帝国崛起 · v1.0 修订版 · 完整版",
+      "config": "normal/normal-n013.json",
+      "configSha256": "1e1231728f9b9f7abc9acdc6806bc713ffd1fccff7d2752c547484b99411566f"
+    },
+    {
+      "id": "raw-n013",
+      "category": "no-frontend",
+      "name": "帝国崛起 · v1.0 修订版 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n013.json",
+      "configSha256": "c3c018e083a856fc26e7286464cad75cbfa5c10eda43b99673dfa2eefbc60cbd"
+    },
+    {
+      "id": "normal-n014",
+      "category": "normal",
+      "name": "御兽天王 · v1.0 百万字版 · 完整版",
+      "config": "normal/normal-n014.json",
+      "configSha256": "72cbbb45b234fc850b0e663e82161fa19bc2ecb736fde8d369833270a3a347f2"
+    },
+    {
+      "id": "raw-n014",
+      "category": "no-frontend",
+      "name": "御兽天王 · v1.0 百万字版 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n014.json",
+      "configSha256": "3da76721cb3c3814c983b2a1d84f54cef4b645a7766e2115273063263be5f0b3"
+    },
+    {
+      "id": "normal-n015",
+      "category": "normal",
+      "name": "御兽天王 · v5.0 · 完整版",
+      "config": "normal/normal-n015.json",
+      "configSha256": "db7ffd7f97ff910f6f081ede75bfc1645b5e26ae16cf66527f6c7fe64562ad7b"
+    },
+    {
+      "id": "raw-n015",
+      "category": "no-frontend",
+      "name": "御兽天王 · v5.0 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n015.json",
+      "configSha256": "2b5e1490a3548c21ffa234eea50a3ce4f589b58ed5d192c121a87f5e0f83163b"
+    },
+    {
+      "id": "normal-n016",
+      "category": "normal",
+      "name": "斗破苍穹 · v1.6 · 完整版",
+      "config": "normal/normal-n016.json",
+      "configSha256": "1b8e97ceba9965ce7f30bb9da7d656496a578758bb7e0c24e90fe2c4a123861c"
+    },
+    {
+      "id": "raw-n016",
+      "category": "no-frontend",
+      "name": "斗破苍穹 · v1.6 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n016.json",
+      "configSha256": "134d4f56afd48cb7a7cf657dbd450cc551743b62c7f074967b33074af3f89ef8"
+    },
+    {
+      "id": "normal-n017",
+      "category": "normal",
+      "name": "斗罗大陆 · v4.2 修订版 · 完整版",
+      "config": "normal/normal-n017.json",
+      "configSha256": "5526945922179f893bcaf390849684672e9a7be74fde24713a79f25698bc2bb5"
+    },
+    {
+      "id": "raw-n017",
+      "category": "no-frontend",
+      "name": "斗罗大陆 · v4.2 修订版 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n017.json",
+      "configSha256": "5a0a20039115467f6b27ee27475f5521f766d58ccdff915670a02925767985f7"
+    },
+    {
+      "id": "normal-n018",
+      "category": "normal",
+      "name": "斗罗大陆3龙王传说 · v2.0 · 完整版",
+      "config": "normal/normal-n018.json",
+      "configSha256": "da702bca9f18c4da6d7ca7676d371084bb94f091027466b2d4c1d5425f244a1e"
+    },
+    {
+      "id": "raw-n018",
+      "category": "no-frontend",
+      "name": "斗罗大陆3龙王传说 · v2.0 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n018.json",
+      "configSha256": "745c49a16e6569fcef3eba1928d53628967a029e852894ca98c96be2d074da8a"
+    },
+    {
+      "id": "normal-n019",
+      "category": "normal",
+      "name": "斗罗大陆II绝世唐门 · v2.7 魂兽开局补丁版 · 完整版",
+      "config": "normal/normal-n019.json",
+      "configSha256": "3a23f04dae387997a967d405287eaf4d33b458c646ab7b6a93d6425ae0cbaff1"
+    },
+    {
+      "id": "raw-n019",
+      "category": "no-frontend",
+      "name": "斗罗大陆II绝世唐门 · v2.7 魂兽开局补丁版 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n019.json",
+      "configSha256": "089af277ee388c1f024c5bbe06cb56695fb432bf4dbb187151e5e4f79e5c9dc5"
+    },
+    {
+      "id": "normal-n020",
+      "category": "normal",
+      "name": "斗罗罐子商人 · v12.0 扩展典藏版 · 完整版",
+      "config": "normal/normal-n020.json",
+      "configSha256": "0eb77875763746eae3363b61b5c118b63f00447b029dc4aff1f6d9cf198677d0"
+    },
+    {
+      "id": "raw-n020",
+      "category": "no-frontend",
+      "name": "斗罗罐子商人 · v12.0 扩展典藏版 · 完整版 · 无前端卡（原文全文）",
+      "config": "raw/raw-n020.json",
+      "configSha256": "862f46a847fde0359dbd4e37ac578f2bfc799fa644bd27ae2dcab2a5e727f872"
+    },
+    {
+      "id": "normal-n021",
+      "category": "normal",
+      "name": "斗罗罐子商人 · v13.0 简洁版 · 完整版",
+      "config": "normal/normal-n021.json",
+      "configSha256": "d88ad23a92fad16c7a00c62485575590663a592e771d2ecfd2d13ff54f6e6429"
+    },
+    {
+      "id": "raw-n021",
+      "category": "no-frontend",
+      "name": "斗罗罐子商人 · v13.0 简洁版 · 完整版 · 无前端卡（原文全文）",
+      "config": "raw/raw-n021.json",
+      "configSha256": "ce63ed437aca90a5dbc4f9f6a3cac040ba82a8a29c05d7a913b98a66dbe545e6"
+    },
+    {
+      "id": "normal-n022",
+      "category": "normal",
+      "name": "无畏契约 · v2.0 · 完整版",
+      "config": "normal/normal-n022.json",
+      "configSha256": "d1dd768acf9083bdc61de5ef6802a4a0191eaba16bf733d3a79d14ddb6ad7c8b"
+    },
+    {
+      "id": "raw-n022",
+      "category": "no-frontend",
+      "name": "无畏契约 · v2.0 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n022.json",
+      "configSha256": "5994b56135ddfe73ec25f84035a6cbb498d39863ae011c3631b87254f97a5112"
+    },
+    {
+      "id": "normal-n023",
+      "category": "normal",
+      "name": "海贼王 · 文件名 v5.6／封面 v5.0 · 完整版",
+      "config": "normal/normal-n023.json",
+      "configSha256": "5e42ac0b7e1d954ef401eaaac2ebea2ec664b5905e515898c296c7396d95f5b4"
+    },
+    {
+      "id": "raw-n023",
+      "category": "no-frontend",
+      "name": "海贼王 · 文件名 v5.6／封面 v5.0 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n023.json",
+      "configSha256": "014989368bd1f53d1cb2754a380c2b9cc771a1e6e5d4b0643f014e13d81dd092"
+    },
+    {
+      "id": "normal-n024",
+      "category": "normal",
+      "name": "漫威+DC · v3.1 · 完整版",
+      "config": "normal/normal-n024.json",
+      "configSha256": "15b873c379735d701640da6f335d51211c97b27423dae17da24010ee5b7db687"
+    },
+    {
+      "id": "raw-n024",
+      "category": "no-frontend",
+      "name": "漫威+DC · v3.1 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n024.json",
+      "configSha256": "701378ea5b55ab5d114dcd637728e48fdbc848a9c07ce0681a5ef846b196a207"
+    },
+    {
+      "id": "normal-n025",
+      "category": "normal",
+      "name": "火影忍者 · v5.2 · 完整版",
+      "config": "normal/normal-n025.json",
+      "configSha256": "6a48e552ddf913c9ae3f4e9fd2da58dc0b8131932200d91a0b0b72389ed13107"
+    },
+    {
+      "id": "raw-n025",
+      "category": "no-frontend",
+      "name": "火影忍者 · v5.2 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n025.json",
+      "configSha256": "ee494b3a54645d3e03cd866e5d2c7894b1eccf78a4072c49f339f13f78236cd4"
+    },
+    {
+      "id": "normal-n026",
+      "category": "normal",
+      "name": "爱情公寓 · v4.0 · 完整版",
+      "config": "normal/normal-n026.json",
+      "configSha256": "7b387bba18aea262ce5f5b395b56f73bec048b4f45cf79e189d3919d78f710ba"
+    },
+    {
+      "id": "raw-n026",
+      "category": "no-frontend",
+      "name": "爱情公寓 · v4.0 · 完整版 · 无前端卡（原文全文）",
+      "config": "raw/raw-n026.json",
+      "configSha256": "4b1a46cbfd5ac683e5e9ecf671c8d8827776a3ca966d770f6717fbde6f02eac1"
+    },
+    {
+      "id": "normal-n027",
+      "category": "normal",
+      "name": "神秘复苏 · v3.0 · 完整版",
+      "config": "normal/normal-n027.json",
+      "configSha256": "bb495b8cbdc6331ee1cf0330c574a639f26413a8c13d5535d454d8abcce8b279"
+    },
+    {
+      "id": "raw-n027",
+      "category": "no-frontend",
+      "name": "神秘复苏 · v3.0 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n027.json",
+      "configSha256": "d1b23d84a468714d2694944d6f3a6ce0c95c830a933af5038ec751ba6a71c79b"
+    },
+    {
+      "id": "normal-n028",
+      "category": "normal",
+      "name": "美妙天堂 · 舞台监督执行本 · 分卷版",
+      "config": "normal/normal-n028.json",
+      "configSha256": "006c5c66e7bd4247775d86cf6b44bab6d4aad0ff5cb5bff648100b28e17a10b6"
+    },
+    {
+      "id": "raw-n028",
+      "category": "no-frontend",
+      "name": "美妙天堂 · 舞台监督执行本 · 分卷版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n028.json",
+      "configSha256": "3a32c3bf1dfbb1ba18eeb83ae1c1afadb4286c3e9168ed9fe39e6b32ef1d8be0"
+    },
+    {
+      "id": "normal-n029",
+      "category": "normal",
+      "name": "美妙天堂 · 舞台监督执行本 · 完整版",
+      "config": "normal/normal-n029.json",
+      "configSha256": "ff635757c89d644a0bde3f59ee478ecae4b699c4d3f8717e47391709f451b5d3"
+    },
+    {
+      "id": "raw-n029",
+      "category": "no-frontend",
+      "name": "美妙天堂 · 舞台监督执行本 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n029.json",
+      "configSha256": "91fc9bb63922f556f91de8f255a0a3405f5f79dae38743ca98b95fb93fdf1773"
+    },
+    {
+      "id": "normal-n030",
+      "category": "normal",
+      "name": "苍穹诗篇—深渊之眼 · v3.0 · 完整版",
+      "config": "normal/normal-n030.json",
+      "configSha256": "025c7c4c382077018318870567228b466212ca664472f04545063a65bd47da47"
+    },
+    {
+      "id": "raw-n030",
+      "category": "no-frontend",
+      "name": "苍穹诗篇—深渊之眼 · v3.0 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n030.json",
+      "configSha256": "23c9b42e81f6991525219c6ddc84dc74fe964d7ba6569a62aee84b1379c362e6"
+    },
+    {
+      "id": "normal-n031",
+      "category": "normal",
+      "name": "超神机械师 · v1.3 · 完整版",
+      "config": "normal/normal-n031.json",
+      "configSha256": "4d632738d5004f8937a493d5a2221714ffee2cdbb71879f7b4a2002b329b5a20"
+    },
+    {
+      "id": "raw-n031",
+      "category": "no-frontend",
+      "name": "超神机械师 · v1.3 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n031.json",
+      "configSha256": "4194f50f6465b56259ef7a58198cefca8785b40960a2f4246141c983af3a93ef"
+    },
+    {
+      "id": "normal-n032",
+      "category": "normal",
+      "name": "钢铁纪元 · v1.0 · 完整版",
+      "config": "normal/normal-n032.json",
+      "configSha256": "9845ef8d6abb77672adeef4e01792bbb06b1c172e2c1810117d5ad735a2e4f7a"
+    },
+    {
+      "id": "raw-n032",
+      "category": "no-frontend",
+      "name": "钢铁纪元 · v1.0 · 完整版 · 无前端卡（原文全文）",
+      "config": "raw/raw-n032.json",
+      "configSha256": "40b2b42f98844ee1d59ce8abd9b081ef70fa05c864542e639385e12a215a1668"
+    },
+    {
+      "id": "normal-n033",
+      "category": "normal",
+      "name": "铠甲勇士 · 校对修订版 · 分卷版",
+      "config": "normal/normal-n033.json",
+      "configSha256": "7c7db75125a6dcb4e113322cfc674426b96d2c285ad8771c6c80086729a263ea"
+    },
+    {
+      "id": "raw-n033",
+      "category": "no-frontend",
+      "name": "铠甲勇士 · 校对修订版 · 分卷版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n033.json",
+      "configSha256": "f2d2a5d282a36111b220e6a80eeb491f4a174f17d4cd1ff6ed3ec1cb835b3ed3"
+    },
+    {
+      "id": "normal-n034",
+      "category": "normal",
+      "name": "铠甲勇士 · 校对修订版 · 完整版",
+      "config": "normal/normal-n034.json",
+      "configSha256": "72c54ba17df476edb175408250d51c41b60cd80fe645617d746b00e23b3aaf31"
+    },
+    {
+      "id": "raw-n034",
+      "category": "no-frontend",
+      "name": "铠甲勇士 · 校对修订版 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n034.json",
+      "configSha256": "e4a4aec35fe897276b4c75a0c8f94b2652b4a48f4ae3a2800200240e1fa45c2c"
+    },
+    {
+      "id": "normal-n035",
+      "category": "normal",
+      "name": "镇魂街 · v3.2 · 完整版",
+      "config": "normal/normal-n035.json",
+      "configSha256": "6ac2e4b46e3fa716a5f5663f34436944cc7c3ee48120677a9673b843503a7e3e"
+    },
+    {
+      "id": "raw-n035",
+      "category": "no-frontend",
+      "name": "镇魂街 · v3.2 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n035.json",
+      "configSha256": "fe89e2bbe4db6910e5a02aa1f1ae6b26a6c495f641fb0c8361b38dd6f42de245"
+    },
+    {
+      "id": "normal-n036",
+      "category": "normal",
+      "name": "鸣龙 · v3.0 · 完整版",
+      "config": "normal/normal-n036.json",
+      "configSha256": "a772cca848078a75c83bf88e2d581e55279fef9fac09d3b1fdb5d2473c47e79c"
+    },
+    {
+      "id": "raw-n036",
+      "category": "no-frontend",
+      "name": "鸣龙 · v3.0 · 完整版 · 无前端卡（原规则书删节或选录）",
+      "config": "raw/raw-n036.json",
+      "configSha256": "ed7dd634d95db20b55d854d27c8ab54ad0a9cf23911bb3e1e5159cdbcd07199f"
+    }
+  ]
+}

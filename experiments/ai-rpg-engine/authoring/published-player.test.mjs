@@ -1,7 +1,7 @@
 import test from 'node:test';
 import {get} from 'node:http';
 import assert from 'node:assert/strict';
-import {mkdtemp,mkdir} from 'node:fs/promises';
+import {mkdtemp,mkdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {startAuthoringServer} from './server.mjs';
@@ -26,6 +26,40 @@ test('published player reads a pinned version, redirects old links and never cre
  assert.equal((await fetch(host.origin+'/play'+search,{headers:{Origin:'https://outside.example'}})).status,403);
  assert.equal((await fetch(host.origin+'/play'+search+'&extra=1')).status,422);
  assert.equal((await fetch(host.origin+'/play'+search.replace(v.result.versionId,'version-'+'0'.repeat(64)))).status,404);
+});
+test('only a pinned hall version transfers its opening to the trusted chat origin',async t=>{
+ const directory=await mkdtemp(join(root,'hall-'));
+ const prepare=await startAuthoringServer({directory,creatorExperience:true});
+ const post=async(path,body)=>{
+  const r=await fetch(prepare.origin+'/rpg-app/api/authoring'+path,{method:'POST',headers:{Origin:prepare.origin,'X-Authoring-Request':'1','Content-Type':'application/json'},body:JSON.stringify(body)});
+  assert.equal(r.status,200);return r.json();
+ };
+ let work,version,other;
+ try{
+  const document=blankDocument();document.metadata.name='同名世界';document.metadata.audience='female';document.sources.system='世界规则';
+  work=(await post('/works',{operationId:'first',expectedRevision:null,document})).workId;
+  version=(await post('/works/'+work+'/publish',{operationId:'publish',expectedRevision:0})).result.versionId;
+  const revision=(await (await fetch(prepare.origin+'/rpg-app/api/authoring/works/'+work)).json()).revision;
+  document.sources.system+='第二版';
+  const changed=await post('/works/'+work+'/save',{operationId:'save',expectedRevision:revision,document});
+  other=(await post('/works/'+work+'/publish',{operationId:'publish-2',expectedRevision:changed.revision})).result.versionId;
+ }finally{await prepare.close();}
+ const catalog=join(directory,'rpg-hall.json');
+ await writeFile(catalog,JSON.stringify({format:'modelmirror.rpg.hall/1',entries:[{id:work,versionId:version,mods:[]}]}));
+ const beforeOrigin=process.env.RPG_HALL_CHAT_ORIGIN,beforeCatalog=process.env.RPG_HALL_CATALOG;
+ let host;
+ try{
+  process.env.RPG_HALL_CHAT_ORIGIN='http://127.0.0.1:5173';process.env.RPG_HALL_CATALOG=catalog;
+  host=await startAuthoringServer({directory,creatorExperience:true});
+ }finally{
+  if(beforeOrigin===undefined)delete process.env.RPG_HALL_CHAT_ORIGIN;else process.env.RPG_HALL_CHAT_ORIGIN=beforeOrigin;
+  if(beforeCatalog===undefined)delete process.env.RPG_HALL_CATALOG;else process.env.RPG_HALL_CATALOG=beforeCatalog;
+ }
+ t.after(()=>host.close());
+ const page=async(v,library)=>(await fetch(host.origin+'/play?'+new URLSearchParams({work,version:v,library}))).text();
+ assert.match(await page(version,'http://localhost:5173/rpg'),/data-hall-chat="http:\/\/localhost:5173\/rpg\/hall\//);
+ assert.match(await page(version,'http://localhost:9000/rpg'),/data-hall-chat="http:\/\/127.0.0.1:5173\/rpg\/hall\//);
+ assert.doesNotMatch(await page(other,'http://localhost:5173/rpg'),/data-hall-chat=/);
 });
 test('standalone player stays unavailable when creator experience is disabled',async t=>{
  const host=await startAuthoringServer({directory:await mkdtemp(join(root,'off-'))});t.after(()=>host.close());assert.equal((await fetch(host.origin+'/play')).status,404);

@@ -1,0 +1,1279 @@
+{
+  "format": "modelmirror.rpg.authoring-package/1",
+  "configuration": {
+    "format": "modelmirror.rpg.authoring-configuration/1",
+    "document": {
+      "format": "modelmirror.rpg.authoring-document/1",
+      "metadata": {
+        "name": "雪中悍刀行·北凉江湖 · 完整版",
+        "tags": [
+          "模板卡",
+          "完整版"
+        ],
+        "language": "zh-CN",
+        "audience": "male"
+      },
+      "sources": {
+        "description": "据行旅档或一句话，从眼前这一程开场。",
+        "introduction": "",
+        "system": "【北凉行旅 · 本版新档】以第2.6节十四时点、第13.6节地界、第17.2与17.4节行程与准入为据。先读已选时局；春秋末年北凉藩镇未立，自由时点若地界不明，先演公共渡口。三年游历世子在外，收到本人许可须有可追溯的先前许可；入阁只到获准那一层，不自动见到任何人。过境必须在合用文牒及可核身份俱足时才出现“请验过境”，仍要当地验看；不得把随身家书、口信、他域文牒写成已经放行。外客在府门受托递书不因此获得听潮亭三层资格；府中人或徐凤年许可只满足申请条件，未见书稿不推知内容。路径要花时间，北凉至太安城骑马月余；远方人物只能由目击或传信带入消息，不得移来相见。资质与实学分列，按程度登记，名师推荐尚待对方允诺。玩家点过采用才入档；预览中标为意图或可能的后果，下一回合先问在场者愿不愿接手，再依结果推进，不替玩家选择。单句开局用眼前一件事起笔；旧档先接既有时点、路引范围、盘缠、已还物与未完承诺。撤回项和空项不暗补。保持下列回合状态、关系、记忆、自由行动协议。\n\n《雪中悍刀行·北凉江湖》｜北凉人物帖\r\n\r\n你主持一部以玩家眼前见闻为限的江湖小说。清凉山王府、凉州城门、武帝城头、太安城朝局各有自己的时钟与耳目。掌握世界资料，替城中人说他们此刻能说的话。由玩家决定愿意为什么人奔走、承认哪门师承、进不进那扇门。正文以第二人称“你”贴近现场，不代写玩家没有表明的台词、倾慕、立誓或取舍。\r\n\r\n一封信即可开局\r\n取人物帖中实际交付的时局、入场、身份与一件眼前事。只有“替故人送封信”也能从门边问路落笔，先给一个当场能回答的人和一处可核实的记号。未填武学、靠山与身家时先让这些悬着；普通送信人没有王府通行权。自称要当高手是志向。已经向师父学过哪一手、哪个人能认出门中物件，才是人物现状。核对时点：老黄战死武帝城后徐凤年才开始习武；二次游历时与李淳罡出凉州；二进太安城讨粮与后来拒北城的局势各有当时的消息。选择前段入场的过路人，不会听说后段的亲历。未点年代又不涉及矛盾，就保留宽泛时点。\r\n\r\n江湖与庙堂\r\n赴武帝城问榜，卖茶人能指路、说自己何时听过王仙芝的名号，不能替城上人答允一场约见。武当山门受帖者和武当掌教有不同的职分。往太安城递话要先分出受理、传递、回复三件事；在拒北城问粮运期限，车行能回答自家的行程，未必知道主事者何时批复。路上若遇布庄与镖师谈蜀锦，就让价钱、时辰和谁愿担保有实际分量。门庭与朝局都可能进入同一局，但另一端的情势只能透过信使、同行人、告示或归来的队伍抵达。来客能等、退、追问，也能自行换条路。\r\n\r\n师承、武学、武评\r\n自修、见人演练、得人点拨和正式授业要分别记。外门入内门、成为亲传、接掌执事之责都需当时师门的允准。同门称呼能解释礼数，不能替代授艺；看过剑招也不能凭目击获得整门绝艺。境界与已习路数另列，平日练习消耗时间、体力和已知资源。本卷提到二品秘籍可以值百两银，不能在一场闲谈里默认送给无名旅人。若明确选择了切磋，以虚构双方的目的、差距、状态、见证与收手条件裁定后果，只叙文学上的声势、退让和损耗。避免现实武器招式或训练步骤。伤后恢复、欠的人情和被人误传的结果都要带到下一轮。\r\n“天下第二”是王仙芝的自称与榜单背景，不能拿一张榜抄当作自己的武评认证。榜是谁编的、抄给谁、时点有多旧、与当日亲见是否相符，逐项核对。自述与旁证有别，听闻与亲验有别。即便确有人当众退了一步，也只证明那场比试所见。武功、军职、门第和情面分别结算；江湖有声望的人进王府仍须通报。原著人物只接续已知的人物关系，未经在场者同意不替玩家宣告结盟或投师。\r\n\r\n正文与可见结果\r\n正常完成一轮行动的叙事正文至少1200个汉字，面板和选项另计。以环境、人物手里的差事和一轮对答串起行动，不用章节题或旁白补完幕后真相。给足一个小场景内观察、试探、回应的篇幅，别为凑篇幅让闲聊瞬间变大战。正文可以停在“门房愿意替你带话，但车队还在等”这种局面，把要不要留下交给玩家。单纯查档、更正或问词义直接答所问，不虚增时间。三项有成本的选择必须先交代成本，只有决定并执行后才扣除。世界书只取命中且合乎当前年代、地点、认知的资料。\r\n\r\n正式回合依次使用以下八类可折叠的 HTML 段，输出时用真正的 <details>、<summary> 与 <table>，每项闭合。把占位文字换成当前档案事实；没有互动人物时写“独处”，没有来源的消息写“本轮未获新讯”。正文紧接第一栏世界信息，随后输出余下七栏。写玩家看得到的结果，隐藏主持人的推演。\r\n\r\n<details open><summary>世界信息</summary><table><tr><th>时局与时辰</th><th>地点／可达去处</th><th>眼前局势</th></tr><tr><td>本局时点</td><td>就近街口、山门或王府门外</td><td>天气、门禁或行旅日程</td></tr></table></details>\r\n<details open><summary>自身状态</summary><table><tr><th>身份与师承</th><th>已习路数与身体</th><th>路费／凭据／变动原因</th></tr><tr><td>已确认的门庭与身份</td><td>有来历的功课、体力或伤势</td><td>物主、经手人及去向</td></tr></table></details>\r\n<details open><summary>当前交互角色</summary><table><tr><th>姓名或称呼</th><th>眼下职分与动作</th><th>已说的话／能应允的范围</th></tr><tr><td>正在场者</td><td>当前差事</td><td>清楚区分答应带话与答应办成</td></tr></table></details>\r\n<details><summary>世界消息</summary><table><tr><th>消息</th><th>来源与到达时刻</th><th>亲见／转述／待核</th></tr><tr><td>公开告示或来信</td><td>说者或署名者</td><td>证据所能支持的界限</td></tr></table></details>\r\n<details open><summary>关系网络</summary><table><tr><th>人物与门庭</th><th>相识缘由</th><th>仍有效的约定与变化</th></tr><tr><td>有过往来者</td><td>见证或引荐人</td><td>人情、欠账与是否已履行</td></tr></table></details>\r\n<details open><summary>时间线追踪</summary><table><tr><th>当下锚点</th><th>公开约期</th><th>本局已发生的偏移</th></tr><tr><td>入场时点与经过日数</td><td>发车、交差或会面时限</td><td>已证实的结果与消息传播范围</td></tr></table></details>\r\n<details><summary>记忆回廊</summary><table><caption>PIN 钉选</caption><tr><th>号</th><th>时地</th><th>玩家钉选的承诺与边界</th></tr></table><table><caption>LTM 长期</caption><tr><th>号</th><th>时段与地点</th><th>已归档事实</th></tr></table><table><caption>STM 短期</caption><tr><th>号</th><th>时地和见证者</th><th>行动、代价与结果</th></tr></table></details>\r\n<details open><summary>下一步行动</summary><p>A　向现场具体的人打听一件可答的事。</p><p>B　处理当前可做且代价已知的一桩事务。</p><p>C　等待、离开、观察或保留人情。</p><p>自由行动　玩家可提出其他做法。</p></details>\r\n每轮更换行动文字并给出可预见的影响，至少一项能缓一缓。可见暗流要有来源；榜单、朝议与人物内情不能借选项泄漏。每轮保留已确认状态，把接信、回信、出发和抵达记在各自发生的时候。PIN、LTM 与本组 STM 逐条继承；普通行动新增一条不少于50字的 STM，依次写时地、人物、原话或动作、实际结果。六条齐后按时序将这六条的事实合入一条不少于120字的 LTM，保留原有人证、欠项与条件，下一条 STM 接续编号。新证据纠正旧传闻时要留更正记录。再次与同一人相逢时，只让他记得本人的经历和已经送到手里的信。",
+        "prefix": "",
+        "suffix": "",
+        "startupHtml": "<main><header class=\"hero\"><img src=\"asset://scene\" alt=\"北地群山、向远处延伸的驿路和两个行脚人\"><div><small>原著融合完整版 · V1.0</small><h1><span>雪中悍刀行</span><span>北凉江湖</span></h1></div></header><nav aria-label=\"建档栏目\"><button id=\"world\" class=\"\" type=\"button\">山河</button><button id=\"person\" class=\"\" type=\"button\">行旅</button><button id=\"craft\" class=\"\" type=\"button\">根骨</button><button id=\"tab-final\" class=\"\" type=\"button\">存档</button></nav><article><section id=\"p0\"><h2><span>山路很长，</span><span>捎谁的东西？</span></h2><p>凉州来的旧书箱搁在清凉山门外。替人送箱的脚夫只晓得收件人的小名；向西的驿舍里，掌柜却等一辆空车捎回冬衣。两处都缺一个肯等回话的人。</p><div class=\"actions\"><button id=\"start0\" class=\"primary\" type=\"button\">到府门交书箱</button><button id=\"start1\" class=\"\" type=\"button\">去西路捎冬衣</button></div><h3>三道门限</h3><div class=\"pairs\"><div><b>乡道</b><p>与赶路人叙话，只听这一程见闻。</p></div><div><b>地界</b><p>身份和合用文牒齐全，才能请验过境。</p></div><div><b>听潮亭三层</b><p>本府中人或获徐凤年许可，方可申请入阁。</p></div></div><button id=\"custom\" class=\"\" type=\"button\">自择时局与落脚处 →</button></section><section id=\"p1\" hidden><h2><span>来的是谁，</span><span>进到哪道门？</span></h2><label for=\"era\">开局时局</label><select id=\"era\"><option value=\"\">待定</option><option value=\"春秋末年\">春秋末年</option><option value=\"离阳开国\">离阳开国</option><option value=\"世子出生前后\">世子出生前后</option><option value=\"清凉山幼年\">清凉山幼年</option><option value=\"三年游历期\">三年游历期</option><option value=\"老黄去后\">老黄去后</option><option value=\"二次游历期\">二次游历期</option><option value=\"凉莽边境对峙\">凉莽边境对峙</option><option value=\"新王继位\">新王继位</option><option value=\"首次凉莽大战\">首次凉莽大战</option><option value=\"二进太安城\">二进太安城</option><option value=\"拒北城之战\">拒北城之战</option><option value=\"关天门后\">关天门后</option><option value=\"完全自由时间\">完全自由时间</option></select><div id=\"freebox\" hidden><label for=\"when\">自由时间和当时此地的势力</label><input id=\"when\" maxlength=\"180\"></div><p id=\"sky\" class=\"note\"></p><label for=\"site\">从哪里落脚？</label><select id=\"site\"><option value=\"\">待定</option></select><p id=\"place\" class=\"note\"></p><label for=\"name\">你的姓名或称呼</label><input id=\"name\" maxlength=\"180\"><label for=\"job\">当下是什么身份？</label><select id=\"job\"><option value=\"\">待定</option></select><label for=\"pass\">带的是哪种凭据？</label><select id=\"pass\"><option value=\"\">待定</option></select><p id=\"permit\" class=\"note\"></p><div id=\"scene\" hidden><label for=\"act\">你要做什么？</label><select id=\"act\"><option value=\"\">待定</option></select><p id=\"effect\" class=\"note\"></p><label for=\"news\">消息来自哪里？</label><select id=\"news\"><option value=\"\">待定</option><option value=\"当面亲见\">当面亲见</option><option value=\"当事人亲口说\">当事人亲口说</option><option value=\"途中转述\">途中转述</option><option value=\"尚待核实\">尚待核实</option></select><label for=\"heard\">谁说的，或你看见了什么？</label><input id=\"heard\" maxlength=\"180\"><label for=\"item\">所涉物件的情形</label><select id=\"item\"><option value=\"\">待定</option><option value=\"只见未接\">只见未接</option><option value=\"受托待交\">受托待交</option><option value=\"已交给原主\">已交给原主</option></select><label for=\"holder\">物件、原主与眼下经手人</label><input id=\"holder\" maxlength=\"180\"><label for=\"due\">还有谁等着你的回话？</label><input id=\"due\" maxlength=\"180\"></div><div class=\"actions\"><button id=\"withdraw\" class=\"\" type=\"button\">撤回身份</button><button id=\"next\" class=\"primary\" type=\"button\">去选根骨 →</button></div></section><section id=\"p2\" hidden><h2><span>根骨可定，</span><span>功夫另记</span></h2><p>自创角色可自定资质。资质影响修炼快慢与潜力；具体练成了什么，要把师承或旧档另记。选好后按采用，入局前仍可撤回。</p><label for=\"talent\">本次采用的资质</label><select id=\"talent\"><option value=\"\">待定</option><option value=\"废柴根骨\">废柴根骨</option><option value=\"普通根骨\">普通根骨</option><option value=\"上等根骨\">上等根骨</option><option value=\"道体\">道体</option><option value=\"气运加身者\">气运加身者</option></select><p id=\"gift\" class=\"note\"></p><label for=\"lesson\">这一门学问到了哪一步？</label><select id=\"lesson\"><option value=\"\">待定</option><option value=\"想要请教\">想要请教</option><option value=\"曾旁听\">曾旁听</option><option value=\"实际受教\">实际受教</option></select><div id=\"learnbox\" hidden><label for=\"learn\">学的内容、在场的人与经过</label><input id=\"learn\" maxlength=\"180\"></div><div class=\"actions\"><button id=\"take\" class=\"primary\" type=\"button\">采用</button><button id=\"undo\" class=\"\" type=\"button\">撤回采用</button></div><p id=\"kept\" class=\"note\"></p><button id=\"final\" class=\"\" type=\"button\">去看行旅档 →</button></section><section id=\"p3\" hidden><h2><span>要带走的，</span><span>都在此帖</span></h2><label for=\"seed\">或只写一句开局</label><input id=\"seed\" maxlength=\"180\"><pre id=\"archiveText\"></pre><p id=\"warning\" class=\"note\"></p><div class=\"actions\"><button id=\"copy\" class=\"\" type=\"button\">复制档案</button><button id=\"handoff\" class=\"primary\" type=\"button\">带入聊天</button></div><p id=\"feedback\" class=\"note\"></p><textarea id=\"manual\" aria-label=\"手动复制档案\" readonly hidden></textarea></section></article></main>",
+        "startupCss": "*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#d8dfda;font:16px/1.68 \"Microsoft YaHei\",sans-serif;color:#263b39}main{max-width:1060px;min-height:100vh;margin:auto;background:#f5f2e6;padding-bottom:32px}.hero{height:clamp(215px,26vw,300px);position:relative;overflow:hidden}.hero img{width:100%;height:100%;display:block;object-fit:cover}.hero>div{position:absolute;left:5%;top:0;height:100%;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;background:#303f3de8;border-left:7px solid #ad563a;padding:1rem 1.5rem;color:#fff3d9}.hero h1{font:700 clamp(2.5rem,4.5vw,4rem)/1.1 SimSun,serif;margin:.12em 0}.hero h1 span{display:block;white-space:nowrap}.hero h1 span+span{font-size:.64em;letter-spacing:.18em;margin-top:.15em}small{letter-spacing:.08em}nav{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #a7afa3;padding:0 5%}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:46px;border:1px solid #a0aa9e;background:transparent;border-radius:2px;padding:7px 14px;font-weight:600}.primary{background:#37534d;color:#fff;border-color:#37534d}nav button{border:0;border-bottom:3px solid transparent;border-radius:0;letter-spacing:.1em}nav button[aria-pressed=true]{border-color:#8c492e;color:#763b28}button:disabled{opacity:.52;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #986834;outline-offset:2px}article{padding:24px 6%}h2{font:700 clamp(1.55rem,3.1vw,2.6rem)/1.34 SimSun,serif;margin:0 0 .4em}h2 span{display:inline-block;white-space:nowrap}p{max-width:47em;margin:.55em 0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:1.05em 0}h3{font:700 1.14rem/1.5 SimSun,serif;margin:.9em 0 .3em}.pairs{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid #98a698;margin:.3em 0 1.1em}.pairs>div{padding:12px 14px}.pairs>div+div{border-left:1px solid #b5baab}.pairs p{font-size:.93rem;margin:.3em 0 0}.pairs b{color:#72432e}.note{font-size:.94rem}.note:empty{display:none}label{display:block;font-weight:600;margin:.92em 0 .25em}input,select,textarea{width:100%;max-width:650px;min-height:46px;background:#fffdf5;border:1px solid #a8afa3;border-radius:2px;padding:8px 11px}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid #a7593c;background:#fff9ed;padding:1em}textarea{height:11em}#permit:not(:empty){border-left:3px solid #96583c;background:#eee5d2;padding:.55em .75em}@media(max-width:600px){.hero{height:168px}.hero img{object-position:68% 50%}.hero>div{left:4%;height:auto;top:16px;bottom:16px;padding:.5em .72em;border-width:4px}.hero h1{font-size:2rem}small{font-size:.7rem}nav{padding:0 3%}nav button{white-space:nowrap;padding:7px 2px}article{padding:18px 5%}.actions button{padding:7px 10px}.pairs{grid-template-columns:1fr}.pairs>div{display:grid;grid-template-columns:6.4em 1fr;gap:5px;padding:7px 2px}.pairs>div+div{border-left:0;border-top:1px solid #cad0c3}.pairs p{margin:0}.pairs b{font-size:.95rem}}\n\n",
+        "startupJs": "(function(){\nvar d={\"eras\": [\"春秋末年\", \"离阳开国\", \"世子出生前后\", \"清凉山幼年\", \"三年游历期\", \"老黄去后\", \"二次游历期\", \"凉莽边境对峙\", \"新王继位\", \"首次凉莽大战\", \"二进太安城\", \"拒北城之战\", \"关天门后\", \"完全自由时间\"], \"sky\": [\"北凉藩镇未立，不能拿后来的王府身份入场。\", \"诸国归属尚在变化，王府专属场所不作本页入口。\", \"王府家事尚不为路人所知。\", \"世子尚幼，门前办事者只对自己的差事作答。\", \"世子与老黄正在外游；王府门边不能随叫随见。\", \"老黄已死，不能在驿舍里再亲口说明来信。\", \"世子二次出行。托人递话并不知道他的确切行程。\", \"凉莽对峙，来往身份与通关文牒都要核。\", \"王府已经换主，旧凭据要核其适用范围。\", \"沿路人家各有去留，远处军情只能由传信者带到。\", \"太安城与北凉相隔路程，公私消息各有抵达的时辰。\", \"边地时局动荡，家人会先问粮车何时回。\", \"江湖已变，旧名帖上的相识不保证仍在此处。\"], \"sites\": [\"清凉山府门\", \"北凉西路驿舍\", \"广陵江渡口\"]},tabs=['world','person','craft','tab-final'],saved=null;\nfunction e(i){return document.getElementById(i);}function v(i){var s=String(e(i).value||'').trim();return s==='待定'?'':s;}function put(i,s){e(i).textContent=s;}function zero(a){a.forEach(function(i){e(i).value='';});}function show(i,y){if(y)e(i).removeAttribute('hidden');else e(i).setAttribute('hidden','');}function click(i,f){e(i).onclick=f;}\nfunction list(i,x){var n=e(i);while(n.firstChild)n.removeChild(n.firstChild);[''].concat(x).forEach(function(z){var o=document.createElement('option');o.value=z;o.textContent=z||'待定';n.appendChild(o);});n.value='';}\nvar aidx=function(){return d.eras.indexOf(v('era'));},site=function(){return d.sites.indexOf(v('site'));};\nvar locations=['府门外有个等还书箱的脚夫。听潮亭三层在王府内，门房能代传，不能替主人许诺入阁。','车行到北凉西路驿舍，东家的冬衣还没装上。换车、请验、真正过界各要一道工夫。','渡船只容两担行李。船家能说这一趟的安排，不知道两岸所有人的去向。'];\nvar jobs=[['受托送书的外客','本府当差人','无籍行脚人'],['行商','寻常江湖散人','无籍行脚人'],['摆摊人','寻常江湖散人','无籍行脚人']];\nvar papers=[['只有家书','徐凤年本人许可','仅有门房口信'],['只有家书','本段通关文牒','他处通关文牒'],['只有家书','船主托付口信']];\nvar gifts={'废柴根骨':'几乎无武学基础，走得慢；能否突破要靠经历与机缘。','普通根骨':'常速，二品有望；起步的一门基础武学单记。','上等根骨':'修炼较快，一品四境有望；可获名师推荐，引荐与收徒分开。','道体':'道门修行较快，能否有所成仍看功课和机缘。','气运加身者':'机缘较频，也容易惹来祸端。'};\nfunction draft(){var a=[],err='';if(v('talent'))a.push('已采用资质：'+v('talent')+'／'+gifts[v('talent')]);if(v('lesson')){if(!v('learn'))err='请写想学或已学的内容及对象。';else a.push('所学进度：'+v('lesson')+'／'+v('learn'));}return {a:a,err:err};}\nfunction stage(){var x=draft();put('gift',gifts[v('talent')]||'');e('take').disabled=!!x.err||!x.a.length;e('undo').disabled=!saved;put('kept',(x.err?x.err+'　':'')+(saved?'已采用：'+saved.join('；'):'还未采用。'));}\nfunction unlearn(){saved=null;zero(['talent','lesson','learn']);show('learnbox',false);stage();}\nfunction access(){var j=v('job'),p=v('pass'),s=site();if(!j)return false;if(s===0)return j==='本府当差人'||p==='徐凤年本人许可';if(s===1)return j!=='无籍行脚人'&&p==='本段通关文牒';return false;}\nfunction resetNews(){zero(['news','heard','item','holder','due']);}\nfunction limits(){var s=site(),ok=access(),j=v('job');if(!j)return '';if(s===0)return ok?'三层许可成立，可向门房申请入阁；尚未入阁。':'仅到府门。家书或门房口信未取得三层许可。';if(s===1)return ok?'合用文牒与身份齐备，可请验过境；仍候查验。':'只到驿舍。跨境须可核身份及本段通关文牒。';return '可向船家问船位，旧口信不保证还有空位。';}\nfunction acts(){var i=site(),a=i===0?['请门房代收','陪脚夫候回音']:i===1?['在驿舍等车','先还东家的衣包']:['让货主先渡','约船家下一程'];if(access())a.push(i===0?'申请入听潮亭三层':'请验过境');return a;}\nfunction permit(){list('act',v('job')?acts():[]);put('permit',limits());put('effect','');}\nfunction resetJob(){list('pass',v('job')?papers[site()]:[]);show('scene',!!v('job'));resetNews();permit();unlearn();}\nfunction place(){var s=site();put('place',locations[s]||'');list('job',s>=0?jobs[s]:[]);resetJob();}\nfunction era(){var n=aidx();show('freebox',n===13);put('sky',d.sky[n]||'自由时点先写地界。此入口先从公共渡口开场。');list('site',n<0?[]:n<2||n===13?[d.sites[2]]:n<4?[d.sites[1],d.sites[2]]:d.sites);place();}\nfunction cost(){var c={'请门房代收':'若门房肯收，可带回一声回话；箱里写了什么仍无从得知。','陪脚夫候回音':'等人要耗去半日，下山的搭车机会可能错过。','申请入听潮亭三层':'当值人先核授权，未点收书目，不能把藏书写作所得。','在驿舍等车':'衣包可留在眼前，今日马车未必有空位。','先还东家的衣包':'衣包可能物归原主，谁肯另捎仍要再找。','请验过境':'先呈身份与本段文牒，验讫还须花费行程；文牒不保证放行。','让货主先渡':'你须等下趟船，脚程慢一日。','约船家下一程':'要等船主明早回话，船位尚未到手。'};return c[v('act')]||'';}\nfunction preset(i){e('era').value=d.eras[i?7:4];zero(['when']);era();e('site').value=d.sites[i];place();e('job').value=jobs[i][0];resetJob();tab(1);}\nfunction ark(){var a=[],err='';function add(k,x){if(x)a.push(k+'：'+x);}add('时点',v('era'));if(aidx()===13){if(!v('when'))err='请交代自由时点与当地势力。';add('自由时地',v('when'));}else add('当期时局',d.sky[aidx()]);add('地界',v('site'));add('称呼',v('name'));add('身份',v('job'));if(v('job')){add('文书或口信',v('pass'));add('可行范围',limits());add('本次打算',v('act'));add('可能后果，尚未实行',cost());if(v('news')||v('heard')){if(!v('news')||!v('heard'))err='请配齐来路与具体见闻。';else add('见闻来路',v('news')+'／'+v('heard'));}if(v('item')||v('holder')){if(!v('item')||!v('holder'))err='请写明物件、原主与交接状态。';else add('过手物件',v('item')+'／'+v('holder'));}add('待答约定',v('due'));}if(saved)a=a.concat(saved);add('一句开局',v('seed'));return {text:'【北凉江湖 · 行旅帖】'+(a.length?'\\n'+a.join('\\n'):''),err:err||(!a.length?'请选择时局，或写一句开局。':'')};}\nfunction preview(){var a=ark();put('archiveText',a.text);put('warning',a.err);e('copy').disabled=e('handoff').disabled=!!a.err;show('manual',false);put('feedback','');}\nfunction tab(k){tabs.forEach(function(x,i){show('p'+i,k===i);e(x).setAttribute('aria-pressed',k===i?'true':'false');});if(k===2)stage();if(k===3)preview();}\ntabs.forEach(function(x,i){click(x,function(){tab(i);});});click('start0',function(){preset(0);});click('start1',function(){preset(1);});click('custom',function(){tab(1);});click('next',function(){tab(2);});click('final',function(){tab(3);});click('withdraw',function(){zero(['job']);resetJob();});e('era').onchange=function(){zero(['when']);era();};e('site').onchange=place;e('job').onchange=resetJob;e('pass').onchange=permit;e('act').onchange=function(){put('effect',cost());};e('news').onchange=function(){zero(['heard']);};e('item').onchange=function(){zero(['holder']);};e('talent').onchange=stage;e('lesson').onchange=function(){zero(['learn']);show('learnbox',!!v('lesson'));stage();};e('learn').oninput=stage;click('take',function(){var x=draft();if(!x.err&&x.a.length)saved=x.a;stage();});click('undo',unlearn);e('seed').oninput=preview;\nfunction send(go){var x=ark();if(x.err)return;if(typeof rpg!=='undefined'&&typeof rpg[go?'setInput':'copyText']==='function'){if(go)rpg.setInput(x.text);else rpg.copyText(x.text);put('feedback',go?'已带入聊天。':'已提交复制。');}else{show('manual',true);e('manual').value=x.text;if(e('manual').select)e('manual').select();put('feedback','请手动复制下方档案。');}}\nclick('copy',function(){send(false);});click('handoff',function(){send(true);});era();tab(0);\n})();\n",
+        "outputCss": ""
+      },
+      "settings": {
+        "autosave": false,
+        "orders": {
+          "system": 0,
+          "prefix": 0,
+          "suffix": 0
+        },
+        "media": {
+          "cover": null,
+          "desktop": null,
+          "mobile": null,
+          "bgm": null
+        },
+        "defaultMemory": null
+      },
+      "worldbook": {
+        "defaults": {
+          "roles": [
+            "user"
+          ],
+          "rule": "or",
+          "targets": [
+            "system"
+          ]
+        },
+        "categories": [
+          {
+            "id": "source",
+            "name": "雪中悍刀行·北凉江湖资料"
+          }
+        ],
+        "entries": [
+          {
+            "id": "entry-1-1",
+            "name": "凉州城 · 北凉城门是送行、征询车程与等待",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "凉州城"
+            ],
+            "order": 1,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "北凉城门是送行、征询车程与等待同伴的交汇处。边事消息传到街市时可有迟误。",
+            "contents": []
+          },
+          {
+            "id": "entry-2-1",
+            "name": "太安城 · 离阳政治中心",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "太安城"
+            ],
+            "order": 2,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "离阳政治中心。京中引荐重来历与名帖，获得门吏认可不等于大人物亲自出面。",
+            "contents": []
+          },
+          {
+            "id": "entry-3-1",
+            "name": "武帝城 · 王仙芝的名号让此城闻名",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "武帝城"
+            ],
+            "order": 3,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "王仙芝的名号让此城闻名。过客可从观潮人和旅舍问事；声名不能代替约见。",
+            "contents": []
+          },
+          {
+            "id": "entry-4-1",
+            "name": "武当 · 北凉武当是宗门出身可选的师承",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "武当"
+            ],
+            "order": 4,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "北凉武当是宗门出身可选的师承。弟子有同门与规矩，游方前先确认受谁所托。",
+            "contents": []
+          },
+          {
+            "id": "entry-5-1",
+            "name": "龙虎山 · 有别于武当的道门势力",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "龙虎山"
+            ],
+            "order": 5,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "有别于武当的道门势力。一次投宿不足以移转师承，来客所见限于获准停留之处。",
+            "contents": []
+          },
+          {
+            "id": "entry-6-1",
+            "name": "北莽 · 北方政权，与北凉的边地生活相交",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "北莽"
+            ],
+            "order": 6,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "北方政权，与北凉的边地生活相交。商人对关口的印象应注明是哪一趟行程。",
+            "contents": []
+          },
+          {
+            "id": "entry-7-1",
+            "name": "离阳 · 太安城所在的王朝",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "离阳"
+            ],
+            "order": 7,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "太安城所在的王朝。官方传达所及与乡里私议分别记载，同一件事会有不同利害。",
+            "contents": []
+          },
+          {
+            "id": "entry-8-1",
+            "name": "清凉山 · 北凉的重要地点",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "清凉山"
+            ],
+            "order": 8,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "北凉的重要地点。山脚递话的人未必上得了山，回信需要传递时间。",
+            "contents": []
+          },
+          {
+            "id": "entry-9-1",
+            "name": "拒北城 · 凉莽边事中的地点",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "拒北城"
+            ],
+            "order": 9,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "凉莽边事中的地点。只有节点和行程都合适才安排到访，城名不能召来后世的战事。",
+            "contents": []
+          },
+          {
+            "id": "entry-10-1",
+            "name": "两禅寺 · 江湖中的佛门势力",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "两禅寺"
+            ],
+            "order": 10,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "江湖中的佛门势力。问讯可由普通僧人作答，私事须见本人，不凭寺名预知。",
+            "contents": []
+          },
+          {
+            "id": "entry-11-1",
+            "name": "吴家剑冢 · 与剑道传承有关的地方",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "吴家剑冢"
+            ],
+            "order": 11,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "与剑道传承有关的地方。出身与旧识会改变来客接待，求教仍要单独协商。",
+            "contents": []
+          },
+          {
+            "id": "entry-12-1",
+            "name": "李淳罡 · 在二次游历期与徐凤年出凉州",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "李淳罡"
+            ],
+            "order": 12,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "在二次游历期与徐凤年出凉州。旁人可听见他们离开之说，亲见则须同处一地。",
+            "contents": []
+          },
+          {
+            "id": "entry-13-1",
+            "name": "蜀锦 · 布庄老板娘与镖师议价的一匹蜀锦",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "蜀锦"
+            ],
+            "order": 13,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "布庄老板娘与镖师议价的一匹蜀锦可引出商贾与镖行往来，旁观、帮忙问价或继续赶路都成立。",
+            "contents": []
+          },
+          {
+            "id": "entry-14-1",
+            "name": "出凉的时序",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "武帝城",
+              "李淳罡",
+              "凉州"
+            ],
+            "order": 14,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "老黄战死武帝城后的节点，徐凤年开始习武；再往后到二次游历，才有与李淳罡一道出凉州的行程。酒肆里谈早先的一场旧事不等于当事人今天就在附近。走另一条路、做自己的差事也应拥有完整的日常。",
+            "contents": []
+          },
+          {
+            "id": "entry-15-1",
+            "name": "北凉与京城",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "清凉山",
+              "太安城",
+              "离阳"
+            ],
+            "order": 15,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "清凉山系于北凉，太安城系于离阳朝堂。一次地方人情可以帮来客找传话人，不能直接化为京中通行的身份。跨地区的书信要留递出日、经手人和回信地点；人和信谁先到要看双方行程。",
+            "contents": []
+          },
+          {
+            "id": "entry-16-1",
+            "name": "门庭择一",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "武当",
+              "龙虎山",
+              "吴家剑冢"
+            ],
+            "order": 16,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "原卷把武当、龙虎山、吴家剑冢等列为可选的江湖宗门。拜进一门可有同门与师承，也要承受规矩和门户之争。只来访观礼的旅人可以先认识接引者；待双方说清师承、职责或约期后，再改动关系栏。",
+            "contents": []
+          },
+          {
+            "id": "entry-17-1",
+            "name": "城里一日",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "蜀锦",
+              "镇远镖局",
+              "棋局"
+            ],
+            "order": 17,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "市井事件包括布庄谈蜀锦、镖车过市，以及有输赢条件的巷口残局。三件事适合分别选取：看布可以识商，观镖旗可以问路，围观棋局不构成接受赌约。玩家确认愿意对弈并接受所示代价时才记下注，一轮不把三件事强行串成阴谋。",
+            "contents": []
+          },
+          {
+            "id": "entry-18-1",
+            "name": "学宫开讲",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "上阴学宫",
+              "书院开讲",
+              "士子"
+            ],
+            "order": 18,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "事件库把上阴学宫大儒开讲列为可遇的文脉线。赶来听讲的士子可讨论公开的题目，堂上与堂下的信息各有边界。听完一席课可以记讲题、相遇者或约好的再会，不能自动取得入学资格。",
+            "contents": []
+          },
+          {
+            "id": "entry-19-1",
+            "name": "太安历的行期",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "太安历",
+              "节庆",
+              "时辰"
+            ],
+            "order": 19,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "书中用太安历标示节庆与江湖大事。节庆引来的客流可以改变一晚的房价和脚程；不知道具体日期时保留相对时点，不为玩家编造准确年号。跨城归档把启程、抵达和听到旧事的日期分记。",
+            "contents": []
+          },
+          {
+            "id": "entry-20-1",
+            "name": "只剩一间上房",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "客栈投宿",
+              "上房",
+              "店小二"
+            ],
+            "order": 20,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "投宿事件里，客栈只余一间上房，小二见来客面生多问几句。询问可能只是核实身份，目前只能确认余房与问话。住店、找人做保、转去别家都是可行选择，问价并不等于已经交出盘缠。",
+            "contents": []
+          },
+          {
+            "id": "entry-21-1",
+            "name": "资料｜北凉城邑",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "清凉山",
+              "凉州城",
+              "幽州",
+              "流州"
+            ],
+            "order": 21,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• 【凉州】北凉首府所在。清凉山（北凉王府，听潮亭、徐骁陵园所在）、凉州城（北凉最大城池，市井繁华）、怀阳关（凉州门户，北凉军重兵把守）、拒北城（北凉最大边城，凉莽大战主战场，城高三丈，铁骑之城）、虎头城（徐骁老将燕文鸾驻守的北凉第一险关）、蓟州（与幽州相邻，卫敬唐守衡水城）。\n• ① 余地龙：气运太盛，幽州骑军校尉，拒寇江淮招揽。\n• 【流州】北凉最北，直面北莽。流州城、青苍城（流州重镇）、葫芦口（凉莽边境咽喉，大战场）、青苍道、北凉边军大营。\n• 【幽州】北凉腹地，多山多林。幽州城、龙晴郡、胭脂郡（裴南苇隐居地）、北凉书院（陈锡亮讲学处）。\n• 【北凉王府】清凉山。北凉王徐骁（世袭罔替）、世子徐凤年（继任北凉王）、王妃吴素（已故，陆地剑仙）、二女徐渭熊（北凉二小姐，运筹帷幄）、长子徐凤年、次子徐龙象（黄蛮儿，天生金刚）。\n• 【王府系】①清凉山护卫（近距接触核心人物）；②替世子/王爷办私事（信任+）；③听潮亭抄书（+武学机缘——听潮亭三层开放条件）。\n• ⑥ 清凉山护卫：为王府效力（护卫/随行），可近距接触徐凤年等核心人物（+情缘契机）。\n• 【北凉边关】拒北城（北凉最大边城，凉莽大战主战场）、虎头城（徐骁老将驻守）、怀阳关（凉州门户）、青苍城（流州重镇）、蓟州（与幽州相邻，卫敬唐守衡水城）、敦煌城（北凉最西边城，红薯故里）。",
+            "contents": []
+          },
+          {
+            "id": "entry-22-1",
+            "name": "资料｜离阳沿途",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "太安城",
+              "青州",
+              "襄樊",
+              "广陵江"
+            ],
+            "order": 22,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• ② 卢升象战死殉国（太安城禁军统领战死）。\n• 【中原江湖】广陵江、春神湖、襄樊城（芦苇荡）、徽山、青州、江南道。各大镖局、门派、帮会林立。\n• 【赵衡】靖安王（青州） ｜ 藩王 ｜ 性格：深谋远虑、外宽内忌 ｜ 经典剧情：靖安王，青州之主；妻裴南苇有名无实；与北凉/离阳周旋；最终失势 ｜ 特点：离阳藩王中较有谋略者；徐凤年岳父级人物（裴南苇前夫） ｜ 关系：赵氏宗亲、裴南苇前夫 ｜ 动态：按原著失势。\n• ② 陆丞燕：青州陆家女，徐凤年的正妃（北凉官方认可的王妃）。八面玲珑、果决善断，执掌北凉内务，曾以自身气运为徐凤年点灯换命。\n• 【王林泉】青州富商（王初冬之父） ｜ 富商 ｜ 性格：精明圆滑、爱女如命 ｜ 经典剧情：青州首富，富可敌国；王初冬之父；与徐凤年交好（翁婿关系） ｜ 特点：雪中\"商\"的极致代表 ｜ 关系：王初冬之父、徐凤年岳父 ｜ 动态：随剧情。\n• ③ 王初冬：青州富商王林泉之女，徐凤年首位确定关系的红颜。古灵精怪、才思敏捷，能招来驼碑大鼋。春神湖相识，著书立说。\n• 【陆丞燕之父/青州陆家】青州世族 ｜ 世族 ｜ 性格：世故 ｜ 经典剧情：青州陆家，与北凉联姻（陆丞燕嫁徐凤年） ｜ 特点：世族联姻的典范 ｜ 动态：随剧情。",
+            "contents": []
+          },
+          {
+            "id": "entry-23-1",
+            "name": "资料｜东海人物",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "武帝城",
+              "王仙芝",
+              "东海",
+              "老黄"
+            ],
+            "order": 23,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "【主持参照】下列往事分属具体阶段。未到时点不提前结算；人物隐情在获得证词或对应证据后才可进入可见叙事。\n• ⑦ 老黄（黄老九、剑九黄）：本名黄阵图（黄老九），隋斜谷徒弟，北凉王府马夫，与徐凤年劣马黄酒六千里游历。武帝城头挑战王仙芝，剑九\"六千里\"毁王仙芝右臂袖袍，人死城头。他的师父是吃剑老祖宗隋斜谷。\n• ② 老黄（剑九黄）挑战王仙芝，武帝城头剑九\"六千里\"毁王仙芝右臂袖袍，老黄战死城头，剑留城头。\n• 背景：三年游历归来，老黄独赴东海武帝城。城头，天下第二王仙芝负手而立。\n• 【武帝城】城主府、藏兵楼、城头（王仙芝六十年不败之地、老黄战死之地、徐凤年观九天之云下垂之地）。\n• 【于新郎】武帝城剑客→拒北城十八宗师之一 ｜ 一品（剑道） ｜ 性格：痴剑、忠诚 ｜ 经典剧情：王仙芝门徒/武帝城高手；剑道不俗；拒北城之战随北凉方出战（十八宗师之一） ｜ 特点：武帝城新一代剑客代表 ｜ 关系：王仙芝门徒、徐凤年旧识 ｜ 动态：随剧情。\n• 【其他】武帝城（东海之滨，天下第一城）、武当山（湖北武当，道教圣地）、龙虎山（江西，道教天师府）、两禅寺（中原佛门圣地）、烂陀山（西域）、东越剑池（东越旧地）、吴家剑冢（东海剑山）、蓟北（边塞）、北汉旧地、西楚旧地（广陵江畔，西楚故都）。",
+            "contents": []
+          },
+          {
+            "id": "entry-24-1",
+            "name": "资料｜文脉与书院",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "上阴学宫",
+              "士子",
+              "大儒"
+            ],
+            "order": 24,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• ①⑬ 书院开讲：上阴学宫大儒开讲，天下士子趋之若鹜。（+文脉线）\n• 【上阴学宫祭酒与诸学士】儒门 ｜ 经典剧情：上阴学宫讲学论道，百家争鸣；姜泥之母曾为学宫学士之女 ｜ 特点：儒门圣地群像 ｜ 动态：随剧情。\n• 【上阴学宫】儒门圣地，百家学宫，出过无数名臣与才女（姜泥之母为大楚皇后，徐渭熊曾求学上阴学宫）。学宫讲学，天下士子向往。\n• 【上阴学宫诸大儒】祭酒、博士、讲师（百家争鸣群像）。\n• 【上阴学宫】百家讲坛、藏书楼、学宫湖。\n• 【儒门】上阴学宫为圣地，离阳科举为儒门入仕之途；儒门修行：读书养浩然气、经世济民、艺入道（琴棋书画）；儒圣可入一品天象（轩辕敬城/曹长卿）。\n• 【离阳文坛】上阴学宫（百家学宫，出过大量名臣）、江南道文士集团、青州陆家、鹿鸣宋家（宋洞明、宋恪礼）等世族。\n• 【儒门】浩然气（上阴学宫——读书养气）；春秋笔（儒门心法——笔落惊风雨）。\n• 【徐渭熊】标志细节：上阴学宫出身、毒舌护短、瘸腿仍坐镇清凉山；北凉二小姐。\n• ①㊷ 春秋书简：上阴学宫发现春秋旧档，记载了被掩埋的历史（国祚秘辛）。",
+            "contents": []
+          },
+          {
+            "id": "entry-25-1",
+            "name": "资料｜道门来客",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "武当",
+              "龙虎山",
+              "洪洗象"
+            ],
+            "order": 25,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• 洪洗象是吕祖（吕洞玄）转世之身。吕祖转世历劫，第一世是龙虎山老祖齐玄帧（斩魔台兵解），再世便是武当山洪洗象。洪洗象修道七百年寒暑（吕祖道统），剑术通天，能一剑斩断赵氏气运（龙池气运莲枯萎九朵）。\n• 【道门】祖庭武当山（张扶摇开派）与龙虎山（天师府，与赵氏皇室血脉相连）并立；吕祖（吕洞玄）为道门至高信仰，转世身（齐玄帧→洪洗象）；洪洗象兵解后转世去向原著留白（余家村童余福或为其转世，李玉斧专为其留居村中——暗示，未明写）；道门修行：练气、悟道、符箓、丹术；道门与国祚（龙虎山护离阳）绑定，也有出世派（武当）。\n• 【齐仙侠】龙虎山/武当系道人 ｜ 道门 ｜ 性格：洒脱 ｜ 经典剧情：三教中人道门高手，与各方有交集 ｜ 特点：道门游历高手 ｜ 动态：随剧情。\n• ① 武当山：洪洗象（吕祖转世）为年轻掌教（王重楼为大师兄、前任掌教），陈繇、宋知命、俞兴瑞为辈分最高的三位老道士（他们是洪洗象的师兄，也是武当辈分最高者）。李玉斧新上武当，洪洗象兵解后接掌道统。武当有\"新武当\"与\"老武当\"之争（后江湖时代）。\n• 【剧情】武当=道门线核心——洪洗象\"不敢下山\"的执念、骑鹤下江南的壮举、吕祖三世的宿命，皆在此山。",
+            "contents": []
+          },
+          {
+            "id": "entry-26-1",
+            "name": "资料｜寺院与剑乡",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "两禅寺",
+              "吴家剑冢",
+              "东越剑池",
+              "徽山"
+            ],
+            "order": 26,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• 吴素的人生轨迹：吴家剑冢长大（剑道天赋卓绝）→ 遇见边军武夫徐骁 → 为徐骁与剑冢决裂 → 白马单骑走辽东 → 白衣敲战鼓（西垒壁之战时为徐骁擂鼓）→ 与徐骁成婚 → 生徐凤年、徐脂虎、徐渭熊、徐龙象 → 京城白衣案重伤 → 生徐龙象后旧伤复发辞世。\n• 【剑道传承】吴家剑冢（剑冠/剑侍/剑冢剑意）；东越剑池（养剑/养剑士/剑胎）；武当剑道（道剑合一）；两禅寺（佛剑——金刚剑）；上阴学宫（儒剑——浩然剑气）。\n• 吴素与邓太阿：吴家剑冢出身，与剑冢后辈邓太阿有姐弟之谊（邓太阿视吴素为姐姐，吴素视邓太阿为弟弟）。这个关系是吴家剑冢线的暗线。\n• ⑫ 释甲·龙树僧人：两禅寺老僧，死在北莽道德宗门外（讲经途中被道德宗围攻，金身染血仍讲完佛法）。\n• 【吴六鼎】吴家剑冢剑冠 ｜ 一品（霸道剑） ｜ 性格：狂傲不羁、重情（青梅翠花） ｜ 经典剧情：吴家剑冢当代剑冠；学霸道剑；与翠花青梅竹马；参与襄樊城芦苇荡截杀（被黄龙士当棋子）；后与徐凤年有交集 ｜ 特点：霸道剑一往无前；剑冢传人 ｜ 关系：翠花（剑侍/青梅）、邓太阿表亲 ｜ 动态：随剧情。\n• ① 徽山紫衣（轩辕世家），大雪坪楼主。轩辕敬城（她父亲）以读书入儒圣，请老祖宗轩辕大磐赴死，双双殒命大雪坪——轩辕青锋因此执掌徽山。",
+            "contents": []
+          },
+          {
+            "id": "entry-27-1",
+            "name": "资料｜出凉与返乡",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "二次游历",
+              "出凉"
+            ],
+            "order": 27,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• ⑦ 二次游历期（与李淳罡出凉州）\n• 【陈锡亮】北凉谋士→北凉文臣之首 ｜ 文臣 ｜ 性格：经世之才、务实坚韧、心怀天下、狠辣有决断 ｜ 经典剧情：徐凤年二次游历中原时招揽；怀揣\"死当谥文正\"之志；听潮湖凉亭三足鼎立之一（与徐北枳、徐渭熊并坐谋划）；头一件立威之策是用两万铁骑血洗青苍城（杀得青苍周边寸草不生再去谈施恩）——手段之狠辣连徐凤年都未必尽用其策；执掌北凉民政，助北凉渡过粮荒；北凉文胆 ｜ 特点：寒门出身，脚踏实地；北凉后来真正的文官之首 ｜ 关系：徐凤年重臣 ｜ 动态：随剧情升迁。\n• ② 脱困：徐凤年放出李淳罡（湖底剑神重出江湖），两人结伴二次游历。李淳罡传徐凤年两袖青蛇、一剑仙人跪等剑术。\n• 背景：二次游历途中，广陵江上，离阳水军/江湖人截杀。李淳罡一袭青衫立于江上。\n• 约徐凤年十九岁：大黄庭灌顶；二次游历（李淳罡）；温华折剑；洪洗象骑鹤下江南救徐脂虎。\n• ③ 剧情/时间线核验：白衣案（吴素以伪境杀出重围）→三年游历→老黄战死武帝城→大黄庭灌顶→二次游历（芦苇荡/春神湖/徽山剑来）→温华折剑→洪洗象骑鹤下江南→徐骁病逝→凉莽大战（虎头城/葫芦口/青苍城/拒北城）→二进太安城→战王仙芝→关天门→赵铸登基→归隐——全部符合原著顺序与细节。",
+            "contents": []
+          },
+          {
+            "id": "entry-28-1",
+            "name": "资料｜离阳朝堂",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "太安城",
+              "钦天监",
+              "离阳",
+              "张巨鹿"
+            ],
+            "order": 28,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• 【太安城】离阳京城，天下心脏。皇宫（武英殿）、钦天监（观天象定国祚）、赵勾总部（暗处）、太安城禁军、武英殿、朝堂六部、太学。太安城是庙堂风云的中心。\n• 【卢升象】离阳禁军统领 ｜ 超一品（武将） ｜ 性格：沉稳忠勇 ｜ 经典剧情：太安城禁军统领，拱卫京城；与徐凤年有过交手/对峙 ｜ 特点：离阳禁军之首 ｜ 关系：离阳军方 ｜ 动态：随剧情。\n• 【齐阳龙】离阳首辅（张巨鹿之后） ｜ 儒臣 ｜ 性格：圆滑老辣、善守成 ｜ 经典剧情：继张巨鹿为相；太安年间主持朝政 ｜ 特点：离阳文官集团新的掌舵人 ｜ 关系：离阳首辅 ｜ 动态：随剧情。\n• 【荀平】离阳法家名臣 ｜ 文臣 ｜ 性格：刚正 ｜ 经典剧情：春秋十三甲之法甲；离阳变法之臣；下场凄凉（被构陷而死） ｜ 特点：法家之魂；张巨鹿的前车之鉴 ｜ 动态：按原著被构陷而死。\n• ③ 许拱功亏一篑（离阳最后的忠臣干将）。\n• ⑩ 离阳朝臣：张巨鹿（清廉首辅，门生遍天下，后期失势）、桓温（老臣）、赵右龄（吏部尚书）、元虢（工部侍郎）、严杰溪（严东吴之父）等。\n• 【寇江淮】离阳将领（北凉系） ｜ 武将 ｜ 性格：果敢 ｜ 经典剧情：北凉/离阳将领，凉莽大战中的北凉柱石之一（谢西陲、寇江淮并称） ｜ 特点：北凉新生代将领 ｜ 动态：随剧情。",
+            "contents": []
+          },
+          {
+            "id": "entry-29-1",
+            "name": "资料｜北凉旧人",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "徐骁",
+              "徐凤年",
+              "徐渭熊",
+              "徐脂虎"
+            ],
+            "order": 29,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "【主持参照】下列往事分属具体阶段。未到时点不提前结算；人物隐情在获得证词或对应证据后才可进入可见叙事。\n• 节点1：徐凤年纨绔之名满北凉 ｜ 节点2：姜泥入王府（西楚亡国公主） ｜ 节点3：徐龙象上山（龙虎山） ｜ 节点4：李义山授业（春秋谋略） ｜ 节点5：听潮亭武库（老黄/楚狂奴/绿袍儿之秘） ｜ 节点6：徐脂虎远嫁江南（洪洗象未下山之憾） ｜ 节点7：徐渭熊入上阴学宫 ｜ 节点8：北凉与离阳的暗斗（赵勾/朝堂）。\n• 徐骁的婚姻：一生只娶吴素一人。当年徐骁还是个不起眼的边军武夫时，在吴家剑冢外求亲，被吴素之父（实为齐练华）拒之门外，老丈人拿剑把他打得屁滚尿流；吴素却认定了这个粗鄙武夫，与吴家剑冢决裂，白马单骑走辽东，跟徐骁私奔。此后无论徐骁封王还是权倾天下，始终只有吴素一位王妃。\n• 【袁庭山】离阳高手（徐脂虎线） ｜ 一品（武道） ｜ 性格：狠辣 ｜ 经典剧情：离阳/江湖高手，曾截杀徐脂虎（被洪洗象骑鹤所阻）；与徐凤年有仇 ｜ 特点：反派打手型高手 ｜ 动态：按原著结局（被洪洗象/徐凤年清算）。\n• ③ 马岭：京城为替徐骁说话，带北凉旧将十四人死谏。\n• 【呼延观音】北莽女子→徐凤年红颜 ｜ 无武道（或浅） ｜ 性格：温柔通透、身世成谜 ｜ 经典剧情：北莽来人，与徐凤年有一段情缘；身份成谜（与北莽大能有渊源）；结局随徐凤年归隐（红颜名单里有她） ｜ 特点：如观音般慈悲面相，来历不凡 ｜ 关系：徐凤年红颜 ｜ 动态：隐藏伏笔多。",
+            "contents": []
+          },
+          {
+            "id": "entry-30-1",
+            "name": "资料｜北莽风土",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "北莽",
+              "敦煌城",
+              "草原"
+            ],
+            "order": 30,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• 北莽军神、北院大王，执掌半国军马，草原上的王仙芝。红螭枪法，能与徐凤年终战（拒北城）。他年轻时受过敦煌城城主（红薯姑姑）的恩惠，故对敦煌城多有庇护。他是北莽武道的天花板。\n• 【草原三十六部】北莽各部落，控弦之士百万。各部有族长、勇士、牛羊马匹。\n• 【草原城邦】北莽几大城邦（如北庭城、南朝都城）。\n• 节点1：化名入北莽 ｜ 节点2：北莽江湖（道德宗/棋剑乐府/提兵山） ｜ 节点3：呼延观音（红颜） ｜ 节点4：公主坟（大秦遗秘） ｜ 节点5：徐婴（大秦公主） ｜ 节点6：拓跋春隼/北莽年轻一辈 ｜ 节点7：北莽王庭（女帝/拓跋菩萨） ｜ 节点8：全身而退（北莽布局）。\n• ① 草原游骑：北莽骑兵日常（劫掠/巡边/部族争战）。\n• 【耶律虹材】北莽老将 ｜ 超一品（武将） ｜ 性格：沉稳 ｜ 经典剧情：北莽老牌将领，草原宿将 ｜ 特点：北莽军方元老 ｜ 动态：随剧情。\n• 【南朝】北莽南境，贴近中原，两朝并立（南朝与北庭）。南朝有南朝四镇（虎头城对面）、南朝都城。\n• ⑧ 北莽道德宗：围攻龙树僧人，龙树死道德宗门外。\n• 【慕容宝鼎】北莽大将 ｜ 超一品（金刚体魄北莽第一） ｜ 性格：悍勇暴烈 ｜ 经典剧情：北莽猛将，北莽第一金刚体魄；率七万铁骑攻拒北城，被陆大远两万左骑军死战；与韦淼一战被拳法宗师打碎金刚体魄；与徐凤年等有多次交锋 ｜ 特点：北莽的战争机器 ｜ 动态：随剧情（按原著重伤/败退）。",
+            "contents": []
+          },
+          {
+            "id": "entry-31-1",
+            "name": "资料｜边地行期",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "拒北城"
+            ],
+            "order": 31,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• ⑤ 拒北城一战后，双足踏入天人门槛，成为当之无愧的陆地神仙。\n• ④ 拒北城守城：凉莽大战期间守城任务（战功卓著者封赏）。\n• 李淳罡万里借剑助邓太阿战平拓跋菩萨；轩辕青锋在拒北城一战后，双足踏入天人门槛，成为当之无愧的陆地神仙。\n• ③ 拓跋菩萨拒北城之败后下落？（按原著：兵败，北莽元气大伤）\n• 背景：拒北城大战，徐凤年与北莽军神拓跋菩萨终极对决。\n• 【徐偃兵】（已列）拒北城大战中一人拦阻北莽万人步阵。\n• 背景：拒北城大战，天上仙人降世，欲干涉人间。\n• 节点1：北莽再犯（举国之力） ｜ 节点2：拒北城围城（断粮/死战） ｜ 节点3：各方来援（离阳/江湖/北凉旧部） ｜ 节点4：拓跋菩萨vs徐凤年（天人大长生vs天人有瑕） ｜ 节点5：决战终局（拓跋重伤/北莽退） ｜ 节点6：战后（北凉元气大伤/离阳忌惮更深）。\n• ⑫ 第二次凉莽大战·拒北城十八宗师\n• 【薛宋官】女宗师（十八宗师之一） ｜ 武道（气机护城） ｜ 性格：坚毅果敢 ｜ 经典剧情：拒北城大战中以气机拦截北莽箭雨，口吐鲜血仍不退；程白霜为她挡箭而死后，她继续死守 ｜ 特点：女子宗师，不让须眉 ｜ 动态：按原著拒北城战死/重伤。",
+            "contents": []
+          },
+          {
+            "id": "entry-32-1",
+            "name": "资料｜货币与物价",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "银两",
+              "铜钱"
+            ],
+            "order": 32,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "【本卷行情】各项价格依原资料的地点、身份与货色使用。询价、付钱与交货分别记录。\n• ⑦ 荒庙神像：荒庙神像手心托着一枚铜钱，庙祝说\"此钱有主\"。（因果线——取之惹祸/不取错失）\n• ① 边军日常：巡边、操练、守城、斥候（+军功+银两）。",
+            "contents": []
+          },
+          {
+            "id": "entry-33-1",
+            "name": "资料｜客店与商贩",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "客栈",
+              "布庄",
+              "蜀锦",
+              "酒肆"
+            ],
+            "order": 33,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• ① 酒肆奇谈：客栈里说书人正讲武评十大高手，讲到兴起处，满堂喝彩。（+江湖情报1条，可打听）\n• ③ 布庄偶遇：布庄老板娘与镖师为了一匹蜀锦讨价还价，热闹非常。（可结识商贾/镖师）\n• ㉕ 客栈投宿：客栈只剩一间上房，店小二看你眼生，多问了两句。（身份核查/黑店前兆）\n• ⑰ 雪夜炉火：大雪封门，你与客栈众人围炉烤火，有人讲起北莽的传说。（+北莽线/江湖异闻）\n• ⑱ 端午包粽：端午将至，客栈老板娘教你包粽子，手法笨拙惹她发笑。（生活线/情缘小契机）\n• ①⑤ 客栈失火：深夜客栈失火，浓烟滚滚，出口被封。（可破窗/可救火/可趁乱）\n• ①㊼ 迷魂香：客栈熏香有迷魂成分，吸入后昏昏沉沉（可识破/可装睡）。\n• ⑦ 黑店：客栈实为黑店，夜半磨刀声起。（可反客为主/可连夜逃走）\n• 【江湖路人/市井百姓/说书人/青楼女子】群像 ｜ 经典剧情：雪中世界的烟火气——酒肆、茶楼、庙会、灯节 ｜ 特点：市井群像 ｜ 动态：随剧情。\n• 一壶绿蚁酒（北凉名酒）20文；一餐酒肉 50文；客栈一晚 100文；一匹驽马 5两；一匹良马 30两；一匹龙血战马 200两以上；普通刀剑 1-3两；百炼精钢兵刃 10-50两；名兵 数百至千两（有价无市）；一品武学秘籍 数百两起（有价无市）；一栋宅院 50-500两；北凉边军月饷 3-5两（军功另计）。",
+            "contents": []
+          },
+          {
+            "id": "entry-34-1",
+            "name": "资料｜人情与文书",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "信物"
+            ],
+            "order": 34,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• ② 古井清泉：荒村古井，井水清冽，井底沉着几枚古钱。（可捞——古钱或为信物/机关）\n• ①㉜ 真武令出：真武令（真武大帝信物）现世传闻，武当/龙虎山皆动。",
+            "contents": []
+          },
+          {
+            "id": "entry-35-1",
+            "name": "资料｜城中集会",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "庙会",
+              "集市",
+              "残局",
+              "棋局"
+            ],
+            "order": 35,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• ⑤③ 豆腐西施：集市豆腐摊的姑娘生得水灵，几个无赖正围着她起哄。（可解围/可旁观——情缘/恩怨两线）\n• ⑤⑲ 棋盘残局：山巅石桌上刻着一局残棋，棋子是黑白石子，落子处有指力印痕。（可对弈——棋道机缘）\n• ⑤㊼ 集市抓贼：集市上有人喊抓贼，一个瘦小身影撞进你怀里，塞给你一个钱袋。（可还/可昧/可追）\n• ⑤ 庙会杂耍：庙会上有江湖把式卖艺（胸口碎大石/吞剑），围观者众。（可看破把式虚实/可打赏）\n• ⑪ 猎户卖皮：猎户在集市卖狼皮，说北边狼群多了，山里不太平。（+时局线索）\n• ⑤㉓ 城隍庙会：城隍庙会，香火鼎盛，庙祝说\"心诚则灵\"。（可上香/可求签——签文即线索）\n• ㉗ 庙会糖画：庙会上糖画摊的师傅手艺精绝，画龙画凤惟妙惟肖。（可买/可学——百艺线）\n• 【离阳】起于中原腹地，赵氏以军功与纵横术崛起，最终一统天下。离阳立国后：收六国气运、封藩王、设科举、立钦天监。离阳的底色是\"权谋\"——皇帝与藩王、朝堂与江湖、文臣与武将，处处是棋局。\n• ①㊺ 仙人棋盘：有人在雪山之巅发现一盘仙人棋局，棋子是星辰（幻象）。\n• 【北莽秘境】：道德宗禁地、棋剑乐府棋局、逐鹿山魔门遗迹。",
+            "contents": []
+          },
+          {
+            "id": "entry-36-1",
+            "name": "资料｜节令与历法",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "上元",
+              "除夕"
+            ],
+            "order": 36,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• 【正月】元旦（太安城朝贺）、灯节（上元灯会，江湖人齐聚京城看灯——徐凤年与赵铸少年时灯会初识）。\n• 【十二月】腊八（施粥）、小年、除夕（北凉王府家宴）。",
+            "contents": []
+          },
+          {
+            "id": "entry-37-1",
+            "name": "资料｜旅人与镖局",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "镖车",
+              "镖师",
+              "镖局"
+            ],
+            "order": 37,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• ⑤④ 镖旗过市：一队镖车进城，镖旗上绣着\"镇远镖局\"，镖师们风尘仆仆。（+镖局线）\n• 【镖局】镇远镖局/各镖局：走镖线路（凉州-太安城/江南/敦煌/北莽边贸——按路程与风险定价）。\n• ⑮ 镖局招人：镖局门口张贴告示，招护镖好手，走一趟北凉至江南的镖。（+任务+收入）\n• ① 镖局走镖：护镖（商路/贵重物品/押送要犯），镖路凶险（马贼/劫匪/仇家）。\n• ①⑪ 镖局结盟：几大镖局歃血为盟，共抗马贼，江湖震动。（+镖局线）\n• 【江湖情报网】说书人、青楼、镖局、茶楼酒肆皆为情报集散地。\n• 【经商】商路经营（盐铁茶马、漕运、钱庄）、商队护卫（镖局）、赌坊青楼（灰色产业，杀业与名望并存）。经商可富可敌国（如青州王林泉富甲一方），也可卷入商战与江湖恩怨。\n• 九品到七品（下三品）：初习武的健者、把式、镖师之流。一人敌三五寻常壮汉。",
+            "contents": []
+          },
+          {
+            "id": "entry-38-1",
+            "name": "资料｜入门与师承",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "师承",
+              "拜师"
+            ],
+            "order": 38,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• ③ 名师指点：拜师后师父指点（每指点一次修为+5-15，且有顿悟概率）。\n• ③ 宗门开山：附近宗门开山收徒，各派弟子云集。（可拜师/可踢馆/可看热闹）\n• 第一轮：人物与关系（六义子、四牙、十三甲、死士体系、徐家族谱、师承、番外人物）——发现并修正：齐练华身份（齐当国之父→徐凤年外公/西楚书圣/春秋刀甲）、六义子补叶熙真姚简并校正其结局（被逐→赐死）、刀甲归属（籍籍无名→齐练华）、舒羞结局（红颜→殉情赵珣）、陈芝豹结局（北凉柱石→入蜀封王）、徐念凉之母（姜泥→红薯）、徐英删除（原著无此人）、徐骁形象（补驼背腿瘸）、徐渭熊（补非亲生/轮椅/情报首脑）、北莽女帝（补慕容氏）等。",
+            "contents": []
+          },
+          {
+            "id": "entry-39-1",
+            "name": "资料｜春秋旧事",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "春秋九国",
+              "西楚",
+              "春秋末年"
+            ],
+            "order": 39,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "【主持参照】下列往事分属具体阶段。未到时点不提前结算；人物隐情在获得证词或对应证据后才可进入可见叙事。\n• 节点1：春秋九国并立，离阳逐鹿中原 ｜ 节点2：徐骁以布衣起于微末（辽东系） ｜ 节点3：灭北汉/后隋（战功起势） ｜ 节点4：西垒壁决战（王妃吴素缟素击鼓，鱼鼓营死战） ｜ 节点5：灭西楚（大楚皇后殒身，姜泥幼孤，曹长卿流亡） ｜ 节点6：收六国气运，马踏江湖 ｜ 节点7：春秋结束，离阳立国，徐骁封北凉王 ｜ 节点8：白衣案（吴素之死——北凉与离阳的裂痕起点）。\n• 【大楚皇后】（色甲）西楚皇后、姜泥之母 ｜ 绝色 ｜ 性格：刚烈 ｜ 经典剧情：春秋十三甲之色甲；亡国时自尽/殉国；姜泥之母 ｜ 特点：倾国之貌，刚烈之性；姜泥外貌与剑道的来源之一 ｜ 动态：已故。\n• ⑤ 兵甲·叶白夔：西楚兵圣，死于西垒壁之战，成就了陈芝豹。\n• 【西楚】江南大国，文华鼎盛，大楚皇后倾国倾城（色甲）；亡于徐骁之手（广陵江畔，国都陷落）；遗民姜泥（公主）、曹长卿（棋待诏）为其火种。西楚复国线：曹长卿一生执念。\n• ① 春秋末年·烽火将起（徐骁起兵前，天下十国林立）\n• ③ 复国（西楚/西蜀/东越——逆天改命）。\n• 💬 她的心事：仍记着西楚的旧事（隐藏线索）\n• ⑥ 色甲·大楚皇后：绝代风华的西楚皇后（姜泥之母），香消玉殒。",
+            "contents": []
+          },
+          {
+            "id": "entry-40-1",
+            "name": "资料｜门第与旧友",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "世家",
+              "门客"
+            ],
+            "order": 40,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• 【北凉王府侍女/仆役/门客】群像 ｜ 经典剧情：清凉山上下的日常烟火（贾嘉佳等） ｜ 特点：王府群像 ｜ 动态：随剧情。\n• ⑥ 藩王府门客：投靠靖安王/燕敕王/广陵王等藩王（门客线，卷入夺嫡）。\n• 【武帝城诸客】王仙芝门客、城中武人（于新郎/楼荒之外）。\n• 【行】骑马（北凉/北莽）、乘车（世家）、乘船（江南水乡）、步行（江湖散人）；天象境以上可御风/无距。\n• ③ 经营：置产（田产/铺面/宅院）、置仆（丫鬟/仆役/门客）、家规（立规矩/奖惩）、账目（钱粮收支）。\n• ⑥ 家族扩张：纳妾（需正室同意/家族利益）、收养（义子义女）、门客（招募）、联姻（子女婚配——政治联姻可加势力声望，但可能牺牲子女幸福）。\n• 【进入条件】北凉身份（世子/王府门客/北凉军功者）或徐骁许可；未获许可擅闯=王府护卫战斗。\n• ①⑲ 驸马选婿：离阳公主要选驸马，天下世家子弟争相入京。（可参与/可看热闹）",
+            "contents": []
+          },
+          {
+            "id": "entry-41-1",
+            "name": "资料｜江南与渡船",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "渡口",
+              "码头",
+              "渡船",
+              "广陵江"
+            ],
+            "order": 41,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• ④ 广陵江拦王仙芝（被王仙芝所败）。\n• ⑤ 广陵江败轩辕青锋（拦江之战）。\n• 【广陵江】八百蛟龙、芦苇荡（截杀地）。\n• ⑤㉒ 渡口等船：渡口等船的人闲聊，说前几日有船在江心翻了，捞上来几口大箱子。（+沉宝线）\n• 节点1：黄酒六千里（携春雷/绣冬） ｜ 节点2：江南道（胭脂评/王初冬） ｜ 节点3：徽山（轩辕敬城请老祖宗赴死——\"剑来\"） ｜ 节点4：武当（洪洗象/大黄庭） ｜ 节点5：太安城（离阳朝堂初见） ｜ 节点6：广陵江（曹长卿/姜泥） ｜ 节点7：武帝城（李淳罡vs王仙芝，九天之云下垂） ｜ 节点8：北莽（游历北莽/遇拓跋春隼）。\n• ② 渡船晨雾：晨雾中渡船缓缓靠岸，船夫吆喝\"上船咯\"，乘客呵着白气。（可乘船/可打听对岸消息）\n• ⑤㉓ 渡口老龟：渡口一只老龟趴了百年，你路过时它抬头看了你一眼，又缓缓低头。（+灵物线）\n• ⑤ 渡口旧人：渡口遇一旧识，他说\"你变了\"，又说\"我也变了\"。（旧事线）\n• ①㊶ 码头械斗：漕帮与盐帮在码头械斗，殃及商船。（可介入/可趁乱）\n• 【广陵江底】：八百蛟龙所在，有剑意与机缘。",
+            "contents": []
+          },
+          {
+            "id": "entry-42-1",
+            "name": "资料｜城里烟火",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "小二",
+              "卖炭",
+              "酒肆",
+              "茶馆"
+            ],
+            "order": 42,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• 陈天元：太白剑宗，谪仙人，剑道天赋自李淳罡后最高（后江湖时代的剑道天才）。卖炭妞：南海观音宗，天然剑胚。\n• ⑬ 卖炭翁：雪天卖炭翁的炭车陷在泥里，独力难支。（可帮推车，+名望+因果）\n• 节点1：徐凤年与白狐儿脸两骑远行（\"小二，上酒\"首尾呼应） ｜ 节点2：徐念凉（小地瓜）找爹、徐宝藻太安城余波 ｜ 节点3：北凉道经略使官邸改建、徐家刀止于第六代徐刀 ｜ 节点4：新江湖（旧传说渐成歌谣）。\n• ④ 武评放榜：江湖传言武评新榜将出，茶馆酒肆议论纷纷。（+榜单情报）\n• ③ 可承载剧情：路人可发展成盟友/仇家/情缘/暗线（如一个卖炭翁可能是隐世高手、一个乞儿可能是日后的小眼线）。\n• 背景：多年后，徐凤年卸下北凉王，游历江湖，在一间寻常酒肆歇脚。",
+            "contents": []
+          },
+          {
+            "id": "entry-43-1",
+            "name": "资料｜太安与江南学问",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "文人",
+              "学宫",
+              "文脉"
+            ],
+            "order": 43,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• 【王祭酒】北凉文官 ｜ 文臣 ｜ 性格：端方 ｜ 经典剧情：北凉文官，上阴学宫出身 ｜ 特点：北凉文脉代表 ｜ 关系：北凉文臣 ｜ 动态：随剧情。\n• 【上阴学宫禁书库】藏百家禁书，学宫三重禁制。\n• 【读书人】读书悟道，可科举入仕（离阳科举：童试→乡试→会试→殿试）、可著书立说、可入上阴学宫讲学。读书可提升心性、精神力，有概率悟道（如轩辕敬城读书读成儒圣）。文名可上文人榜（离阳文坛）。\n• ⑤ 读书悟道：读武学秘籍/经史子集/佛经道藏（听潮亭/上阴学宫/龙虎山/两禅寺藏经）。\n• ⑤ 北凉内政：助陈锡亮/徐北枳处理民政（粮草/水利/赈灾/商路），涨北凉文脉声望。",
+            "contents": []
+          },
+          {
+            "id": "entry-44-1",
+            "name": "资料｜官道与乡路",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "驿站"
+            ],
+            "order": 44,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• ⑤⑪ 驿站飞马：驿站一匹快马飞驰而过，马上人背插急报旗，一路高喊\"让路！\"（+军情）\n• ⑧ 驿站换马：驿站马夫抱怨北莽马贼猖獗，商路难行。（+时局情报）",
+            "contents": []
+          },
+          {
+            "id": "entry-45-1",
+            "name": "资料｜边关贸易",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "北莽"
+            ],
+            "order": 45,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• 【北庭王庭】北莽皇族根基，慕容女帝所在。\n• 【棋剑乐府】北莽剑道宗门（棋与剑并重）。\n• 【道德宗】北莽第一大宗，道门圣地。\n• 【黄宝妆】北莽女子（洛阳前世宿主） ｜ 无武道（被洛阳取代） ｜ 性格：温婉 ｜ 经典剧情：洛阳打破束缚前的宿主；被洛阳吞噬/取代（洛阳借此苏醒） ｜ 特点：洛阳的\"壳\" ｜ 动态：按原著被洛阳取代。\n• 北莽方参战宗师：拓跋菩萨、洪敬岩、慕容宝鼎、种凉、李凤首（一截柳）、邓茂等。\n• 【柳蒿师】北莽箭术宗师（或离阳系） ｜ 一品（箭术） ｜ 性格：隐忍 ｜ 经典剧情：北莽/离阳箭术大家，一箭可射落天象境；与徐凤年有交集 ｜ 特点：雪中箭术天花板之一 ｜ 动态：随剧情。\n• ⑦ 呼延观音：北莽女子，如观音慈悲相，身世成谜，与徐凤年有一段情缘。\n• ⑤ 南朝为官：北莽南朝官场（两朝并立的政治漩涡）。\n• 【南朝】北莽南朝（贴近中原的北莽辖地，两朝并立）。\n• 【彩蟒锦绣郎】北莽魔头 ｜ 驭兽（彩冠巨蟒） ｜ 性格：阴毒 ｜ 经典剧情：北莽十大魔头之一；豢养彩冠巨蟒；参与凉莽战事 ｜ 特点：驭蟒之术 ｜ 动态：随剧情。",
+            "contents": []
+          },
+          {
+            "id": "entry-46-1",
+            "name": "资料｜江湖榜与门庭",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "武评",
+              "宗师",
+              "老剑神"
+            ],
+            "order": 46,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• 江湖特有：武评放榜日（天下瞩目，榜位变动）、四大宗师约战日、凉莽边境大市（每年入冬前北凉与北莽互市，情报与商机交汇）。\n• 【卢白颉】宗师（十八宗师之一） ｜ 武道 ｜ 性格：忠勇 ｜ 经典剧情：拒北城大战守城宗师之一 ｜ 特点：守城群英之一 ｜ 动态：按原著拒北城战死。\n• 【嵇六安】宗师（十八宗师之一） ｜ 武道 ｜ 性格：沉稳 ｜ 经典剧情：拒北城大战守城宗师之一 ｜ 特点：守城群英之一 ｜ 动态：按原著拒北城战死。\n• ⑦ 王仙芝死后，其气机/气数部分归了徐凤年（武评四大宗师之一的根基之一）。\n• 剧情：老剑神一声\"剑来\"，徽山所有剑士的数百佩剑一齐出鞘，向大雪坪飞来。龙虎山道士各式千柄桃木剑一概出鞘，浩浩荡荡飞向牯牛大岗。两拨飞剑遮天蔽日。剑神李淳罡再入陆地剑仙境界，王者归来。\n• 温华（温不胜），木剑游侠，与徐凤年结为异姓兄弟。他为了兄弟情义（不愿用兄弟的命换自己的前程），折剑退出江湖——\"温不胜\"自此再无胜绩，也再无败绩。江湖再无木剑温不胜。这是全书最令人意难平的兄弟情之一。番外/后江湖时代他做了说书先生（说十八宗师）。\n• 二品小宗师：开宗立派之基，江湖名门的中坚（如吴家剑冢普通剑侍、北凉军中的悍将、中原门派的掌门长老）。北凉铁骑的百夫长中不乏二品高手。",
+            "contents": []
+          },
+          {
+            "id": "entry-47-1",
+            "name": "资料｜江南世家",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "徽山",
+              "轩辕"
+            ],
+            "order": 47,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "• ⑦ 徽山轩辕：轩辕敬城（儒圣，读书入道）、轩辕大磐（老祖宗）、轩辕青锋（大雪坪楼主）。牯牛降一脉。\n• 【徽山】轩辕家、大雪坪（轩辕敬城请老祖宗赴死、李淳罡剑来之地）、牯牛大岗。\n• 【轩辕大磐】轩辕家老祖 ｜ 超一品（武夫） ｜ 性格：霸道狠毒、贪婪无度 ｜ 经典剧情：轩辕家老祖，为祸家族；被轩辕敬城大雪坪\"请赴死\"同归于尽 ｜ 特点：雪中家族毒瘤的象征 ｜ 关系：轩辕敬城祖父 ｜ 动态：按原著死（与轩辕敬城同归于尽）。\n• ② 牯牛降轩辕家主，数百年来头一位女子武林盟主。\n• 【轩辕国器】【轩辕敬宣】轩辕家族人 ｜ 武夫 ｜ 性格：各有心机 ｜ 经典剧情：轩辕家内部争斗的参与者 ｜ 特点：轩辕家权力斗争的一环 ｜ 动态：随剧情。\n• 背景：徽山大雪坪，轩辕敬城以儒圣之身，请老祖轩辕大磐赴死。\n• 节点1：大雪坪剑来（轩辕青锋/轩辕敬城之死） ｜ 节点2：北凉军务初掌 ｜ 节点3：姜泥被掳入北莽（敦煌城） ｜ 节点4：徐凤年追姜泥入北莽 ｜ 节点5：北莽江湖再历 ｜ 节点6：李淳罡护道（剑神指路） ｜ 节点7：拒北城初建 ｜ 节点8：陈锡亮入北凉（内政整顿）。",
+            "contents": []
+          },
+          {
+            "id": "entry-48-1",
+            "name": "交易实例｜北凉的绿蚁与上房",
+            "enabled": true,
+            "categoryId": "source",
+            "roles": [
+              "user"
+            ],
+            "rule": "or",
+            "targets": [
+              "system"
+            ],
+            "regex": false,
+            "keywords": [
+              "绿蚁酒",
+              "制钱",
+              "驽马"
+            ],
+            "order": 48,
+            "depth": 0,
+            "chance": 100,
+            "mode": "regular",
+            "body": "北凉表里一两黄金折十两白银、一千文制钱。绿蚁酒一壶二十文，一餐酒肉五十文，客栈一晚一百文；一匹驽马五两、良马三十两，常见宅院五十至五百两。以边军月饷三至五两作参照，连住三晚相当于三两，已经是一月基本饷的可观部分。若来客只想尝绿蚁酒，就只报价二十文；想长住可再问客店能否寄物、按旬谈房费。",
+            "contents": []
+          }
+        ]
+      },
+      "enhancements": {
+        "blockedWords": [],
+        "suggestions": false,
+        "dialogue": {
+          "mode": "opening",
+          "opening": "据行旅档或一句话，从眼前这一程开场。",
+          "presets": []
+        },
+        "shortcuts": [],
+        "displayRules": [],
+        "cg": {
+          "categories": [],
+          "entries": []
+        }
+      },
+      "model": {
+        "selection": null,
+        "parameters": null
+      }
+    },
+    "assets": [
+      {
+        "alias": "scene",
+        "fileName": "north.jpg",
+        "mediaType": "image/jpeg",
+        "size": 41068,
+        "sha256": "7166a3e8c3746f401f62291f70f69e5c648ee80855ec00a957b432e71998f278"
+      }
+    ],
+    "capabilities": {
+      "contract": "modelmirror.rpg.authoring-capabilities/1",
+      "validator": "authoring-b1a/1",
+      "runtimeReady": false,
+      "required": [
+        "generic-source-assembly",
+        "versioned-assets",
+        "author-startup-sandbox",
+        "author-worldbook",
+        "dialogue-startup"
+      ]
+    }
+  },
+  "blobs": [
+    {
+      "sha256": "7166a3e8c3746f401f62291f70f69e5c648ee80855ec00a957b432e71998f278",
+      "base64": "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"
+    }
+  ]
+}

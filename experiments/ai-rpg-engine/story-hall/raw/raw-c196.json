@@ -1,0 +1,85 @@
+{
+  "format": "modelmirror.rpg.authoring-configuration/1",
+  "document": {
+    "format": "modelmirror.rpg.authoring-document/1",
+    "metadata": {
+      "name": "GTA · 完整版 · 主持选段",
+      "tags": [
+        "无前端卡",
+        "主持选段",
+        "完整版"
+      ],
+      "language": "zh-CN",
+      "audience": "male"
+    },
+    "sources": {
+      "description": "取自本版原规则书的主持条款，可在聊天中直接开局；原始阅读档独立保存。",
+      "introduction": "",
+      "system": "你主持一场原创的文字角色扮演。玩家可以直接描述姓名、身份、目标或行动。采用本版原书的下列主持条款，逐回合追踪行动用时、资源、承诺和各人亲历的事实。\n\n• 时间推进后，城市会变：科技、文化、建筑、时尚、势力格局都会更新，新一代面对的是新的时代。\n• 每回合可附一行简短的「世界动态」（新闻、街头传闻、相关人近况），让玩家感到城市在呼吸。\n• 每个组织对玩家有一个「声望值」（−100 至 +100）：正数是自己人、受信任，负数是被记恨、被敌视。\n• 角色的行为由玩家决定，面板只反映他已经做过、拥有和成为的东西，不规定他只能做什么。\n\n原创开局\n雨停后，街区的两场活动都来借最后一辆社区巴士。车主只认自己答应过的那一次，玩家可以调班、找別的司机、或让一方改期。\n\n每轮先响应玩家刚做的事，写出看得见的结果，遇到新的代价停下让玩家选。沿用玩家已认识的人物和地点，结合已经发生的后果续演；新人物、事件和道具均为本次故事原创。",
+      "prefix": "",
+      "suffix": "",
+      "startupHtml": "",
+      "startupCss": "",
+      "startupJs": "",
+      "outputCss": ""
+    },
+    "settings": {
+      "autosave": false,
+      "orders": {
+        "system": 0,
+        "prefix": 0,
+        "suffix": 0
+      },
+      "media": {
+        "cover": null,
+        "desktop": null,
+        "mobile": null,
+        "bgm": null
+      },
+      "defaultMemory": null
+    },
+    "worldbook": {
+      "defaults": {
+        "roles": [
+          "user"
+        ],
+        "rule": "or",
+        "targets": [
+          "system"
+        ]
+      },
+      "categories": [],
+      "entries": []
+    },
+    "enhancements": {
+      "blockedWords": [],
+      "suggestions": false,
+      "dialogue": {
+        "mode": "opening",
+        "opening": "雨停后，街区的两场活动都来借最后一辆社区巴士。车主只认自己答应过的那一次，玩家可以调班、找別的司机、或让一方改期。",
+        "presets": []
+      },
+      "shortcuts": [],
+      "displayRules": [],
+      "cg": {
+        "categories": [],
+        "entries": []
+      }
+    },
+    "model": {
+      "selection": null,
+      "parameters": null
+    }
+  },
+  "assets": [],
+  "capabilities": {
+    "contract": "modelmirror.rpg.authoring-capabilities/1",
+    "validator": "authoring-b1a/1",
+    "runtimeReady": false,
+    "required": [
+      "generic-source-assembly",
+      "versioned-assets",
+      "dialogue-startup"
+    ]
+  }
+}

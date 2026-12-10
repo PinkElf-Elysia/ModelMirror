@@ -74,7 +74,7 @@ async function run(env){
   const {imageService}=await import('./illustrations.mjs');
   const {start,archiveChatOptions}=await import('./server.mjs');
   const archiveOptions=archiveChatOptions(env);
-  for(const route of [archiveOptions.xingjianControl,...Object.values(archiveOptions.archiveControls)])if(route)route.fetcher=configFetch;
+  for(const route of [archiveOptions.hallControl,archiveOptions.xingjianControl,...Object.values(archiveOptions.archiveControls)])if(route)route.fetcher=configFetch;
   const speech=yes('RPG_SPEECH_ENABLED')?speechService(env.RPG_CONTROL_URL||'http://server:8000/'):null;
   const {server,plugins,god}=await start({...archiveOptions,ownArchiveDirectory:ownDirectory,directory,key,limit,fetcher:configFetch,enabled:yes('RPG_ENABLED'),port:Number(env.PORT||18420),
     host:env.RPG_BIND||'127.0.0.1',origins:(env.RPG_PUBLIC_ORIGINS||'').split(',').filter(Boolean),

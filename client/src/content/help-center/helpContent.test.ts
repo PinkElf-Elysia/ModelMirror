@@ -174,7 +174,10 @@ describe("help center content catalog", () => {
     expect(helpArticles.find((article) => article.slug === "review-decisions-sol-batch")?.verifiedCommit).toBe("e5a808a6");
     expect(helpArticles.find((article) => article.slug === "set-rpg-history-window")?.verifiedCommit).toBe("d9f20fe6");
     const rpgGuide = helpArticles.find((article) => article.slug === "play-rpg-cards");
-    expect(rpgGuide?.verifiedCommit).toBe("45ee30b5");
+    expect(rpgGuide?.verifiedCommit).toBe("93edc2ae");
+    expect(rpgGuide?.content).toContain("/help-center/93edc2ae/rpg-hall-archive-chat.png");
+    expect(rpgGuide?.content).toContain("/help-center/fc844992/rpg-hall-version-mod.png");
+    expect(rpgGuide?.content).toContain("/help-center/fc844992/rpg-hall-raw-shelf.png");
     expect(rpgGuide?.content).toContain("导出完整作品包");
     expect(searchHelpContent("创作工作台").some((item) => item.id === "play-rpg-cards")).toBe(true);
     expect(searchHelpContent("CG 画廊").some((item) => item.id === "create-rpg-cg-gallery")).toBe(true);
@@ -418,6 +421,8 @@ describe("help center content catalog", () => {
         "/help-center/0a68bfd4/medieval-century.png"
       ],
       "play-rpg-cards": [
+        "/help-center/fc844992/rpg-hall-version-mod.png",
+        "/help-center/fc844992/rpg-hall-raw-shelf.png",
         "/help-center/d9dd7094/rpg-library-desktop-final.png",
         "/help-center/0dfd2bd5/type-moon-opening.png",
         "/help-center/d9dd7094/rpg-library-covers-clean.png",
