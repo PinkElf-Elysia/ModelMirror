@@ -195,6 +195,12 @@ describe("help center content catalog", () => {
     expect(specializedArticle?.content).toContain("没有执行这种调用");
     expect(specializedArticle?.content).toContain("图片生成/编辑已确认");
     expect(specializedArticle?.content).toContain("待适配状态不代表当前状态");
+    expect(specializedArticle?.content).toContain("图片批处理待适配");
+    expect(specializedArticle?.content.match(/\/help-center\/93edc2ae\/[^)]+\.png/g)).toEqual([
+      "/help-center/93edc2ae/nano-banana-3-workbench.png",
+      "/help-center/93edc2ae/gpt-image-image-batch-status.png",
+    ]);
+    expect(searchHelpContent("Nano Banana 3").some((item) => item.id === specializedArticle?.slug)).toBe(true);
     const imageTutorial = helpArticles.find((article) => article.slug === "start-with-a-model");
     expect(imageTutorial?.verifiedCommit).toBe("e3ac4555");
     expect(imageTutorial?.verifiedDate).toBe("2026-10-07");
@@ -435,6 +441,10 @@ describe("help center content catalog", () => {
       "use-rpg-voice-library": [
         "/help-center/c187d01e/voice-library.png",
         "/help-center/c187d01e/voice-create.png"
+      ],
+      "review-specialized-models": [
+        "/help-center/0de311ec/openrouter-image-model.png",
+        "/help-center/0de311ec/openrouter-specialized-models.png"
       ]
     };
     helpArticles.forEach((article) => {

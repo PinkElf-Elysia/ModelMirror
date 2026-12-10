@@ -146,7 +146,7 @@ export const emailReviewBaseline = { commit: "afda87ff", date: "2026-08-28" };
 export const workflowErrorRoutingBaseline = { commit: "48254740", date: "2026-09-01" };
 export const providerMultimodalR8cBaseline = { commit: "ae284fbb", date: "2026-08-31" };
 export const modelServingReviewBaseline = { commit: "07cbd6d1", date: "2026-09-03" };
-export const openRouterSpecializedReviewBaseline = { commit: "0de311ec", date: "2026-10-02" };
+export const openRouterSpecializedReviewBaseline = { commit: "93edc2ae", date: "2026-12-10" };
 export const metaPlannerControlFlowBaseline = { commit: "89b72c67", date: "2026-10-06" };
 export const metaPlannerVisionBaseline = { commit: "64880801", date: "2026-09-06" };
 
@@ -471,12 +471,12 @@ export const helpArticles: HelpArticle[] = [
   {
     slug: "review-specialized-models",
     title: "核对新增对话、路由与专用模型",
-    summary: "在发送前核对 Ling 3.1、Switchyard、Flux TTS 等新增模型的入口、状态和价格提示。",
+    summary: "在发送前核对新对话、图片、语音与决策模型的入口，以及图片批处理和计费提示。",
     category: "安全、费用与数据",
     contentType: "how-to",
     audience: "准备试用本轮新增模型的用户",
     estimatedMinutes: 6,
-    keywords: ["Ling 3.1", "Switchyard", "Flux TTS", "Seedream", "FLUX.3", "D1", "MAI Voice", "图片生成", "语音合成", "费用", "待适配"],
+    keywords: ["Ling 3.1", "Switchyard", "Flux TTS", "Seedream", "FLUX.3", "D1", "MAI Voice", "Nano Banana 3", "Recraft V2", "图片批处理", "图片生成", "语音合成", "费用", "待适配"],
     relatedRoutes: ["/models", "/chat/bytedance-seed%2Fseedream-5-0-flash", "/chat/liquid%2Fd1"],
     verifiedCommit: openRouterSpecializedReviewBaseline.commit,
     verifiedDate: openRouterSpecializedReviewBaseline.date,
@@ -726,7 +726,7 @@ export const helpSections: HelpSection[] = [
       { id: "before-send", title: "发送前做一次完整检查", summary: "依次确认可用性、费用授权和资料是否允许发送。", to: "/help/check-availability-cost-data", keywords: ["发送前", "可用", "费用", "数据"] },
       { id: "vision-image-decisions", title: "区分看图、图片编辑与文字决策", summary: "核对参考图、费用未知和文字输入边界。", to: "/help/review-vision-image-decisions", keywords: ["Klein", "Krea", "Span", "决策"] },
       { id: "assembly-jev", title: "核对转写与 Jev 决策入口", summary: "核对转写限制和文字决策输入，不提交请求。", to: "/help/review-assembly-jev", keywords: ["AssemblyAI", "Jev", "转写", "决策"] },
-      { id: "specialized-models", title: "核对新增对话、路由与专用模型", summary: "查看本轮模型的入口、可用状态与计费单位。", to: "/help/review-specialized-models", keywords: ["Ling 3.1", "Switchyard", "Flux TTS", "Seedream", "MAI Voice", "语音", "费用"] },
+      { id: "specialized-models", title: "核对新增对话、路由与专用模型", summary: "查看本轮模型的入口、可用状态与计费单位。", to: "/help/review-specialized-models", keywords: ["Ling 3.1", "Switchyard", "Flux TTS", "Seedream", "MAI Voice", "Nano Banana 3", "图片批处理", "语音", "费用"] },
       { id: "elevenlabs-batch", title: "核对语音与批处理入口", summary: "查看 ElevenLabs、决策与 Haiku Batch 的费用和未配置边界。", to: "/help/review-elevenlabs-batch", keywords: ["ElevenLabs", "Scribe", "Haiku", "Batch", "决策"] },
       { id: "decisions-sol-batch", title: "核对文字决策与 Sol 批处理", summary: "查看文字状态、决策费用和批处理数据边界。", to: "/help/review-decisions-sol-batch", keywords: ["Clef", "Microsoft", "Drex", "Sol", "Batch", "决策"] },
       { id: "wonder-decisions", title: "核对 Wonder 与文字决策入口", summary: "查看附件门禁、专用决策和费用边界。", to: "/help/review-wonder-decisions", keywords: ["Wonder", "Drex", "Perplexity", "决策"] },

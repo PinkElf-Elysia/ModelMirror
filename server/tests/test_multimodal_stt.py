@@ -117,6 +117,12 @@ def test_manual_transcription_profiles_are_wav_only(model_id: str) -> None:
     assert MANUAL_TRANSCRIPTION_PROFILES[model_id].input_formats == ("wav",)
 
 
+@pytest.mark.parametrize("model_id", ["cohere/transcribe-2", "cohere/transcribe-2-nano"])
+def test_cohere_transcribe_2_profiles_are_manual_and_format_bounded(model_id: str) -> None:
+    assert model_id not in VERIFIED_TRANSCRIPTION_PROFILES
+    assert MANUAL_TRANSCRIPTION_PROFILES[model_id].input_formats == ("wav", "mp3", "flac", "ogg")
+
+
 def test_universal_3_5_pro_is_wav_only_pending_manual_verification() -> None:
     model_id = "assemblyai/universal-3-5-pro"
 
