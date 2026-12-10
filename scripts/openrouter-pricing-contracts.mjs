@@ -110,7 +110,13 @@ export const REQUIRED_AUDIO_HOUR_PRICING_OVERLAYS = new Map([
       }),
     }),
   ],
-  ...["microsoft/mai-transcribe-2", "microsoft/azure-llm-speech"].map((id) => [
+  ...["cohere/transcribe-2", "cohere/transcribe-2-nano"].map((id) => [id, Object.freeze({
+    unit: "audio_hour", pricingBasis: "media", sourcePricingField: "prompt",
+    normalizedPricingField: "input", normalizedPriceDivisor: 1_000_000,
+    normalizedPriceMultiplier: 3_600, sourcePriceMultiplier: 3_600,
+    marketPricing: Object.freeze({pricingField: "prompt", displayKind: "unit", skuLabel: "Audio Seconds", unitLabel: "/second", priceMultiplier: 3_600, pricingJsonKey: "stt:audio_seconds", pricingJsonMultiplier: 3_600}),
+  })]),
+  ...["microsoft/mai-transcribe-2", "microsoft/mai-transcribe-2.5", "microsoft/azure-llm-speech"].map((id) => [
     id,
     Object.freeze({
       unit: "audio_hour",
@@ -135,6 +141,8 @@ export const REQUIRED_UNIT_PRICING_OVERLAYS = new Map([
   ...[
     ["qwen/qwen3-tts-1.7b", "character_million"],
     ["speechify/simba-3.5", "character_million"],
+    ["assemblyai/assemblyai-tts-1-1", "character_million"],
+    ["qwen/qwen-audio-3.1-tts-plus", "character_million"],
     ["bytedance-seed/seed-tts-3-0", "character_million"],
     ["mistralai/voxtral-mini-tts-3-0", "character_million"],
     ["heygen/heygen-voice-1", "character_million"],

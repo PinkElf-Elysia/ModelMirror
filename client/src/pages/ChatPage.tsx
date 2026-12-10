@@ -1444,6 +1444,10 @@ export default function ChatPage() {
     (variant) => variant.type === "batch",
   );
 
+  if (requestedServingMode === "batch" && batchServingVariant?.endpoint === "/v1/images/generations") {
+    return <p className="p-6">此模型的图片批处理已收录，本站暂未开放图片批处理提交。</p>;
+  }
+
   if (
     requestedServingMode === "batch" &&
     servingModel &&
@@ -1579,7 +1583,7 @@ function ChatConversationPage() {
       decodedModelId.startsWith("auto/multimodal"));
   const batchServingVariant = isOmniAutoRoute
     ? undefined
-    : model?.serving_variants.find((variant) => variant.type === "batch");
+    : model?.serving_variants.find((variant) => variant.type === "batch" && variant.endpoint !== "/v1/images/generations");
   const agentInterview = useMemo<AgentInterviewPayload | null>(() => {
     const agentId = searchParams.get("agentId");
     const stored = readAgentInterview(agentId);

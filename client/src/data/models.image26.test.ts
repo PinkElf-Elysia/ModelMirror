@@ -12,9 +12,12 @@ describe("GPT Image 2.6 replacement",()=>{
   expect(estimateImageCost(pricing,{outputCount:10,referenceCount:16})).toBeNull();
   expect(imageTokenPricingSummary(pricing)).toBe("文本输入 $5/M Token · 图片输入 $8/M Token · 图片输出 $30/M Token");
  });
- it("adds Ripple as normal text/tool chat after sixth row",()=>{
+ it("keeps Ripple as text chat after sixth row without undeclared tool calls",()=>{
   const id="ricursiveai/ripple-65b-preview";
-  expect(models.find(m=>m.id===id)).toMatchObject({ui_entrypoint:"chat",context_length:1048576,supported_parameters:expect.arrayContaining(["tools","tool_choice"])});
+  const model = models.find(m=>m.id===id);
+  expect(model).toMatchObject({ui_entrypoint:"chat",context_length:131072,supported_parameters:expect.arrayContaining(["reasoning","structured_outputs"])});
+  expect(model?.supported_parameters).not.toContain("tools");
+  expect(model?.supported_parameters).not.toContain("tool_choice");
   expect(models.findIndex(m=>m.id===id)).toBeGreaterThanOrEqual(20);
  });
 });
