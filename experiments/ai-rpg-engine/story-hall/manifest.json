@@ -1667,7 +1667,7 @@
       "category": "normal",
       "name": "全民神祇 · 完整版",
       "config": "normal/normal-c034.json",
-      "configSha256": "da69e4c7384aab32210052481c079c4f3b9736758fc5e7056b19490879b52394"
+      "configSha256": "e464a1f99dc2b5422c9f50f4e548c396edb4b01f6b9f34cd28d6f6a087e3b62c"
     },
     {
       "id": "raw-c034",
@@ -2563,7 +2563,7 @@
       "category": "normal",
       "name": "七环夜歌·地狱双幕 · 分卷版",
       "config": "normal/normal-c009.json",
-      "configSha256": "dcb0de89ef8575164bdc712c79387247eb287b323897e9cf9bd006d8ba12888a"
+      "configSha256": "16fe4bf59846a97546ebce0bc861c57914ae536257e4c03be2de88d7554f97bf"
     },
     {
       "id": "raw-c009",
