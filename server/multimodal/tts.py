@@ -277,6 +277,9 @@ MANUAL_SPEECH_PROFILE_IDS = frozenset(
         "speechify/simba-3.5",
         "bytedance-seed/seed-tts-3-0",
         "assemblyai/assemblyai-tts-1",
+        "assemblyai/assemblyai-tts-1-1",
+        "qwen/qwen-audio-3.1-tts-plus",
+        "qwen/qwen-audio-3.1-tts-flash",
         "mistralai/voxtral-mini-tts-3-0",
         *HEYGEN_SPEECH_MODEL_IDS,
         DRAMA_3_MODEL_ID,
@@ -300,6 +303,9 @@ SPEECH_OUTPUT_FORMATS: dict[str, str] = {
     GEMINI_38_FLASH_LITE_TTS_MODEL_ID: "wav",
 }
 ALLOWED_SPEECH_PROFILES: dict[str, tuple[str, ...]] = {
+    "assemblyai/assemblyai-tts-1-1": ("aai-antonioluis", "aai-audrey", "aai-carrie", "aai-constanza"),
+    "qwen/qwen-audio-3.1-tts-plus": ("longanlingxin_v3.1", "xunanchuan_v3.1", "longanhuan_v3.1", "longanfengyue_v3.1"),
+    "qwen/qwen-audio-3.1-tts-flash": ("longanlingxin_v3.1", "longanhuan_v3.1", "longanfengyue_v3.1", "xunanchuan_v3.1"),
     "bytedance-seed/seed-tts-3-0": (
         "multi_male_mpho_v3_uranus_bigtts",
         "multi_male_yangguangjieshuonan_v3_uranus_bigtts",

@@ -89,6 +89,7 @@ MANUAL_TRANSCRIPTION_PROFILES: dict[str, TranscriptionProfile] = {
         "fish-audio/transcribe-1-pro",
         "google/gemini-3.5-transcribe",
         "microsoft/mai-transcribe-2",
+        "microsoft/mai-transcribe-2.5",
         "mistralai/voxtral-mini-3b-2507",
         "mistralai/voxtral-small-24b-2507-stt",
         "nvidia/nemotron-3.5-asr-streaming-multilingual-0.6b",
@@ -102,6 +103,14 @@ MANUAL_TRANSCRIPTION_PROFILES["meta/muse-voice-transcribe-1.0"] = (
 MANUAL_TRANSCRIPTION_PROFILES["microsoft/azure-llm-speech"] = (
     TranscriptionProfile(input_formats=("wav",))
 )
+for _model_id in ("cohere/transcribe-2", "cohere/transcribe-2-nano"):
+    MANUAL_TRANSCRIPTION_PROFILES[_model_id] = TranscriptionProfile(
+        input_formats=("wav", "mp3", "flac", "ogg"),
+    )
+for _model_id in ("qwen/qwen-audio-3.1-asr-flash", "qwen/qwen-audio-3.1-asr-flash-filetrans", "fish-audio/transcribe-2-pro:free"):
+    MANUAL_TRANSCRIPTION_PROFILES[_model_id] = TranscriptionProfile(
+        input_formats=("wav",),
+    )
 MANUAL_TRANSCRIPTION_PROFILES["assemblyai/universal-3-5-pro"] = (
     TranscriptionProfile(input_formats=("wav",))
 )

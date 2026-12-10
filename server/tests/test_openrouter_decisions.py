@@ -109,6 +109,8 @@ async def test_decisions_proxy_uses_dedicated_openrouter_contract(
         "liquid/d1.2",
         "liquid/d1.2-ultra",
         "liquid/d1.3-ultra",
+        "~perplexity/pplx-decider-flash-latest:free",
+        "~perplexity/pplx-decider-latest:free",
         "respan/span-01",
         "respan/span-01-lite",
         "respan/span-01-lite:free",

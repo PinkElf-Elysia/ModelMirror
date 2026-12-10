@@ -215,7 +215,7 @@ describe("November 6 refresh", () => {
     expect(models.find((m) => m.id === "speechify/simba-3.5")).toMatchObject({
       primary_operation: "synthesize_speech",
       pricing_basis: "media",
-      media_pricing: { unit: "character_million", usd: 11.25 },
+      media_pricing: { unit: "character_million", usd: 15 },
     });
 
     for (const id of ["google/gemini-decision-1", "perplexity/pplx-decider-v1.3:free", "perplexity/pplx-decider-flash-v1.3:free"]) {
