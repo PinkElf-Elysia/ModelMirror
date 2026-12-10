@@ -1,3 +1,5 @@
+import {nativeEvidenceContext} from './imported-turns.mjs';
+import {importedReplayContext} from './imported-turns.mjs';
 import {editedHistory,priorEdits} from './output-edits.mjs';
 import {composeTimeline} from './memory-composition.mjs';
 import {assembleHistoryRequest,earthAssembly} from './history-assembly.mjs';
@@ -42,12 +44,15 @@ export function assembleSummaryRequest(s,input,policy,baseAssembly,state){
 export function requireContextEvidence(s,baseAssembly,state){
  state?.guard(s);
  completeHistory(s);
- for(let i=0;i<s.turns.length;i++){
+ const active=s;
+ for(let position=0;position<active.turns.length;position++){
+  const {session:s,index:i}=nativeEvidenceContext(active,position);
   const t=s.turns[i],c=t.contextPolicy,receipt=s.requests?.[t.requestId]||s.provenance?.requestOrigins?.find(o=>o.requestId===t.requestId)?.record||s.source?.requestOrigins?.find(o=>o.requestId===t.requestId)?.record;
   if(!c||!receipt||receipt.status!=='complete')throw fail('SUMMARY_TURN_BINDING_INVALID');
   const {hash,...body}=c;
   if(hash!==sha(canonical(body))||c.totalTurns!==i||c.sourceHash!==sha(canonical(s.history.slice(0,i*2)))||receipt.assemblyHash!==c.requestHash||canonical(receipt.contextPolicy)!==canonical(c)||canonical(t.historyPolicy?.config)!==canonical(c.historyConfig))throw fail('SUMMARY_TURN_BINDING_INVALID');
-  const prefix={...s,outputEdits:priorEdits(s,c.outputEditCount),history:s.history.slice(0,i*2),turns:s.turns.slice(0,i),rollingSummary:c.summarySnapshot,autoSummaryV2:c.summaryV2Snapshot,historyWindow:{...s.historyWindow,config:c.historyConfig},modelState:{...s.modelState,revision:c.policy.modelRevision}};
+  const replay=importedReplayContext(s,t.requestId);
+  const prefix={...s,importedTurns:replay.importedTurns,outputEdits:priorEdits(replay,c.outputEditCount),history:s.history.slice(0,i*2),turns:s.turns.slice(0,i),rollingSummary:c.summarySnapshot,autoSummaryV2:c.summaryV2Snapshot,historyWindow:{...s.historyWindow,config:c.historyConfig},modelState:{...s.modelState,revision:c.policy.modelRevision}};
   const rebuilt=assembleSummaryRequest(prefix,t.input,c.policy,baseAssembly,state);
   if(rebuilt.contextPolicy.hash!==c.hash||rebuilt.current!==s.history[i*2].content)throw fail('SUMMARY_TURN_BINDING_INVALID');
  }

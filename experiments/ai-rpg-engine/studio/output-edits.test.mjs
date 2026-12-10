@@ -5,7 +5,8 @@ import {mkdir,mkdtemp,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {start} from './server.mjs';
 import {newSetup} from '../god-card/lib/setup.mjs';
-import {parse} from '../plugins/transcript.mjs';
+import {parse,serialize} from '../plugins/transcript.mjs';
+import {importedId} from './imported-turns.mjs';
 import {editOutput} from './message-tools.mjs';
 import {fileURLToPath} from 'node:url';
 import {preserveOutputEditRuntime} from './output-edit-compatibility.mjs';
@@ -80,6 +81,28 @@ for(const card of ['earth','god'])for(const features of [false,true])test(card+'
  await f.api(childPath+'/message-tools/edit-output',{operationId:randomUUID(),turn:1,revision:child.revision,text:'分支独有修订'});
  assert.equal((await f.api(f.path)).turns[0].raw,edit.text);
  assert.equal((await f.send(child.id)).turns[0].raw,'分支独有修订');
+});
+
+for(const card of ['earth','god'])test(card+' imported output edits preserve source, prior wire receipts and duplicate row identity',async t=>{
+ const f=await fixture(t,card,true), repeated={input:'同一提问',raw:'同一原文'};
+ await f.grant('rpg.transcript');
+ const transfer=await fetch(f.base+'/rpg-app/'+f.path+'/transcript/import',{method:'POST',headers:{origin:f.base,'content-type':'text/plain','x-session-name':'import-test','x-import-id':randomUUID()},body:serialize([repeated,repeated])});
+ assert.equal(transfer.status,201);const {id}=await transfer.json(),path=card+'/api/sessions/'+id;
+ await f.grant('rpg.history-window',id);const history=await f.api(path+'/history-window');
+ await f.api(path+'/history-window',{operationId:randomUUID(),expectedSessionRevision:history.sessionRevision,expectedConfigRevision:history.configRevision,turns:5,includeInitialCharacter:false});
+ const before=await f.send(id),disk=await f.store.read(id),target=importedId(disk,1),calls=f.calls.length;
+ const edit={operationId:randomUUID(),turn:target,revision:before.revision,text:'导入第二轮修订'};
+ await f.api(path+'/message-tools/edit-output',edit,403);await f.grant('rpg.message-tools',id);
+ await f.api(path+'/message-tools/edit-output',edit);assert.equal(f.calls.length,calls);
+ assert.equal((await f.api(path+'/message-tools/edit-output',edit)).replayed,true);
+ await f.api(path+'/message-tools/edit-output',{...edit,operationId:randomUUID()},409);
+ const current=await f.store.read(id);assert.deepEqual(current.importedTurns,disk.importedTurns);assert.deepEqual(current.requests,disk.requests);
+ assert.deepEqual(current.turns,disk.turns);assert.equal(current.outputEdits[0].turn,target);await f.store.requireRuntime(current);
+ await f.grant('rpg.transcript',id);const download=await fetch(f.base+'/rpg-app/'+path+'/transcript/export');assert.equal(download.status,200);
+ assert.deepEqual(parse(Buffer.from(await download.arrayBuffer())).turns.slice(0,2),[repeated,{...repeated,raw:edit.text}]);
+ await f.send(id,'再续写');const sent=await f.store.read(id);assert.equal(sent.turns[1].contextPolicy.outputEditCount,1);
+ const wire=Object.values(sent.summaryTasks.operations).flatMap(op=>op.tasks).findLast(task=>task.purpose==='story').messages;
+ assert.deepEqual(wire.filter(m=>m.role==='assistant').slice(0,2).map(m=>m.content),[repeated.raw,edit.text]);await f.store.requireRuntime(sent);
 });
 
 test('runtime translation is exact and does not excuse content or setup tampering',async t=>{

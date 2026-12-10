@@ -91,3 +91,35 @@ test('permanent index covers configured keys without recursively injecting bodie
  const next=assembleTurn(system,[first.messages[1],reply],'我点了点头。');
  assert.deepEqual(next.messages[0].content,[system,constant.body,...['乌坦城少年篇','海波东'].map(title=>entries.find(e=>e.title===title).body)].join('\n\n'));
 });
+
+test('Doupo reads reviewed adapter bindings and rejects altered descriptors and setup', async t => {
+ const {createArchiveHost} = await import('./session-host.mjs');
+ const host = await createArchiveHost(await mkdtemp(join(tmpdir(), 'doupo-binding-')), null, {
+  cardId:'doupo', name:'fixture', system:systemPrompt()
+ });
+ t.after(() => host.plugins.close());
+ const session = await host.store.create({opening:'fixture'});
+ for (const adapterHash of [
+  'f20464bae0783df4dc6404270db7b356b55b31a06e94f5113428fc8579b0e47e',
+  '55dba9024ea43182da884b7c02ffbfe70953f3bb29aeb9cd6bf1a0ea0ea8a9a1'
+ ]) {
+  const saved = structuredClone(session);
+  saved.runtime.descriptor.adapterHash = adapterHash;
+  saved.runtime.hash = sha(canonical(saved.runtime.descriptor));
+  const before = JSON.stringify(saved);
+  await host.store.requireRuntime(saved);
+  assert.equal(JSON.stringify(saved), before);
+  for (const mutate of [
+   d => { d.adapterHash = '0'.repeat(64); },
+   d => { d.transportArtifacts['assembly.mjs'] = '0'.repeat(64); },
+   d => { d.systemHash = '0'.repeat(64); },
+   d => { d.model.model = 'unreviewed'; }
+  ]) {
+   const changed = structuredClone(saved);
+   mutate(changed.runtime.descriptor);
+   changed.runtime.hash = sha(canonical(changed.runtime.descriptor));
+   await assert.rejects(host.store.requireRuntime(changed));
+  }
+  await assert.rejects(host.store.requireRuntime({...saved, characterText:'different setup'}));
+ }
+});

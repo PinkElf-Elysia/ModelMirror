@@ -66,7 +66,7 @@ export function createSummaryStoreClass(cardState=null){
  }
  async pluginSession(id){
   const s=await this.read(id);if(s.runtime?.format!==4)return super.pluginSession(id);
-  return {id,cardId:'earth',revision:s.revision,completedTurns:s.turns.length,resourceHash:sha(s.runtime.hash),historyWindowCompatible:this.status(s).compatible,rollingSummaryCompatible:this.status(s).compatible,busy:this.running.has(id),pending:Object.values(s.requests).some(r=>r.status==='pending')||!!s.historyWindow?.pending||!!s.rollingSummary?.pending||summaryTaskBlock(s)};
+  return {id,cardId:'earth',revision:s.revision,importedTurnCount:s.importedTurns?.length??0,completedTurns:s.turns.length,resourceHash:sha(s.runtime.hash),historyWindowCompatible:this.status(s).compatible,rollingSummaryCompatible:this.status(s).compatible,busy:this.running.has(id),pending:Object.values(s.requests).some(r=>r.status==='pending')||!!s.historyWindow?.pending||!!s.rollingSummary?.pending||summaryTaskBlock(s)};
  }
  async summaryStatus(id,plugins){
   const s=await this.read(id);if(s.runtime?.format!==4)return {compatible:false,reason:'SUMMARY_RUNTIME_INCOMPATIBLE',enabled:false};

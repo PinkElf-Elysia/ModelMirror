@@ -1,3 +1,4 @@
+import {importedIndex,isImportedId} from './imported-turns.mjs';
 import {join} from 'node:path';
 import {HistoryBranchArchive} from './history-branch-archive.mjs';
 import {sendHistory} from './history-dispatch.mjs';
@@ -34,7 +35,7 @@ export class HistorySessionStore extends ModelSessionStore {
  async requireHistorySession(s){if(s.runtime?.format!==3)throw fail('HISTORY_RUNTIME_INCOMPATIBLE');await this.requireRuntime(s);return requireHistoryState(s);}
  async pluginSession(id){
   const s=await this.read(id);
-  return {id,cardId:'earth',revision:s.revision,completedTurns:s.turns.length,resourceHash:sha(s.runtime?.hash||'unverified'),historyWindowCompatible:s.runtime?.format===3&&this.status(s).compatible,busy:this.running.has(id),pending:Object.values(s.requests).some(r=>r.status==='pending')||!!s.historyWindow?.pending};
+  return {id,cardId:'earth',revision:s.revision,importedTurnCount:s.importedTurns?.length??0,completedTurns:s.turns.length,resourceHash:sha(s.runtime?.hash||'unverified'),historyWindowCompatible:s.runtime?.format===3&&this.status(s).compatible,busy:this.running.has(id),pending:Object.values(s.requests).some(r=>r.status==='pending')||!!s.historyWindow?.pending};
  }
  async historyWindowStatus(id,plugins){
   const s=await this.read(id);
@@ -132,7 +133,7 @@ export class HistorySessionStore extends ModelSessionStore {
  async send(id,input,plugins=this.plugins){const s=await this.read(id);return s.runtime?.format===3?sendHistory(this,id,input,plugins):super.send(id,input);}
  async createBranch(id,input,plugins){
   const existing=await this.read(id);if(existing.runtime?.format!==3)return super.createBranch(id,input,plugins);
-  if(!exact(input,['operationId','expectedSessionRevision','turn','name'])||!operationId(input.operationId)||!revision(input.expectedSessionRevision)||!Number.isSafeInteger(input.turn)||input.turn<1||typeof input.name!=='string'||!input.name.trim()||input.name!==input.name.trim()||input.name.length>80)throw fail('BRANCH_OPERATION_INVALID',400);
+  if(!exact(input,['operationId','expectedSessionRevision','turn','name'])||!operationId(input.operationId)||!revision(input.expectedSessionRevision)||(!isImportedId(input.turn)&&(!Number.isSafeInteger(input.turn)||input.turn<1))||typeof input.name!=='string'||!input.name.trim()||input.name!==input.name.trim()||input.name.length>80)throw fail('BRANCH_OPERATION_INVALID',400);
   if(!plugins)throw fail('PLUGIN_HOST_UNAVAILABLE',503);
   return this.exclusive(id,async()=>{
    const operation={sessionId:id,...input},prior=await this.archive.find(operation);
@@ -141,7 +142,7 @@ export class HistorySessionStore extends ModelSessionStore {
    if(requireHistoryState(s).pending)throw fail('HISTORY_OPERATION_UNCONFIRMED');
    if(s.revision!==input.expectedSessionRevision)throw fail('BRANCH_SESSION_CONFLICT');
    if(Object.values(s.requests).some(r=>r.status==='pending'))throw fail('BRANCH_UNCONFIRMED_REQUEST');
-   const ticket=await plugins.invoke({sessionId:id,capability:'session.branch.prepare',input:{turn:input.turn,name:input.name}});
+   const ticket=await plugins.invoke({sessionId:id,capability:'session.branch.prepare',input:{turn:isImportedId(input.turn)?importedIndex(s,input.turn)+1:input.turn,name:input.name}});
    const envelope=this.archive.prepare(s,operation);
    await this.archive.publish(envelope,publish=>plugins.commitResult(ticket,async()=>{await this.requireRuntime(await this.read(id));return publish();}));
    return {session:envelope.session,replayed:false,snapshotHash:envelope.snapshotHash};

@@ -3,6 +3,7 @@ import {dirname,join} from 'node:path';
 import {canonical,sha,fail,ILLUSTRATIONS_ID} from '../plugins/catalog.mjs';
 import {atomicJson} from './branch-archive.mjs';
 import {publishVersion} from './session-lifecycle.mjs';
+import {savedMediaTurn} from './media-turn.mjs';
 
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const media=new Set(['image/png','image/jpeg','image/webp','image/svg+xml']);
@@ -66,7 +67,7 @@ export function createIllustrations(directory,service,writer=null){
       if(!uuid.test(operationId)||typeof turn!=='string'||!turn||turn.length>128||
          !['回合剧情','关键画面特写','选区'].includes(focus)||typeof source!=='string'||!source.trim()||
          [...source].length>16000||Object.keys(data).sort().join(',')!=='focus,operationId,source,turn')throw fail('REWRITE_INPUT_INVALID',400);
-      if(!(await store.read(id)).turns.some(t=>t.requestId===turn))throw fail('IMAGE_TURN_INVALID',400);
+      if(!savedMediaTurn(await store.read(id),turn))throw fail('IMAGE_TURN_INVALID',400);
       const ticket=await plugins.invoke({sessionId:id,pluginId:ILLUSTRATIONS_ID,capability:'session.illustration.rewrite',input:{}});
       const lock=join(folder,'rewrite');
       if(active.has(lock))throw fail('REWRITE_BUSY');
@@ -90,7 +91,7 @@ export function createIllustrations(directory,service,writer=null){
     try{return send(200,await existing());}catch(e){if(e.code!=='ENOENT')throw e;}
     const ticket=await plugins.invoke({sessionId:id,pluginId:ILLUSTRATIONS_ID,capability:'session.illustration.generate',input:{}});
     const session=await store.read(id);
-    const anchor=turn===null?null:session.turns.find(t=>t.requestId===turn);
+    const anchor=turn===null?null:savedMediaTurn(session,turn);
     if(turn!==null&&!anchor)throw fail('IMAGE_TURN_INVALID',400);
     const profile=(await service.catalog()).profiles.find(p=>p.model_id===model);
     if(!profile||Object.entries(params).some(([k,v])=>!options.includes(k)||typeof v!=='string'||!profile.options[k]?.includes(v)))throw fail('IMAGE_MODEL_OR_OPTIONS_CHANGED',409);

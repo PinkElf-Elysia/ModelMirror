@@ -1,3 +1,4 @@
+import {visibleImportedTurns} from './imported-turns.mjs';
 import {canonical, fail, sha} from '../plugins/catalog.mjs';
 import {editedHistory, replyText} from './output-edits.mjs';
 
@@ -23,7 +24,7 @@ function validSmall(s, row) {
 
 // Imported exchanges predate all local summaries. Negative/local indexes are never mixed.
 export function composeTimeline(s, input, policy, state, baseAssembly) {
-  const settings = policy.composition, history = editedHistory(s), imported = s.importedTurns || [];
+  const settings = policy.composition, history = editedHistory(s), imported = s.outputEdits?.length ? visibleImportedTurns(s) : s.importedTurns || [];
   const summary = policy.mode === 'rolling-summary', total = s.turns.length;
   const retained = retainedTurns(settings, policy.historyPolicy, summary, total + imported.length);
   const end = Math.max(0, total - retained);

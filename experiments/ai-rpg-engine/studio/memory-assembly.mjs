@@ -1,3 +1,5 @@
+import {nativeEvidenceContext} from './imported-turns.mjs';
+import {importedReplayContext} from './imported-turns.mjs';
 import {compositionSettings} from './memory-composition.mjs';
 import {priorEdits,visibleTurns} from './output-edits.mjs';
 import {assembleSummaryRequest,summarySnapshot} from './summary-assembly.mjs';
@@ -47,14 +49,27 @@ export function assembleMemoryRequest(s,input,policy,baseAssembly,state,replay=f
 }
 // Reconstruct from the receipts frozen for each turn, never from today's library,
 // grants or summary. Source user messages and model output remain unmodified.
+// Each card assembly owns a bounded set of successful checks. Persisted
+// sessions are plain JSON; hash the entire snapshot so edits at the same
+// revision, including changes to receipts, must pass verification again.
+const verifiedSnapshots=new WeakMap();
+const defaultAssemblyScope={};
 export function requireMemoryEvidence(s,baseAssembly,state){
  state?.guard(s);
  completeHistory(s);
- for(let i=0;i<s.turns.length;i++){
+ const scope=baseAssembly??defaultAssemblyScope;
+ let cache=verifiedSnapshots.get(scope);
+ if(!cache||cache.state!==state){cache={state,keys:new Set()};verifiedSnapshots.set(scope,cache);}
+ const key=s.turns.length?sha(JSON.stringify(s)):null;
+ if(key&&cache.keys.has(key))return true;
+ const active=s;
+ for(let position=0;position<active.turns.length;position++){
+  const {session:s,index:i}=nativeEvidenceContext(active,position);
   const t=s.turns[i],p=t.memoryPolicy,c=t.contextPolicy,r=s.requests?.[t.requestId]||s.provenance?.requestOrigins?.find(o=>o.requestId===t.requestId)?.record||s.source?.requestOrigins?.find(o=>o.requestId===t.requestId)?.record;
   if(!sealed(p)||!sealed(c)||!r||r.status!=='complete'||r.assemblyHash!==p.requestHash||canonical(r.memoryPolicy)!==canonical(p)||canonical(r.contextPolicy)!==canonical(c)||c.totalTurns!==i||canonical(t.historyPolicy?.config)!==canonical(c.historyConfig))throw fail('MEMORY_TURN_BINDING_INVALID');
   requireMemorySnapshot(p.usedSnapshot,s.turns.slice(0,i),state);
-  const prefix={...s,outputEdits:priorEdits(s,c.outputEditCount),history:s.history.slice(0,i*2),turns:s.turns.slice(0,i),rollingSummary:c.summarySnapshot,autoSummaryV2:c.summaryV2Snapshot,historyWindow:{...s.historyWindow,config:c.historyConfig},modelState:{...s.modelState,revision:c.policy.modelRevision},memoryPalace:p.usedSnapshot.library,memoryTasks:standbyMemoryTasks(p.usedSnapshot.config)};
+  const replay=importedReplayContext(s,t.requestId);
+  const prefix={...s,importedTurns:replay.importedTurns,outputEdits:priorEdits(replay,c.outputEditCount),history:s.history.slice(0,i*2),turns:s.turns.slice(0,i),rollingSummary:c.summarySnapshot,autoSummaryV2:c.summaryV2Snapshot,historyWindow:{...s.historyWindow,config:c.historyConfig},modelState:{...s.modelState,revision:c.policy.modelRevision},memoryPalace:p.usedSnapshot.library,memoryTasks:standbyMemoryTasks(p.usedSnapshot.config)};
   const rebuilt=assembleMemoryRequest(prefix,t.input,{...c.policy,baseRevision:c.policy.revision,memoryEnabled:p.enabled,revision:p.policyRevision},baseAssembly,state,true);
   if(rebuilt.contextPolicy.hash!==c.hash||rebuilt.memoryPolicy.hash!==p.hash||rebuilt.current!==s.history[i*2].content)throw fail('MEMORY_TURN_BINDING_INVALID');
   if(t.memorySettlement){
@@ -67,6 +82,7 @@ export function requireMemoryEvidence(s,baseAssembly,state){
    if(!pending)throw fail('MEMORY_SETTLEMENT_MISSING');
   }
  }
+ if(key){if(cache.keys.size>=32)cache.keys.delete(cache.keys.values().next().value);cache.keys.add(key);}
  return true;
 }
 export async function commitMemoryStory(target,task,result,baseAssembly,state){

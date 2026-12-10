@@ -1,3 +1,4 @@
+import {nativeEvidenceContext} from './imported-turns.mjs';
 import {DEFAULT_CONFIG,validConfig,POLICY_VERSION} from '../plugins/history-window.mjs';
 import {canonical,sha,fail} from '../plugins/catalog.mjs';
 export const operationId=x=>typeof x==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9-]{0,79}$/.test(x);
@@ -16,7 +17,7 @@ export function requireHistoryState(s){
  if(h.pending!==null&&h.operations[h.pending]?.status!=='pending')throw fail('HISTORY_STATE_INVALID');
  completed.sort((a,b)=>a.configRevision-b.configRevision);
  if(completed.length!==h.revision||completed.some((o,i)=>o.configRevision!==i+1)||completed.length&&canonical(h.config)!==canonical(configFrom(completed.at(-1).input)))throw fail('HISTORY_STATE_INVALID');
- const origin=s.provenance?s.turns?.[s.provenance.turn-1]?.historyPolicy?.config:s.memoryComposition?{turns:2,includeInitialCharacter:false}:DEFAULT_CONFIG;
+ const origin=s.provenance&&!s.provenance.importedTurn?s.turns?.[s.provenance.turn-1]?.historyPolicy?.config:s.memoryComposition?{turns:2,includeInitialCharacter:false}:DEFAULT_CONFIG;
  if(h.revision===0&&canonical(h.config)!==canonical(origin))throw fail('HISTORY_STATE_INVALID');
  return h;
 }
@@ -30,7 +31,9 @@ export function effectiveHistoryPolicy(s,authorization){
 }
 
 export function requireHistoryEvidence(s){
- for(let i=0;i<s.turns.length;i++){
+ const active=s;
+ for(let position=0;position<active.turns.length;position++){
+  const {session:s,index:i}=nativeEvidenceContext(active,position);
   const t=s.turns[i],p=t.historyPolicy;
   const origins=s.requests?.[t.requestId]||s.provenance?.requestOrigins?.find(o=>o.requestId===t.requestId)?.record||s.source?.requestOrigins?.find(o=>o.requestId===t.requestId)?.record;
   if(!p||p.policyVersion!==POLICY_VERSION||!validConfig(p.config)||typeof p.enabled!=='boolean'||!revision(p.configRevision)||p.totalTurns!==i||!Array.isArray(p.selectedTurns)||!Array.isArray(p.selectedRequestIds)||p.initialSnapshotAdded!==(p.enabled&&p.config.includeInitialCharacter&&i>p.config.turns)||!['requestHash','policyRevision','authorizationRevision','runtimeHash'].every(k=>typeof p[k]==='string'&&/^[a-f0-9]{64}$/.test(p[k]))||!origins||origins.status!=='complete'||origins.assemblyHash!==p.requestHash||canonical(origins.historyPolicy)!==canonical(p))throw fail('HISTORY_TURN_BINDING_INVALID');

@@ -4,6 +4,7 @@ import {canonical,sha,fail,SPEECH_ID,VOICE_LIBRARY_ID} from '../plugins/catalog.
 import {voiceLibraryService} from './voice-library.mjs';
 import {atomicJson} from './branch-archive.mjs';
 import {commonVoices} from './common-voices.mjs';
+import {savedMediaTurn} from './media-turn.mjs';
 
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const maxBytes=25*1024*1024;
@@ -120,7 +121,7 @@ export function createSpeech(directory,service){
   const ticket=await plugins.invoke({sessionId:id,pluginId:SPEECH_ID,capability:'session.speech.generate',input:{}});
   const libraryVoice=voice.startsWith('library:');
   if(libraryVoice&&!(await plugins.sessionStatus(id,VOICE_LIBRARY_ID)).enabled&&!await isCommon(model,voice))throw fail('PLUGIN_NOT_AUTHORIZED',403);
-  const session=await store.read(id),anchor=session.turns.find(t=>t.requestId===turn);
+  const anchor=savedMediaTurn(await store.read(id),turn);
   if(!anchor&&!(libraryVoice&&turn==='voice-preview'))throw fail('SPEECH_TURN_INVALID',400);
   const p=await service.profile(model),range=p.speeds[voice];
   if(!p.voices.includes(voice)||!p.formats.includes(format)||!range||speed<range.min||speed>range.max)throw fail('SPEECH_MODEL_OR_OPTIONS_CHANGED',409);

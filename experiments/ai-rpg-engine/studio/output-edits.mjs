@@ -1,11 +1,12 @@
+import {importedIndex,isImportedId} from './imported-turns.mjs';
 import {canonical,sha,fail} from '../plugins/catalog.mjs';
 export function requireOutputEdits(session){
  const edits=session.outputEdits??[],ids=new Set();
  if(!Array.isArray(edits)||edits.length>1000)throw fail('OUTPUT_EDIT_STATE_INVALID');
  for(const e of edits){
   if(!e||typeof e.text!=='string'||!e.text.trim()||e.text.length>200000||
-    !Number.isSafeInteger(e.turn)||e.turn<1||!Number.isSafeInteger(e.revision)||e.revision<0||
-    session.turns[e.turn-1]?.requestId!==e.requestId||ids.has(e.operationId)||
+    (!isImportedId(e.turn)&&(!Number.isSafeInteger(e.turn)||e.turn<1))||!Number.isSafeInteger(e.revision)||e.revision<0||
+    (isImportedId(e.turn)?importedIndex(session,e.turn)<0||e.turn!==e.requestId:session.turns[e.turn-1]?.requestId!==e.requestId)||ids.has(e.operationId)||
     typeof e.operationId!=='string'||!/^[a-f0-9-]{36}$/i.test(e.operationId)||
     e.hash!==sha(canonical({operationId:e.operationId,revision:e.revision,turn:e.turn,text:e.text})))
    throw fail('OUTPUT_EDIT_STATE_INVALID');

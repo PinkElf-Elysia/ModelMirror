@@ -55,6 +55,22 @@ test('trash is recoverable and idempotent; pending, stale and corrupt operations
  const path=join(f.dir,'session-versions',f.id+'.json'),e=JSON.parse(await readFile(path,'utf8'));e.session.name='corrupted';await writeFile(path,JSON.stringify(e));
  await assert.rejects(f.store.read(f.id),/SESSION_VERSION_INVALID/);
 });
+test('large version reads isolate callers and reject on-disk corruption after a cache hit',async()=>{
+ const {store,id,dir}=await fixture(),api=attachSessionLifecycle(store);
+ const original=await store.read(id);
+ await api.change(id,{action:'rewind',operationId:randomUUID(),expectedRevision:original.revision,turn:2});
+ const path=join(dir,'session-versions',id+'.json');
+ const bytes=(await readFile(path,'utf8')).padEnd(1024*1024+1,' ');
+ await writeFile(path,bytes);
+ const [first,second]=await Promise.all([store.read(id),store.read(id)]);
+ first.name='caller changed its copy';
+ assert.equal(second.name,original.name);
+ assert.equal((await store.read(id)).name,original.name);
+ const invalid=bytes.replace(/("hash"\s*:\s*")([a-f0-9])/,(_,prefix,char)=>prefix+(char==='0'?'1':'0'));
+ assert.notEqual(invalid,bytes);
+ await writeFile(path,invalid);
+ await assert.rejects(store.read(id),/SESSION_VERSION_INVALID/);
+});
 test('HTTP rewind restores selected-turn memory and summary v2 snapshots, keeps URL and plugin grants, and can send again',async t=>{
  const directory=await mkdtemp(join(tmpdir(),'rpg-lifecycle-memory-'));
  const host=await start({port:0,directory,messageTools:true,autoSummaryV2:true});
@@ -95,6 +111,58 @@ test('HTTP rewind restores selected-turn memory and summary v2 snapshots, keeps 
  assert.equal((await call(base+'/plugins/rpg.message-tools')).enabled,true);
  const restored=await call(base);await call(base+'/lifecycle',{action:'rewind',operationId:randomUUID(),expectedRevision:restored.revision,turn:1});
  const first=await send('从第一轮重开');assert.equal(first.turns.length,1);assert.equal(first.turns[0].model.requestedModel,otherModel.model);
+});
+
+test('Doupo imported prefix rewind, delete, replay and restore use distinct targets in an eight-plus-one session',async t=>{
+ const {createArchiveHost}=await import('../doupo-card/session-host.mjs');
+ const {systemPrompt}=await import('../doupo-card/assembly.mjs');
+ const model='google/gemini-3.8-flash';
+ const choice={model,name:'fixture',selectionId:'test-model',selectionRevision:'test-v1',available:true,parameters:{temperature:0.7,top_p:0.8,max_tokens:16384}};
+ const control={baseURL:'http://127.0.0.1:1/',enabled:true,limit:20,serviceToken:'offline-fixture-doupo-rewind-only-value',fetcher:async(url,options)=>{
+  if(options.method==='GET')return Response.json({models:[choice]});
+  const body=JSON.parse(options.body),raw='offline story',sse='fixture';
+  return Response.json({raw,sse,receipt:{gateway:'rpg_scoped',...body,requestedModel:model,actualModel:model,status:'complete',dispatched:true,retries:0,requestHash:sha(canonical(body)),rawHash:sha(raw),sseHash:sha(sse)}});
+ }};
+ const {store,plugins}=await createArchiveHost(await mkdtemp(join(tmpdir(),'rpg-import-rewind-')),control,{cardId:'doupo',name:'测试',system:systemPrompt()});
+ t.after(()=>plugins.close());
+ const api=attachSessionLifecycle(store),s=await store.create({opening:'测试'});
+ s.transcriptDigest=sha('fixture');s.importedTurns=Array.from({length:8},(_,i)=>({input:'问题 '+i,raw:'同一条回复'}));await store.write(s);
+ const req=async(input,key=randomUUID())=>{const h=await store.memoryTasks.status(s.id);return {operationId:key,input,expectedSessionRevision:h.sessionRevision,expectedMemoryRevision:h.memoryRevision,expectedContextPolicyRevision:h.effectivePolicy.revision};};
+ const first=await req('续写');await store.send(s.id,first);await store.summaryTasks.wait(s.id);
+ const mixed=await store.read(s.id);assert.equal(mixed.turns.length,1);
+ const ids=(await api.inspect(s.id)).importedTurnIds;
+ assert.equal(new Set(ids).size,8);assert.equal((await store.list())[0].turns,9);
+ let state=mixed;
+ for(const [turn,action,retained] of [[ids[7],'rewind',7],[ids[3],'delete-turn',3],[1,'rewind',8]]){
+  const op={action,turn,expectedRevision:state.revision,operationId:randomUUID()};
+  await assert.rejects(api.change(s.id,{...op,expectedRevision:state.revision-1}),/SESSION_REVISION_CHANGED/);
+  await assert.rejects(api.change(s.id,{...op,turn:ids[0].replace(/.$/,x=>x==='f'?'0':'f')}),/SESSION_TURN_INVALID/);
+  const result=await api.change(s.id,op);assert.equal((await api.change(s.id,op)).replayed,true);
+  if(action==='rewind')assert.equal(result.input,typeof turn==='string'?s.importedTurns[retained].input:'续写');
+  const cut=await store.read(s.id);const deleting=action==='delete-turn';
+  const kept=deleting?s.importedTurns.filter((_,i)=>i!==retained):s.importedTurns.slice(0,retained);
+  assert.deepEqual(cut.importedTurns.map(({input,raw})=>({input,raw})),kept);
+  assert.deepEqual(cut.turns,deleting?mixed.turns:[]);
+  assert.deepEqual((await api.inspect(s.id)).importedTurnIds||[],deleting?ids.filter((_,i)=>i!==retained):ids.slice(0,retained));
+  await store.requireRuntime(cut);assert.deepEqual(cut.requests[mixed.turns[0].requestId],mixed.requests[mixed.turns[0].requestId]);
+  assert.equal((await api.inspect(s.id)).versions.at(-1).turns,9);
+  if(!deleting&&typeof turn==='string')await assert.rejects(store.send(s.id,await req('另一个输入',first.operationId)),/DISMISSED|COLLISION/);
+  await store.send(s.id,await req('改写'));await store.summaryTasks.wait(s.id);
+  const regenerated=await store.read(s.id);assert.equal(regenerated.turns.length,deleting?2:1);assert.notEqual(regenerated.turns.at(-1).requestId,mixed.turns[0].requestId);
+  await api.change(s.id,{action:'restore-version',operationId:randomUUID(),expectedRevision:regenerated.revision,versionId:op.operationId});
+  state=await store.read(s.id);await store.requireRuntime(state);assert.deepEqual(state.turns,mixed.turns);assert.deepEqual(state.importedTurns,s.importedTurns);
+ }
+ for(const input of ['第二次续写','第三次续写']){
+  await store.send(s.id,await req(input));await store.summaryTasks.wait(s.id);
+ }
+ const original=await store.read(s.id);
+ const drop={action:'delete-turn',turn:2,expectedRevision:original.revision,operationId:randomUUID()};
+ await api.change(s.id,drop);
+ const remaining=await store.read(s.id);await store.requireRuntime(remaining);
+ assert.deepEqual(remaining.turns,[original.turns[0],original.turns[2]]);
+ assert.deepEqual(remaining.history,[...original.history.slice(0,2),...original.history.slice(4)]);
+ assert.deepEqual(remaining.requests,original.requests);
+
 });
 
 test('brief rename contention retries the same publication, while persistent and other I/O failures remain errors',async()=>{

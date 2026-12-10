@@ -1,3 +1,4 @@
+import {readFile} from 'node:fs/promises';
 import {canonical,sha} from '../plugins/catalog.mjs';
 import {artifactChanges,baseChanges} from './generation-deadline-digests.mjs';
 
@@ -33,7 +34,18 @@ export function deadlineRuntimeStatus(session, current, validate) {
   return checked.compatible ? {...checked, hash:saved.hash} : result;
 }
 
+const importBaseline = JSON.parse(await readFile(new URL('./imported-runtime-baseline.json', import.meta.url), 'utf8'));
+
+export function beforeTranscriptImport(artifacts) {
+  const prior = {...artifacts};
+  for (const [path, [previous, installed]] of Object.entries(importBaseline.artifacts)) {
+    if (prior[path] === installed) prior[path] = previous;
+  }
+  return prior;
+}
+
 export function beforeGenerationDeadline(artifacts) {
+  artifacts = beforeTranscriptImport(artifacts);
   const prior = {...artifacts};
   for (const [path, installed] of Object.entries(artifacts)) {
     const previous = artifactChanges[path]?.[installed];

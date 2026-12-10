@@ -63,6 +63,20 @@ export async function sendFork(id:string,input:string,requestId:string) {
 }
 
 export async function copyReply(raw:string){
+  // Windows converts text/plain line endings to CRLF. Preserve the original UTF-8 alongside it.
+  const mime='application/octet-stream';
+  const format='web '+mime;
+  if(navigator.clipboard?.write&&typeof ClipboardItem!=='undefined'&&ClipboardItem.supports?.(format)){
+    try{
+      await navigator.clipboard.write([new ClipboardItem({
+        'text/plain':new Blob([raw],{type:'text/plain'}),
+        [format]:new Blob([raw],{type:mime})
+      })]);
+      return;
+    }catch(error){
+      if(!(error instanceof DOMException)||!['NotSupportedError','DataError'].includes(error.name))throw error;
+    }
+  }
   if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(raw);return;}
   const field=document.createElement('textarea');
   field.value=raw;field.style.position='fixed';field.style.opacity='0';document.body.append(field);

@@ -1,8 +1,9 @@
 import {useEffect,useState} from 'react';
 import {api} from './session-client';
+import type {TurnTarget} from './turn-timeline';
 import {Modal} from './modal';
 import './session-history.css';
-export type HistoryAction={action:'rewind'|'delete-turn'|'dismiss-request'|'restore-version'|'delete'|'restore-trash';id:string;name?:string;turn?:number;cancelledSummaryId?:string;requestId?:string;versionId?:string;input?:string;retry?:boolean;discard?:boolean};
+export type HistoryAction={action:'rewind'|'delete-turn'|'dismiss-request'|'restore-version'|'delete'|'restore-trash';id:string;name?:string;turn?:TurnTarget;ordinal?:number;revision?:number;cancelledSummaryId?:string;requestId?:string;versionId?:string;input?:string;retry?:boolean;discard?:boolean};
 type Row={id:string;name:string;turns:number;reason?:string;at?:string;deletedAt?:string};
 export function SessionHistoryDialog({kind,id,busy,choose,close}:{kind:'versions'|'trash';id:string;busy:boolean;choose:(action:HistoryAction)=>void;close:()=>void}){
  const [rows,setRows]=useState<Row[]>([]),[error,setError]=useState(''),[loading,setLoading]=useState(true);
@@ -15,7 +16,7 @@ export function SessionHistoryDialog({kind,id,busy,choose,close}:{kind:'versions
 export function SessionChangeDialog({target,busy,confirm,close}:{target:HistoryAction;busy:boolean;confirm:()=>void;close:()=>void}){
  const drop=target.action==='delete-turn',rewind=target.action==='rewind',remove=target.action==='delete';
  return <Modal title={drop?'删除本轮':rewind?'重新生成此回合':remove?'移入回收站':target.action==='restore-trash'?'恢复会话':'恢复历史版本'} className="chat-dialog" close={close}>
- <p>{drop?`将删除第 ${target.turn} 回合的输入与回复，并回到该回合开始前。该回合及后续剧情会保留为历史版本，总结与记忆同步回退，不调用模型。`:rewind?`将在当前会话重新生成第 ${target.turn} 回合。原回复和后续剧情会保存为历史版本，总结与记忆回到该回合开始时的状态。`:remove?`将「${target.name||'此会话'}」移入回收站，之后仍可恢复。`:'将恢复所选内容及对应的总结与记忆。此操作不会调用模型。'}</p>
+ <p>{drop?`将删除第 ${target.ordinal??target.turn} 回合的输入与回复。其他回合保留原有顺序，删除前的记录可从历史版本恢复。`:rewind?`将在当前会话重新生成第 ${target.turn} 回合。原回复和后续剧情会保存为历史版本，总结与记忆回到该回合开始时的状态。`:remove?`将「${target.name||'此会话'}」移入回收站，之后仍可恢复。`:'将恢复所选内容及对应的总结与记忆。此操作不会调用模型。'}</p>
  {rewind&&<p className="dialog-hint">继续后会调用当前选中的模型及已启用插件。会话地址保持不变。</p>}
  <div className="two"><button className="secondary" disabled={busy} onClick={close}>取消</button><button className="chat-primary" disabled={busy} onClick={confirm}>{busy?'正在处理…':drop?'保留版本并删除本轮':rewind?'保留版本并重新生成':remove?'移入回收站':'确认恢复'}</button></div>
  </Modal>;

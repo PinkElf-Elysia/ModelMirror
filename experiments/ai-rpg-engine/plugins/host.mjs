@@ -126,7 +126,9 @@ export async function createPluginService({directory,lookupSession,loadCatalog=l
  };
  async function sessionFor(sessionId,entry) {
   if(!id(sessionId))throw fail('PLUGIN_SESSION_INVALID',400);
-  const s=await lookupSession(sessionId);
+  return checkSession(sessionId,entry,await lookupSession(sessionId));
+ }
+ function checkSession(sessionId,entry,s){
   if(!s || s.id!==sessionId || !integer(s.revision) || !integer(s.completedTurns) || !hash(s.resourceHash))throw fail('PLUGIN_SESSION_INVALID',400);
   if(!entry.manifest.compatibleCards.includes(s.cardId))throw fail('PLUGIN_CARD_INCOMPATIBLE');
   if(entry.manifest.id==='rpg.shop'&&s.shopCompatible!==true)throw fail('SHOP_RUNTIME_INCOMPATIBLE');
@@ -143,6 +145,10 @@ export async function createPluginService({directory,lookupSession,loadCatalog=l
   if(!g?.active || g.installationId!==p.installed.installationId || g.cardId!==s.cardId || g.resourceHash!==s.resourceHash ||
       canonical(g.permissions)!==canonical(entry.manifest.permissions))throw fail('PLUGIN_NOT_AUTHORIZED',403);
   return g;
+ }
+ function grantStatus(sessionId,pluginId,entry,s){
+   let enabled=false,reason=null;try{authorized(s,entry);enabled=true;}catch(e){reason=e.code;}
+   return {reason,configuredEnabled:!!pluginState(pluginId).grants[sessionId]?.active,pluginId,registryRevision:state.revision,sessionRevision:s.revision,installed:!!pluginState(pluginId).installed,enabled,lastError:faults.get(keyFor(pluginId,sessionId))||null};
  }
  function publicCatalog(){return {revision:state.revision,plugins:[...entries].map(([pluginId,entry])=>{
   const p=pluginState(pluginId);
@@ -229,10 +235,21 @@ export async function createPluginService({directory,lookupSession,loadCatalog=l
     return action();
    });
   },
+  async sessionOverview(sessionId){
+   if(!id(sessionId))throw fail('PLUGIN_SESSION_INVALID',400);
+   const session=await lookupSession(sessionId),catalog=publicCatalog(),grants={};
+   for(const plugin of catalog.plugins){
+    if(plugin.available===false)continue;
+    const entry=entryFor(plugin.id);
+    try{checkSession(sessionId,entry,session);}
+    catch(e){if(!e.code?.endsWith('_INCOMPATIBLE'))throw e;grants[plugin.id]={enabled:false,installed:plugin.installed,reason:e.code,sessionRevision:session.revision,registryRevision:catalog.revision};continue;}
+    grants[plugin.id]=grantStatus(sessionId,plugin.id,entry,session);
+   }
+   return {catalog,grants};
+  },
   async sessionStatus(sessionId,pluginId=PLUGIN_ID){
-   const entry=entryFor(pluginId),s=await sessionFor(sessionId,entry);let enabled=false;
-   let reason=null;try{authorized(s,entry);enabled=true;}catch(e){reason=e.code;}
-   return {reason,configuredEnabled:!!pluginState(pluginId).grants[sessionId]?.active,pluginId,registryRevision:state.revision,sessionRevision:s.revision,installed:!!pluginState(pluginId).installed,enabled,lastError:faults.get(keyFor(pluginId,sessionId))||null};
+   const entry=entryFor(pluginId),s=await sessionFor(sessionId,entry);
+   return grantStatus(sessionId,pluginId,entry,s);
   },
   async change(action,payload){
    const sessionAction=['enable','disable'].includes(action);
@@ -305,7 +322,7 @@ export async function createPluginService({directory,lookupSession,loadCatalog=l
     if(s.busy||s.pending)throw fail('PLUGIN_SESSION_BUSY');
     const lease={sessionId,sessionRevision:s.revision,resourceHash:s.resourceHash,installationId:pluginState(pluginId).installed.installationId,epoch:g.epoch,...(pluginId===GENERATION_PARAMETERS_ID?{parameterRevision:s.parameterRevision}:{})};
     let cleanInput;try{cleanInput=JSON.parse(canonical(input));if(canonical(cleanInput).length>(pluginId===MEMORY_PALACE_ID?16384:4096))throw Error();}catch{throw fail('PLUGIN_INPUT_INVALID',400);}
-    const safeSession={id:s.id,revision:s.revision,completedTurns:s.completedTurns,...(pluginId===GENERATION_PARAMETERS_ID?{parameterRevision:s.parameterRevision}:{})};
+    const safeSession={id:s.id,revision:s.revision,completedTurns:s.completedTurns+(['session.branch.prepare','session.message.edit','ui.message-action'].includes(capability)?(s.importedTurnCount??0):0),...(pluginId===GENERATION_PARAMETERS_ID?{parameterRevision:s.parameterRevision}:{})};
     const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(fail('PLUGIN_TIMEOUT'));},timeoutMs);});
     const value=await Promise.race([Promise.resolve().then(()=>entry.invoke({capability,session:structuredClone(safeSession),input:cleanInput,signal:controller.signal})).catch(()=>{throw fail('PLUGIN_EXECUTION_FAILED');}),timeout]);
     let proposal;try{proposal=JSON.parse(canonical(value));}catch{throw fail('PLUGIN_OUTPUT_INVALID');}
