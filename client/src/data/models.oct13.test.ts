@@ -5,7 +5,7 @@ import { chatModelOptions } from "./modelOptions";
 describe("October 13 contracts and placement", () => {
   it("reserves the requested flagship and front-six-row models without duplicates", () => {
     expect(models[0].id).toBe("anthropic/claude-fable-5.2");
-    expect(models[1].id).toBe("openai/gpt-6.2-astra");
+    expect(models[1].id).toBe("openai/gpt-6.3-astra");
     for (const id of ["anthropic/claude-opus-5.5", "google/gemini-4-argon", "google/gemini-4-neon", "google/gemini-4-carbon", "google/gemini-4-hydrogen", "openai/gpt-6.2-sol", "anthropic/claude-sonnet-5.5", "openai/gpt-6-luna", "anthropic/claude-haiku-5.5"]) {
       expect(models.filter((model) => model.id === id)).toHaveLength(1);
       const index = models.findIndex((model) => model.id === id);

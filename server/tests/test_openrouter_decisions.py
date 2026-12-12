@@ -100,6 +100,7 @@ async def test_decisions_proxy_uses_dedicated_openrouter_contract(
         "microsoft/microsoft-decision-1.1",
         "antdigital/lingdt-decision-fast-1.0:free",
         "cloudflare/clef-omni",
+        "cloudflare/clef-2",
         "nace-ai/drex-v1.5",
         "inception/mercury-decide",
         "inception/mercury-decide:free",

@@ -3456,6 +3456,7 @@ class OpenRouterDecisionRequest(BaseModel):
         "~perplexity/pplx-decider-27b-latest",
         "microsoft/microsoft-decision-1",
         "cloudflare/clef-omni",
+        "cloudflare/clef-2",
         "nace-ai/drex-v1.5",
         "inception/mercury-decide",
         "togethercomputer/tev1-4b-experimental",

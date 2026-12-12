@@ -862,7 +862,9 @@ const ModelCard = memo(function ModelCard({
           ))}
         {batchVariant ? (
           <span className="rounded-full border border-sky-300/30 bg-sky-300/10 px-2.5 py-1 text-xs font-medium text-sky-100">
-            {batchVariant.endpoint === "/v1/images/generations" ? "图片批处理待适配" : "支持批处理"}
+            {batchVariant.endpoint === "/v1/audio/transcriptions"
+              ? "语音转写批处理待适配"
+              : batchVariant.endpoint === "/v1/images/generations" ? "图片批处理待适配" : "支持批处理"}
           </span>
         ) : null}
       </div>

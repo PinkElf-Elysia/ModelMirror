@@ -1,4 +1,4 @@
-// Merged with OpenRouter model catalog on 2026-12-10T14:56:48.505Z.
+// Merged with OpenRouter model catalog on 2026-12-12T03:53:54.964Z.
 // Targeted OpenRouter refresh verified on 2026-09-01 against the live all-modalities catalog.
 // Gemini 3.8 Flash, its Batch tier and Muse Spark 1.3 variants added on 2026-09-03.
 // Microsoft MAI-Transcribe 2 contract added on 2026-09-03.
@@ -104,6 +104,7 @@ export type ModelServingEndpoint =
   | "synchronous"
   | "/v1/chat/completions"
   | "/v1/embeddings"
+  | "/v1/audio/transcriptions"
   | "/v1/images/generations";
 
 export interface TokenPricing {
@@ -133,6 +134,7 @@ export interface ModelServingVariant {
   request_model_id: string;
   endpoint: ModelServingEndpoint;
   pricing: TokenPricing;
+  media_pricing?: MediaPricing;
   pricing_overrides: TokenPricingOverride[];
   pricing_time_windows: TimeWindowPricingOverride[];
   price_cny: {
@@ -227,6 +229,74 @@ interface RawCatalogModel {
 
 const rawCatalogModels: RawCatalogModel[] = [
   {
+    "id": "cloudflare/clef-2",
+    "canonical_slug": "cloudflare/clef-2-20261211",
+    "name": "Cloudflare: Clef 2",
+    "raw_description": "Clef 2 is Cloudflare's multimodal decision model, served on Workers AI. It turns a state plus a schema of typed questions into decisions, returning a probability for every allowed option...",
+    "context_length": 65536,
+    "pricing": {
+      "input": 0.24,
+      "output": 0
+    },
+    "input_modalities": [
+      "text",
+      "image"
+    ],
+    "output_modalities": [
+      "decisions"
+    ],
+    "tokenizer": "Other",
+    "supported_parameters": [],
+    "created": 1797021659,
+    "expiration_date": null,
+    "model_author": "Cloudflare",
+    "note": "结构化决策，本站支持文字状态和最多 50 个判断、选择或评分问题。上游可接收图片，本站暂未开放图片状态。"
+  },
+  {
+    "id": "openai/gpt-6.3-astra",
+    "canonical_slug": "openai/gpt-6.3-astra-20261211",
+    "name": "OpenAI: GPT-6.3 Astra",
+    "raw_description": "GPT-6.3 Astra is the flagship model in the GPT-6.3 series from OpenAI, built for the hardest work. It is suited for agentic coding, frontend and physical engineering, and professional work,...",
+    "context_length": 1050000,
+    "pricing": {
+      "input": 8,
+      "output": 40,
+      "overrides": [
+        {
+          "min_prompt_tokens": 272000,
+          "input": 16,
+          "output": 60
+        }
+      ]
+    },
+    "input_modalities": [
+      "file",
+      "image",
+      "text",
+      "audio"
+    ],
+    "output_modalities": [
+      "text"
+    ],
+    "tokenizer": "GPT",
+    "supported_parameters": [
+      "include_reasoning",
+      "max_tokens",
+      "reasoning",
+      "reasoning_effort",
+      "response_format",
+      "seed",
+      "structured_outputs",
+      "tool_choice",
+      "tools",
+      "verbosity"
+    ],
+    "created": 1796996550,
+    "expiration_date": null,
+    "model_author": "OpenAI",
+    "reasoning_declared": true
+  },
+  {
     "id": "black-forest-labs/flux-3-1-video",
     "canonical_slug": "black-forest-labs/flux-3-1-video-20261209",
     "name": "Black Forest Labs: FLUX 3.1 Video",
@@ -275,9 +345,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "max_tokens",
       "reasoning",
       "reasoning_effort",
-      "response_format",
       "seed",
-      "structured_outputs",
       "temperature",
       "tool_choice",
       "tools",
@@ -1476,7 +1544,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "top_p"
     ],
     "created": 1795705284,
-    "expiration_date": null,
+    "expiration_date": 1799539200,
     "model_author": "InclusionAI",
     "reasoning_declared": true
   },
@@ -1687,6 +1755,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "max_completion_tokens",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -2577,7 +2646,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "canonical_slug": "inclusionai/ling-3.2-flash-20261113",
     "name": "inclusionAI: Ling 3.2 Flash",
     "raw_description": "Ling 3.2 Flash is a hybrid reasoning model from inclusionAI that accepts text and image input, with a 1M-token context window and up to 200 images per request. Thinking can...",
-    "context_length": 1048576,
+    "context_length": 262144,
     "pricing": {
       "input": 0.3,
       "output": 0.8999999999999999
@@ -2594,7 +2663,6 @@ const rawCatalogModels: RawCatalogModel[] = [
       "frequency_penalty",
       "include_reasoning",
       "logit_bias",
-      "logprobs",
       "max_tokens",
       "min_p",
       "presence_penalty",
@@ -2608,7 +2676,6 @@ const rawCatalogModels: RawCatalogModel[] = [
       "tool_choice",
       "tools",
       "top_k",
-      "top_logprobs",
       "top_p"
     ],
     "created": 1794591958,
@@ -3180,8 +3247,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Inkling 2 Small is an open-weight multimodal mixture-of-experts reasoning model from Thinking Machines Lab, with 17B active parameters out of 594B total. It is the first model in the second...",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.15,
-      "output": 0.5
+      "input": 0.3,
+      "output": 1
     },
     "input_modalities": [
       "text",
@@ -3597,9 +3664,10 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logit_bias",
       "logprobs",
+      "max_completion_tokens",
       "max_tokens",
       "min_p",
-      "prediction",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -3607,15 +3675,15 @@ const rawCatalogModels: RawCatalogModel[] = [
       "response_format",
       "seed",
       "stop",
+      "strict_tool_schemas",
       "structured_outputs",
       "temperature",
       "tool_choice",
       "tools",
-      "top_a",
       "top_k",
       "top_logprobs",
       "top_p",
-      "web_search_options"
+      "verbosity"
     ],
     "created": 1793885889,
     "expiration_date": null,
@@ -3821,8 +3889,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "The official release of Hy4 delivers comprehensive and substantial improvements over Hy4 Preview, with particularly strong gains in agentic capabilities and performance across a wide range of long-horizon, real-world productivity...",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.834,
-      "output": 2.501
+      "input": 0.417,
+      "output": 1.2505
     },
     "input_modalities": [
       "text",
@@ -4939,6 +5007,31 @@ const rawCatalogModels: RawCatalogModel[] = [
     "model_author": "Nace.AI"
   },
   {
+    "id": "nvidia/nemotron-3.5-embed-1b",
+    "canonical_slug": "nvidia/nemotron-3.5-embed-1b-20261021",
+    "name": "NVIDIA: Nemotron 3.5 Embed 1B",
+    "raw_description": "Nemotron 3.5 Embed 1B is a multimodal embedding model from NVIDIA for multilingual retrieval over text and document page images (tables, charts, infographics). Queries are text and documents can be...",
+    "context_length": 32768,
+    "pricing": {
+      "input": 0.015,
+      "output": 0
+    },
+    "input_modalities": [
+      "text",
+      "image"
+    ],
+    "output_modalities": [
+      "embeddings"
+    ],
+    "tokenizer": "Other",
+    "supported_parameters": [],
+    "created": 1792591670,
+    "expiration_date": null,
+    "model_author": "NVIDIA",
+    "note": "知识库文字向量，文字输入 $0.015/百万 Token。上游图片输入 $0.035/百万图片 Token，本站暂未开放图片向量。",
+    "pricing_basis_override": "token"
+  },
+  {
     "id": "nvidia/nemotron-3.5-embed-1b:free",
     "canonical_slug": "nvidia/nemotron-3.5-embed-1b-20261021",
     "name": "NVIDIA: Nemotron 3.5 Embed 1B (free)",
@@ -4985,6 +5078,31 @@ const rawCatalogModels: RawCatalogModel[] = [
     "expiration_date": null,
     "model_author": "NVIDIA",
     "note": "多模态向量模型，默认 4096 维。本站复用知识库文字向量入口；图片向量输入尚未适配，配置与真实调用需单独验证。"
+  },
+  {
+    "id": "nvidia/nemotron-3.5-rerank-8b",
+    "canonical_slug": "nvidia/nemotron-3.5-rerank-8b-20261021",
+    "name": "NVIDIA: Nemotron 3.5 Rerank 8B",
+    "raw_description": "",
+    "context_length": 32768,
+    "pricing": {
+      "input": 0.049999999999999996,
+      "output": 0
+    },
+    "input_modalities": [
+      "text",
+      "image"
+    ],
+    "output_modalities": [
+      "rerank"
+    ],
+    "tokenizer": "Other",
+    "supported_parameters": [],
+    "created": 1792591657,
+    "expiration_date": null,
+    "model_author": "NVIDIA",
+    "note": "知识库文字候选重排，输入 $0.05/百万 Token。本站暂未开放图片候选。",
+    "pricing_basis_override": "token"
   },
   {
     "id": "nvidia/nemotron-3.5-rerank-8b:free",
@@ -5196,8 +5314,85 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "DeepSeek V4.1 Flash 1017 is the October 17, 2026 snapshot of DeepSeek V4.1 Flash, served by DeepSeek under the `deepseek-flash` API model name. V4.1 Flash is a sparse mixture-of-experts model...",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.045,
-      "output": 0.25
+      "input": 0.15,
+      "output": 0.6,
+      "time_overrides": [
+        {
+          "utc_start": 0,
+          "utc_end": 0,
+          "utc_days": [
+            "saturday",
+            "sunday"
+          ],
+          "input": 0.15,
+          "output": 0.6
+        },
+        {
+          "utc_start": 0,
+          "utc_end": 100,
+          "utc_days": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday"
+          ],
+          "input": 0.15,
+          "output": 0.6
+        },
+        {
+          "utc_start": 100,
+          "utc_end": 400,
+          "utc_days": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday"
+          ],
+          "input": 0.3,
+          "output": 1.2
+        },
+        {
+          "utc_start": 400,
+          "utc_end": 600,
+          "utc_days": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday"
+          ],
+          "input": 0.15,
+          "output": 0.6
+        },
+        {
+          "utc_start": 600,
+          "utc_end": 1000,
+          "utc_days": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday"
+          ],
+          "input": 0.3,
+          "output": 1.2
+        },
+        {
+          "utc_start": 1000,
+          "utc_end": 0,
+          "utc_days": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday"
+          ],
+          "input": 0.15,
+          "output": 0.6
+        }
+      ]
     },
     "input_modalities": [
       "text",
@@ -9175,8 +9370,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "This model always redirects to the latest model in the DeepSeek Pro family.",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.12469999999999999,
-      "output": 4.4
+      "input": 0.5491199999999999,
+      "output": 1.6473600000000002
     },
     "input_modalities": [
       "text"
@@ -9219,8 +9414,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "This model always redirects to the latest model in the DeepSeek Flash family.",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.02,
-      "output": 0.19999999999999998
+      "input": 0.026000000000000002,
+      "output": 0.26
     },
     "input_modalities": [
       "text",
@@ -9421,7 +9616,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "input_modalities": [
       "file",
       "image",
-      "text"
+      "text",
+      "audio"
     ],
     "output_modalities": [
       "text"
@@ -9429,7 +9625,6 @@ const rawCatalogModels: RawCatalogModel[] = [
     "tokenizer": "Router",
     "supported_parameters": [
       "include_reasoning",
-      "max_completion_tokens",
       "max_tokens",
       "reasoning",
       "reasoning_effort",
@@ -9768,7 +9963,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "DeepSeek V4.1 Flash is a sparse mixture-of-experts model from DeepSeek, and the first built on the company's Causal Encoder-Decoder (CED) architecture. It activates 8B parameters on input and 16B on...",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.12,
+      "input": 0.049999999999999996,
       "output": 0.48
     },
     "input_modalities": [
@@ -10868,8 +11063,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Qwen3.8 Flash is a multimodal reasoning model from Alibaba. It is suited for coding assistance, agentic workflows, visual understanding, document and codebase analysis, desktop interaction, chart analysis, and long-video analysis.",
     "context_length": 1000000,
     "pricing": {
-      "input": 0.113,
-      "output": 0.382
+      "input": 0.15,
+      "output": 0.47
     },
     "input_modalities": [
       "text",
@@ -10936,8 +11131,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "GLM-5.3-Flash is a native multimodal model from Z.ai. It is suited for efficient coding and long-horizon agent tasks. Its hybrid sparse and linear attention architecture maintains accurate long-context behavior while...",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.105,
-      "output": 0.33999999999999997
+      "input": 0.074,
+      "output": 0.24
     },
     "input_modalities": [
       "text",
@@ -11576,8 +11771,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Qwen3.8 27B is an open-weight dense vision-language model from Qwen. It is suited for coding, professional workflows, research, multimodal interaction, and long-running agent tasks, with flexible thinking that can be...",
     "context_length": 1024000,
     "pricing": {
-      "input": 0.06,
-      "output": 1.96
+      "input": 0.04,
+      "output": 1.35
     },
     "input_modalities": [
       "text",
@@ -11664,7 +11859,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Qwen3.8 27B is an open-weight dense vision-language model from Qwen. It is suited for coding, professional workflows, research, multimodal interaction, and long-running agent tasks, with flexible thinking that can be...",
     "context_length": 262144,
     "pricing": {
-      "input": 0.034,
+      "input": 0.06,
       "output": 1.25
     },
     "input_modalities": [
@@ -12238,8 +12433,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "DeepSeek V4 Pro 0813 is a large-scale mixture-of-experts model from DeepSeek. This is the GA release of DeepSeek V4 Pro.",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.12469999999999999,
-      "output": 4.4
+      "input": 0.55,
+      "output": 2
     },
     "input_modalities": [
       "text"
@@ -12446,8 +12641,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "NVIDIA Nemotron 3.5 Lightning is an open mixture-of-experts model from NVIDIA, with 3B active parameters out of 30B total. It is suited for high-throughput agentic workloads and specialized tasks that...",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.024999999999999998,
-      "output": 0.09999999999999999
+      "input": 0.049999999999999996,
+      "output": 0.16
     },
     "input_modalities": [
       "text"
@@ -14200,8 +14395,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Inkling is an open-weight multimodal mixture-of-experts model from Thinking Machines Lab, with 41B active parameters out of 975B total. It is designed for general-purpose reasoning, coding, agentic and tool-use systems,...",
     "context_length": 1048576,
     "pricing": {
-      "input": 1.25,
-      "output": 5.0625
+      "input": 1.2,
+      "output": 5
     },
     "input_modalities": [
       "text",
@@ -17738,8 +17933,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "This model always redirects to the latest model in the Kimi family.",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.1453,
-      "output": 12.289399999999999
+      "input": 0.192,
+      "output": 15.9
     },
     "input_modalities": [
       "text",
@@ -18002,8 +18197,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Qwen3.6-35B-A3B is an open-weight multimodal model from Alibaba Cloud with 35 billion total parameters and 3 billion active parameters per token. It uses a hybrid sparse mixture-of-experts architecture combining Gated...",
     "context_length": 262144,
     "pricing": {
-      "input": 0.116,
-      "output": 0.869
+      "input": 0.11,
+      "output": 0.824
     },
     "input_modalities": [
       "text",
@@ -18270,8 +18465,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "DeepSeek V4 Pro is a large-scale Mixture-of-Experts model from DeepSeek with 1.6T total parameters and 49B activated parameters, supporting a 1M-token context window. It is designed for advanced reasoning, coding,...",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.7876799999999999,
-      "output": 1.5569000000000002
+      "input": 0.33982999999999997,
+      "output": 1.5086
     },
     "input_modalities": [
       "text"
@@ -18284,6 +18479,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "frequency_penalty",
       "include_reasoning",
       "logit_bias",
+      "logprobs",
       "max_completion_tokens",
       "max_tokens",
       "min_p",
@@ -18299,6 +18495,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "tool_choice",
       "tools",
       "top_k",
+      "top_logprobs",
       "top_p"
     ],
     "created": 1777000679,
@@ -18931,8 +19128,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Kimi K2.6 is Moonshot AI's next-generation multimodal model, designed for long-horizon coding, coding-driven UI/UX generation, and multi-agent orchestration. It handles complex end-to-end coding tasks across Python, Rust, and Go, and...",
     "context_length": 262144,
     "pricing": {
-      "input": 0.95,
-      "output": 4
+      "input": 0.65,
+      "output": 3.41
     },
     "input_modalities": [
       "text",
@@ -19353,8 +19550,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Gemma 4 26B A4B IT is an instruction-tuned Mixture-of-Experts (MoE) model from Google DeepMind. Despite 25.2B total parameters, only 3.8B activate per token during inference — delivering near-31B quality at...",
     "context_length": 262144,
     "pricing": {
-      "input": 0.09,
-      "output": 0.27
+      "input": 0.0675,
+      "output": 0.20249999999999999
     },
     "input_modalities": [
       "image",
@@ -19434,8 +19631,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Gemma 4 26B A4B IT is an instruction-tuned Mixture-of-Experts (MoE) model from Google DeepMind. Despite 25.2B total parameters, only 3.8B activate per token during inference — delivering near-31B quality at...",
     "context_length": 262144,
     "pricing": {
-      "input": 0.0433,
-      "output": 0.159
+      "input": 0.032,
+      "output": 0.117
     },
     "input_modalities": [
       "image",
@@ -20425,8 +20622,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Qwen3.5-9B is a multimodal foundation model from the Qwen3.5 family, designed to deliver strong reasoning, coding, and visual understanding in an efficient 9B-parameter architecture. It uses a unified vision-language design...",
     "context_length": 262144,
     "pricing": {
-      "input": 0.083,
-      "output": 0.12200000000000001
+      "input": 0.08499999999999999,
+      "output": 0.125
     },
     "input_modalities": [
       "text",
@@ -21266,8 +21463,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "The Qwen3.5 series 397B-A17B native vision-language model is built on a hybrid architecture that integrates a linear attention mechanism with a sparse mixture-of-experts model, achieving higher inference efficiency. It delivers...",
     "context_length": 262144,
     "pricing": {
-      "input": 0.5,
-      "output": 3.5999999999999996
+      "input": 0.44999999999999996,
+      "output": 3
     },
     "input_modalities": [
       "text",
@@ -22943,6 +23140,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "temperature",
       "tool_choice",
       "tools",
+      "top_k",
       "top_p"
     ],
     "created": 1764624472,
@@ -25249,7 +25447,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Qwen3-Next-80B-A3B-Instruct is an instruction-tuned chat model in the Qwen3-Next series optimized for fast, stable responses without “thinking” traces. It targets complex tasks across reasoning, code generation, knowledge QA, and multilingual...",
     "context_length": 262144,
     "pricing": {
-      "input": 0.09999999999999999,
+      "input": 0.09,
       "output": 1.1
     },
     "input_modalities": [
@@ -25821,7 +26019,6 @@ const rawCatalogModels: RawCatalogModel[] = [
     "supported_parameters": [
       "include_reasoning",
       "max_completion_tokens",
-      "max_tokens",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -25832,7 +26029,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "verbosity"
     ],
     "created": 1754587413,
-    "expiration_date": 1796947200,
+    "expiration_date": null,
     "model_author": "OpenAI",
     "reasoning_declared": true
   },
@@ -25858,7 +26055,6 @@ const rawCatalogModels: RawCatalogModel[] = [
     "supported_parameters": [
       "include_reasoning",
       "max_completion_tokens",
-      "max_tokens",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -25869,7 +26065,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "verbosity"
     ],
     "created": 1754587407,
-    "expiration_date": 1796947200,
+    "expiration_date": null,
     "model_author": "OpenAI",
     "reasoning_declared": true
   },
@@ -25895,7 +26091,6 @@ const rawCatalogModels: RawCatalogModel[] = [
     "supported_parameters": [
       "include_reasoning",
       "max_completion_tokens",
-      "max_tokens",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -25906,7 +26101,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "verbosity"
     ],
     "created": 1754587402,
-    "expiration_date": 1796947200,
+    "expiration_date": null,
     "model_author": "OpenAI",
     "reasoning_declared": true
   },
@@ -31034,6 +31229,50 @@ const rawCatalogModels: RawCatalogModel[] = [
 
 const rawBatchServingVariants: RawCatalogModel[] = [
   {
+    "id": "openai/gpt-6.3-astra:batch",
+    "canonical_slug": "openai/gpt-6.3-astra-20261211",
+    "name": "OpenAI: GPT-6.3 Astra (batch)",
+    "raw_description": "GPT-6.3 Astra is the flagship model in the GPT-6.3 series from OpenAI, built for the hardest work. It is suited for agentic coding, frontend and physical engineering, and professional work,...",
+    "context_length": 1050000,
+    "pricing": {
+      "input": 4,
+      "output": 20,
+      "overrides": [
+        {
+          "min_prompt_tokens": 272000,
+          "input": 8,
+          "output": 30
+        }
+      ]
+    },
+    "input_modalities": [
+      "file",
+      "image",
+      "text",
+      "audio"
+    ],
+    "output_modalities": [
+      "text"
+    ],
+    "tokenizer": "GPT",
+    "supported_parameters": [
+      "include_reasoning",
+      "max_tokens",
+      "reasoning",
+      "reasoning_effort",
+      "response_format",
+      "seed",
+      "structured_outputs",
+      "tool_choice",
+      "tools",
+      "verbosity"
+    ],
+    "created": 1796996550,
+    "expiration_date": null,
+    "model_author": "OpenAI",
+    "reasoning_declared": true
+  },
+  {
     "id": "google/gemini-4-neon:batch",
     "canonical_slug": "google/gemini-4-neon-20261118",
     "name": "Google: Gemini 4 Neon (batch)",
@@ -31546,6 +31785,50 @@ const rawBatchServingVariants: RawCatalogModel[] = [
     "expiration_date": null,
     "model_author": "MoonshotAI",
     "reasoning_declared": true
+  },
+  {
+    "id": "mistralai/voxtral-small-transcribe-3-0:batch",
+    "canonical_slug": "mistralai/voxtral-small-transcribe-3-0-20261020",
+    "name": "Mistral: Voxtral Small Transcribe 3 (batch)",
+    "raw_description": "Voxtral Small Transcribe 3 is Mistral's flagship speech-to-text model. It takes audio input and returns a transcript with timestamps and speaker diarization, and supports context biasing for domain-specific vocabulary. Suited...",
+    "context_length": 65536,
+    "pricing": {
+      "input": 33.3333,
+      "output": 0
+    },
+    "input_modalities": [
+      "audio"
+    ],
+    "output_modalities": [
+      "transcription"
+    ],
+    "tokenizer": "Mistral",
+    "supported_parameters": [],
+    "created": 1792512812,
+    "expiration_date": null,
+    "model_author": "Mistral AI"
+  },
+  {
+    "id": "mistralai/voxtral-mini-transcribe-3-0:batch",
+    "canonical_slug": "mistralai/voxtral-mini-transcribe-3-0-20261020",
+    "name": "Mistral: Voxtral Mini Transcribe 3 (batch)",
+    "raw_description": "Voxtral Mini Transcribe 3 is Mistral's compact speech-to-text model. It takes audio input and returns a transcript with timestamps and speaker diarization. It also supports context biasing for domain terms....",
+    "context_length": 65536,
+    "pricing": {
+      "input": 29.1667,
+      "output": 0
+    },
+    "input_modalities": [
+      "audio"
+    ],
+    "output_modalities": [
+      "transcription"
+    ],
+    "tokenizer": "Mistral",
+    "supported_parameters": [],
+    "created": 1792512796,
+    "expiration_date": null,
+    "model_author": "Mistral AI"
   },
   {
     "id": "deepseek/deepseek-v4.1-flash-1017:batch",
@@ -34425,150 +34708,6 @@ const rawBatchServingVariants: RawCatalogModel[] = [
     "reasoning_declared": true
   },
   {
-    "id": "openai/gpt-5-pro:batch",
-    "canonical_slug": "openai/gpt-5-pro-2025-10-06",
-    "name": "OpenAI: GPT-5 Pro (batch)",
-    "raw_description": "GPT-5 Pro is OpenAI’s most advanced model, offering major improvements in reasoning, code quality, and user experience. It is optimized for complex tasks that require step-by-step reasoning, instruction following, and...",
-    "context_length": 400000,
-    "pricing": {
-      "input": 7.5,
-      "output": 60
-    },
-    "input_modalities": [
-      "image",
-      "text",
-      "file"
-    ],
-    "output_modalities": [
-      "text"
-    ],
-    "tokenizer": "GPT",
-    "supported_parameters": [
-      "include_reasoning",
-      "max_tokens",
-      "reasoning",
-      "reasoning_effort",
-      "response_format",
-      "seed",
-      "structured_outputs",
-      "tool_choice",
-      "tools",
-      "verbosity"
-    ],
-    "created": 1759776663,
-    "expiration_date": 1796947200,
-    "model_author": "OpenAI",
-    "reasoning_declared": true
-  },
-  {
-    "id": "openai/gpt-5:batch",
-    "canonical_slug": "openai/gpt-5-2025-08-07",
-    "name": "OpenAI: GPT-5 (batch)",
-    "raw_description": "GPT-5 is OpenAI’s most advanced model, offering major improvements in reasoning, code quality, and user experience. It is optimized for complex tasks that require step-by-step reasoning, instruction following, and accuracy...",
-    "context_length": 400000,
-    "pricing": {
-      "input": 0.625,
-      "output": 5
-    },
-    "input_modalities": [
-      "text",
-      "image",
-      "file"
-    ],
-    "output_modalities": [
-      "text"
-    ],
-    "tokenizer": "GPT",
-    "supported_parameters": [
-      "include_reasoning",
-      "max_tokens",
-      "reasoning",
-      "reasoning_effort",
-      "response_format",
-      "seed",
-      "structured_outputs",
-      "tool_choice",
-      "tools",
-      "verbosity"
-    ],
-    "created": 1754587413,
-    "expiration_date": 1796947200,
-    "model_author": "OpenAI",
-    "reasoning_declared": true
-  },
-  {
-    "id": "openai/gpt-5-mini:batch",
-    "canonical_slug": "openai/gpt-5-mini-2025-08-07",
-    "name": "OpenAI: GPT-5 Mini (batch)",
-    "raw_description": "GPT-5 Mini is a compact version of GPT-5, designed to handle lighter-weight reasoning tasks. It provides the same instruction-following and safety-tuning benefits as GPT-5, but with reduced latency and cost....",
-    "context_length": 400000,
-    "pricing": {
-      "input": 0.125,
-      "output": 1
-    },
-    "input_modalities": [
-      "text",
-      "image",
-      "file"
-    ],
-    "output_modalities": [
-      "text"
-    ],
-    "tokenizer": "GPT",
-    "supported_parameters": [
-      "include_reasoning",
-      "max_tokens",
-      "reasoning",
-      "reasoning_effort",
-      "response_format",
-      "seed",
-      "structured_outputs",
-      "tool_choice",
-      "tools",
-      "verbosity"
-    ],
-    "created": 1754587407,
-    "expiration_date": 1796947200,
-    "model_author": "OpenAI",
-    "reasoning_declared": true
-  },
-  {
-    "id": "openai/gpt-5-nano:batch",
-    "canonical_slug": "openai/gpt-5-nano-2025-08-07",
-    "name": "OpenAI: GPT-5 Nano (batch)",
-    "raw_description": "GPT-5-Nano is the smallest and fastest variant in the GPT-5 system, optimized for developer tools, rapid interactions, and ultra-low latency environments. While limited in reasoning depth compared to its larger...",
-    "context_length": 400000,
-    "pricing": {
-      "input": 0.024999999999999998,
-      "output": 0.19999999999999998
-    },
-    "input_modalities": [
-      "text",
-      "image",
-      "file"
-    ],
-    "output_modalities": [
-      "text"
-    ],
-    "tokenizer": "GPT",
-    "supported_parameters": [
-      "include_reasoning",
-      "max_tokens",
-      "reasoning",
-      "reasoning_effort",
-      "response_format",
-      "seed",
-      "structured_outputs",
-      "tool_choice",
-      "tools",
-      "verbosity"
-    ],
-    "created": 1754587402,
-    "expiration_date": 1796947200,
-    "model_author": "OpenAI",
-    "reasoning_declared": true
-  },
-  {
     "id": "openai/gpt-oss-120b:batch",
     "canonical_slug": "openai/gpt-oss-120b",
     "name": "OpenAI: gpt-oss-120b (batch)",
@@ -34778,40 +34917,6 @@ const rawBatchServingVariants: RawCatalogModel[] = [
     "created": 1751910002,
     "expiration_date": null,
     "model_author": "Morph"
-  },
-  {
-    "id": "openai/o3:batch",
-    "canonical_slug": "openai/o3-2025-04-16",
-    "name": "OpenAI: o3 (batch)",
-    "raw_description": "o3 is a well-rounded and powerful model across domains. It sets a new standard for math, science, coding, and visual reasoning tasks. It also excels at technical writing and instruction-following....",
-    "context_length": 200000,
-    "pricing": {
-      "input": 1,
-      "output": 4
-    },
-    "input_modalities": [
-      "image",
-      "text",
-      "file"
-    ],
-    "output_modalities": [
-      "text"
-    ],
-    "tokenizer": "GPT",
-    "supported_parameters": [
-      "include_reasoning",
-      "max_tokens",
-      "reasoning",
-      "response_format",
-      "seed",
-      "structured_outputs",
-      "tool_choice",
-      "tools"
-    ],
-    "created": 1744823457,
-    "expiration_date": 1796947200,
-    "model_author": "OpenAI",
-    "reasoning_declared": true
   },
   {
     "id": "openai/gpt-4.1:batch",
@@ -35127,6 +35232,7 @@ const uncertainCatalogModelIds = new Set<string>([
   "stealth/union-alpha",
   "stepfun/step-5-preview",
   "switchpoint/router",
+  "tencent/hy3",
   "tencent/hy3-preview",
   "tencent/hy4-preview",
   "thedrummer/rocinante-12b",
@@ -35941,29 +36047,45 @@ const DIRECT_OPENAI_AUDIO_MODELS: Model[] = [
   },
 ];
 
+export function supportsBatchSubmission(variant: ModelServingVariant) {
+  return variant.type === "batch" &&
+    (variant.endpoint === "/v1/chat/completions" || variant.endpoint === "/v1/embeddings");
+}
+
+// These two Batch SKUs quote audio seconds, not tokens or requests.
+const audioSecondBatchIds = new Set([
+  "mistralai/voxtral-small-transcribe-3-0:batch",
+  "mistralai/voxtral-mini-transcribe-3-0:batch",
+]);
+
 function batchServingVariant(raw: RawCatalogModel): ModelServingVariant {
   const requestModelId = raw.id.replace(/:batch$/, "");
   const outputIsEmbedding = raw.output_modalities.includes("embeddings");
   const outputIsImage = raw.output_modalities.includes("image");
+  const isTranscription = raw.output_modalities.includes("transcription");
+  const audioHourPrice = isTranscription && audioSecondBatchIds.has(raw.id)
+    ? Number((raw.pricing.input / 1_000_000 * 3600).toFixed(6))
+    : undefined;
   const basePricing: TokenPricing = {
-    input: raw.pricing.input,
+    input: isTranscription ? 0 : raw.pricing.input,
     output: raw.pricing.output,
   };
   return {
     type: "batch",
     catalog_id: raw.id,
     request_model_id: requestModelId,
-    endpoint: outputIsImage ? "/v1/images/generations" : outputIsEmbedding ? "/v1/embeddings" : "/v1/chat/completions",
+    endpoint: isTranscription ? "/v1/audio/transcriptions" : outputIsImage ? "/v1/images/generations" : outputIsEmbedding ? "/v1/embeddings" : "/v1/chat/completions",
+    ...(audioHourPrice !== undefined ? { media_pricing: { unit: "audio_hour" as const, usd: audioHourPrice } } : {}),
     pricing: basePricing,
     pricing_overrides: pricingOverrides(raw),
     pricing_time_windows: pricingTimeWindows(raw),
     price_cny: {
-      input: toCny(raw.pricing.input),
-      output: toCny(raw.pricing.output),
+      input: toCny(basePricing.input),
+      output: toCny(basePricing.output),
     },
-    // The local Batch workbench supports text input only. Image Batch is catalog-only.
-    input_modalities: ["text"],
-    output_modalities: outputIsImage ? ["image"] : outputIsEmbedding ? ["embeddings"] : ["text"],
+    // Media Batch is catalog-only; the text workbench cannot submit public audio URLs.
+    input_modalities: isTranscription ? ["audio"] : ["text"],
+    output_modalities: isTranscription ? ["transcription"] : outputIsImage ? ["image"] : outputIsEmbedding ? ["embeddings"] : ["text"],
     completion_window: "24h",
     data_retention_days: 30,
   };
@@ -36004,6 +36126,8 @@ const MID_CATALOG_MODEL_IDS = [
   "inclusionai/ling-3.0-tiny:free",
 ];
 const LATEST_REFRESH_MODEL_IDS = [
+  "openai/gpt-6.2-astra", "cloudflare/clef-2",
+  "nvidia/nemotron-3.5-embed-1b", "nvidia/nemotron-3.5-rerank-8b",
   "black-forest-labs/flux-3-1-video", "google/gemini-nano-banana-3", "meta/muse-ember-1.1:free",
   "cohere/transcribe-2-nano", "cohere/transcribe-2",
   "qwen/qwen-audio-3.1-asr-flash-filetrans", "qwen/qwen-audio-3.1-asr-flash",
@@ -36288,7 +36412,7 @@ const LATEST_REFRESH_MODEL_IDS = [
 ];
 const FRONT_ROW_MODEL_IDS = [
   "anthropic/claude-fable-5.2",
-  "openai/gpt-6.2-astra",
+  "openai/gpt-6.3-astra",
   "moonshotai/kimi-k3.1-pro",
   "anthropic/claude-opus-5.5", "google/gemini-4-argon", "google/gemini-4-neon", "google/gemini-4-carbon", "google/gemini-4-hydrogen",
   "openai/gpt-6.2-sol", "anthropic/claude-sonnet-5.5",
@@ -36347,13 +36471,13 @@ const normallyOrderedCatalogModels = sortedCatalogModels.filter(
 );
 
 // The list has one router card followed by two model cards in its first row.
-// Fable 5.2 and GPT-6.2 Astra occupy the first-row flagship slots; GPT-6.2 Sol
+// Fable 5.2 and GPT-6.3 Astra occupy the first-row flagship slots; GPT-6.2 Sol
 // replaces GPT-6.1 Sol as the front-six-row secondary flagship, and Gemini 4
 // Neon enters the front six rows at index 17, demoting Fable 5.1, GPT-6 Astra,
 // and GPT-6.1 Sol below the first six rows.
 const primaryCatalogModels: Model[] = [
   ...frontRowModel("anthropic/claude-fable-5.2"),
-  ...frontRowModel("openai/gpt-6.2-astra"),
+  ...frontRowModel("openai/gpt-6.3-astra"),
   ...frontRowModel("openai/gpt-6.2-sol"),
   ...(deepseekV41FlashModel ? [deepseekV41FlashModel] : []),
   ...frontRowModel("anthropic/claude-opus-5.5"),
