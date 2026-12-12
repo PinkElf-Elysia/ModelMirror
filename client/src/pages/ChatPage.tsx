@@ -91,7 +91,7 @@ import {
   type FileOutputCapabilities,
   type FileOutputReuseConfirmation,
 } from "../data/fileOutputs";
-import { models } from "../data/models";
+import { models, supportsBatchSubmission } from "../data/models";
 import { consumePromptDraftHandoff } from "../data/promptDraftHandoff";
 import { compressImage } from "../utils/compressImage";
 import {
@@ -1444,8 +1444,9 @@ export default function ChatPage() {
     (variant) => variant.type === "batch",
   );
 
-  if (requestedServingMode === "batch" && batchServingVariant?.endpoint === "/v1/images/generations") {
-    return <p className="p-6">此模型的图片批处理已收录，本站暂未开放图片批处理提交。</p>;
+  if (requestedServingMode === "batch" && batchServingVariant && !supportsBatchSubmission(batchServingVariant)) {
+    const kind = batchServingVariant.endpoint === "/v1/audio/transcriptions" ? "语音转写" : "图片";
+    return <p className="p-6">此模型的{kind}批处理已收录，本站暂未开放{kind}批处理提交。</p>;
   }
 
   if (
@@ -1583,7 +1584,7 @@ function ChatConversationPage() {
       decodedModelId.startsWith("auto/multimodal"));
   const batchServingVariant = isOmniAutoRoute
     ? undefined
-    : model?.serving_variants.find((variant) => variant.type === "batch" && variant.endpoint !== "/v1/images/generations");
+    : model?.serving_variants.find(supportsBatchSubmission);
   const agentInterview = useMemo<AgentInterviewPayload | null>(() => {
     const agentId = searchParams.get("agentId");
     const stored = readAgentInterview(agentId);

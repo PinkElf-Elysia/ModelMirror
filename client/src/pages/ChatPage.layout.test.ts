@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createElement } from "react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
+import ChatPage, {
   AUTO_ROUTING_GUIDANCE,
   CHAT_COMPOSER_COLUMN_CLASSES,
   CHAT_MESSAGE_COLUMN_CLASSES,
@@ -34,6 +35,32 @@ function activePositionClasses(classNames: string, viewportWidth: number) {
 }
 
 describe("ChatPage conversation-first shell", () => {
+  function renderBatchRoute(id: string) {
+    render(createElement(
+      MemoryRouter,
+      { initialEntries: ["/chat/" + encodeURIComponent(id) + "?serving=batch"] },
+      createElement(Routes, null, createElement(Route, {
+        path: "/chat/:modelId", element: createElement(ChatPage),
+      })),
+    ));
+  }
+
+  it("opens Astra 6.3 Batch with the realtime request ID and separate Batch catalog ID", () => {
+    renderBatchRoute("openai/gpt-6.3-astra");
+    expect(screen.getByText("openai/gpt-6.3-astra:batch")).toBeVisible();
+    expect(screen.getByText("openai/gpt-6.3-astra")).toBeVisible();
+    expect(screen.getByRole("button", { name: "提交批处理任务" })).toBeDisabled();
+  });
+
+  it.each(["mini", "small"])("does not expose a text form for Voxtral %s transcription Batch URLs", (size) => {
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    renderBatchRoute("mistralai/voxtral-" + size + "-transcribe-3-0");
+    expect(screen.getByText(/暂未开放语音转写批处理提交/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: "提交批处理任务" })).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it("keeps direct audio input mutually exclusive with native audio output", () => {
     expect(
       directAudioNativeOutputConflictReason(true, false),

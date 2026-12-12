@@ -298,7 +298,8 @@ describe("November 6 refresh", () => {
       primary_operation: "decide",
       ui_entrypoint: "decisions",
       interaction_status: "ready",
-      catalog_status: "live",
+      catalog_status: "expired",
+      active: false,
     });
 
     expect(models.find((m) => m.id === "bytedance/seedance-2.5-flash")).toMatchObject({
@@ -332,9 +333,9 @@ describe("November 6 refresh", () => {
     expect(flashCost).toBeCloseTo(((1280 * 720 * 5 * 24) / 1024) * 0.000007);
   });
 
-  it("places GPT-6.2 Astra and Sol in flagship slots and adapts November 17 GPT-6.2 Pro, MAI-Image 2.7, and Decision 1.1 contracts", () => {
+  it("keeps November 17 contracts after the GPT-6.3 Astra flagship refresh", () => {
     expect(models[0]?.id).toBe("anthropic/claude-fable-5.2");
-    expect(models[1]?.id).toBe("openai/gpt-6.2-astra");
+    expect(models[1]?.id).toBe("openai/gpt-6.3-astra");
     expect(models[2]?.id).toBe("openai/gpt-6.2-sol");
     expect(models.findIndex((m) => m.id === "openai/gpt-6-astra")).toBeGreaterThanOrEqual(20);
     expect(models.findIndex((m) => m.id === "openai/gpt-6.1-sol")).toBeGreaterThanOrEqual(20);
