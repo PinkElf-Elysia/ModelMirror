@@ -137,6 +137,14 @@ def recipe_edit_schema(recipe: GenerationRecipeV1, request: Any, snapshot: Any) 
 
 def apply_recipe_edits(recipe: GenerationRecipeV1, payload: Any, request: Any, snapshot: Any) -> GenerationRecipeV1:
     """Atomic structural merge only; callers must still lower, authorize and compile."""
+    merged = merge_recipe_edits(recipe, payload, request, snapshot)
+    if canonical_checksum(merged.model_dump(mode="json")) == canonical_checksum(recipe.model_dump(mode="json")):
+        raise ValueError("RECIPE_REPAIR_UNCHANGED：语义修复没有改变原生成描述。")
+    return merged
+
+
+def merge_recipe_edits(recipe: GenerationRecipeV1, payload: Any, request: Any, snapshot: Any) -> GenerationRecipeV1:
+    """Validate and merge a component; the enclosing atomic repair owns no-op detection."""
     _bounded_payload(payload)
     if len(json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8")) > MAX_RECIPE_EDIT_BYTES:
         raise ValueError("语义修复超过 64 KiB。")
@@ -194,7 +202,4 @@ def apply_recipe_edits(recipe: GenerationRecipeV1, payload: Any, request: Any, s
                 raise ValueError("控制树和最终来源每批只能各修改一次。")
             result[field] = operation.model_dump(mode="json")[field]
         touched.add(key)
-    merged = parse_generation_recipe(result)
-    if canonical_checksum(merged.model_dump(mode="json")) == canonical_checksum(original):
-        raise ValueError("RECIPE_REPAIR_UNCHANGED：语义修复没有改变原生成描述。")
-    return merged
+    return parse_generation_recipe(result)

@@ -228,6 +228,16 @@ describe("help center content catalog", () => {
     expect(helpArticles.find((article) => article.slug === "handle-workflow-node-failure")?.verifiedCommit).toBe(workflowErrorRoutingBaseline.commit);
   });
 
+  it("keeps planner consistency guidance separate from live and human acceptance", () => {
+    const article = helpArticles.find((item) => item.slug === "review-meta-planner-branches");
+    expect(article?.content).toContain("本增补的人工重放未验证");
+    expect(article?.content).toContain("任务关系与 Recipe 联合 Diff");
+    expect(article?.content).toContain("一次应用只增加一次 Proposal revision");
+    expect(article?.content).toContain("不计入自动生成成功");
+    expect(article?.content).toContain("不验证真实模型表现");
+    expect(article?.verifiedCommit).toBe(metaPlannerControlFlowBaseline.commit);
+  });
+
   it("keeps recovery guidance distinct from replay and provider qualification", () => {
     const article = helpArticles.find((item) => item.slug === "recover-workflow-run");
     expect(article?.content).toContain("90 秒等待");

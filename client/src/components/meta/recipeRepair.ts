@@ -53,3 +53,37 @@ export function normalizeRecipeRepairPatch(value: unknown, contract: RecipeRepai
   return operations ? { protocol_version: contract.protocol_version, proposal_revision: Number(value.proposal_revision),
     expected_graph_checksum: String(value.expected_graph_checksum), expected_candidate_checksum: String(value.expected_candidate_checksum), operations } : null;
 }
+
+export interface JointRepairContract {
+  contract: { protocol: "plan_recipe_repair_v1"; base_checksum: string; max_operations: 16; max_bytes: 65536 };
+  schema: Json;
+}
+
+export function normalizeJointRepairContract(value: unknown): JointRepairContract | undefined {
+  if (!record(value) || !record(value.contract) || !record(value.schema)) return;
+  const contract = value.contract;
+  if (contract.protocol !== "plan_recipe_repair_v1" || !digest(contract.base_checksum) ||
+      contract.max_operations !== 16 || contract.max_bytes !== 65536) return;
+  return { contract: { protocol: contract.protocol, base_checksum: String(contract.base_checksum), max_operations: 16, max_bytes: 65536 }, schema: value.schema };
+}
+
+export function jointRepairEdit(value: unknown, contract: JointRepairContract) {
+  if (!record(value) || Object.keys(value).some(key => !["alternatives", "operations"].includes(key)) ||
+      !Array.isArray(value.alternatives) || value.alternatives.length > 8 ||
+      !Array.isArray(value.operations) || value.operations.length > contract.contract.max_operations ||
+      value.operations.some(item => !record(item) || !["update_node", "replace_agent_group", "replace_control_flow", "set_final_output"].includes(String(item.op))) ||
+      new TextEncoder().encode(JSON.stringify(value)).length > contract.contract.max_bytes) return null;
+  // The server alone proves dependency alternatives, source identity and business semantics.
+  return { alternatives: value.alternatives, operations: value.operations as GraphPatchOperationV1[] };
+}
+
+export function normalizeJointRepairPatch(value: unknown, contract: JointRepairContract) {
+  if (!record(value) || value.protocol_version !== contract.contract.protocol || value.base_checksum !== contract.contract.base_checksum ||
+      Object.keys(value).some(key => !["protocol_version", "proposal_revision", "expected_graph_checksum", "expected_candidate_checksum", "base_checksum", "alternatives", "operations"].includes(key)) ||
+      !Number.isInteger(value.proposal_revision) || Number(value.proposal_revision) < 1 ||
+      !digest(value.expected_graph_checksum) || !digest(value.expected_candidate_checksum)) return null;
+  const edit = jointRepairEdit({ alternatives: value.alternatives ?? [], operations: value.operations ?? [] }, contract);
+  return edit ? { protocol_version: contract.contract.protocol, base_checksum: contract.contract.base_checksum,
+    proposal_revision: Number(value.proposal_revision), expected_graph_checksum: String(value.expected_graph_checksum),
+    expected_candidate_checksum: String(value.expected_candidate_checksum), ...edit } : null;
+}

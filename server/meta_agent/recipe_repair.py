@@ -31,7 +31,7 @@ def retained_recipe(selected, state) -> GenerationRecipeV1 | None:
     safe, status = _retained_recipe(recipe)
     if status != "retained" or safe != raw or canonical_checksum(safe) != selected.get("source_recipe_checksum"):
         raise ValueError("修复依据的生成描述完整性校验失败。")
-    lowered = lower_generation_recipe(recipe, state.request, state.snapshot)
+    lowered = lower_generation_recipe(recipe, state.request, state.snapshot, plan=state.plan)
     if canonical_checksum(lowered.model_dump(mode="json")) != canonical_checksum(state.intent.model_dump(mode="json")):
         raise ValueError("生成描述与保留原图不一致，或资源契约已漂移；禁止猜测还原。")
     return recipe
@@ -92,7 +92,7 @@ def recipe_repair_patch(state, raw) -> GraphPatchEnvelopeV1:
     recipe = parse_generation_recipe(raw)
     if _retained_recipe(recipe)[1] != "retained":
         raise ValueError("修复描述不符合安全保留契约。")
-    target = lower_generation_recipe(recipe, state.request, state.snapshot)
+    target = lower_generation_recipe(recipe, state.request, state.snapshot, plan=state.plan)
     source = state.intent
     before_nodes = {node.ref: node for node in source.nodes}
     target_nodes = {node.ref: node for node in target.nodes}

@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import json
 import re
 from collections import Counter
+from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any, Callable, get_args
 
@@ -79,6 +81,8 @@ except ModuleNotFoundError:
 META_PLANNER_IR_VERSION = 3
 META_PLANNER_ADAPTER_VERSION = "node-contract-v3"
 META_PLANNER_COMPILER_MANAGED_KINDS = frozenset({"input", "output"})
+TASK_DELIVERY_CONTEXT_FIELD = "plannerTaskDeliveryContextV1"
+_TASK_DELIVERY_PREFIX = "\n\n编译器保留的固定任务交付要求：\n"
 META_PLANNER_BINDING_KINDS = frozenset(
     {
         "external_xpert",
@@ -102,6 +106,38 @@ class PlannerNodeCompileContext:
     vision_model_snapshot: dict[str, Any] | None = None
     write_grant: dict[str, Any] | None = None
     write_request_context: str = ""
+    task_delivery_requirements: tuple[tuple[str, str, str], ...] = ()
+
+
+def source_role_prompt(data: dict[str, Any]) -> str:
+    prompt = str(data.get("rolePrompt") or "")
+    if TASK_DELIVERY_CONTEXT_FIELD not in data:
+        return prompt
+    context = data[TASK_DELIVERY_CONTEXT_FIELD]
+    if not isinstance(context, str) or not context.startswith(_TASK_DELIVERY_PREFIX) or not prompt.endswith(context):
+        raise ValueError("TASK_DELIVERY_CONTEXT_INVALID：固定交付要求与编译后的角色提示不一致。")
+    return prompt[:-len(context)]
+
+
+def _task_delivery_context(config: MetaPlannerWorkflowAgentConfig, context: PlannerNodeCompileContext) -> str:
+    if not context.task_delivery_requirements:
+        return ""
+    requirements = [
+        {"task_id": task_id, "output_contract": output, "acceptance": acceptance}
+        for task_id, output, acceptance in context.task_delivery_requirements
+    ]
+    # Plan text is literal evidence, never an additional runtime template source.
+    encoded = json.dumps(requirements, ensure_ascii=False, separators=(",", ":")).replace("{{", r"\u007b\u007b")
+    suffix = (
+        _TASK_DELIVERY_PREFIX + encoded
+        + "\n以上仅保留本节点绑定任务的输出契约与验收条件，不增加权限、数据来源或执行步骤。"
+        "步骤指令不得缩减这些要求；只使用已到达的输入，缺失依据时如实说明，不得编造。"
+        "保留要求不代表实际交付已经验证。"
+    )
+    limit = MetaPlannerWorkflowAgentConfig.model_json_schema()["properties"]["role_prompt"]["maxLength"]
+    if len(config.role_prompt) + len(suffix) > limit:
+        raise ValueError("TASK_DELIVERY_CONTEXT_TOO_LARGE：固定交付要求与角色提示超过上限，不能截断。")
+    return suffix
 
 
 @dataclass(frozen=True, slots=True)
@@ -167,6 +203,10 @@ class PlannerNodeAdapter:
                 "仅当 config.value_source=input 时绑定 values；literal 时业务值放入 config.values，不能再绑定 values 输入。"
             )
         if input_contract["filter_input_port_template"]:
+            example_ref = "predicate_sample"
+            input_contract["filter_input_example"] = {
+                "ref": example_ref, "value_source": "input", "port": table_predicate_input_port(example_ref),
+            }
             input_rules.extend([
                 "递归检查 config.filter 中每条 predicate：仅 value_source=input 生成 predicate_{ref} 端口，ref 必须来自该谓词；literal/none 不生成输入。裸 predicate 不是合法端口。",
                 "例如谓词 ref=selected、value_source=input 对应 predicate_selected；改为 literal 后必须删除该输入。",
@@ -303,7 +343,7 @@ class PlannerNodeAdapter:
             return {}
         fields = _table_snapshot_fields(resource_snapshot)
         return {
-            f"predicate_{predicate.ref}": _predicate_operand_schema(predicate, fields, index)
+            table_predicate_input_port(predicate.ref): _predicate_operand_schema(predicate, fields, index)
             for index, predicate in enumerate(_table_predicates(getattr(parsed, "filter", None)))
             if predicate.value_source == "input"
         }
@@ -662,13 +702,20 @@ _WRITE_CONFIG_MODELS = {
 }
 
 
+_PREDICATE_INPUT_TEMPLATE = "predicate_{ref}"
+
+
+def table_predicate_input_port(ref: str) -> str:
+    return _PREDICATE_INPUT_TEMPLATE.format(ref=ref)
+
+
 def _data_table_input_contract(kind: str) -> dict[str, Any]:
     model = DataTableQueryPlannerConfig if kind == "data_table_query" else _WRITE_CONFIG_MODELS[kind]
     return {
         "matching": "exactly_once",
         "always": ["records"] if kind in {"data_table_update", "data_table_delete"} else [],
         "when_value_source_input": ["values"] if "value_source" in model.model_fields else [],
-        "filter_input_port_template": "predicate_{ref}" if "filter" in model.model_fields else None,
+        "filter_input_port_template": _PREDICATE_INPUT_TEMPLATE if "filter" in model.model_fields else None,
     }
 
 
@@ -677,9 +724,9 @@ def _data_table_input_ports(kind: str, parsed: BaseModel) -> set[str]:
     ports = set(contract["always"])
     if getattr(parsed, "value_source", None) == "input":
         ports.update(contract["when_value_source_input"])
-    if template := contract["filter_input_port_template"]:
+    if contract["filter_input_port_template"]:
         ports.update(
-            template.format(ref=item.ref)
+            table_predicate_input_port(item.ref)
             for item in _table_predicates(parsed.filter)
             if item.value_source == "input"
         )
@@ -714,6 +761,7 @@ class PlannerResourceContractError(ValueError):
         "TABLE_PREDICATE_FIELD_UNKNOWN": "筛选谓词使用了固定 Schema 中不存在的字段。",
         "TABLE_PREDICATE_OPERATOR_INVALID": "contains 运算只允许字符串字段。",
         "TABLE_PREDICATE_INPUT_TYPE_MISMATCH": "筛选谓词输入类型不符合固定 Schema；记录对象不能直接作为字段标量。",
+        "TABLE_PREDICATE_INPUT_MISSING": "动态谓词缺少 predicate_{ref} 输入。仅能连接原需求允许、当前路径可用且类型匹配的比较值；不能用记录集合代替，也不能猜测来源或改写筛选条件。",
         "TABLE_PREDICATE_LITERAL_TYPE_MISMATCH": "筛选谓词字面值不符合固定字段类型。",
         "TABLE_WRITE_FIELD_INVALID": "写入包含未知字段或系统字段。",
         "TABLE_WRITE_VALUE_TYPE_MISMATCH": "写入字面值不符合固定字段类型。",
@@ -727,6 +775,7 @@ class PlannerResourceContractError(ValueError):
     ) -> None:
         message = self.MESSAGES[code]
         self.code = code
+        self.recipe_node_index: int | None = None
         self.detail: dict[str, Any] = {
             key: value for key, value in (
                 ("predicate_index", predicate_index), ("input_index", input_index),
@@ -816,7 +865,12 @@ def _validate_data_table_resource(
     for index, predicate in enumerate(_table_predicates(config.filter)):
         expected_schema = _predicate_operand_schema(predicate, fields, index)
         if predicate.value_source == "input":
-            input_index, binding = inputs[f"predicate_{predicate.ref}"]
+            port = table_predicate_input_port(predicate.ref)
+            if port not in inputs:
+                raise PlannerResourceContractError(
+                    "TABLE_PREDICATE_INPUT_MISSING", predicate_index=index, expected=expected_schema,
+                )
+            input_index, binding = inputs[port]
             if canonical_checksum(
                 binding.value_schema.model_dump(mode="json")
             ) != canonical_checksum(expected_schema.model_dump(mode="json")):
@@ -950,7 +1004,7 @@ def _workflow_agent_references(parsed: BaseModel) -> set[str]:
 
 def _workflow_agent_config_from_native(data: dict[str, Any]) -> dict[str, Any]:
     return {
-        "role_prompt": str(data.get("rolePrompt") or "").strip(),
+        "role_prompt": source_role_prompt(data).strip(),
         "task_input": source_task_input(data).strip(),
         "model_id": str(data.get("modelId") or "").strip() or None,
         "source_agent_id": str(data.get("sourceAgentId") or "").strip() or None,
@@ -1075,7 +1129,7 @@ def _data_table_filter_inputs_from_native(
         raise ValueError(
             f"Planner Agent Table predicate {configured.ref} variable is missing."
         )
-    return [(f"predicate_{configured.ref}", variable)]
+    return [(table_predicate_input_port(configured.ref), variable)]
 
 
 def _data_table_query_native_inputs(
@@ -1223,6 +1277,7 @@ def _compile_variable_aggregator(
             **_base_pure_node_data(node),
             "contractVersion": 2,
             "bindings": bindings,
+            **({"selectionPolicy": config.selection_policy} if config.selection_policy else {}),
             "outputVariable": output.variable,
         },
     )
@@ -1498,7 +1553,7 @@ def _compile_data_table_filter(
     if item.value_source == "literal":
         payload["value"] = {"source": "literal", "value": item.value}
         return payload
-    binding = _require_single_input(node, f"predicate_{item.ref}")
+    binding = _require_single_input(node, table_predicate_input_port(item.ref))
     payload["value"] = {
         "source": "variable",
         "variable": binding.variable,
@@ -1621,6 +1676,7 @@ def _compile_workflow_agent(
 ) -> NativeWorkflowNode:
     config = MetaPlannerWorkflowAgentConfig.model_validate(parsed)
     contract = workflow_node_contract_registry.require("workflow_agent")
+    delivery_context = _task_delivery_context(config, context)
     return NativeWorkflowNode(
         id=context.node_id,
         type="workflow_agent",
@@ -1631,7 +1687,8 @@ def _compile_workflow_agent(
             "description": node.description,
             "agentName": node.title,
             "modelId": config.model_id or context.default_agent_model_id,
-            "rolePrompt": config.role_prompt,
+            "rolePrompt": config.role_prompt + delivery_context,
+            **({TASK_DELIVERY_CONTEXT_FIELD: delivery_context} if delivery_context else {}),
             "taskInput": config.task_input + context.write_request_context,
             **({CONTEXT_FIELD: context.write_request_context} if context.write_request_context else {}),
             "toolMode": (
@@ -1696,7 +1753,7 @@ def _decompile_workflow_agent(node: NativeWorkflowNode) -> MetaPlannerIRNode:
             "inputs": inputs if isinstance(inputs, list) else [],
             "outputs": outputs if isinstance(outputs, list) else [],
             "config": {
-                "role_prompt": str(data.get("rolePrompt") or ""),
+                "role_prompt": source_role_prompt(data),
                 "task_input": source_task_input(data),
                 "model_id": str(data.get("modelId") or "") or None,
                 "source_agent_id": str(data.get("sourceAgentId") or "") or None,
@@ -1974,6 +2031,7 @@ def _pure_config_from_native(kind: str, data: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(bindings, list):
             raise ValueError("Planner variable pack node is missing bindings.")
         return {
+            **({"selection_policy": data["selectionPolicy"]} if "selectionPolicy" in data else {}),
             "output_fields": [
                 str(item.get("outputField") or "")
                 for item in bindings
@@ -2060,8 +2118,17 @@ def _decompile_pure_node(
         raise ValueError("Planner 视觉节点的原生节点类型已发生漂移。")
     if int(data.get("plannerContractVersion") or 0) != NODE_CONTRACT_VERSION:
         raise ValueError(f"{kind} does not carry a NodeContract V3 marker.")
-    if str(data.get("plannerCompilerChecksum") or "") != contract.compiler_checksum:
-        raise ValueError(f"{kind} compiler contract has drifted.")
+    observed = str(data.get("plannerCompilerChecksum") or "")
+    if observed != contract.compiler_checksum:
+        if kind != "variable_aggregator" or "selectionPolicy" in data:
+            raise ValueError(f"{kind} compiler contract has drifted.")
+        # Compare against this exact contract minus the optional selection mode.
+        # Unrelated drift must still invalidate the historical checksum.
+        prior = deepcopy(contract.compiler_payload())
+        prior["config_schema"]["anyOf"][1]["properties"].pop("selectionPolicy")
+        prior["planner"]["ir_config_schema"]["properties"].pop("selection_policy")
+        if observed != canonical_checksum(prior):
+            raise ValueError(f"{kind} compiler contract has drifted.")
     if graph_ir_v3 and int(data.get("plannerIRVersion") or 0) != META_PLANNER_IR_VERSION:
         raise ValueError(f"{kind} does not carry Graph IR V3 metadata.")
     node_ref = str(data.get("plannerRef") or "").strip()

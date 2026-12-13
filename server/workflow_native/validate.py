@@ -2190,6 +2190,9 @@ def validate_node_configuration(
             )
 
     if kind == "variable_aggregator":
+        if "selectionPolicy" in data and r20_contract_version(data) != 2:
+            return [ValidationIssue(code="choice_pack_version_invalid", node_id=node.id,
+                                    message="选择合流需要 V2 打包契约，不能按旧版读取。")]
         if r20_contract_version(data) == 2:
             try:
                 validate_variable_aggregator_v2_config(data)

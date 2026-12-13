@@ -388,6 +388,7 @@ class VariableAggregatorPlannerConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     output_fields: list[str] = Field(min_length=1, max_length=50)
+    selection_policy: Literal["exactly_one_arrived"] | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def validate_output_fields(self) -> "VariableAggregatorPlannerConfig":
@@ -396,6 +397,8 @@ class VariableAggregatorPlannerConfig(BaseModel):
             raise ValueError("output_fields must contain valid workflow field names")
         if len(self.output_fields) != len(set(self.output_fields)):
             raise ValueError("output_fields must be unique")
+        if self.selection_policy and len(self.output_fields) != 2:
+            raise ValueError("选择合流只允许同一组的两个出口。")
         return self
 
 
@@ -1930,6 +1933,7 @@ def _complete_contracts() -> dict[str, NodeContract]:
     variable_aggregator_v2_schema = _object_schema(
         {
             "contractVersion": {"const": 2},
+            "selectionPolicy": {"const": "exactly_one_arrived"},
             "bindings": {
                 "type": "array",
                 "items": variable_pack_binding_schema,

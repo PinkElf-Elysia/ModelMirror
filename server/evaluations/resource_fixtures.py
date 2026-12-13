@@ -555,6 +555,8 @@ def _pure_inputs(node: Any) -> set[str]:
             str(data.get("rightVariable") or ""),
         }
     if kind == "variable_aggregator":
+        if "selectionPolicy" in data:
+            raise EvaluationStateError("离线资源夹具没有调度到达记录，不能预读选择合流的来源。")
         return {
             str(item.get("sourceVariable") or "")
             for item in list(data.get("bindings") or [])

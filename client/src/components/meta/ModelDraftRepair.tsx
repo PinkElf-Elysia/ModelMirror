@@ -3,7 +3,8 @@ import { FileSearch, RefreshCw, Send, WandSparkles, FilePenLine } from "lucide-r
 import { models } from "../../data/models";
 import { normalizeGraphPatchEnvelope, type GraphPatchOperationV1 } from "./metaAuthoring";
 import type { RecoveryState } from "./FailedDraftRepair";
-import { normalizeRecipeRepairPatch } from "./recipeRepair";
+import { normalizeJointRepairPatch, normalizeRecipeRepairPatch } from "./recipeRepair";
+import { JointRepairEvidence } from "./PlannerEvidence";
 
 type Json = Record<string, unknown>;
 const record = (value: unknown): value is Json => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -22,6 +23,8 @@ const reasons: Record<string, string> = {
   repair_interrupted: "服务重启前派发尚未确定完成，不会自动重发。",
   repair_cancelled_unknown: "请求已中断，Provider 是否完成尚不可验证。",
   repair_result_unknown: "结果尚不可验证，请核对调用回执；系统没有重试。",
+  repair_needs_clarification: "修复需要澄清原需求，未产生可应用建议。",
+  repair_manual_required: "当前模型无法在固定边界内修复，需要人工处理。",
 };
 
 interface Confirmation {
@@ -35,7 +38,7 @@ interface Confirmation {
   route: Json;
   max_output_tokens: number;
   outbound_bytes: number;
-  repair_protocol?: "generation_recipe_v1" | "graph_patch_v1" | "recipe_edits_v1";
+  repair_protocol?: "generation_recipe_v1" | "graph_patch_v1" | "recipe_edits_v1" | "plan_recipe_repair_v1";
 }
 
 function confirmation(value: Json, request: Json): Confirmation | null {
@@ -46,12 +49,13 @@ function confirmation(value: Json, request: Json): Confirmation | null {
   return { request, authorization_checksum: String(value.authorization_checksum), authorization_token: value.authorization_token,
     expires_at: value.expires_at, uncertain_previous: Number(value.uncertain_previous) || 0, outbound: value.outbound,
     model_id: String(value.model_id), route: value.route, max_output_tokens: Number(value.max_output_tokens), outbound_bytes: Number(value.outbound_bytes) || 0,
-    repair_protocol: value.repair_protocol === "generation_recipe_v1" || value.repair_protocol === "graph_patch_v1" || value.repair_protocol === "recipe_edits_v1" ? value.repair_protocol : undefined };
+    repair_protocol: value.repair_protocol === "generation_recipe_v1" || value.repair_protocol === "graph_patch_v1" || value.repair_protocol === "recipe_edits_v1" || value.repair_protocol === "plan_recipe_repair_v1" ? value.repair_protocol : undefined };
 }
 
-export default function ModelDraftRepair({ state, disabled, hasLocalChanges, onLoad, onBusyChange, onConflict }: {
+export default function ModelDraftRepair({ state, disabled, hasLocalChanges, onLoad, onLoadJoint, onBusyChange, onConflict }: {
   state: RecoveryState; disabled: boolean; hasLocalChanges: boolean;
   onLoad: (operations: GraphPatchOperationV1[]) => void; onBusyChange: (busy: boolean) => void; onConflict: () => void;
+  onLoadJoint?: (edit: { alternatives: unknown[]; operations: GraphPatchOperationV1[] }) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [model, setModel] = useState("");
@@ -117,12 +121,13 @@ export default function ModelDraftRepair({ state, disabled, hasLocalChanges, onL
     catch (exc) { setError(exc instanceof Error ? exc.message : "读取建议失败。"); }
     finally { markBusy(false); }
   }
-  const patch = result ? state.recovery.source_format === "recipe_v1"
+  const jointPatch = result && state.recovery.joint_repair ? normalizeJointRepairPatch(result.patch, state.recovery.joint_repair) : null;
+  const patch = jointPatch ?? (result && !state.recovery.joint_repair ? state.recovery.source_format === "recipe_v1"
     ? state.recovery.semantic_repair ? normalizeRecipeRepairPatch(result.patch, state.recovery.semantic_repair) : null
-    : normalizeGraphPatchEnvelope(result.patch) : null;
+    : normalizeGraphPatchEnvelope(result.patch) : null);
   const loadable = patch && result?.stale !== true && ["suggested", "invalid"].includes(String(result?.status)) &&
     patch.proposal_revision === state.proposal_revision && patch.expected_graph_checksum === state.graph_checksum &&
-    patch.expected_candidate_checksum === state.candidate_checksum && patch.operations.length > 0;
+    patch.expected_candidate_checksum === state.candidate_checksum && (patch.operations.length > 0 || Boolean(jointPatch));
   const summary = record(result?.preview_summary) ? result.preview_summary : {};
   const receipt = record(result?.receipt) ? result.receipt : {};
   return <section aria-label="定向模型修复" className="min-w-0 border-t border-white/10 pt-3">
@@ -137,7 +142,7 @@ export default function ModelDraftRepair({ state, disabled, hasLocalChanges, onL
       {prepared ? <div className="min-w-0 space-y-3 border-y border-white/10 py-3" aria-label="模型调用确认">
         <p className="break-words text-sm">{String(prepared.route.label)} · {prepared.model_id}</p>
         <p className="text-xs text-slate-200">仅 1 次 completion · 输出上限 {prepared.max_output_tokens} Token · 外发 {prepared.outbound_bytes} 字节</p>
-        {prepared.repair_protocol ? <p className="text-xs text-slate-200">修复协议：{prepared.repair_protocol === "recipe_edits_v1" ? "受限语义修改，未修改部分保留" : prepared.repair_protocol === "generation_recipe_v1" ? "语义描述，服务端生成修改" : "旧图 Patch"}</p> : null}
+        {prepared.repair_protocol ? <p className="text-xs text-slate-200">修复协议：{prepared.repair_protocol === "plan_recipe_repair_v1" ? "任务关系与 Recipe 联合修改" : prepared.repair_protocol === "recipe_edits_v1" ? "受限语义修改，未修改部分保留" : prepared.repair_protocol === "generation_recipe_v1" ? "语义描述，服务端生成修改" : "旧图 Patch"}</p> : null}
         <p className="text-xs text-amber-100">将发送失败图内的 Prompt、任务目标、诊断及授权资源安全元数据。不额外读取数据表记录或附件正文。</p>
         <details><summary className="cursor-pointer text-xs">完整外发正文</summary><pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-all text-xs">{JSON.stringify(prepared.outbound, null, 2)}</pre></details>
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={consent} disabled={locked} onChange={event => setConsent(event.target.checked)} /><span>我确认以上内容、模型和预算，授权本次付费调用</span></label>
@@ -153,7 +158,8 @@ export default function ModelDraftRepair({ state, disabled, hasLocalChanges, onL
         <p className="text-xs text-slate-200">Provider 派发：{receipt.provider_dispatched === true ? "已确认" : receipt.provider_dispatched === false ? "未派发" : "不可验证"} · 收到响应：{receipt.response_received === true ? "是" : "未确认"} · 实际 Token：{receipt.usage_verified === true ? String(receipt.total_tokens) : "不可验证"}</p>
         {Array.isArray(summary.diagnostics) ? summary.diagnostics.filter(record).map((item, index) => <p className="break-words text-xs text-rose-100" key={index}>{String(item.message || item.code || "校验未通过")}</p>) : null}
         {patch ? <details><summary className="cursor-pointer text-xs">建议修改 · {patch.operations.length} 项</summary><pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-all text-xs">{JSON.stringify(patch.operations, null, 2)}</pre></details> : null}
-        <button className={buttonClass} disabled={locked || !loadable || hasLocalChanges} onClick={() => { if (loadable && patch && !hasLocalChanges) onLoad(patch.operations); }}><FilePenLine size={16} />载入人工编辑区</button>
+        {jointPatch ? <JointRepairEvidence diff={summary.joint_diff} receipt={summary.repair_receipt} /> : null}
+        <button className={buttonClass} disabled={locked || !loadable || hasLocalChanges || Boolean(jointPatch && !onLoadJoint)} onClick={() => { if (loadable && patch && !hasLocalChanges) { if (jointPatch) onLoadJoint?.({ alternatives: jointPatch.alternatives, operations: jointPatch.operations }); else onLoad(patch.operations); } }}><FilePenLine size={16} />载入人工编辑区</button>
         {hasLocalChanges ? <p className="text-xs text-amber-100">编辑区已有修改，模型建议不会覆盖。</p> : null}
       </div> : null}
       {error ? <p role="alert" className="break-words text-sm text-rose-100">{error}</p> : null}

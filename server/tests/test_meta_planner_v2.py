@@ -546,6 +546,14 @@ def test_capability_snapshot_only_exposes_compilable_node_kinds():
     )
 
 
+def test_legacy_blueprint_cannot_prove_generation_semantics():
+    plan = MetaPlannerTaskPlan.model_validate({
+        **_plan().model_dump(), "generation_semantics": {"version": 1, "alternatives": []},
+    })
+    issues = validate_blueprint_authorization(_request(), plan, _blueprint(), _snapshot())
+    assert any(issue.startswith("TASK_SEMANTIC_PROOF_BLOCKED") for issue in issues)
+
+
 def test_compiler_creates_control_and_five_binding_edge_shapes():
     snapshot = _snapshot()
     request = _request()

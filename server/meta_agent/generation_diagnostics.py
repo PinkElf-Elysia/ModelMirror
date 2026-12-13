@@ -12,6 +12,8 @@ from pydantic import ValidationError
 
 from .control_flow import CONTROL_PROOF_CHECKS, control_contract_issues, semantic_outcomes
 from .node_adapters import PlannerResourceContractError, get_planner_node_adapter, workflow_node_contract_registry
+from .planning_consistency import PlanningConsistency
+from .goal_results import GoalResultError
 
 
 class RecipeInputModeError(ValueError):
@@ -19,14 +21,21 @@ class RecipeInputModeError(ValueError):
         super().__init__("只有 workflow_agent 可用 inputs=null 从模板派生文本输入。")
 
 
+class TypedPredecessorError(ValueError):
+    def __init__(self, message: str, *, unresolved: bool = False):
+        self.code = "TASK_TYPED_PREDECESSOR_UNRESOLVED" if unresolved else "TASK_TYPED_PREDECESSOR_SOURCE"
+        super().__init__(f"{self.code}：{message}")
+
+
 class RecipeEffectiveContractError(ValueError):
-    def __init__(self, constraint: str):
+    def __init__(self, constraint: str, *, code: str = "RECIPE_EFFECTIVE_CONTRACT_INVALID"):
+        self.code = code
         self.constraint = constraint if constraint in {
             "required", "type", "const", "enum", "additionalProperties", "false_schema",
-            "oneOf", "anyOf", "minItems", "maxItems", "minimum", "maximum",
+            "oneOf", "anyOf", "minItems", "maxItems", "uniqueItems", "minimum", "maximum",
             "minLength", "maxLength", "pattern",
         } else "schema"
-        super().__init__("生成描述不符合本次授权的节点契约，请按 required_schema 修正该字段。")
+        super().__init__(_SCHEMA_MESSAGES[code])
 
 
 _SCHEMA_MESSAGES = {
@@ -34,6 +43,8 @@ _SCHEMA_MESSAGES = {
     "GENERATION_PROTOCOL_INVALID": "generation_protocol_version 必须为整数 1，不能更换生成协议。",
     "RECIPE_INPUT_MODE_INVALID": "该节点只接受显式 inputs 数组；无数据绑定时使用 []，必需输入仍须完整声明。",
     "RECIPE_EFFECTIVE_CONTRACT_INVALID": "生成描述不符合本次授权的节点契约，请按 required_schema 修正该字段。",
+    "RECIPE_INDEPENDENT_CHOICE_REJOIN": "两组独立判断各取一项；并行结束后直接进入同一汇总节点，不再按其中一个路由分派。",
+    "RECIPE_CHOICE_PACK_FIELDS": "选择聚合须有两个不同输出字段，与同组两个 values 来源按顺序一一对应。",
 }
 
 
@@ -43,7 +54,7 @@ def schema_issue_projection(error: dict[str, Any]) -> dict[str, Any]:
     code, detail = "SCHEMA_VALIDATION_FAILED", None
     cause = (error.get("ctx") or {}).get("error")
     if isinstance(cause, RecipeEffectiveContractError):
-        code = "RECIPE_EFFECTIVE_CONTRACT_INVALID"
+        code = cause.code
         detail = {"expected": "scoped_generation_contract", "constraint": cause.constraint}
     elif isinstance(cause, RecipeInputModeError):
         code = "RECIPE_INPUT_MODE_INVALID"
@@ -60,7 +71,7 @@ def schema_issue_projection(error: dict[str, Any]) -> dict[str, Any]:
 class RecipeControlFlowError(ValueError):
     MESSAGES = {
         "RECIPE_UNKNOWN_NODE": "控制流引用了未声明的节点。请核对 node_ref 与 nodes.ref，不得猜测节点。",
-        "RECIPE_REPEATED_NODE": "控制流重复引用同一节点。本语法要求每个 ref 只出现一次；公共后续步骤应置于分支结构之后，且只能读取各路径保证存在的数据。重复引用本身不等于循环。",
+        "RECIPE_REPEATED_NODE": "控制流重复引用同一节点，每个 ref 只能出现一次；重复不等于循环。仅完整出口中等价的公共后续步骤可置于分支之后，且只能读取各路径保证存在的数据；联合修复以 control_flow_repair 的范围为准。不同业务分支须保留不同实现，不能用合流替代；固定计划本身无法成立时应停止，不能靠复制节点掩盖。",
         "RECIPE_OMITTED_NODE": "已声明的执行节点未出现在控制流中。请显式确定其控制位置，不得静默删除业务步骤。",
         "RECIPE_BRANCH_OUTCOMES_MISMATCH": "节点必须显式且仅声明契约要求的分支。请修正 branches，不得用 parallel 替代互斥出口。",
         "RECIPE_AFTER_TERMINAL": "终止路径后不能继续添加节点。",
@@ -82,6 +93,7 @@ class RecipeControlFlowError(ValueError):
 
 class RecipeTemplateError(ValueError):
     MESSAGES = {
+        "RECIPE_INPUT_SOURCE_UNKNOWN": "显式输入的来源节点或数据端口不存在。请按 available_output_ports 核对；success/error 是控制结果，不能作为数据输出。",
         "RECIPE_TEMPLATE_REFERENCE_INVALID": "Prompt 占位符只能使用 {{source_ref.source_port}}，不能使用原生变量或属性路径。",
         "RECIPE_TEMPLATE_SOURCE_UNKNOWN": "Prompt 引用的节点或输出端口不存在，请使用已解析的来源端口。",
         "RECIPE_TEMPLATE_INPUT_MISSING": "Prompt 引用了本节点未声明的输入，请显式配置来源，并继续核对输入类型与路径可达性。",
@@ -99,6 +111,17 @@ class RecipeTemplateError(ValueError):
         super().__init__(self.MESSAGES[code])
 
 
+class RecipeFinalSourceError(ValueError):
+    CODES = frozenset({"RECIPE_FINAL_SOURCE_UNKNOWN", "RECIPE_FINAL_SOURCE_AMBIGUOUS",
+                       "RECIPE_FINAL_SOURCE_FORBIDDEN", "RECIPE_FINAL_PORT_UNKNOWN"})
+
+    def __init__(self, issue: dict[str, Any]):
+        self.code = "RECIPE_" + issue["code"]
+        self.node_ref, self.source_kind = issue["node_ref"], issue["source_kind"]
+        self.location = issue["location"]
+        super().__init__(issue["message"])
+
+
 class RecipeEditTargetError(ValueError):
     MESSAGES = {
         "RECIPE_EDIT_UNKNOWN_NODE": "修改目标不在原节点或已执行的克隆操作中。请核对原节点 ref，不得猜测节点。",
@@ -111,6 +134,33 @@ class RecipeEditTargetError(ValueError):
         self.operation_index = operation_index
         self.node_ref_checksum = diagnostic_checksum(ref)
         super().__init__(self.MESSAGES[code])
+
+
+class JointRepairError(ValueError):
+    MESSAGES = {
+        "JOINT_REPAIR_FLOW_UNPROVEN": "控制树仍有重复引用或职责位置无法证明，不能推断替换关系；公共后缀外提不能只修复其中一部分。",
+        "JOINT_REPAIR_TOO_LARGE": "联合修复超过 64 KiB。",
+        "JOINT_REPAIR_BASE_CHANGED": "计划、Recipe、授权或目标快照已变化。",
+        "JOINT_REPAIR_DECISION_CONFLICT": "停止决定不能同时修改候选。",
+        "JOINT_REPAIR_DUPLICATE_REF": "原节点身份不唯一。",
+        "JOINT_REPAIR_GROUP_INVALID": "只能替换互不重叠的原无资源绑定 Agent。",
+        "JOINT_REPAIR_MAPPING_INVALID": "新实现必须明确对应原职责且 ref 唯一。",
+        "JOINT_REPAIR_IDENTITY_CHANGED": "不同身份或执行配置的 Agent 不能合并。",
+        "JOINT_REPAIR_RESPONSIBILITY_OMITTED": "成组替换遗漏原职责。",
+        "JOINT_REPAIR_OVERLAPPING_EDIT": "不能同时修改并替换同一节点。",
+        "JOINT_REPAIR_BUSINESS_INPUT_CHANGED": "不能借修复替换业务路由的判断来源。",
+        "JOINT_REPAIR_BUSINESS_CONFIG_CHANGED": "不能借联合修复更改业务条件、模型或执行策略。",
+        "JOINT_REPAIR_BUSINESS_FLOW_CHANGED": "除已证明等价的公共后缀外，不能移动未替换职责或改变原业务分支；完整重验仍须通过。",
+        "JOINT_REPAIR_BRANCH_CHANGED": "替换实现不能逃离原分支或串行化原并行职责。",
+        "JOINT_REPAIR_AGENT_LIMIT": "联合修复超出固定 Agent 上限。",
+        "JOINT_REPAIR_UNCHANGED": "联合修复没有改变原计划语义或 Recipe。",
+        "JOINT_REPAIR_REPORT_SLOT_DROPPED": "联合修复移除了原报告的具名来源。请修正栏位绑定，不要删除栏名或改成占位示例。",
+        "JOINT_REPAIR_REVALIDATION_FAILED": "完整重验未明确通过，联合修改未应用。",
+    }
+
+    def __init__(self, code: str):
+        self.code = code
+        super().__init__(f"{code}：{self.MESSAGES[code]}")
 
 
 DIAGNOSTICS_VERSION = 3
@@ -130,6 +180,8 @@ _PHASES_BY_STAGE = {
     "capability_compile": _GRAPH_PHASES, "graph_intent_v3": _GRAPH_PHASES,
     "generation_recipe_v1": _GRAPH_PHASES,
     "recipe_edits_v1": ("patch_parse", "patch_apply", *_GRAPH_PHASES),
+    "plan_recipe_repair_v1": ("patch_parse", "patch_apply", *_GRAPH_PHASES),
+    "plan_recipe_draft_repair_v1": ("patch_parse", "patch_apply", *_GRAPH_PHASES),
     "graph_patch_v1": ("patch_parse", "patch_normalization", "patch_apply", "output_normalization", *_GRAPH_PHASES),
 }
 # This is a disclosure allowlist, not a second validation schema.
@@ -138,12 +190,13 @@ _LOCATION_FIELDS = frozenset({
     "outputs", "port", "value_schema", "type", "items", "properties", "required",
     "nullable", "any_of", "task_ids", "source_ref", "source_port", "target_ref",
     "target_port", "outcome_ref", "control_edges", "final_output", "sources",
-    "selection_policy", "operations", "op", "resource_ref", "resource_id",
+    "selection_policy", "output_fields", "operations", "op", "resource_ref", "resource_id",
     "filter", "children", "field", "operator", "value_type", "value_source",
     "values", "limit", "return_mode", "max_affected_rows", "expected_schema",
     "ir_version", "version", "resources", "middleware", "prompt_profile_ids",
     "generation_protocol_version", "control_flow", "node_ref", "branches", "steps", "paths",
-    "role_prompt", "task_input",
+    "role_prompt", "task_input", "generation_semantics", "alternatives", "dependencies", "result_inputs", "router_requirements",
+    "source_refs", "replacements", "base_checksum", "decision", "protocol",
 })
 _KNOWN_ERRORS = {
     "RECIPE_REPAIR_UNCHANGED：语义修复没有改变原生成描述。": "RECIPE_REPAIR_UNCHANGED",
@@ -157,17 +210,30 @@ _KNOWN_ERRORS = {
     "Middleware binding does not exist.": "PATCH_MIDDLEWARE_BINDING_MISSING",
 }
 _CODES = frozenset({
+    "TASK_GOAL_RESULT_MISSING", "TASK_GOAL_RESULT_UNPROVEN",
+    "ROLE_READ_SCOPE_EXCEEDED", "ROLE_READ_SCOPE_UNPROVEN",
+    "TASK_SEMANTIC_PROOF_BLOCKED", "TASK_DEPENDENCY_NOT_GUARANTEED", "TASK_ALTERNATIVES_NOT_EXCLUSIVE",
+    "TASK_RESULT_NOT_CONSUMED", "TASK_RESULT_INPUTS_REQUIRED", "TASK_RESULT_INPUTS_INVALID",
+    "TASK_RESULT_SOURCES_NOT_DISTINCT",
+    "TASK_REPORT_SLOT_MISMATCH", "TASK_REPORT_SLOT_UNPROVEN",
+    "TASK_RESULT_REQUIREMENT_DROPPED", "TASK_BRANCH_ROUTER_UNGROUNDED",
+    "TASK_TYPED_PREDECESSOR_SOURCE", "TASK_TYPED_PREDECESSOR_UNRESOLVED",
+    "TASK_ALTERNATIVE_NOT_GUARANTEED", "TASK_ALTERNATIVE_NOT_WITNESSED", "TASK_TERMINAL_NOT_DELIVERED",
     "CONTRACT_CHECK_FAILED", "SCHEMA_VALIDATION_FAILED", "JSON_PARSE_FAILED",
     "CONTROL_UNKNOWN_NODE", "CONTROL_SELF_EDGE", "CONTROL_DUPLICATE_EDGE",
     "CONTROL_CYCLE", "DATA_UNKNOWN_VARIABLE", "DATA_UNREACHABLE", "DATA_TYPE_MISMATCH",
     "DATA_UNKNOWN_SOURCE_REF", "DATA_UNKNOWN_SOURCE_PORT", "DATA_AMBIGUOUS_SOURCE_PORT",
     "DATA_SOURCE_VARIABLE_MISMATCH", "WRITE_VALUES_PRODUCER_INVALID",
+    "ENTRY_JSON_NOT_GROUNDED", "MODEL_TEXT_FIELD_UNPARSED",
     *_KNOWN_ERRORS.values(),
     *_SCHEMA_MESSAGES,
     *PlannerResourceContractError.MESSAGES,
     *RecipeControlFlowError.MESSAGES,
     *RecipeTemplateError.MESSAGES,
+    *RecipeFinalSourceError.CODES,
     *RecipeEditTargetError.MESSAGES,
+    *JointRepairError.MESSAGES,
+    "TASK_CLARIFICATION_REQUIRED", "JOINT_REPAIR_MANUAL_REQUIRED",
     "RECIPE_REPAIR_UNCHANGED", "RECIPE_CONTROL_FLOW_UNCHANGED", "REPAIR_PREPARATION_FAILED",
     "ROUTER_INPUT_DOMAIN_INVALID", "CONTROL_TERMINAL_COUNT", "DATA_PATH_NOT_GUARANTEED",
 })
@@ -297,6 +363,8 @@ class GenerationDiagnostics:
         self._control_proof_checks: list[dict[str, Any]] = []
         self.recipe_preflight: dict[str, Any] | None = None
         self.recipe_repair_progress: dict[str, Any] | None = None
+        self.planning = PlanningConsistency()
+        self.joint_repair: dict[str, Any] | None = None
 
     def compare_recipe_repair(self, previous: GenerationDiagnostics) -> bool:
         """Observe the failed structure, not changes to titles or unrelated config."""
@@ -345,6 +413,7 @@ class GenerationDiagnostics:
             for item in checks if item.get("id") in CONTROL_PROOF_CHECKS
             and item.get("status") in {"passed", "failed", "blocked"}
         ]
+        self.planning.bind_control(self._control_proof_checks, issues)
         for item in issues:
             ref = item.get("node_ref")
             if ref not in self._node_refs or item.get("code") not in {
@@ -585,6 +654,9 @@ class GenerationDiagnostics:
         node_index: int | None = None,
     ) -> None:
         selected = category or self.phase
+        if isinstance(exc, JointRepairError):
+            self._add(selected, exc.code, diagnostic_checksum(exc.code))
+            return
         if isinstance(exc, RecipeEditTargetError):
             detail = {"operation_index": exc.operation_index, "op": "update_node",
                       "node_ref_checksum": exc.node_ref_checksum}
@@ -593,6 +665,19 @@ class GenerationDiagnostics:
                       location=["operations", exc.operation_index, "node_ref"])
             if len(self.issues) != previous_count:
                 self.issues[-1]["edit_detail"] = detail
+            return
+        if isinstance(exc, RecipeFinalSourceError):
+            detail = {"location": _safe_location(exc.location)}
+            if exc.source_kind and workflow_node_contract_registry.get(exc.source_kind):
+                detail["source_kind"] = exc.source_kind
+            previous_count = len(self.issues)
+            self._add(selected, exc.code, diagnostic_checksum([exc.code, exc.node_ref, detail]),
+                      location=detail["location"])
+            if len(self.issues) != previous_count:
+                item = self.issues[-1]
+                if _TOKEN.fullmatch(exc.node_ref) and not _PRIVATE_TOKEN.search(exc.node_ref):
+                    item["node_ref"] = exc.node_ref
+                item["recipe_detail"] = detail
             return
         if isinstance(exc, RecipeTemplateError):
             location = _safe_location(exc.location)
@@ -644,6 +729,8 @@ class GenerationDiagnostics:
             issue["recipe_detail"] = detail
             return
         if isinstance(exc, PlannerResourceContractError):
+            if node_index is None:
+                node_index = exc.recipe_node_index
             self._add(
                 selected, exc.code, diagnostic_checksum([node_index, exc.code, exc.detail]),
                 node_index=node_index, resource_detail=exc.detail,
@@ -673,7 +760,7 @@ class GenerationDiagnostics:
                 )
             return
         message = str(exc)
-        code = _KNOWN_ERRORS.get(message, "CONTRACT_CHECK_FAILED")
+        code = exc.code if isinstance(exc, (TypedPredecessorError, GoalResultError)) else _KNOWN_ERRORS.get(message, "CONTRACT_CHECK_FAILED")
         if isinstance(exc, json.JSONDecodeError):
             code = "JSON_PARSE_FAILED"
         self._add(selected, code, diagnostic_checksum([node_index, message]), node_index=node_index)
@@ -747,6 +834,8 @@ class GenerationDiagnostics:
             "category_counts": dict(sorted(self.category_counts.items())),
             "omitted_issue_count": self.issue_count - len(self.issues),
             "recompile_executed": self.recompile_executed,
+            "planning_consistency": self.planning.as_dict(blocked_by=self.failed_phase),
+            **({"joint_repair": deepcopy(self.joint_repair)} if self.joint_repair is not None else {}),
             "phase_results": [
                 {"id": phase,
                  "status": "failed" if phase in self._failed_phases else "passed" if phase in self.checks else "blocked",

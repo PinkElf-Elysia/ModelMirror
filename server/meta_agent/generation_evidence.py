@@ -21,7 +21,7 @@ MAX_REPORT_CHARS = 65_536
 MAX_CALLS = 3
 MAX_NODES = 32
 MAX_BINDINGS = 64
-_STAGES = {"task_plan", "task_plan_v1", "capability_compile", "graph_patch_v1", "graph_intent_v3", "generation_recipe_v1", "recipe_edits_v1"}
+_STAGES = {"task_plan", "task_plan_v1", "capability_compile", "graph_patch_v1", "graph_intent_v3", "generation_recipe_v1", "recipe_edits_v1", "plan_recipe_repair_v1", "plan_recipe_draft_repair_v1"}
 _TYPES = {"any", "null", "string", "number", "integer", "boolean", "object", "array"}
 _PUBLIC_KEYS = {
     "ir_version", "name", "description", "nodes", "tasks", "assumptions", "type",
@@ -43,12 +43,16 @@ _ENUMS = {
 _ACTIVE: ContextVar[GenerationEvidenceCall | None] = ContextVar("meta_planner_generation_evidence", default=None)
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=3)
 def _patch_vocabulary(stage: str = "graph_patch_v1") -> tuple[set[str], set[str], int]:
     # Derive names from the actual strict command contract, not a second op registry.
     from .graph_patch import GraphPatchEnvelopeV1, GRAPH_PATCH_MAX_OPERATIONS
 
-    if stage == "recipe_edits_v1":
+    if stage == "plan_recipe_repair_v1":
+        from .joint_repair import JointRepairPayload
+        from .recipe_edits import MAX_RECIPE_EDITS
+        schema, limit = JointRepairPayload.model_json_schema(), MAX_RECIPE_EDITS
+    elif stage == "recipe_edits_v1":
         from .recipe_edits import RecipeEditsV1, MAX_RECIPE_EDITS
         schema, limit = RecipeEditsV1.model_json_schema(), MAX_RECIPE_EDITS
     else:
@@ -117,7 +121,7 @@ def _structure(payload: Any, allowed_kinds: set[str], stage: str = "graph_patch_
         operations = payload["operations"]
         result["operations_type"] = _type(operations)
         if isinstance(operations, list):
-            names, fields, limit = _patch_vocabulary("recipe_edits_v1" if stage == "recipe_edits_v1" else "graph_patch_v1")
+            names, fields, limit = _patch_vocabulary(stage if stage in {"recipe_edits_v1", "plan_recipe_repair_v1"} else "graph_patch_v1")
             result.update(operation_count=len(operations), operations=[])
             result["details_omitted"] |= len(operations) > limit
             for index, operation in enumerate(operations[:limit]):
@@ -212,14 +216,44 @@ class GenerationEvidenceCall:
         self.sequence = sequence
         self.stage = stage if stage in _STAGES else "unknown"
         self.schema: dict[str, Any] | None = None
+        self._plan_schema: dict[str, Any] | None = None
         self.allowed_kinds: set[str] = set()
         self.observations: dict[str, dict[str, Any]] = {}
         self.observation_counts: dict[str, int] = {}
         try:
             prompt, _ = _decode(intended_prompt)
             self.intended_schema_checksum = _checksum(prompt.get("required_schema"))
+            if self.stage in {"task_plan", "task_plan_v1"} and isinstance(prompt.get("required_schema"), dict):
+                _local_references_only(prompt["required_schema"])
+                self._plan_schema = prompt["required_schema"]
         except Exception:
             self.intended_schema_checksum = None
+
+    def stop_context(self, answer: Any) -> dict[str, Any]:
+        facts = {"stage": self.stage, "schema_source": "unverified", "decision_space": "unknown",
+                 "answer_matches_schema": None}
+        try:
+            observed = self.observation_counts.get("request", 0)
+            request = self.observations.get("request", {})
+            if observed and (observed != 1 or not request.get("contract_matches_intended")):
+                return facts
+            schema = self.schema if observed else self._plan_schema
+            if not schema:
+                return facts
+            # Only reachable root alternatives determine whether ready was a legal reply.
+            variants = schema.get("oneOf", [schema])
+            refs = {item.get("$ref") for item in variants}
+            choices = {"#/$defs/ClarificationRequest", "#/$defs/UnsupportedRequest"}
+            if refs == choices | {"#/$defs/ReadyDecision"}:
+                space = "open"
+            elif refs and refs <= choices:
+                space = "stop_only"
+            else:
+                return facts
+            return {**facts, "schema_source": "observed_request" if observed else "prepared_prompt",
+                    "decision_space": space, "answer_matches_schema": Draft202012Validator(schema).is_valid(answer)}
+        except Exception:
+            return facts  # Optional receipt evidence cannot change the stop or authorize a retry.
 
     def _observe(self, key: str, operation: Any) -> None:
         if key not in {"request", "provider", "collector", "validator", "transport"}:

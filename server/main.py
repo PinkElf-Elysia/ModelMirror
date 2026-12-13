@@ -645,6 +645,11 @@ except ModuleNotFoundError:
     )
 
 try:
+    from server.meta_agent.generation_harness import PlanningStopped
+except ModuleNotFoundError:
+    from meta_agent.generation_harness import PlanningStopped
+
+try:
     from server.meta_agent.completion_contract import (
         PlannerCompletionError,
         validate_planner_completion,
@@ -773,6 +778,7 @@ try:
         build_mcp_result,
         contract_version as r20_contract_version,
         execute_code_v2,
+        choice_pack_arrivals,
         execute_variable_aggregator_v2,
         execute_variable_assign_v2,
         mcp_arguments_digest,
@@ -947,6 +953,7 @@ except ModuleNotFoundError:
         build_mcp_result,
         contract_version as r20_contract_version,
         execute_code_v2,
+        choice_pack_arrivals,
         execute_variable_aggregator_v2,
         execute_variable_assign_v2,
         mcp_arguments_digest,
@@ -9639,6 +9646,12 @@ async def revise_expert_team_dag_run(
     }
 
 
+def meta_planner_context_harness_enabled() -> bool:
+    return os.getenv("META_PLANNER_CONTEXT_HARNESS_ENABLED", "0").strip().lower() in {
+        "1", "true", "yes", "on",
+    }
+
+
 @app.post(
     "/api/meta-agent/generate-xpert-candidate",
     response_model=MetaPlannerGenerateResponse,
@@ -9688,6 +9701,8 @@ async def generate_meta_planner_xpert_candidate(
             },
         )
 
+    context_harness_enabled = meta_planner_context_harness_enabled()
+    generation_strategy = "context_harness_v1" if context_harness_enabled else "legacy"
     run = await run_registry.create_run(
         "meta_planner",
         f"元智能体规划：{payload.goal[:80]}",
@@ -9698,13 +9713,14 @@ async def generate_meta_planner_xpert_candidate(
             "planner_model_id": payload.planner_model_id,
             "default_agent_model_id": payload.default_agent_model_id,
             "max_agents": payload.max_agents,
+            "generation_strategy": generation_strategy,
         },
     )
     await run_registry.record_checkpoint(
         run.run_id,
         event_type="meta_planner.started",
         title="元智能体规划已开始",
-        metadata={"mode": payload.mode},
+        metadata={"mode": payload.mode, "generation_strategy": generation_strategy},
     )
 
     managed_run: ManagedMetaAgentRun | None = None
@@ -9734,6 +9750,7 @@ async def generate_meta_planner_xpert_candidate(
 
     def completion_metadata() -> dict[str, Any]:
         return {
+            "generation_strategy": generation_strategy,
             "completion_receipts": completion_receipts,
             **({"generation_evidence": generation_evidence.as_dict()} if generation_evidence.calls else {}),
         }
@@ -9787,6 +9804,7 @@ async def generate_meta_planner_xpert_candidate(
             preflight=preview_xpert_for_publish,
             completion=complete,
             generation_evidence=generation_evidence,
+            context_harness_enabled=context_harness_enabled,
         )
         response = await service.generate(
             payload,
@@ -9820,6 +9838,7 @@ async def generate_meta_planner_xpert_candidate(
                 "repair_used": response.repair_used,
                 "valid": bool(response.validation.get("valid")),
                 "snapshot_hash": response.capability_snapshot_hash,
+                "generation_strategy": generation_strategy,
                 "completion_receipts": completion_receipts,
                 "generation_evidence": generation_evidence.as_dict(),
             },
@@ -9842,6 +9861,17 @@ async def generate_meta_planner_xpert_candidate(
             **({"metadata": completion_metadata()} if generation_evidence.calls else {}),
         )
         raise
+    except PlanningStopped as exc:
+        if managed_run is not None:
+            managed_run.finish("passed")
+        await run_registry.update_run(
+            run.run_id, status="completed",
+            metadata={**completion_metadata(), "planning_receipt": exc.receipt()},
+        )
+        return JSONResponse(status_code=422, content={
+            **exc.public_result(), "run_id": run.run_id, **completion_metadata(),
+            "provider_route_receipts": managed_run.receipt_summary().model_dump(mode="json") if managed_run is not None else None,
+        })
     except PlannerCompletionError as exc:
         await run_registry.update_run(
             run.run_id,
@@ -18939,12 +18969,15 @@ async def _run_workflow_response(
                         )
 
                 elif kind == "variable_aggregator":
+                    if "selectionPolicy" in node.data and r20_contract_version(node.data) != 2:
+                        raise WorkflowTerminationError("CHOICE_PACK_VERSION_INVALID", "选择合流不能降级到旧版打包。", node_id=node.id)
                     if r20_contract_version(node.data) == 2:
                         try:
                             output_variable, stored_output = (
                                 execute_variable_aggregator_v2(
                                     node.data,
                                     variables,
+                                    arrived_variables=choice_pack_arrivals(node.data, node.id, scheduler_v2, nodes_by_id, executed),
                                 )
                             )
                         except WorkflowR20NodeError as exc:

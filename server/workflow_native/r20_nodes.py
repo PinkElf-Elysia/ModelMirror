@@ -272,6 +272,9 @@ def validate_variable_aggregator_v2_config(data: dict[str, Any]) -> None:
             "VARIABLE_PACK_OUTPUT_OVERLAPS_INPUT",
             "变量打包输出变量不能覆盖任一来源变量。",
         )
+    if "selectionPolicy" in data and (data["selectionPolicy"] != "exactly_one_arrived"
+        or len(raw_bindings) != 2 or len(source_variables) != 2):
+        _fail("CHOICE_PACK_INVALID", "选择合流必须声明同组的两个不同来源。")
 
 
 def variable_aggregator_v2_references(data: dict[str, Any]) -> set[str]:
@@ -288,13 +291,44 @@ def variable_aggregator_v2_references(data: dict[str, Any]) -> set[str]:
     }
 
 
+def choice_pack_arrivals(data, node_id, scheduler, nodes, executed) -> set[str] | None:
+    if data.get("selectionPolicy") != "exactly_one_arrived":
+        return None
+    edges = scheduler.incoming.get(node_id, ()) if scheduler is not None else ()
+    if len(edges) != 2 or len({e.source for e in edges}) != 2:
+        _fail("CHOICE_PACK_ARRIVAL_INVALID", "缺少两个唯一来源的本次调度记录。")
+    available, declared = set(), set()
+    for edge in edges:
+        producer = nodes[edge.source]
+        name = producer.data.get("outputVariable")
+        outcome = scheduler.edge_outcomes.get(edge.id)
+        if (producer.type != "workflow_agent" or producer.data.get("kind", producer.type) != "workflow_agent"
+            or not isinstance(name, str) or not name or outcome not in ("arrived", "skipped")):
+            _fail("CHOICE_PACK_ARRIVAL_INVALID", "来源未完成判定，不能读取分支结果。")
+        declared.add(name)
+        if outcome == "arrived":
+            if edge.source not in executed:
+                _fail("CHOICE_PACK_ARRIVAL_INVALID", "分支结果尚未执行。")
+            available.add(name)
+    if len(declared) != 2 or declared != variable_aggregator_v2_references(data):
+        _fail("CHOICE_PACK_ARRIVAL_INVALID", "分支到达身份与变量绑定不一致。")
+    return available
+
+
 def execute_variable_aggregator_v2(
     data: dict[str, Any],
     variables: dict[str, WorkflowValue],
+    *, arrived_variables: set[str] | None = None,
 ) -> tuple[str, dict[str, WorkflowValue]]:
     validate_variable_aggregator_v2_config(data)
     bindings = data.get("bindings")
     assert isinstance(bindings, list)
+    if data.get("selectionPolicy") == "exactly_one_arrived":
+        if not arrived_variables or len(arrived_variables) != 1 or not arrived_variables <= {
+            b["sourceVariable"] for b in bindings
+        }:
+            _fail("CHOICE_PACK_ARRIVAL_INVALID", "本次执行缺少唯一的分支到达记录。")
+        bindings = [b for b in bindings if b["sourceVariable"] in arrived_variables]
     missing = [
         str(binding["sourceVariable"])
         for binding in bindings

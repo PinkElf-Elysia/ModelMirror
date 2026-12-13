@@ -12,7 +12,7 @@ import time
 from pydantic import Field, StrictBool, ValidationError, model_validator
 
 from .failed_artifacts import _bounded_copy, _retained_intent, _retained_recipe, scan_skill_package_credentials
-from .failed_recovery import FailedDraftRecovery, RecipeEditsPatchV1, RecoveryPreviewRequest, _state_binding
+from .failed_recovery import FailedDraftRecovery, JointRecoveryPatchV1, RecipeEditsPatchV1, RecoveryPreviewRequest, _state_binding
 from .generation_recipe import GenerationRecipeV1
 from .graph_patch import GraphPatchEnvelopeV1, GraphPatchLimitError, GraphPatchModel, apply_graph_patch
 from .headless_authoring import (
@@ -22,6 +22,7 @@ from .headless_authoring import (
 from .meta_planner_v2 import PlannerGraphPatchRepairPayloadV1
 from .recipe_edits import RECIPE_EDIT_PROTOCOL, RECIPE_EDIT_SYSTEM_PROMPT, apply_recipe_edits
 from .recipe_repair import recipe_repair_patch, retained_recipe
+from .joint_repair import JOINT_REPAIR_PROTOCOL, JOINT_REPAIR_SYSTEM_PROMPT, JointRepairPayload
 
 
 SYSTEM_PROMPT = """你只为已保留的失败 GraphIntent 提供一次定向修复建议。
@@ -137,11 +138,14 @@ class ExplicitModelRepairService:
             recipe = state.intent if isinstance(state.intent, GenerationRecipeV1) else retained_recipe(selected, state)
         except ValueError as exc:
             raise HeadlessAuthoringConflictError("保留的生成描述与原图或当前契约不一致，已阻止模型外发。") from exc
-        protocol = RECIPE_EDIT_PROTOCOL if recipe is not None else "graph_patch_v1"
+        joint = recipe is not None and state.plan.generation_semantics is not None
+        protocol = JOINT_REPAIR_PROTOCOL if joint else RECIPE_EDIT_PROTOCOL if recipe is not None else "graph_patch_v1"
         if recipe is not None:
             try:
-                prompt = self.recovery.headless.planner_service._recipe_edit_prompt(
-                    model_request, state.plan, state.snapshot, state.target, recipe=recipe, issues=issues,
+                prompt_builder = (self.recovery.headless.planner_service._joint_repair_prompt if joint
+                                  else self.recovery.headless.planner_service._recipe_edit_prompt)
+                prompt = prompt_builder(
+                    state.request if joint else model_request, state.plan, state.snapshot, state.target, recipe=recipe, issues=issues,
                     recipe_diagnostics=diagnosis,
                 )
             except ValidationError as exc:
@@ -157,7 +161,7 @@ class ExplicitModelRepairService:
         prompt_data = json.loads(prompt)
         prompt_data["explicit_repair_direction"] = request.focus
         prompt_data["explicit_call_budget"] = {"max_calls": 1, "max_output_tokens": request.max_output_tokens}
-        outbound = repair_request_body(request.model_id, RECIPE_EDIT_SYSTEM_PROMPT if recipe is not None else SYSTEM_PROMPT,
+        outbound = repair_request_body(request.model_id, JOINT_REPAIR_SYSTEM_PROMPT if joint else RECIPE_EDIT_SYSTEM_PROMPT if recipe is not None else SYSTEM_PROMPT,
             json.dumps(prompt_data, ensure_ascii=False, separators=(",", ":")), request.max_output_tokens, route["mode"])
         _bounded_copy(outbound, MAX_PROMPT_BYTES)
         if scan_skill_package_credentials(skill_markdown="\n".join(item["content"] for item in outbound["messages"])):
@@ -279,7 +283,18 @@ class ExplicitModelRepairService:
                 raise ValueError("修复建议超限。")
             raw = json.loads(text)
             _bounded_copy(raw, MAX_SUGGESTION_BYTES)
-            if summary["repair_protocol"] == RECIPE_EDIT_PROTOCOL:
+            if summary["repair_protocol"] == JOINT_REPAIR_PROTOCOL:
+                payload = JointRepairPayload.model_validate(raw)
+                if payload.decision != "repair":
+                    if payload.operations or payload.alternatives:
+                        raise ValueError("停止修复决定不能包含修改。")
+                    result.update(reason_code="repair_" + payload.decision)
+                    raise ValueError("模型建议停止，未生成可应用修改。")
+                patch = JointRecoveryPatchV1(protocol_version=JOINT_REPAIR_PROTOCOL,
+                    proposal_revision=state.proposal.revision, expected_graph_checksum=state.graph_checksum,
+                    expected_candidate_checksum=state.candidate_checksum,
+                    **payload.model_dump(mode="json", exclude_unset=True, include={"base_checksum", "alternatives", "operations"}))
+            elif summary["repair_protocol"] == RECIPE_EDIT_PROTOCOL:
                 merged = apply_recipe_edits(recipe, raw, state.request, state.snapshot)
                 if _retained_recipe(merged)[1] != "retained":
                     raise ValueError("修复建议不符合安全保留契约。")
@@ -315,9 +330,10 @@ class ExplicitModelRepairService:
                 ))
                 result.update(status="suggested" if preview["can_apply"] else "invalid",
                               reason_code="repair_preview_passed" if preview["can_apply"] else "repair_validation_failed",
-                              patch=patch.model_dump(mode="json", exclude_unset=isinstance(patch, RecipeEditsPatchV1)), preview_summary={
+                              patch=patch.model_dump(mode="json", exclude_unset=isinstance(patch, (RecipeEditsPatchV1, JointRecoveryPatchV1))), preview_summary={
                                   "can_apply": preview["can_apply"], "diagnostics": preview["diagnostics"],
                                   "recovery_diagnostics": preview["recovery_diagnostics"],
+                                  **{key: preview[key] for key in ("joint_diff", "repair_receipt") if key in preview},
                               })
         except ModelRepairCallError as exc:
             receipt = safe_call_receipt(exc.receipt)

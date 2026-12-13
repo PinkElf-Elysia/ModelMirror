@@ -17,13 +17,13 @@ from .generation_contract import (
 )
 from .generation_diagnostics import (
     GenerationDiagnostics, RecipeControlFlowError, RecipeEffectiveContractError,
-    RecipeInputModeError, RecipeTemplateError,
+    RecipeFinalSourceError, RecipeInputModeError, RecipeTemplateError,
 )
 from .resource_generation_contract import scope_resource_schema
-from .graph_ir_v3 import graph_input_type_issue, resolve_node_resource_snapshot
-from .node_adapters import get_planner_node_adapter, planner_capability_metadata, workflow_node_contract_registry
+from .graph_ir_v3 import graph_final_output_contract, graph_final_source_issues, graph_input_type_issue, resolve_node_resource_snapshot
+from .node_adapters import PlannerResourceContractError, get_planner_node_adapter, planner_capability_metadata, workflow_node_contract_registry
 from .schemas import (
-    GraphIntentNodeResourceRefV3, GraphIntentNodeV3,
+    DUTY_SOURCE_PREFIX, GraphIntentNodeResourceRefV3, GraphIntentNodeV3,
     GraphIntentV3, MetaPlannerIRMiddlewareBinding, MetaPlannerIRResourceBinding,
 )
 try:
@@ -36,9 +36,28 @@ except ModuleNotFoundError as exc:
 
 GENERATION_PROTOCOL_VERSION = 1
 MAX_FLOW_DEPTH = 8
+MAX_RECIPE_NODES = 24
 REF = r"^[a-z][a-z0-9_-]{0,63}$"
 PORT = r"^[A-Za-z_][A-Za-z0-9_-]{0,63}$"
 OUTCOME = r"^(?:success|error|matched|unmatched|case_[1-8]|default)$"
+PARALLEL_RULE = (
+    "parallel.paths 是同时执行的独立路径，每条路径非空。至少两条，不能把一个路由的多个出口算作多条路径，"
+    "也不能用单路径包装串行步骤。需要并行的共同工作与条件分支应放在同一个 parallel 的不同 paths 中；"
+    "不能把共同工作提前移出并行来凑合结构。"
+)
+RECIPE_CONTROL_RULE = (
+    "control_contract.outcomes 是底层控制出口，不等于 Recipe branches。按 recipe_control 的配置分型："
+    "sequence 的 branches 必须为空，后续节点写在当前步骤列表的同层；branches 完整声明 branch_outcomes；"
+    "terminal 没有后续。所有层级的 node_ref 都须在 nodes 中声明一次，错误分支也不例外。"
+    "读取失败仅需停止时可用 failure_action=stop 的顺序形式；显式 error 出口若选择终止，须声明获授权的 terminate_error 节点。"
+    "不能为单一 success 套分支；success 连边由编译器生成，不新增错误出口。"
+)
+
+
+def recipe_control_shape(outcomes: tuple[str, ...] | list[str]) -> dict[str, Any]:
+    branches = list(outcomes) if len(outcomes) > 1 else []
+    return {"mode": "branches" if branches else "sequence" if outcomes else "terminal",
+            "branch_outcomes": branches}
 
 
 class RecipeModel(BaseModel):
@@ -58,6 +77,22 @@ def recipe_input_contract(kind: str) -> dict[str, Any]:
         "null_allowed": template_sources,
         "no_bindings": [],
         "required_ports_still_apply": True,
+    }
+
+
+def _workflow_input_schemas() -> dict[str, WorkflowValueSchema]:
+    return {port.name: port.value_schema for port in workflow_node_contract_registry.require("input").ports
+            if port.direction == "output"}
+
+
+def recipe_workflow_input_contract() -> dict[str, Any]:
+    """Project the compiler-owned namespace, which is not a selectable Recipe node."""
+    return {
+        "source_ref": "input", "compiler_managed": True, "declare_node": False,
+        "outputs": [{"port": name, "type": schema.model_dump(mode="json", exclude_defaults=True),
+                     "template": "{{input." + name + "}}"}
+                    for name, schema in _workflow_input_schemas().items()],
+        "rules": "入口由编译器创建，不列入 nodes 或 control_flow，不可重命名。仅引用已列出的端口，不猜别名或属性路径。数组不是字符串，文本适配仍需授权。附件使用独立授权契约，不能由文本构造。",
     }
 
 
@@ -86,18 +121,27 @@ class FlowBranch(RecipeModel):
 class FlowNode(RecipeModel):
     type: Literal["node"] = "node"
     node_ref: str = Field(pattern=REF)
-    branches: list[FlowBranch] = Field(default_factory=list, max_length=9)
+    branches: list[FlowBranch] = Field(default_factory=list, max_length=9, description=RECIPE_CONTROL_RULE)
 
 
 class FlowParallel(RecipeModel):
     type: Literal["parallel"]
-    paths: list[list["FlowItem"]] = Field(min_length=2, max_length=8)
+    paths: list[list["FlowItem"]] = Field(min_length=2, max_length=8, description=PARALLEL_RULE)
 
 
-FlowItem = Annotated[Union[FlowNode, FlowParallel], Field(discriminator="type")]
+class FlowRejoin(RecipeModel):
+    """A bounded compiler instruction, never a new Runtime node or predicate."""
+    type: Literal["rejoin"]
+    router_ref: str = Field(pattern=REF, description="紧前并行中的原路由 ref；条件、输入和新节点身份由服务端继承。")
+    branches: list[FlowBranch] = Field(min_length=2, max_length=9,
+        description="完整原出口；每个出口一个不同的最终汇总 Agent，同时读取必需结果与该出口结果。")
+
+
+FlowItem = Annotated[Union[FlowNode, FlowParallel, FlowRejoin], Field(discriminator="type")]
 FlowBranch.model_rebuild()
 FlowNode.model_rebuild()
 FlowParallel.model_rebuild()
+FlowRejoin.model_rebuild()
 
 
 class RecipeFinalSource(RecipeModel):
@@ -106,8 +150,28 @@ class RecipeFinalSource(RecipeModel):
 
 
 class RecipeFinalOutput(RecipeModel):
+    # Annotation only: cross-node semantics are checked by the common validator.
+    model_config = ConfigDict(extra="forbid", json_schema_extra=lambda schema: schema.update(
+        {"x-final-output-contract": graph_final_output_contract()}))
     sources: list[RecipeFinalSource] = Field(min_length=1, max_length=8)
     selection_policy: Literal["exactly_one_arrived"] = "exactly_one_arrived"
+
+
+class BooleanDutyBindings(RecipeModel):
+    when_true: str = Field(pattern=REF)
+    when_false: str = Field(pattern=REF)
+
+    @model_validator(mode="after")
+    def distinct_agents(self):
+        if self.when_true == self.when_false:
+            raise ValueError("真、假交付必须声明两个不同的 Agent 实现。")
+        return self
+
+
+def allows_duty_bindings(plan, request, kinds):
+    typed = getattr(getattr(plan, "generation_semantics", None), "parsed_boolean", None)
+    return bool(typed and typed.duty_sources and typed.duty_sources.grounded(request.goal) and request.max_agents >= 2
+                and {"json_deserialize", "condition", "workflow_agent"} <= kinds)
 
 
 class GenerationRecipeV1(RecipeModel):
@@ -117,12 +181,20 @@ class GenerationRecipeV1(RecipeModel):
     description: str = Field(default="", max_length=2_000)
     tags: list[str] = Field(default_factory=list, max_length=20)
     starters: list[str] = Field(default_factory=list, max_length=8)
-    nodes: list[RecipeNode] = Field(min_length=1, max_length=24)
+    nodes: list[RecipeNode] = Field(min_length=1, max_length=MAX_RECIPE_NODES)
+    duty_bindings: BooleanDutyBindings | None = Field(default=None, exclude_if=lambda value: value is None)
     control_flow: list[FlowItem] = Field(min_length=1, max_length=24)
     resources: list[MetaPlannerIRResourceBinding] = Field(default_factory=list, max_length=40)
     middleware: list[MetaPlannerIRMiddlewareBinding] = Field(default_factory=list, max_length=40)
     prompt_profile_ids: list[str] = Field(default_factory=list, max_length=20)
     final_output: RecipeFinalOutput
+
+    @field_validator("duty_bindings")
+    @classmethod
+    def reject_null_binding(cls, value):
+        if value is None:
+            raise ValueError("未声明真、假实现时省略 duty_bindings，不能填 null。")
+        return value
 
     @field_validator("generation_protocol_version", mode="before")
     @classmethod
@@ -132,18 +204,65 @@ class GenerationRecipeV1(RecipeModel):
         return value
 
 
-def recipe_schema(request: Any, snapshot: Any) -> dict[str, Any]:
+def allows_recipe_rejoin(plan) -> bool:
+    return not getattr(getattr(plan, "generation_semantics", None), "independent_choices", None)
+
+
+def project_recipe_flow_schema(schema: dict, flow: dict | None = None, *, allow_rejoin: bool = True) -> None:
+    """One structural grammar for generation, repair and pre-expansion checks."""
+    definitions = schema["$defs"]
+    ordinary = {"oneOf": [{"$ref": "#/$defs/FlowNode"}, {"$ref": "#/$defs/FlowParallel"}]}
+    definitions["FlowOrdinary"] = ordinary
+    definitions["FlowBranch"]["properties"]["steps"]["items"] = {"$ref": "#/$defs/FlowOrdinary"}
+    path = definitions["FlowParallel"]["properties"]["paths"]["items"]
+    path.update(minItems=1, items={"$ref": "#/$defs/FlowOrdinary"})
+    target = flow if flow is not None else schema["properties"]["control_flow"]
+    if not allow_rejoin:
+        definitions["FlowRejoin"] = False
+        target.clear()
+        target.update(type="array", minItems=1, maxItems=24, items={"$ref": "#/$defs/FlowOrdinary"})
+        return
+    definitions["FlowLeafNode"] = {"allOf": [{"$ref": "#/$defs/FlowNode"},
+        {"properties": {"branches": {"maxItems": 0}}}]}
+    leaf_steps = {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/FlowLeafNode"}}
+    definitions["FlowFlatNode"] = {"allOf": [{"$ref": "#/$defs/FlowNode"},
+        {"properties": {"branches": {"items": {"properties": {"steps": leaf_steps}}}}}]}
+    definitions["FlowFlatParallel"] = {"allOf": [{"$ref": "#/$defs/FlowParallel"},
+        {"properties": {"paths": {"items": {"items": {"$ref": "#/$defs/FlowFlatNode"}}}}}]}
+    rejoin = definitions.get("FlowRejoin")
+    if isinstance(rejoin, dict):
+        rejoin["properties"]["branches"]["items"] = {"allOf": [{"$ref": "#/$defs/FlowBranch"},
+            {"properties": {"steps": {**leaf_steps, "maxItems": 1}}}]}
+    normal = {"items": {"$ref": "#/$defs/FlowOrdinary"}}
+    # JSON Schema has no relative last-item reference. Bounded tuples express
+    # the existing 24-step limit without a second permissive flow grammar.
+    choices = [normal, *({"minItems": size,
+        "prefixItems": [{}] * (size - 2)
+            + [{"$ref": "#/$defs/FlowFlatParallel"}, {"$ref": "#/$defs/FlowRejoin"}],
+        "items": False} for size in range(2, 25))]
+    target.clear()
+    target.update(type="array", minItems=1, maxItems=24,
+        items={"anyOf": [{"$ref": "#/$defs/FlowOrdinary"}, {"$ref": "#/$defs/FlowRejoin"}]},
+        contains={"$ref": "#/$defs/FlowRejoin"}, minContains=0, maxContains=1, anyOf=choices)
+
+
+def recipe_schema(request: Any, snapshot: Any, *, plan=None) -> dict[str, Any]:
     """Use the same Adapter config schemas, not a second configuration language."""
     schema = GenerationRecipeV1.model_json_schema()
     definitions = schema["$defs"]
     kinds = generation_node_kinds(request, snapshot)
+    if allows_duty_bindings(plan, request, kinds):
+        schema["properties"]["duty_bindings"] = {"$ref": "#/$defs/BooleanDutyBindings",
+            "description": "两个不同的 Agent 节点引用，按解析后的真、假值指定实际交付者；依据引文由服务端关联。"}
+    else:
+        del schema["properties"]["duty_bindings"], definitions["BooleanDutyBindings"]
     base = definitions.pop("RecipeNode")
     definitions["ModelRecipeNodeBase"] = base
     alternatives = []
     for kind in sorted(kinds):
         adapter = get_planner_node_adapter(kind)
         node = {"properties": {"kind": {"const": kind},
-                "config": _install_config(definitions, kind, kinds)}, "required": list(base["required"])}
+                "config": _install_config(definitions, kind, kinds)}, "required": []}
         if not recipe_input_contract(kind)["null_allowed"]:
             node["properties"]["inputs"] = {"type": "array"}
         metadata = planner_capability_metadata(kind)
@@ -157,20 +276,21 @@ def recipe_schema(request: Any, snapshot: Any) -> dict[str, Any]:
             node["required"] = sorted(set(node["required"]) | {"resource_ref"})
         else:
             node["properties"]["resource_ref"] = {"type": "null"}
-        definitions[f"ModelNode_{kind}"] = {
-            "allOf": [{"$ref": "#/$defs/ModelRecipeNodeBase"}, node],
-            "required": node["required"],
-        }
+        definitions[f"ModelNode_{kind}"] = {"required": ["config"],
+            "allOf": [{"$ref": "#/$defs/ModelRecipeNodeBase"}, node]}
         alternatives.append({"$ref": f"#/$defs/ModelNode_{kind}"})
     schema["properties"]["nodes"]["items"] = {"oneOf": alternatives} if alternatives else False
+    project_recipe_flow_schema(schema, allow_rejoin=allows_recipe_rejoin(plan))
+    if not kinds & {"condition", "multi_route"}:
+        definitions["FlowRejoin"] = False
     scope_resource_schema(schema, request, snapshot)
     return compact_generation_schema(schema)
 
 
-def validate_recipe_generation_contract(payload: dict[str, Any], request: Any, snapshot: Any) -> None:
+def validate_recipe_generation_contract(payload: dict[str, Any], request: Any, snapshot: Any, *, plan=None) -> None:
     """Enforce the offered schema without changing the legacy Recipe reader."""
     _bounded_payload(payload)
-    schema = recipe_schema(request, snapshot)
+    schema = recipe_schema(request, snapshot, plan=plan)
     validator = Draft202012Validator(schema)
     choices = schema["properties"]["nodes"]["items"]
     allowed_refs = {item["$ref"] for item in choices.get("oneOf", [])} if isinstance(choices, dict) else set()
@@ -187,11 +307,32 @@ def validate_recipe_generation_contract(payload: dict[str, Any], request: Any, s
                 continue
             seen.add((path, constraint))
             # Do not copy validator messages, enum values, Schema bodies or input data.
+            code = "RECIPE_EFFECTIVE_CONTRACT_INVALID"
+            if (len(path) == 2 and path[0] == "control_flow" and not allows_recipe_rejoin(plan)
+                    and isinstance(error.instance, dict) and error.instance.get("type") == "rejoin"):
+                code = "RECIPE_INDEPENDENT_CHOICE_REJOIN"
+            elif (len(path) == 4 and path[0] == "nodes" and path[2:] == ("config", "output_fields")
+                    and constraint in {"minItems", "maxItems", "uniqueItems"}):
+                node = payload["nodes"][path[1]]
+                if node.get("kind") == "variable_aggregator" and node["config"].get("selection_policy") == "exactly_one_arrived":
+                    code = "RECIPE_CHOICE_PACK_FIELDS"
             errors.append({"type": "value_error", "loc": path,
-                           "ctx": {"error": RecipeEffectiveContractError(constraint)}})
+                           "ctx": {"error": RecipeEffectiveContractError(constraint, code=code)}})
 
     for error in islice(validator.iter_errors(payload), 64):
         location = tuple(error.absolute_path)
+        if (location == ("control_flow",) and isinstance(payload.get("control_flow"), list)
+                and "anyOf" in schema["properties"]["control_flow"]):
+            flow = payload["control_flow"]
+            structure = schema["properties"]["control_flow"]
+            options = structure["anyOf"]
+            top_rejoin = any(isinstance(step, dict) and step.get("type") == "rejoin" for step in flow)
+            selected = options[len(flow) - 1] if top_rejoin and 2 <= len(flow) <= 24 else options[0]
+            local = Draft202012Validator({"$defs": schema["$defs"], "allOf": [
+                {key: value for key, value in structure.items() if key != "anyOf"}, selected]})
+            for issue in islice(local.iter_errors(flow), 64):
+                add(issue, location)
+            continue
         if error.validator == "oneOf" and len(location) == 2 and location[0] == "nodes" and isinstance(error.instance, dict):
             ref = f"#/$defs/ModelNode_{error.instance.get('kind')}"
             if ref in allowed_refs:
@@ -210,6 +351,7 @@ def recipe_node_contracts(request: Any, snapshot: Any) -> dict[str, Any]:
     result = {}
     for kind in sorted(generation_node_kinds(request, snapshot)):
         adapter = get_planner_node_adapter(kind)
+        control = model_control_contract(kind, adapter.config_model.model_json_schema())
         result[kind] = {
             "task_binding": planner_capability_metadata(kind)["task_binding"],
             "input_mode": recipe_input_contract(kind),
@@ -219,8 +361,27 @@ def recipe_node_contracts(request: Any, snapshot: Any) -> dict[str, Any]:
             "outputs": [{"port": port.name, "type": port.value_schema.model_dump(mode="json", exclude_defaults=True)}
                         for port in adapter.intent_port_contracts("output")],
             "resource_kind": adapter.resource_kind,
-            "control_contract": model_control_contract(kind, adapter.config_model.model_json_schema()),
+            "control_contract": control,
+            "recipe_control": {
+                **{key: control[key] for key in ("selector", "config_field", "default_value")},
+                "variants": [{"config_value": variant["config_value"], **recipe_control_shape(variant["outcomes"])}
+                             for variant in control["variants"]],
+            },
         }
+        if kind == "json_deserialize":
+            result[kind]["value_validation"] = {
+                "contract_version": 2,
+                "error_semantics": workflow_node_contract_registry.require(kind).effective_execution(
+                    {"contractVersion": 2}).error_semantics,
+                "schema_config": "expected_schema", "data_output": "value", "coercion": False,
+                "rule": "expected_schema 在 JSON 解析后严格校验必需字段与类型；0、false 不等于缺失，不自动转换或补值。"
+                        "格式或类型不符时节点失败停止，不产出 success/error 布尔数据，也不走可修复的失败分支。"
+                        "该失败停止不是业务分支，不因此在 required_operations 增加 condition、multi_route 或 terminate_error，"
+                        "也不生成 input_choice；真实业务分流仍须单独表达和验证。"
+                        "这些确定性检查由本节点完成，task_ids=[]，不单独建 Agent 校验任务；Agent 只承担校验通过后的业务判断。"
+                        "Agent 用 inputs=null 和 {{来源ref.value}} 消费整个已验证值，由获授权的 json_serialize 转为文本。"
+                        "不得使用 {{来源ref.value.字段}}，也不需要再用判空条件重复 required 或类型检查。",
+            }
         binding = adapter.model_binding_contract(available_kinds=generation_node_kinds(request, snapshot))
         if binding:
             # Port selection is semantic; variable and Schema declarations are not.
@@ -300,20 +461,25 @@ def _template(template: str, bindings: dict[tuple[str, str], str], sources: set[
     return re.sub(r"\{\{\s*(.*?)\s*\}\}", replace, template, flags=re.DOTALL)
 
 
+def agent_template_expressions(item: RecipeNode):
+    for field in ("role_prompt", "task_input"):
+        value = item.config.get(field, "")
+        if isinstance(value, str):
+            for match in re.finditer(r"\{\{\s*(.*?)\s*\}\}", value, flags=re.DOTALL):
+                yield field, match.group(1).strip()
+
+
 def _derived_agent_inputs(item: RecipeNode, index: int, sources: set[tuple[str, str]]) -> list[RecipeInput]:
     unique: dict[tuple[str, str], RecipeInput] = {}
-    for field in ("role_prompt", "task_input"):
-        for match in re.finditer(r"\{\{\s*(.*?)\s*\}\}", item.config.get(field, ""), flags=re.DOTALL):
-            try:
-                source = _template_source(match.group(1).strip(), sources,
-                                          node_ref=item.ref, location=["nodes", index, "config", field])
-            except RecipeTemplateError:
-                # Keep the original placeholder. The common template pass rejects it
-                # after trusted preparation, together with independent structural errors.
-                continue
-            unique.setdefault(source, RecipeInput(port="task", source_ref=source[0], source_port=source[1]))
-            if len(unique) > 50:
-                raise ValueError(f"节点 {item.ref} 的模板输入超过 50 个。")
+    for field, expression in agent_template_expressions(item):
+        try:
+            source = _template_source(expression, sources, node_ref=item.ref, location=["nodes", index, "config", field])
+        except RecipeTemplateError:
+            # The common template pass reports unresolved references after preparation.
+            continue
+        unique.setdefault(source, RecipeInput(port="task", source_ref=source[0], source_port=source[1]))
+        if len(unique) > 50:
+            raise ValueError(f"节点 {item.ref} 的模板输入超过 50 个。")
     return list(unique.values())
 
 
@@ -322,13 +488,12 @@ def _recipe_input_origins(recipe: GenerationRecipeV1, nodes: dict[str, GraphInte
     for index, item in enumerate(recipe.nodes):
         template_locations: dict[tuple[str, str], list] = {}
         if item.inputs is None:
-            for field in ("role_prompt", "task_input"):
-                for match in re.finditer(r"\{\{\s*(.*?)\s*\}\}", item.config.get(field, ""), flags=re.DOTALL):
-                    source = tuple(match.group(1).strip().split("."))
-                    location = ["nodes", index, "config", field]
-                    locations = template_locations.setdefault(source, [])
-                    if location not in locations:
-                        locations.append(location)
+            for field, expression in agent_template_expressions(item):
+                source = tuple(expression.split("."))
+                location = ["nodes", index, "config", field]
+                locations = template_locations.setdefault(source, [])
+                if location not in locations:
+                    locations.append(location)
         for input_index, binding in enumerate(nodes[item.ref].inputs):
             origins[(item.ref, input_index)] = {
                 "node_ref": item.ref, "source_ref": binding.source_ref, "source_port": binding.source_port,
@@ -405,8 +570,7 @@ def _bridge_control_edges(edges: list[dict[str, str]], chains: dict[str, list[st
 
 def _lower_recipe_templates(nodes: dict[str, GraphIntentNodeV3], diagnostics: GenerationDiagnostics | None):
     sources = {(node.ref, output.port) for node in nodes.values() for output in node.outputs}
-    sources.update(("input", port.name) for port in workflow_node_contract_registry.require("input").ports
-                   if port.direction == "output")
+    sources.update(("input", name) for name in _workflow_input_schemas())
     sources.update((item.source_ref, item.source_port) for node in nodes.values() for item in node.inputs)
     node_outputs = {node.ref: (node.kind, tuple(output.port for output in node.outputs)) for node in nodes.values()}
     node_outputs["input"] = ("input", tuple(sorted(port for ref, port in sources if ref == "input")))
@@ -465,11 +629,12 @@ def _control_edges(recipe: GenerationRecipeV1, nodes: dict[str, GraphIntentNodeV
             seen[ref] = ref_location
             connect(tails, ref)
             outcomes = semantic_outcomes(nodes[ref])
-            if len(outcomes) > 1:
+            branch_outcomes = recipe_control_shape(outcomes)["branch_outcomes"]
+            if branch_outcomes:
                 declared = [branch.outcome_ref for branch in step.branches]
-                if len(declared) != len(set(declared)) or set(declared) != set(outcomes):
+                if len(declared) != len(set(declared)) or set(declared) != set(branch_outcomes):
                     raise RecipeControlFlowError("RECIPE_BRANCH_OUTCOMES_MISMATCH", ref,
-                        [*location, "branches"], expected_outcomes=list(outcomes), actual_outcomes=declared)
+                        [*location, "branches"], expected_outcomes=branch_outcomes, actual_outcomes=declared)
                 tails = [tail for branch_index, branch in enumerate(step.branches)
                          for tail in sequence(branch.steps, [(ref, branch.outcome_ref)], depth + 1,
                                               [*location, "branches", branch_index, "steps"])]
@@ -493,12 +658,138 @@ def _control_edges(recipe: GenerationRecipeV1, nodes: dict[str, GraphIntentNodeV
             for source, outcome, target in sorted(edges)]
 
 
-def parse_generation_recipe(payload: Any) -> GenerationRecipeV1:
+def structured_flow_contract() -> dict[str, Any]:
+    paths = FlowParallel.model_json_schema()["$defs"]["FlowParallel"]["properties"]["paths"]
+    return {
+        "version": 1, "authority": "recipe_structure_only", "fragments_only": True,
+        "sequence": [{"type": "node", "node_ref": "first"}, {"type": "node", "node_ref": "next"}],
+        "parallel": {"min_paths": paths["minItems"], "max_paths": paths["maxItems"], "rule": paths["description"],
+            "example": {"type": "parallel", "paths": [[{"type": "node", "node_ref": "independent_a"}],
+                                                       [{"type": "node", "node_ref": "independent_b"}]]}},
+        "rule": "ref 仅为结构示意，须替换为真实节点；不要补造独立工作。只需顺序执行时直接列步骤，不套单路径 parallel。"
+                "编译器不会自动去壳、移动任务或推断业务并行；仍须通过全部场景、依赖、数据与终点校验。",
+    }
+
+
+def rejoin_contract() -> dict[str, Any]:
+    return {
+        "version": 1, "additional_completions": 0, "max_per_recipe": 1,
+        "syntax": {"type": "rejoin", "router_ref": "原路由 ref", "branches": "原语义出口到最终汇总 Agent"},
+        "rule": "仅顶层末项，紧随包含原 Condition/Multi Route 的平坦并行；原并行不变。"
+                "紧前 parallel 必须仍含至少两条独立路径，路由的不同出口不能代替独立路径。"
+                "各出口一个不同的无资源最终汇总 Agent，分别消费共同必需结果和选中结果。"
+                "服务端派生新 ref，逐字继承原条件及输入；不重新生成谓词，不自动拆 Agent 或改 Prompt。"
+                "生成和联合修复使用同一展开器，仍须完整授权、场景、任务、数据和发布预检。",
+    }
+
+
+def validate_recipe_rejoins(recipe: GenerationRecipeV1):
+    """Check before expansion; reachability remains owned by ControlFlowAnalyzer."""
+    rejoins = []
+
+    def inspect(steps, depth=0):
+        if depth > MAX_FLOW_DEPTH:
+            raise ValueError("合流表达控制树超过允许深度。")
+        for step in steps:
+            if isinstance(step, FlowRejoin):
+                rejoins.append(step)
+            if isinstance(step, FlowParallel):
+                for path in step.paths:
+                    inspect(path, depth + 1)
+            else:
+                for branch in step.branches:
+                    inspect(branch.steps, depth + 1)
+
+    inspect(recipe.control_flow)
+    if not rejoins:
+        return None
+
+    shape = GenerationRecipeV1.model_json_schema()
+    project_recipe_flow_schema(shape)
+    flow_schema = {"$defs": shape["$defs"], **shape["properties"]["control_flow"]}
+    require_shape = Draft202012Validator(flow_schema)
+    if not require_shape.is_valid(recipe.model_dump(mode="json")["control_flow"]):
+        raise ValueError("合流结构不符合生成与修复共用的结构契约；只允许顶层末项及紧前平坦并行。")
+
+    def require(condition):
+        if not condition:
+            raise ValueError("合流复用仅允许顶层平坦并行后的最终分派；须固定原纯路由、完整出口和无资源汇总，不可新增业务条件。")
+
+    join = rejoins[0]
+    flow = recipe.control_flow
+    require(len(rejoins) == 1 and len(flow) >= 2 and flow[-1] is join and isinstance(flow[-2], FlowParallel))
+    nodes = {node.ref: node for node in recipe.nodes}
+    source = nodes.get(join.router_ref)
+    bound = {binding.target_ref for binding in [*recipe.resources, *recipe.middleware]}
+    require(len(nodes) == len(recipe.nodes) and source is not None)
+    require(source.kind in {"condition", "multi_route"} and not source.task_ids
+            and source.resource_ref is None and source.ref not in bound)
+    outcomes = semantic_outcomes(source)
+    declared = [branch.outcome_ref for branch in join.branches]
+    require(len(declared) == len(set(declared)) and set(declared) == set(outcomes))
+    source_steps = []
+
+    def agent_step(step):
+        node = nodes.get(step.node_ref) if isinstance(step, FlowNode) else None
+        return (node is not None and node.kind == "workflow_agent" and not step.branches
+                and node.resource_ref is None and node.ref not in bound)
+
+    for path in flow[-2].paths:
+        require(bool(path))
+        for index, step in enumerate(path):
+            if isinstance(step, FlowNode) and step.node_ref == source.ref:
+                require(index == len(path) - 1)
+                source_steps.append(step)
+                require(len(step.branches) == len(outcomes)
+                        and {b.outcome_ref for b in step.branches} == set(outcomes)
+                        and all(branch.steps and all(agent_step(s) for s in branch.steps) for branch in step.branches))
+            else:
+                require(agent_step(step))
+    require(len(source_steps) == 1)
+    targets = []
+    for branch in join.branches:
+        require(len(branch.steps) == 1 and isinstance(branch.steps[0], FlowNode) and not branch.steps[0].branches)
+        ref = branch.steps[0].node_ref
+        # Joint replacement refs may be pending in the atomic merge. Missing refs
+        # are not synthesized and must still pass the ordinary full validator.
+        require(ref not in nodes or agent_step(branch.steps[0]))
+        targets.append(ref)
+    require(len(set(targets)) == len(targets)
+            and {s.node_ref for s in recipe.final_output.sources} == set(targets))
+    ref = "rejoin_" + canonical_checksum(["recipe_rejoin_v1", source.ref, len(flow) - 1])[:24]
+    require(ref not in nodes and len(recipe.nodes) < 24)
+    return join, source, targets, ref
+
+
+def expand_recipe_rejoins(recipe: GenerationRecipeV1) -> tuple[GenerationRecipeV1, list[dict]]:
+    checked = validate_recipe_rejoins(recipe)
+    if checked is None:
+        return recipe, []
+    join, source, targets, ref = checked
+    helper = source.model_copy(update={"ref": ref, "title": "合流复用原路由"}, deep=True)
+    expanded = recipe.model_copy(update={
+        "nodes": [*recipe.nodes, helper],
+        "control_flow": [*recipe.control_flow[:-1], FlowNode(node_ref=ref, branches=deepcopy(join.branches))],
+    }, deep=True)
+    return expanded, [{"router_ref": source.ref, "derived_ref": ref,
+                       "target_refs": targets, "predicate_checksum": canonical_checksum({
+                           "kind": source.kind, "config": source.config,
+                           "inputs": [i.model_dump(mode="json") for i in source.inputs or []]})}]
+
+
+def parse_recipe_syntax(payload: Any) -> GenerationRecipeV1:
     _bounded_payload(payload)
     return GenerationRecipeV1.model_validate(payload)
 
 
-def _prepare_recipe_nodes(recipe: GenerationRecipeV1, request: Any, snapshot: Any) -> dict[str, GraphIntentNodeV3]:
+def parse_generation_recipe(payload: Any) -> GenerationRecipeV1:
+    """Compatibility reader; new generation retains syntax before lowering."""
+    recipe, _ = expand_recipe_rejoins(parse_recipe_syntax(payload))
+    return recipe
+
+
+def _prepare_recipe_nodes(recipe: GenerationRecipeV1, request: Any, snapshot: Any,
+                          source_errors: list[RecipeTemplateError]) -> dict[str, GraphIntentNodeV3]:
     """Resolve trusted config, resource and port facts before Prompt lowering."""
     assert_scope_is_authorized(request.scope, snapshot)
     allowed_kinds = generation_node_kinds(request, snapshot)
@@ -507,8 +798,7 @@ def _prepare_recipe_nodes(recipe: GenerationRecipeV1, request: Any, snapshot: An
         raise ValueError("节点 ref 必须唯一且不能占用编译器 input/output。")
     nodes: dict[str, GraphIntentNodeV3] = {}
     authority: dict[str, tuple[Any, Any, Any]] = {}
-    variables = {("input", port.name): (port.name, port.value_schema)
-                 for port in workflow_node_contract_registry.require("input").ports if port.direction == "output"}
+    variables = {("input", name): (name, schema) for name, schema in _workflow_input_schemas().items()}
     if any(item.kind == "vision_understanding" for item in recipe.nodes):
         from .vision_contract import ATTACHMENT_INPUT_PORT
         variables[("input", ATTACHMENT_INPUT_PORT)] = (ATTACHMENT_INPUT_PORT, WorkflowValueSchema(type="string"))
@@ -536,23 +826,65 @@ def _prepare_recipe_nodes(recipe: GenerationRecipeV1, request: Any, snapshot: An
             variables[(item.ref, port.name)] = (variable, schema)
             outputs.append({"port": port.name, "variable": variable, "value_schema": schema})
         nodes[item.ref] = GraphIntentNodeV3(**item.model_dump(exclude={"inputs"}), outputs=outputs)
+    node_outputs = {ref: (node.kind, tuple(port.port for port in node.outputs)) for ref, node in nodes.items()}
+    node_outputs["input"] = ("input", tuple(sorted(port for ref, port in variables if ref == "input")))
     for index, item in enumerate(recipe.nodes):
         inputs = []
         bindings = item.inputs if item.inputs is not None else _derived_agent_inputs(item, index, set(variables))
-        for binding in bindings:
+        unresolved = False
+        for input_index, binding in enumerate(bindings):
             source = variables.get((binding.source_ref, binding.source_port))
             if source is None:
-                raise ValueError(f"节点 {item.ref} 的输入来源不存在。")
+                known = node_outputs.get(binding.source_ref)
+                source_errors.append(RecipeTemplateError("RECIPE_INPUT_SOURCE_UNKNOWN", item.ref,
+                    ["nodes", index, "inputs", input_index, "source_port"],
+                    binding.source_ref + "." + binding.source_port,
+                    known_source=(binding.source_ref, *known) if known else None,
+                    reason="unknown_output_port" if known else "unknown_source"))
+                unresolved = True
+                continue
             inputs.append({**binding.model_dump(), "variable": source[0], "value_schema": source[1]})
         nodes[item.ref] = GraphIntentNodeV3(**item.model_dump(exclude={"inputs"}),
             inputs=inputs, outputs=nodes[item.ref].outputs)
         # Keep the same resource validator, after its typed predicate inputs exist.
         adapter, parsed, resource_payload = authority[item.ref]
-        adapter.validate_resolved_resource(nodes[item.ref], parsed, resource_payload)
+        if not unresolved:
+            try:
+                adapter.validate_resolved_resource(nodes[item.ref], parsed, resource_payload)
+            except PlannerResourceContractError as exc:
+                exc.recipe_node_index = index
+                raise
     return nodes
 
 
-def lower_generation_recipe(payload: Any, request: Any, snapshot: Any, *,
+def _with_declared_duties(recipe, plan, request, snapshot):
+    bindings = recipe.duty_bindings
+    if bindings is None:
+        return recipe
+    if not allows_duty_bindings(plan, request, generation_node_kinds(request, snapshot)):
+        raise ValueError("TASK_BRANCH_DUTY_SOURCE_UNGROUNDED：当前计划、需求或能力不支持分支职责声明。")
+    typed = plan.generation_semantics.parsed_boolean
+    nodes = {node.ref: node for node in recipe.nodes}
+    for node in recipe.nodes:
+        if node.kind == "workflow_agent" and any(isinstance(value, str) and DUTY_SOURCE_PREFIX in value
+                for value in (node.config.get("role_prompt"), node.config.get("task_input"))):
+            raise ValueError("TASK_BRANCH_DUTY_SOURCE：显式声明与手写依据标记不能混用；修正声明或正文后重验。")
+    # Only the declared refs choose the annotations. The existing scenario proof
+    # independently checks the actual agents delivering each boolean result.
+    replacements = {}
+    for ref, task, line in zip((bindings.when_true, bindings.when_false),
+                               (typed.true_task_id, typed.false_task_id), typed.duty_sources.lines()):
+        node = nodes.get(ref)
+        if node is None or node.kind != "workflow_agent" or task not in node.task_ids:
+            raise ValueError("TASK_BRANCH_DUTY_SOURCE：声明的引用必须是承担对应固定任务的 Agent。")
+        role = node.config.get("role_prompt")
+        if not isinstance(role, str) or not role.strip():
+            raise ValueError("TASK_BRANCH_DUTY_SOURCE：依据不能代替 Agent 的角色职责。")
+        replacements[ref] = node.model_copy(update={"config": {**node.config, "role_prompt": role + "\n" + line}})
+    return recipe.model_copy(update={"nodes": [replacements.get(node.ref, node) for node in recipe.nodes]})
+
+
+def lower_generation_recipe(payload: Any, request: Any, snapshot: Any, *, plan=None,
                             diagnostics: GenerationDiagnostics | None = None,
                             input_origins: dict | None = None) -> GraphIntentV3:
     """Derive mechanics only. Callers must still run every existing semantic gate."""
@@ -564,14 +896,42 @@ def lower_generation_recipe(payload: Any, request: Any, snapshot: Any, *,
     recipe = parse_generation_recipe(payload.model_dump(mode="python") if isinstance(payload, GenerationRecipeV1) else payload)
     if diagnostics is not None:
         diagnostics.recipe_preflight = {"status": "blocked", "blocked_by": "node_preparation"}
-    base_nodes = _prepare_recipe_nodes(recipe, request, snapshot)
-    origins.update(_recipe_input_origins(recipe, base_nodes))
+    source_errors: list[RecipeTemplateError] = []
+    recipe = _with_declared_duties(recipe, plan, request, snapshot)
+    base_nodes = _prepare_recipe_nodes(recipe, request, snapshot, source_errors)
+    for error in source_errors:
+        if diagnostics is not None:
+            diagnostics.exception(error)
+    if any(error.reason == "unknown_source" for error in source_errors):
+        raise source_errors[0]
     # Validate the original namespace before introducing compiler-only helpers.
     # Rendering happens later, but unknown references can never acquire authority.
     _, first_error, invalid_references = _lower_recipe_templates(base_nodes, diagnostics)
+    if source_errors:
+        # Inspect independent syntax only. The partial binding map is never a graph
+        # or a proof input, and is not eligible for serializer insertion.
+        try:
+            _control_edges(recipe, base_nodes)
+        except ValueError as error:
+            if diagnostics is not None:
+                diagnostics.exception(error)
+        raise source_errors[0]
+    origins.update(_recipe_input_origins(recipe, base_nodes))
+    final_issues = graph_final_source_issues(list(base_nodes.values()), recipe.final_output)
+    for issue in final_issues:
+        error = RecipeFinalSourceError(issue)
+        first_error = first_error or error
+        if diagnostics is not None:
+            diagnostics.exception(error)
+    if diagnostics is not None:
+        diagnostics.planning.bind_targets("final_sources", [source.node_ref for source in recipe.final_output.sources],
+                                          [issue["node_ref"] for issue in final_issues])
     nodes, text_chains = _adapt_agent_text_inputs(recipe, base_nodes, request, snapshot, origins)
     if diagnostics is not None:
         diagnostics.recipe_preflight = local_recipe_facts(list(nodes.values()))
+        if recipe.duty_bindings is not None:
+            diagnostics.recipe_preflight["duty_bindings"] = {"basis": "recipe_declared_refs",
+                "requires_path_proof": True, "instruction_meaning": "unverified", "runtime_effect": "not_run"}
         diagnostics.recipe_preflight["text_input_lowering"] = {
             "derived_agent_count": sum(item.inputs is None for item in recipe.nodes),
             "serializer_count": sum(len(chain) for chain in text_chains.values()),
@@ -594,6 +954,8 @@ def lower_generation_recipe(payload: Any, request: Any, snapshot: Any, *,
             control_structure_status=control_status,
         )
     if first_error is not None:
+        if diagnostics is not None and final_issues:
+            diagnostics.recipe_preflight["path_proof_status"] = "blocked"
         if diagnostics is not None and control_status == "failed":
             diagnostics.recipe_preflight["occurrence_dependencies"] = recipe_occurrence_dependencies(
                 recipe, base_nodes, origins, diagnostics.recipe_preflight)
@@ -603,5 +965,5 @@ def lower_generation_recipe(payload: Any, request: Any, snapshot: Any, *,
                 diagnostics.recipe_preflight["known_source_dependencies"] = known_recipe_source_dependencies(
                     recipe, nodes, control_edges, origins, diagnostics.recipe_preflight)
         raise first_error
-    return GraphIntentV3(**recipe.model_dump(exclude={"generation_protocol_version", "nodes", "control_flow"}),
+    return GraphIntentV3(**recipe.model_dump(exclude={"generation_protocol_version", "nodes", "control_flow", "duty_bindings"}),
         nodes=list(nodes.values()), control_edges=control_edges)
