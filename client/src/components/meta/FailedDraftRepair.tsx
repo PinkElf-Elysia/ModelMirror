@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import ModelDraftRepair from "./ModelDraftRepair";
-import { normalizeRecipeRepairContract, recipeRepairOperations, type RecipeRepairContract } from "./recipeRepair";
+import { jointRepairEdit, normalizeJointRepairContract, normalizeRecipeRepairContract, recipeRepairOperations, type JointRepairContract, type RecipeRepairContract } from "./recipeRepair";
+import { JointRepairEvidence, PlanningConsistencyEvidence, RetainedPlanning } from "./PlannerEvidence";
 import { Check, Plus, RefreshCw, SearchCheck, Trash2 } from "lucide-react";
 import { authoringOperationSummary, normalizeAuthoringDiagnostics, normalizeGraphPatchPreview, type GraphPatchEnvelopeV1, type GraphPatchOperationV1, type GraphPatchPreview } from "./metaAuthoring";
 
 type JsonObject = Record<string, unknown>;
 interface RepairNode { ref: string; kind: string; title: string; config: JsonObject; inputs?: JsonObject[] | null; outputs?: JsonObject[] }
-interface DiagnosticRun { stage?: string; issues?: JsonObject[]; phase_results?: JsonObject[]; control_proof_checks?: JsonObject[]; recipe_repair_progress?: JsonObject }
+interface DiagnosticRun { stage?: string; issues?: JsonObject[]; phase_results?: JsonObject[]; control_proof_checks?: JsonObject[]; recipe_repair_progress?: JsonObject; planning_consistency?: unknown }
 export interface RecoveryState {
   mode: "recovery";
   proposal_id: string;
@@ -20,6 +21,10 @@ export interface RecoveryState {
     status: string; reason?: string; artifact_checksum: string; selected_attempt_id: number;
     source_format?: "graph_intent_v3" | "recipe_v1" | "recipe_resource_draft_v1" | "recipe_input_draft_v1";
     recipe?: JsonObject & { nodes: RepairNode[]; control_flow: unknown[] };
+    plan?: JsonObject;
+    retained_recipe?: JsonObject & { nodes: RepairNode[]; control_flow: unknown[] };
+    retained_recipe_reason?: string;
+    joint_repair?: JointRepairContract;
     semantic_repair?: RecipeRepairContract;
     intent: JsonObject & { nodes: RepairNode[] };
     node_contracts: Record<string, { config_fields?: string[]; input_ports?: string[]; output_ports?: string[] }>;
@@ -30,6 +35,19 @@ export interface RecoveryState {
 
 const record = (value: unknown): value is JsonObject => typeof value === "object" && value !== null && !Array.isArray(value);
 const checksum = (value: unknown) => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+
+function readablePlanSemantics(value: unknown): boolean {
+  if (!record(value) || !Array.isArray(value.alternatives) || value.alternatives.length > 8) return false;
+  if (value.version === 1) return true;
+  if ((value.version !== 2 && value.version !== 3) || !Array.isArray(value.required_routers)
+    || value.required_routers.length > 2 || !value.required_routers.every(kind => kind === "condition" || kind === "multi_route")
+    || (value.input_choice != null && !record(value.input_choice))) return false;
+  if (value.version === 2) return value.required_routers.length > 0 || record(value.input_choice);
+  if (!record(value.result_inputs)) return false;
+  const entries = Object.entries(value.result_inputs);
+  return entries.length > 0 && entries.length <= 8 && entries.every(([, refs]) =>
+    Array.isArray(refs) && refs.length <= 8 && refs.every(ref => typeof ref === "string"));
+}
 
 export function normalizeRecoveryState(value: unknown): RecoveryState | null {
   if (!record(value) || value.mode !== "recovery" || typeof value.proposal_id !== "string" || !record(value.recovery)) return null;
@@ -43,6 +61,10 @@ export function normalizeRecoveryState(value: unknown): RecoveryState | null {
   const knownFormat = raw.source_format === undefined || raw.source_format === "graph_intent_v3" || isRecipe;
   const protocolReadable = source.generation_protocol_version === 1 || (isInputDraft && source.generation_protocol_version === null);
   const complete = knownFormat && (!isResourceDraft || (Array.isArray(source.resources) && source.resources.length <= 40)) && (!isRecipe || (protocolReadable && Array.isArray(source.control_flow) && source.control_flow.length > 0 && source.control_flow.length <= 24)) && raw.executable === false && nodes.length > 0 && nodes.length === (source.nodes as unknown[])?.length && nodes.length <= (isRecipe ? 24 : 64) && checksum(raw.artifact_checksum) && checksum(value.graph_checksum) && checksum(value.candidate_checksum) && Number.isInteger(value.proposal_revision) && Number(value.proposal_revision) > 0;
+  const retained = record(raw.retained_recipe) && raw.retained_recipe.generation_protocol_version === 1 &&
+    Array.isArray(raw.retained_recipe.nodes) && raw.retained_recipe.nodes.length > 0 && raw.retained_recipe.nodes.length <= 24 &&
+    raw.retained_recipe.nodes.every(node => record(node) && typeof node.ref === "string" && typeof node.title === "string" && typeof node.kind === "string" && record(node.config)) &&
+    Array.isArray(raw.retained_recipe.control_flow) ? raw.retained_recipe as RecoveryState["recovery"]["retained_recipe"] : undefined;
   return {
     mode: "recovery", proposal_id: value.proposal_id, proposal_revision: Number(value.proposal_revision) || 0,
     can_author: complete && value.can_author === true && value.can_approve === false,
@@ -54,6 +76,10 @@ export function normalizeRecoveryState(value: unknown): RecoveryState | null {
       artifact_checksum: String(raw.artifact_checksum || ""), selected_attempt_id: Number(raw.selected_attempt_id) || 0,
       source_format: isInputDraft ? "recipe_input_draft_v1" : isResourceDraft ? "recipe_resource_draft_v1" : isRecipe ? "recipe_v1" : "graph_intent_v3",
       recipe: isRecipe && complete ? { ...source, nodes, control_flow: source.control_flow as unknown[] } : undefined,
+      plan: record(raw.plan) ? raw.plan : undefined,
+      retained_recipe: complete ? retained : undefined,
+      retained_recipe_reason: typeof raw.retained_recipe_reason === "string" ? raw.retained_recipe_reason : undefined,
+      joint_repair: complete && retained && record(raw.plan) && readablePlanSemantics(raw.plan.generation_semantics) ? normalizeJointRepairContract(raw.joint_repair) : undefined,
       semantic_repair: raw.source_format === "recipe_v1" && complete ? normalizeRecipeRepairContract(raw.semantic_repair) : undefined,
       intent: { ...intent, nodes: isRecipe ? [] : nodes }, node_contracts: record(raw.node_contracts) ? raw.node_contracts as RecoveryState["recovery"]["node_contracts"] : {},
       current_diagnostics: record(raw.current_diagnostics) ? raw.current_diagnostics : {},
@@ -80,6 +106,7 @@ function Diagnostics({ value, onLocate }: { value: DiagnosticRun; onLocate: (ref
       {proofLabels[String(proof.id)]}：{proof.status === "blocked" ? "被阻断" : phaseStates[String(proof.status)] || "不可验证"}
       {proof.status === "blocked" ? `（${proofLabels[String(proof.blocked_by)] || "前置检查"}尚未通过）` : ""}
     </li>)}</ul> : null}
+    <PlanningConsistencyEvidence value={value.planning_consistency} />
     {issues.map((issue, index) => <div className="flex flex-wrap items-center gap-2 border-b border-white/10 py-1.5" key={index}>
       <span>{phaseLabels[String(issue.category)] || String(issue.category || "校验")} · <code>{String(issue.code || "CONTRACT_CHECK_FAILED")}</code></span>
       {typeof issue.node_ref === "string" ? <button type="button" className="text-cyan-200 underline" onClick={() => onLocate(issue.node_ref as string)}>定位 {issue.node_ref}</button> : null}
@@ -91,25 +118,27 @@ function Diagnostics({ value, onLocate }: { value: DiagnosticRun; onLocate: (ref
 }
 
 export default function FailedDraftRepair({ state, onApplied }: { state: RecoveryState; onApplied: () => Promise<void> }) {
-  return state.recovery.source_format === "recipe_v1" || state.recovery.source_format === "recipe_resource_draft_v1" || state.recovery.source_format === "recipe_input_draft_v1"
+  return <><div className="px-4 pt-4"><RetainedPlanning plan={state.recovery.plan} recipe={state.recovery.retained_recipe ?? state.recovery.recipe} reason={state.recovery.retained_recipe_reason} /></div>{state.recovery.joint_repair || state.recovery.source_format === "recipe_v1" || state.recovery.source_format === "recipe_resource_draft_v1" || state.recovery.source_format === "recipe_input_draft_v1"
     ? <RecipeDraftRepair key={`${state.proposal_id}:${state.proposal_revision}:${state.recovery.source_format}`} state={state} onApplied={onApplied} />
-    : <IntentDraftRepair state={state} onApplied={onApplied} />;
+    : <IntentDraftRepair state={state} onApplied={onApplied} />}</>;
 }
 
 function RecipeDraftRepair({ state, onApplied }: { state: RecoveryState; onApplied: () => Promise<void> }) {
-  const recipe = state.recovery.recipe;
+  const joint = state.recovery.joint_repair;
+  const recipe = joint ? state.recovery.retained_recipe : state.recovery.recipe;
   const isResourceDraft = state.recovery.source_format === "recipe_resource_draft_v1";
   const isInputDraft = state.recovery.source_format === "recipe_input_draft_v1";
-  const semantic = state.recovery.semantic_repair;
-  const fieldLabel = semantic ? "语义修复操作 JSON" : isInputDraft ? "节点输入引用 JSON" : isResourceDraft ? "Agent 资源绑定 JSON" : "控制结构 JSON";
-  const original = JSON.stringify((semantic ? [] : isInputDraft ? recipe?.nodes.map(node => ({ node_ref: node.ref, inputs: node.inputs })) : isResourceDraft ? recipe?.resources : recipe?.control_flow) || [], null, 2);
+  const semantic = joint ? undefined : state.recovery.semantic_repair;
+  const fieldLabel = joint ? "任务关系与 Recipe 修复 JSON" : semantic ? "语义修复操作 JSON" : isInputDraft ? "节点输入引用 JSON" : isResourceDraft ? "Agent 资源绑定 JSON" : "控制结构 JSON";
+  const semantics = record(state.recovery.plan?.generation_semantics) ? state.recovery.plan.generation_semantics : {};
+  const original = JSON.stringify((joint ? { alternatives: semantics.alternatives ?? [], operations: [] } : semantic ? [] : isInputDraft ? recipe?.nodes.map(node => ({ node_ref: node.ref, inputs: node.inputs })) : isResourceDraft ? recipe?.resources : recipe?.control_flow) || [], null, 2);
   const [flowText, setFlowText] = useState(original);
   const [confirmProtocol, setConfirmProtocol] = useState(false);
   const [busy, setBusy] = useState(false);
   const [conflict, setConflict] = useState(false);
   const [error, setError] = useState("");
   const [located, setLocated] = useState("");
-  const [preview, setPreview] = useState<{ result: GraphPatchPreview; body: JsonObject; diagnosis: DiagnosticRun } | null>(null);
+  const [preview, setPreview] = useState<{ result: GraphPatchPreview; body: JsonObject; diagnosis: DiagnosticRun; evidence: JsonObject } | null>(null);
   const locked = !state.can_author || busy || conflict || !recipe;
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => { if (flowText !== original || confirmProtocol) event.preventDefault(); };
@@ -134,7 +163,12 @@ function RecipeDraftRepair({ state, onApplied }: { state: RecoveryState; onAppli
       let flow: unknown;
       try { flow = JSON.parse(flowText); } catch { throw new Error(`${fieldLabel} 格式无效。`); }
       let operations: JsonObject[];
-      if (semantic) {
+      let alternatives: unknown[] = [];
+      if (joint) {
+        const edit = jointRepairEdit(flow, joint);
+        if (!edit) throw new Error("联合修复必须包含 alternatives 和 operations，且符合服务端数量与大小上限。");
+        operations = edit.operations; alternatives = edit.alternatives;
+      } else if (semantic) {
         const parsed = recipeRepairOperations(flow, semantic);
         if (!parsed) throw new Error("修复操作不符合服务端字段契约，或超过 16 项、64 KiB 限制。");
         operations = parsed;
@@ -155,15 +189,16 @@ function RecipeDraftRepair({ state, onApplied }: { state: RecoveryState; onAppli
         operations = [isResourceDraft ? { op: "replace_recipe_resources", resources: flow } : { op: "replace_recipe_control_flow", control_flow: flow }];
       }
       const body = { mode: "recovery", artifact_checksum: state.recovery.artifact_checksum, patch: {
-        protocol_version: semantic ? semantic.protocol_version : isInputDraft ? "recipe_inputs_v1" : isResourceDraft ? "recipe_resource_bindings_v1" : "recipe_control_flow_v1", proposal_revision: state.proposal_revision,
+        protocol_version: joint ? joint.contract.protocol : semantic ? semantic.protocol_version : isInputDraft ? "recipe_inputs_v1" : isResourceDraft ? "recipe_resource_bindings_v1" : "recipe_control_flow_v1", proposal_revision: state.proposal_revision,
         expected_graph_checksum: state.graph_checksum, expected_candidate_checksum: state.candidate_checksum,
         operations,
+        ...(joint ? { base_checksum: joint.contract.base_checksum, alternatives } : {}),
       } };
       setBusy(true);
       const value = await post("preview", body);
       const result = normalizeGraphPatchPreview(value);
       if (!result) throw new Error("预览响应不完整，不允许应用。");
-      setPreview({ result, body, diagnosis: record(value.recovery_diagnostics) ? value.recovery_diagnostics : {} });
+      setPreview({ result, body, diagnosis: record(value.recovery_diagnostics) ? value.recovery_diagnostics : {}, evidence: value });
     } catch (exc) { setError(exc instanceof Error ? exc.message : "校验失败。"); }
     finally { setBusy(false); }
   }
@@ -179,14 +214,15 @@ function RecipeDraftRepair({ state, onApplied }: { state: RecoveryState; onAppli
     finally { setBusy(false); }
   }
   return <section aria-label="失败生成描述修复" className="min-w-0 space-y-4 p-4 text-slate-100">
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3"><h3 className="text-base font-semibold">失败生成描述修复</h3><span className="text-xs text-amber-100">尝试 {state.recovery.selected_attempt_id} · 尚未生成有效图 · 不可执行</span></div>
-    <p className="text-sm text-amber-100">{semantic ? "受限语义修复已开放。任务、资源、模型身份与授权锁定；未通过全部校验不可应用。" : isInputDraft ? "协议或输入引用未通过校验。配置、任务、资源、控制结构与授权已锁定。" : isResourceDraft ? "资源种类校验未通过。仅可修正 Agent 资源绑定；节点自有资源、任务、控制结构与授权保持原值。" : "本次仅可修改控制结构。节点配置、任务、资源与授权保持原值；仍有其他错误时不可应用。"}</p>
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3"><h3 className="text-base font-semibold">{joint ? "候选待修复 · 任务计划与 Recipe" : "失败生成描述修复"}</h3><span className="text-xs text-amber-100">尝试 {state.recovery.selected_attempt_id} · 尚未生成有效图 · 不可执行</span></div>
+    <p className="text-sm text-amber-100">{joint ? "仅允许已固定职责内的任务关系与节点实现联合修改，业务条件、资源和授权不变；预览通过后仍需确认应用。" : semantic ? "受限语义修复已开放。任务、资源、模型身份与授权锁定；未通过全部校验不可应用。" : isInputDraft ? "协议或输入引用未通过校验。配置、任务、资源、控制结构与授权已锁定。" : isResourceDraft ? "资源种类校验未通过。仅可修正 Agent 资源绑定；节点自有资源、任务、控制结构与授权保持原值。" : "本次仅可修改控制结构。节点配置、任务、资源与授权保持原值；仍有其他错误时不可应用。"}</p>
     {state.recovery.reason ? <p role="status" className="text-sm text-amber-100">{state.recovery.reason}</p> : null}
     {state.warnings.map(warning => <p key={warning} className="text-xs text-amber-100">{warning}</p>)}
     <Diagnostics value={state.recovery.current_diagnostics} onLocate={setLocated} />
     {state.diagnostics.map((item, index) => <p className="break-words text-xs text-rose-100" key={index}>{item.message}</p>)}
     <details><summary className="cursor-pointer text-sm">原始生成与修复诊断</summary><div className="mt-2 space-y-3">{state.recovery.attempts.map(attempt => <div key={attempt.attempt_id}><p className="mb-2 text-xs">尝试 {attempt.attempt_id} · 生成描述</p><Diagnostics value={attempt.diagnostics} onLocate={setLocated} /></div>)}</div></details>
     {recipe ? <>
+      {joint ? <details><summary className="cursor-pointer text-sm">联合修复字段契约</summary><pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-all text-xs">{JSON.stringify(joint.schema, null, 2)}</pre></details> : null}
       {semantic ? <details><summary className="cursor-pointer text-sm">操作字段契约</summary><dl className="mt-2 space-y-2 break-words text-xs">{Object.entries(semantic.edit_contract.operations).map(([op, fields]) => <div key={op}><dt><code>{op}</code></dt><dd>必填：{fields.required_fields.join("、")}；可选：{fields.optional_fields.join("、") || "无"}</dd></div>)}</dl><pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-all text-xs">{JSON.stringify(semantic.edit_contract, null, 2)}</pre><details><summary className="cursor-pointer text-xs">完整配置 Schema</summary><pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all text-xs">{JSON.stringify(semantic.operations_schema, null, 2)}</pre></details></details> : null}
       {isInputDraft && recipe.generation_protocol_version === null ? <label className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={locked} checked={confirmProtocol} onChange={event => { setConfirmProtocol(event.target.checked); setPreview(null); setError(""); }} />确认采用生成协议 V1</label> : null}
       <div className="grid min-w-0 gap-4 lg:grid-cols-2">
@@ -194,9 +230,10 @@ function RecipeDraftRepair({ state, onApplied }: { state: RecoveryState; onAppli
         <div className="min-w-0 space-y-2"><h4 className="text-sm font-semibold">原始节点 · 只读</h4><ul className="divide-y divide-white/10 text-xs">{recipe.nodes.map(node => <li key={node.ref} className={`break-all py-2 ${located === node.ref ? "bg-cyan-950 text-cyan-100" : ""}`}><span className="font-medium">{node.title}</span> · <code>{node.ref}</code> · {node.kind}</li>)}</ul><details><summary className="cursor-pointer text-xs">原始配置与输入</summary><pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-all text-xs">{JSON.stringify({ nodes: recipe.nodes, final_output: recipe.final_output, ...(isResourceDraft || semantic ? { control_flow: recipe.control_flow } : {}) }, null, 2)}</pre></details></div>
       </div>
       <div className="flex flex-wrap gap-2"><button className={buttonClass} type="button" disabled={locked || (flowText === original && !confirmProtocol)} onClick={() => void validate()}><SearchCheck size={16} />{busy ? "处理中" : "校验并预览修复"}</button><button className={buttonClass} type="button" disabled={locked || !preview?.result.can_apply} onClick={() => void apply()}><Check size={16} />确认应用修复</button></div>
-      {preview ? <div className="space-y-2 border-t border-white/10 pt-3" aria-live="polite"><h4 className="text-sm font-semibold">{preview.result.can_apply ? "修复预览通过，尚未写回" : "修复未通过，候选未修改"}</h4><Diagnostics value={preview.diagnosis} onLocate={setLocated} />{preview.result.diagnostics.map((item, index) => <p key={index} className="break-words text-xs text-rose-100">{item.message}</p>)}<pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all text-xs">{JSON.stringify(preview.body.patch, null, 2)}</pre></div> : null}
+      {preview ? <div className="space-y-2 border-t border-white/10 pt-3" aria-live="polite"><h4 className="text-sm font-semibold">{preview.result.can_apply ? "修复预览通过，尚未写回" : "修复未通过，候选未修改"}</h4><Diagnostics value={preview.diagnosis} onLocate={setLocated} />{preview.result.diagnostics.map((item, index) => <p key={index} className="break-words text-xs text-rose-100">{item.message}</p>)}{joint ? <JointRepairEvidence diff={preview.evidence.joint_diff} receipt={preview.evidence.repair_receipt} /> : null}<pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all text-xs">{JSON.stringify(preview.body.patch, null, 2)}</pre></div> : null}
     </> : null}
-    {recipe && semantic ? <ModelDraftRepair state={state} disabled={locked} hasLocalChanges={flowText !== original}
+    {recipe && (semantic || joint) ? <ModelDraftRepair state={state} disabled={locked} hasLocalChanges={flowText !== original}
+      onLoadJoint={edit => { setFlowText(JSON.stringify(edit, null, 2)); setPreview(null); setError(""); }}
       onLoad={operations => { setFlowText(JSON.stringify(operations, null, 2)); setPreview(null); setError(""); }} onBusyChange={setBusy} onConflict={() => setConflict(true)} /> : null}
     {error ? <p role="alert" className="text-sm text-rose-100">{error}</p> : null}
     {conflict ? <p className="text-xs text-amber-100">当前版本已锁定，请重新加载候选。</p> : null}

@@ -674,6 +674,19 @@ def analyze_control_flow(
     unknown_data_source = False
     for node in intent.nodes:
         target_scenarios = reached_by_ref.get(node.ref, set())
+        if node.kind == "variable_aggregator" and node.config.get("selection_policy") == "exactly_one_arrived":
+            sources = {b.source_ref for b in node.inputs}
+            edges = incoming.get(node.ref, [])
+            valid_pair = (len(node.inputs) == len(sources) == len(edges) == 2
+                          and sources == {e.source_ref for e in edges} and all(e.outcome_ref == "success" for e in edges)
+                          and all(b.port == "values" and b.source_port == "result" and b.source_ref in nodes
+                                  and nodes[b.source_ref].kind == "workflow_agent" for b in node.inputs))
+            bad = [i for i in sorted(target_scenarios) if len(sources.intersection(scenarios[i]["reached"])) != 1]
+            if not valid_pair or bad:
+                issues.append(f"CHOICE_PACK_NOT_EXCLUSIVE：{node.ref} 必须从两个直接 Agent 出口中恰好收到一项。")
+                dependency_issues.append({"code": "CHOICE_PACK_NOT_EXCLUSIVE", "node_ref": node.ref,
+                    "violating_scenario_count": len(bad), "source_refs": sorted(sources)})
+            continue
         for input_index, binding in enumerate(node.inputs):
             if binding.source_ref == "input":
                 continue

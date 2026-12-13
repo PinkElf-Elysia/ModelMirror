@@ -37,6 +37,7 @@ import {
 } from "./metaAuthoring";
 import WorkflowEditor from "../workflow/WorkflowEditor";
 import FailedDraftRepair, { normalizeRecoveryState, type RecoveryState } from "./FailedDraftRepair";
+import { GenerationCallEvidence, GenerationFeedback, JointRepairEvidence } from "./PlannerEvidence";
 
 export { normalizeMetaPlannerScope } from "./metaAuthoring";
 
@@ -382,7 +383,7 @@ export function candidateGenerationOutcome(
 ) {
   if (validation.valid === false) {
     return {
-      error: "候选已保留，但一次定向修复后仍未通过验证，需要人工修复。",
+      error: repairUsed ? "候选已保留，但一次定向修复后仍未通过验证，需要人工修复。" : "候选已保留，尚未通过验证，需要人工修复。",
       notice: "",
     };
   }
@@ -566,6 +567,9 @@ export default function MetaPlannerV2() {
   const [isSaving, setIsSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [generationFailure, setGenerationFailure] = useState<{ payload: unknown; network?: boolean } | null>(null);
+  const [callEvidence, setCallEvidence] = useState<unknown>(null);
+  const [previousProposalId, setPreviousProposalId] = useState<string | null>(null);
   const visionModels = useMemo(
     () => normalizeVisionModelOptions(capabilities),
     [capabilities],
@@ -645,6 +649,8 @@ export default function MetaPlannerV2() {
     }
     const restored = payload as AuthoringProposal;
     const report = reportFromProposal(restored);
+    setGenerationFailure(null);
+    setCallEvidence(report);
     setPendingAuthoringPreview(null);
     setProposal(restored);
     setCandidate(candidateFromProposal(restored));
@@ -800,6 +806,17 @@ export default function MetaPlannerV2() {
     setError("");
     setNotice("");
     setRouteReceipt(null);
+    setGenerationFailure(null);
+    setCallEvidence(null);
+    if (proposal) setPreviousProposalId(proposal.proposal_id);
+    // A failed new request must not inherit a previous candidate's success or repair controls.
+    setProposal(null);
+    setCandidate(null);
+    setPlan(null);
+    setWarnings([]);
+    setPendingAuthoringPreview(null);
+    setAuthoringAvailability({ mode: "unavailable", reason: "本次生成尚无候选。" });
+    let receivedProposalId: string | null = null;
     try {
       const response = await fetch("/api/meta-agent/generate-xpert-candidate", {
         method: "POST",
@@ -826,9 +843,11 @@ export default function MetaPlannerV2() {
         | null;
       if (!response.ok || !payload || !("proposal_id" in payload)) {
         setRouteReceipt(payload?.provider_route_receipts ?? null);
-        throw new Error(readError(payload, "Meta Planner 生成失败。"));
+        setGenerationFailure({ payload });
+        return;
       }
       const generated = payload as MetaPlannerResponse;
+      receivedProposalId = generated.proposal_id;
       setCandidate(generated.candidate);
       setPlan(generated.plan);
       setWarnings(generated.warnings);
@@ -843,9 +862,14 @@ export default function MetaPlannerV2() {
       setError(outcome.error);
       setNotice(outcome.notice);
     } catch (generateError) {
-      setError(
-        generateError instanceof Error ? generateError.message : "Meta Planner 生成失败。",
-      );
+      setProposal(null); setCandidate(null); setPlan(null);
+      if (receivedProposalId) {
+        setPreviousProposalId(receivedProposalId);
+        setError(generateError instanceof Error ? generateError.message : "候选加载失败。");
+        setGenerationFailure({ payload: { retained_proposal_id: receivedProposalId, error: "服务器已返回候选编号，但加载未完成；可重新加载候选，无需再次生成。" } });
+      } else {
+        setGenerationFailure({ payload: { error: "生成请求中断，请先核对运行回执与已保存候选，不会自动重试。" }, network: true });
+      }
     } finally {
       setIsGenerating(false);
     }
@@ -1433,6 +1457,15 @@ export default function MetaPlannerV2() {
         </div>
 
         <div className="min-w-0 space-y-4">
+          {generationFailure ? <GenerationFeedback {...generationFailure} /> : null}
+          {isRecord(storedReport.joint_repair) && storedReport.joint_repair.status === "needs_clarification" && !storedReport.human_modified ? <div role="status" className="border-y border-amber-300/20 py-3 text-sm text-amber-100"><h3 className="font-semibold">需要澄清</h3><p>联合修复无法在固定职责内完成。原失败产物已保留，尚不可批准；补充目标后需显式发起新生成。</p></div> : null}
+          {generationFailure && previousProposalId ? <button type="button" disabled={isGenerating || isSaving} className="rounded-md border border-white/20 px-3 py-2 text-sm text-slate-200 disabled:opacity-40" onClick={() => {
+            setIsSaving(true); setError("");
+            const loadingCurrent = isRecord(generationFailure.payload) && generationFailure.payload.retained_proposal_id === previousProposalId;
+            void loadProposal(previousProposalId, true, false).then(() => {
+              if (!loadingCurrent) setRouteReceipt(null);
+            }).catch(() => setError("候选加载失败，本次调用回执已保留。")).finally(() => setIsSaving(false));
+          }}>{isRecord(generationFailure.payload) && generationFailure.payload.retained_proposal_id ? "重新加载本次候选" : "查看之前的候选（非本次结果）"}</button> : null}
           {candidate && workflow && proposal ? (
             <>
               <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -1782,6 +1815,8 @@ export default function MetaPlannerV2() {
           {routeReceipt ? (
             <ProviderRouteReceiptSummary receipt={routeReceipt} />
           ) : null}
+          {!generationFailure && callEvidence ? <GenerationCallEvidence value={callEvidence} /> : null}
+          {isRecord(storedReport.human_joint_repair) ? <JointRepairEvidence receipt={storedReport.human_joint_repair} diff={storedReport.human_joint_repair_diff} /> : null}
           {error ? (
             <div className="rounded-lg border border-rose-300/25 bg-rose-300/10 px-3 py-2 text-sm text-rose-100">
               {error}

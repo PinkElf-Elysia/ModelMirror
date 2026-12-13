@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import (
     BaseModel,
@@ -9,6 +9,7 @@ from pydantic import (
     Field,
     PrivateAttr,
     field_validator,
+    model_serializer,
     model_validator,
 )
 
@@ -176,10 +177,219 @@ class MetaPlannerTask(BaseModel):
         return self
 
 
+class GenerationDependencyAlternative(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    task_id: str = Field(pattern=r"^[a-z][a-z0-9_-]{0,47}$")
+    dependencies: list[str] = Field(min_length=2, max_length=8)
+
+
+class TaskAlternativeError(ValueError):
+    def __init__(self, index: int, reason: str):
+        self.group_index = index
+        super().__init__(f"TASK_ALTERNATIVE_INVALID：第 {index + 1} 组{reason}")
+
+
+class GenerationTaskSemantics(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    version: Literal[1]
+    alternatives: list[GenerationDependencyAlternative] = Field(default_factory=list, max_length=8)
+
+    @field_validator("version", mode="before")
+    @classmethod
+    def reject_boolean_version(cls, value):
+        if isinstance(value, bool):
+            raise ValueError("生成语义版本不能使用布尔值。")
+        return value
+
+
+BranchTaskId = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_-]{0,47}$")]
+RouterKind = Literal["condition", "multi_route"]
+
+
+class InputTextCase(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    operator: Literal["equals", "contains"]
+    text: str = Field(min_length=1, max_length=256)
+    task_id: BranchTaskId | None
+
+
+class InputTextChoice(BaseModel):
+    """Ordered requirements on the original input, not executable control edges."""
+    model_config = ConfigDict(extra="forbid")
+    cases: list[InputTextCase] = Field(min_length=1, max_length=8)
+    default_task_id: BranchTaskId | None
+
+
+class BinaryTextChoice(InputTextChoice):
+    cases: list[InputTextCase] = Field(min_length=1, max_length=1)
+    default_task_id: BranchTaskId
+
+    @model_validator(mode="after")
+    def check_binary(self):
+        if self.cases[0].task_id is None or self.cases[0].operator != "contains":
+            raise ValueError("独立选择需要两路业务结果及明确的包含条件。")
+        return self
+
+
+IndependentChoices = Annotated[list[BinaryTextChoice], Field(min_length=2, max_length=2)]
+
+
+def independent_join_delta(choices, task_ids, result_inputs, alternatives):
+    """Return the common consumer and its extra/missing alternatives, or no provable join."""
+    axes = [frozenset((c.cases[0].task_id, c.default_task_id)) for c in choices]
+    refs = axes[0] | axes[1]
+    owners = [t for t in task_ids if refs.issubset(result_inputs.get(t, ()))]
+    if axes[0] & axes[1] or not refs.issubset(task_ids) or len(owners) != 1:
+        return None
+    owner, = owners
+    expected = {axis for axis in axes if len(axis) == 2}
+    actual = {i: frozenset(g.dependencies) for i, g in enumerate(alternatives)
+              if g.task_id == owner and not refs.isdisjoint(g.dependencies)}
+    return owner, [i for i, pair in actual.items() if pair not in expected], expected.difference(actual.values())
+
+
+ParsedFieldName = Annotated[str, Field(pattern=r"^[A-Za-z_][A-Za-z0-9_]{0,47}$")]
+
+DUTY_SOURCE_PREFIX = "分支交付依据："
+DutyQuote = Annotated[str, Field(min_length=1, max_length=160)]
+
+
+class BooleanDutySources(BaseModel):
+    """Quoted obligations, not a proof that the model understood the goal."""
+    model_config = ConfigDict(extra="forbid")
+    when_true: DutyQuote
+    when_false: DutyQuote
+
+    @field_validator("when_true", "when_false")
+    @classmethod
+    def single_literal_line(cls, value):
+        if (not value.isprintable() or value.strip() != value or
+                any(token in value for token in ("{{", "}}", DUTY_SOURCE_PREFIX))):
+            raise ValueError("TASK_BRANCH_DUTY_SOURCE：依据须为单行原文，不含模板或依据标记。")
+        return value
+
+    def grounded(self, goal):
+        spans = [(goal.find(q), goal.rfind(q), len(q)) for q in (self.when_true, self.when_false)]
+        return (all(start >= 0 and start == last for start, last, _ in spans)
+                and (spans[0][0] + spans[0][2] <= spans[1][0] or spans[1][0] + spans[1][2] <= spans[0][0]))
+
+    def lines(self):
+        return [DUTY_SOURCE_PREFIX + q for q in (self.when_true, self.when_false)]
+
+
+class ParsedBooleanChoice(BaseModel):
+    """One assertion about a validated, flat JSON object; not an executable node."""
+    model_config = ConfigDict(extra="forbid")
+    field: ParsedFieldName
+    required_fields: dict[ParsedFieldName, Literal["boolean", "string", "integer", "number"]] = Field(
+        min_length=1, max_length=12)
+    true_task_id: BranchTaskId
+    false_task_id: BranchTaskId
+    duty_sources: BooleanDutySources | None = Field(default=None, description=(
+        "原需求能定位两侧不同交付时，各摘一段独有、不重叠的原文。when_true/when_false 按布尔值而非连线顺序。"
+        "无法逐字定位时不编造，省略后职责归属未验证。"))
+
+    @model_serializer(mode="wrap")
+    def omit_absent_sources(self, handler):
+        data = handler(self)
+        if self.duty_sources is None:
+            data.pop("duty_sources", None)
+        return data
+
+    @model_validator(mode="after")
+    def required_boolean(self):
+        if self.required_fields.get(self.field) != "boolean":
+            raise ValueError("TASK_PARSED_BOOLEAN_FIELD：条件字段必须是必填布尔值。")
+        return self
+
+    def expected_schema(self):
+        return {"type": "object", "required": sorted(self.required_fields),
+                "properties": {k: {"type": v} for k, v in self.required_fields.items()}}
+
+
+class GenerationBranchSemantics(GenerationTaskSemantics):
+    version: Literal[2]
+    required_routers: list[RouterKind] = Field(max_length=2)
+    input_choice: InputTextChoice | None = None
+    parsed_boolean: ParsedBooleanChoice | None = None
+    independent_choices: IndependentChoices | None = None
+
+    @model_serializer(mode="wrap")
+    def omit_absent_helper(self, handler):
+        # Do not change historical public snapshots or joint-repair checksums.
+        data = handler(self)
+        if self.parsed_boolean is None:
+            data.pop("parsed_boolean", None)
+        if self.independent_choices is None:
+            data.pop("independent_choices", None)
+        return data
+
+    @model_validator(mode="after")
+    def check_requirements(self):
+        if len(set(self.required_routers)) != len(self.required_routers) or (
+            self.version == 2 and not (self.required_routers or self.input_choice or self.parsed_boolean or self.independent_choices)
+        ):
+            raise ValueError("分支要求不能重复或为空。")
+        if self.parsed_boolean and self.input_choice:
+            raise ValueError("TASK_PARSED_BOOLEAN_SOURCE：原文字面选择与解析后选择不可混作同一声明。")
+        if self.independent_choices and (self.parsed_boolean or self.input_choice):
+            raise ValueError("TASK_CHOICE_PRODUCT：独立判断不能同时声明优先选择或解析字段选择。")
+        return self
+
+
+TaskResultRefs = Annotated[list[BranchTaskId], Field(max_length=8)]
+
+
+class GenerationResultSemantics(GenerationBranchSemantics):
+    version: Literal[3]
+    result_inputs: dict[BranchTaskId, TaskResultRefs] = Field(min_length=1, max_length=8)
+
+
 class MetaPlannerTaskPlan(BaseModel):
     summary: str = Field(min_length=1, max_length=4_000)
     assumptions: list[str] = Field(default_factory=list, max_length=12)
     tasks: list[MetaPlannerTask] = Field(min_length=1, max_length=8)
+    generation_semantics: GenerationTaskSemantics | GenerationBranchSemantics | GenerationResultSemantics | None = None
+
+    @model_validator(mode="after")
+    def validate_generation_semantics(self):
+        if self.generation_semantics is None:
+            return self
+        tasks = {task.task_id: task for task in self.tasks}
+        if choices := getattr(self.generation_semantics, "independent_choices", None):
+            delta = independent_join_delta(choices, tasks, getattr(self.generation_semantics, "result_inputs", {}),
+                                          self.generation_semantics.alternatives)
+            if delta is None or delta[1] or delta[2]:
+                raise ValueError("TASK_CHOICE_PRODUCT：每组选一项，两组职责不同；共同汇总必须消费两组结果，不能跨组择一。")
+        if isinstance(self.generation_semantics, GenerationBranchSemantics) and (typed := self.generation_semantics.parsed_boolean):
+            if not {typed.true_task_id, typed.false_task_id} <= tasks.keys():
+                raise ValueError("TASK_PARSED_BOOLEAN_TASK：两个布尔出口必须关联已声明的业务职责，解析校验不属于任务。")
+        if isinstance(self.generation_semantics, GenerationResultSemantics):
+            inputs = self.generation_semantics.result_inputs
+            if inputs.keys() != {key for key, task in tasks.items() if task.depends_on}:
+                raise ValueError("TASK_RESULT_INPUTS_REQUIRED：须逐一标明有前置职责的任务使用哪些结果。")
+            for owner, refs in inputs.items():
+                if not _valid_result_inputs(owner, refs, tasks[owner].depends_on) or not set(refs) <= tasks.keys():
+                    raise ValueError("TASK_RESULT_INPUTS_INVALID：结果来源须为不重复的已声明直接前置职责。")
+        if isinstance(self.generation_semantics, GenerationBranchSemantics) and (choice := self.generation_semantics.input_choice):
+            if any(ref is not None and ref not in tasks for ref in [*(case.task_id for case in choice.cases), choice.default_task_id]):
+                raise ValueError("TASK_BRANCH_TASK_UNKNOWN：分支交付必须引用计划中的职责，或明确表示错误终点。")
+        used: dict[str, set[str]] = {}
+        for index, group in enumerate(self.generation_semantics.alternatives):
+            dependencies = set(group.dependencies)
+            task = tasks.get(group.task_id)
+            if task is None or group.task_id in dependencies or not dependencies <= tasks.keys() or not dependencies <= set(task.depends_on):
+                raise TaskAlternativeError(index, "只能从消费任务自己的直接前置职责中选择，不能填写后继或其他任务。")
+            if len(dependencies) != len(group.dependencies) or dependencies & used.setdefault(group.task_id, set()):
+                raise TaskAlternativeError(index, "的前置职责重复，或与该任务已有备选组重叠。")
+            used[group.task_id].update(dependencies)
+        return self
+
+
+def _valid_result_inputs(owner, refs, dependencies):
+    return owner not in refs and len(refs) == len(set(refs)) and set(refs) <= set(dependencies)
 
 
 class MetaPlannerResourceBinding(BaseModel):

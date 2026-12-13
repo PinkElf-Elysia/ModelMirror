@@ -7,7 +7,7 @@ from typing import Any
 from .control_flow import MAX_ROUTER_NODES, ControlFlowAnalysisError, _joint_assignments, analyze_control_flow, semantic_outcomes
 from .generation_diagnostics import MAX_DIAGNOSTIC_ISSUES, _PRIVATE_TOKEN, _SEMANTIC_OUTCOMES, _TOKEN, diagnostic_checksum
 from .graph_ir_v3 import graph_input_type_issue
-from .node_adapters import get_planner_node_adapter, workflow_node_contract_registry
+from .node_adapters import _table_predicates, get_planner_node_adapter, table_predicate_input_port, workflow_node_contract_registry
 from .schemas import GraphIntentNodeV3, GraphIntentV3
 
 
@@ -264,6 +264,7 @@ def recipe_repair_feedback(recipe: Any, input_origins: dict, dependencies: list[
     focus = recipe_dependency_feedback(recipe, input_origins, dependencies)
     nodes = {node.ref: (index, node) for index, node in enumerate(recipe.nodes)} if recipe else {}
     counts: dict[str, int] = {}
+    read_error_leaves: dict[str, str] = {}
 
     def visit(steps):
         for step in steps:
@@ -272,6 +273,13 @@ def recipe_repair_feedback(recipe: Any, input_origins: dict, dependencies: list[
                     visit(branch)
             else:
                 counts[step.node_ref] = counts.get(step.node_ref, 0) + 1
+                parent = nodes.get(step.node_ref)
+                if (parent and parent[1].kind in {"knowledge_retrieval", "data_table_query"}
+                        and set(semantic_outcomes(parent[1])) == {"success", "error"}
+                        and sorted(b.outcome_ref for b in step.branches) == ["error", "success"]):
+                    leaf_steps = next(b.steps for b in step.branches if b.outcome_ref == "error")
+                    if len(leaf_steps) == 1 and leaf_steps[0].type == "node" and not leaf_steps[0].branches:
+                        read_error_leaves[leaf_steps[0].node_ref] = step.node_ref
                 for branch in step.branches:
                     visit(branch.steps)
 
@@ -285,12 +293,62 @@ def recipe_repair_feedback(recipe: Any, input_origins: dict, dependencies: list[
         "repeated_node_refs": sorted(ref for ref, count in counts.items() if count > 1 and safe_ref(ref)),
         "unknown_node_refs": sorted(ref for ref in counts if ref not in nodes and safe_ref(ref)),
     }
+    unknown = counts.keys() - nodes.keys()
+    if unknown:
+        from .generation_recipe import agent_template_expressions
+
+        # A control-only terminal cannot supply data or carry a resource binding.
+        used = {b.source_ref for n in recipe.nodes for b in n.inputs or ()}
+        used.update(expr.partition(".")[0] for n in recipe.nodes if n.kind == "workflow_agent"
+                    for _, expr in agent_template_expressions(n))
+        used.update(s.node_ref for s in recipe.final_output.sources)
+        used.update(b.target_ref for b in [*recipe.resources, *recipe.middleware])
+        focus["control_coverage"].update(
+            unknown_node_count=len(unknown),
+            sole_read_error_leaf_refs=sorted(r for r in unknown - used - {"input", "output"}
+                if safe_ref(r) and counts[r] == 1 and r in read_error_leaves and counts[read_error_leaves[r]] == 1),
+        )
     parse_issues = [item for item in details.get("issues", []) if item.get("category") == "intent_parse"]
     structural = [item for item in details.get("issues", []) if item.get("category") == "recipe_lowering"
                   and str(item.get("code", "")).startswith("RECIPE_")]
     primary = [{key: deepcopy(item[key]) for key in (
         "code", "node_ref", "location", "validation_type", "schema_detail", "template_detail", "recipe_detail",
     ) if key in item} for item in [*parse_issues, *structural]]
+    for item in details.get("issues", []):
+        if item.get("code") in {"ENTRY_JSON_NOT_GROUNDED", "MODEL_TEXT_FIELD_UNPARSED"}:
+            location = item.get("location", [])
+            origin = (input_origins.get((item.get("node_ref"), location[3]))
+                      if len(location) == 4 and location[0] == "nodes" and location[2] == "inputs" else None)
+            primary.append({"code": item["code"], "mapping_status": "mapped" if origin else "unavailable",
+                            **({key: deepcopy(origin[key]) for key in ("node_ref", "source_ref", "source_port", "locations")}
+                               if origin else {})})
+            continue
+        if (recipe is None or item.get("category") != "recipe_lowering"
+                or item.get("code") != "TABLE_PREDICATE_INPUT_MISSING"):
+            continue
+        index = item.get("node_index")
+        if type(index) is not int or not 0 <= index < len(recipe.nodes):
+            continue
+        node = recipe.nodes[index]
+        adapter = get_planner_node_adapter(node.kind)
+        config = adapter.config_model.model_validate(node.config)
+        predicates = _table_predicates(config.filter)
+        detail = item["resource_detail"]
+        pos = detail["predicate_index"]
+        if 0 <= pos < len(predicates):
+            ref = predicates[pos].ref
+            port = table_predicate_input_port(ref)
+            location = ["nodes", index, "inputs"]
+            issue = {"code": item["code"], "node_ref": node.ref, "location": location,
+                     **({"target_port": port} if safe_ref(ref) else {"target_port_checksum": diagnostic_checksum(port)}),
+                     "expected_type": detail["expected_type"]}
+            # A bare ref can already be a required sibling port. Never redirect such a binding.
+            if safe_ref(ref) and safe_ref(port) and ref not in adapter.configured_input_ports(config):
+                matches = [i for i, binding in enumerate(node.inputs or ()) if binding.port == ref]
+                if len(matches) == 1:
+                    issue["observed_binding"] = {"location": [*location, matches[0], "port"], "port": ref}
+                    issue["repair_hint"] = "核对这个输入的端口名与 target_port；来源和操作数类型仍须独立验证。"
+            primary.append(issue)
     # Port compatibility and predicate-domain validity are different proofs.
     # A generic `any` input accepting an array does not make field selection legal.
     for item in [*local.get("input_shape_issues", []), *local.get("input_type_issues", [])]:

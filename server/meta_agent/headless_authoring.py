@@ -67,7 +67,10 @@ from .graph_patch import (
 )
 from .control_flow import native_outcome_map
 from .meta_planner_v2 import MetaPlannerV2Service
-from .node_adapters import META_PLANNER_ADAPTER_KINDS, PlannerNodeCompileContext, get_planner_node_adapter
+from .node_adapters import (
+    META_PLANNER_ADAPTER_KINDS, PlannerNodeCompileContext, get_planner_node_adapter,
+    TASK_DELIVERY_CONTEXT_FIELD, source_role_prompt,
+)
 from .write_contract import WRITE_KINDS, WriteEditorIntent
 from .write_delivery import CONTEXT_FIELD, source_task_input
 from .vision_contract import (
@@ -277,7 +280,7 @@ def _canonical_patch_receipts(value: Any) -> list[dict[str, Any]]:
         if not isinstance(item, dict):
             continue
         protocol = item.get("protocol_version")
-        if protocol not in (GRAPH_PATCH_PROTOCOL_VERSION, "recipe_control_flow_v1", "recipe_resource_bindings_v1", "recipe_inputs_v1", "recipe_edits_v1"):
+        if protocol not in (GRAPH_PATCH_PROTOCOL_VERSION, "recipe_control_flow_v1", "recipe_resource_bindings_v1", "recipe_inputs_v1", "recipe_edits_v1", "plan_recipe_repair_v1"):
             continue
         operation_types = item.get("operation_types")
         if (
@@ -699,6 +702,11 @@ class HeadlessAuthoringService:
         report = deepcopy(state.report)
         if state.ir_state == "failed_recoverable":
             report["candidate_origin"] = "human_repaired"
+        if patch.protocol_version == "plan_recipe_repair_v1":
+            # Only a fully revalidated pair from FailedDraftRecovery reaches this commit path.
+            report["plan"] = MetaPlannerTaskPlan.model_validate(preview["repaired_plan"]).model_dump(mode="json")
+            report["human_joint_repair"] = {**deepcopy(preview["repair_receipt"]), "status": "applied"}
+            report["human_joint_repair_diff"] = deepcopy(preview["joint_diff"])
         receipts = _canonical_patch_receipts(
             report.get("authoring_patch_receipts")
         )
@@ -961,6 +969,9 @@ class HeadlessAuthoringService:
                     if CONTEXT_FIELD in data and CONTEXT_FIELD not in original_data.get(node["id"], {}):
                         data["taskInput"] = source_task_input(data)
                         data.pop(CONTEXT_FIELD)
+                    if TASK_DELIVERY_CONTEXT_FIELD in data and TASK_DELIVERY_CONTEXT_FIELD not in original_data.get(node["id"], {}):
+                        data["rolePrompt"] = source_role_prompt(data)
+                        data.pop(TASK_DELIVERY_CONTEXT_FIELD)
             source_version = recovered_compatibility.source_version
             if candidate_authoring_checksum(
                 _round_trip_candidate_projection(

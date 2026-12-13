@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from dataclasses import replace
 import re
 from types import SimpleNamespace
 from typing import Annotated, Literal
@@ -13,7 +14,7 @@ from .failed_artifacts import (
     FailedArtifactUnavailable, RecipeInputDraftV1, RecipeResourceDraftV1, _retained_intent, _retained_recipe,
     load_failed_generation_artifact, parse_recipe_input_draft, parse_recipe_resource_draft, recipe_source_format,
 )
-from .generation_recipe import REF, FlowItem, GenerationRecipeV1, RecipeInput, recipe_input_contract
+from .generation_recipe import REF, FlowItem, GenerationRecipeV1, RecipeInput, recipe_input_contract, validate_recipe_rejoins
 from .generation_diagnostics import (
     GenerationDiagnostics, _CATEGORIES, _CODES, _PHASES_BY_STAGE,
     _PRIVATE_TOKEN, _TOKEN, _safe_location,
@@ -35,9 +36,11 @@ from .meta_planner_v2 import validate_vision_generation_authorization
 from .node_adapters import get_planner_node_adapter
 from .resource_generation_contract import generation_resource_ids
 from .recipe_edits import MAX_RECIPE_EDITS, RecipeEdit, apply_recipe_edits, recipe_edit_contract, recipe_edit_schema
+from .recipe_repair import retained_recipe
+from .joint_repair import JOINT_REPAIR_PROTOCOL, JointOperation, apply_joint_repair, joint_repair_contract, joint_repair_schema
 from .schemas import (
     GraphIntentV3, MetaPlannerGenerateRequest, MetaPlannerIRCompatibility,
-    MetaPlannerIRResourceBinding, MetaPlannerScope, MetaPlannerTaskPlan,
+    MetaPlannerIRResourceBinding, MetaPlannerScope, MetaPlannerTaskPlan, GenerationDependencyAlternative,
 )
 
 
@@ -93,10 +96,24 @@ class RecipeInputsPatchV1(GraphPatchModel):
     operations: list[Annotated[ReplaceRecipeInputs | ConfirmRecipeProtocol, Field(discriminator="op")]] = Field(min_length=1, max_length=25)
 
 
+class JointRecoveryPatchV1(GraphPatchModel):
+    protocol_version: Literal["plan_recipe_repair_v1"]
+    proposal_revision: int = Field(ge=1)
+    expected_graph_checksum: str = Field(pattern=GRAPH_PATCH_CHECKSUM_PATTERN)
+    expected_candidate_checksum: str = Field(pattern=GRAPH_PATCH_CHECKSUM_PATTERN)
+    base_checksum: str = Field(pattern=GRAPH_PATCH_CHECKSUM_PATTERN)
+    alternatives: list[GenerationDependencyAlternative] = Field(default_factory=list, max_length=8)
+    operations: list[JointOperation] = Field(default_factory=list, max_length=MAX_RECIPE_EDITS)
+
+    def joint_payload(self):
+        return {"protocol": JOINT_REPAIR_PROTOCOL, **self.model_dump(mode="json", exclude_unset=True,
+            include={"base_checksum", "alternatives", "operations"})}
+
+
 class RecoveryPreviewRequest(GraphPatchModel):
     mode: Literal["recovery"]
     artifact_checksum: str = Field(pattern=GRAPH_PATCH_CHECKSUM_PATTERN)
-    patch: GraphPatchEnvelopeV1 | RecipeControlFlowPatchV1 | RecipeResourceBindingsPatchV1 | RecipeInputsPatchV1 | RecipeEditsPatchV1
+    patch: GraphPatchEnvelopeV1 | RecipeControlFlowPatchV1 | RecipeResourceBindingsPatchV1 | RecipeInputsPatchV1 | RecipeEditsPatchV1 | JointRecoveryPatchV1
 
 
 class RecoveryApplyRequest(RecoveryPreviewRequest):
@@ -195,6 +212,17 @@ def _state_binding(state, artifact):
 class FailedDraftRecovery:
     def __init__(self, headless):
         self.headless = headless
+
+    @staticmethod
+    def _recipe(state, artifact):
+        if type(state.intent) is GenerationRecipeV1:
+            if validate_recipe_rejoins(state.intent) is not None:
+                raise ValueError("未展开的合流草稿不能进入已解析原图的联合编辑协议。")
+            return state.intent
+        if not isinstance(state.intent, GraphIntentV3):
+            return None
+        selected = next((item for item in reversed(artifact["attempts"]) if item.get("intent") is not None), None)
+        return retained_recipe(selected, state) if selected else None
 
     def _state(self, proposal_id):
         proposal = self.headless.authoring_service.proposal_store.require(proposal_id)
@@ -324,6 +352,15 @@ class FailedDraftRecovery:
                 "diagnostics": [{"code": exc.code, "severity": "error", "message": str(exc)}],
             }
         _, _, validation, diagnosis = self._validate(state, state.intent)
+        recipe, recipe_reason = None, None
+        try:
+            recipe = self._recipe(state, artifact)
+        except ValueError:
+            recipe_reason = "保留的 Recipe 与原图或当前契约不一致，联合修复已阻断。"
+        joint = None
+        if recipe is not None and state.plan.generation_semantics is not None:
+            joint = {"contract": joint_repair_contract(state.plan, recipe, state.request, state.snapshot, target=state.target),
+                     "schema": joint_repair_schema(state.plan, recipe, state.request, state.snapshot, target=state.target)}
         can_edit = state.proposal.status == "pending" and not state.target_conflict
         return {
             "version": HEADLESS_AUTHORING_VERSION, "authoring_protocol_version": 1, "mode": "recovery",
@@ -342,6 +379,8 @@ class FailedDraftRecovery:
                 "source_format": recipe_source_format(state.intent) if isinstance(state.intent, GenerationRecipeV1) else "graph_intent_v3",
                 "recipe": deepcopy(selected.get("recipe")) if isinstance(state.intent, GenerationRecipeV1) else None,
                 "intent": deepcopy(selected.get("intent")), "plan": state.plan.model_dump(mode="json"),
+                "retained_recipe": recipe.model_dump(mode="json") if recipe is not None else None,
+                "retained_recipe_reason": recipe_reason, "joint_repair": joint,
                 "semantic_repair": {
                     "protocol_version": "recipe_edits_v1",
                     "edit_contract": recipe_edit_contract(state.intent, state.request, state.snapshot),
@@ -368,8 +407,34 @@ class FailedDraftRecovery:
             raise HeadlessAuthoringConflictError("失败产物或候选已变化，请重新加载后预览。")
         candidate, graph_ir, layout = {}, None, {}
         patched = None
+        updated_plan, joint_receipt, joint_diff = state.plan, None, None
         try:
-            if isinstance(state.intent, RecipeInputDraftV1):
+            if isinstance(patch, JointRecoveryPatchV1):
+                recipe = self._recipe(state, artifact)
+                if recipe is None or state.plan.generation_semantics is None:
+                    raise ValueError("没有完整保留的版本化计划与 Recipe，不能联合修复。")
+                updated_plan, patched, joint_receipt = apply_joint_repair(
+                    state.plan, recipe, patch.joint_payload(), state.request, state.snapshot, target=state.target)
+                _, status = _retained_recipe(patched)
+                before_nodes = {node.ref: node.model_dump(mode="json") for node in recipe.nodes}
+                after_nodes = {node.ref: node.model_dump(mode="json") for node in patched.nodes}
+                before_duties = recipe.duty_bindings.model_dump() if recipe.duty_bindings else {}
+                after_duties = patched.duty_bindings.model_dump() if patched.duty_bindings else {}
+                changed_duties = {ref for arm in before_duties.keys() | after_duties.keys()
+                                  if before_duties.get(arm) != after_duties.get(arm)
+                                  for ref in (before_duties.get(arm), after_duties.get(arm)) if ref}
+                joint_diff = {
+                    "plan": {"before": state.plan.generation_semantics.model_dump(mode="json"),
+                             "after": updated_plan.generation_semantics.model_dump(mode="json")},
+                    "recipe": {"added_refs": sorted(after_nodes.keys() - before_nodes.keys()),
+                               "removed_refs": sorted(before_nodes.keys() - after_nodes.keys()),
+                               "changed_refs": sorted(ref for ref in before_nodes.keys() & after_nodes.keys()
+                                                      if before_nodes[ref] != after_nodes[ref] or ref in changed_duties),
+                               **({"duty_bindings": {"before": before_duties, "after": after_duties}} if changed_duties else {}),
+                               "control_flow_changed": recipe.control_flow != patched.control_flow,
+                               "final_output_changed": recipe.final_output != patched.final_output},
+                }
+            elif isinstance(state.intent, RecipeInputDraftV1):
                 if not isinstance(patch, RecipeInputsPatchV1):
                     raise ValueError("输入描述草稿只能修复输入引用或显式确认协议，不能修改配置、资源或控制结构。")
                 payload = state.intent.model_dump(mode="python")
@@ -417,9 +482,9 @@ class FailedDraftRecovery:
                 _, status = _retained_intent(patched)
             if status != "retained":
                 raise ValueError("修复内容包含不允许保留的字段、秘密或超限内容。")
-            candidate, graph_ir, validation, diagnosis = self._validate(state, patched)
+            candidate, graph_ir, validation, diagnosis = self._validate(replace(state, plan=updated_plan), patched)
         except ValueError as exc:
-            observer = GenerationDiagnostics("recipe_edits_v1" if isinstance(patch, RecipeEditsPatchV1) else "graph_patch_v1")
+            observer = GenerationDiagnostics(JOINT_REPAIR_PROTOCOL if isinstance(patch, JointRecoveryPatchV1) else "recipe_edits_v1" if isinstance(patch, RecipeEditsPatchV1) else "graph_patch_v1")
             observer.enter("patch_apply")
             if isinstance(state.intent, GraphIntentV3):
                 observer.bind_graph(state.intent)
@@ -433,6 +498,8 @@ class FailedDraftRecovery:
         candidate_checksum = candidate_authoring_checksum(candidate) if candidate else ""
         graph_changed = patched is not None and canonical_checksum(patched.model_dump(mode="json")) != state.graph_checksum
         can_apply = bool(graph_changed and candidate and graph_ir and validation.get("valid"))
+        if joint_receipt is not None:
+            joint_receipt = {**joint_receipt, "status": "validated_not_applied" if can_apply else "rejected"}
         diagnostics = _messages(validation)
         if not graph_changed:
             diagnostics.append({"code": "no_effect", "severity": "info", "message": "未改变失败原图，不能标记为人工修复。"})
@@ -441,6 +508,7 @@ class FailedDraftRecovery:
             **_state_binding(state, artifact), "patch": graph_patch_checksum(patch),
             "after_graph": graph_checksum, "after_candidate": candidate_checksum,
             "validation": validation, "diagnosis": diagnosis,
+            **({"after_plan": updated_plan.model_dump(mode="json"), "joint_receipt": joint_receipt} if isinstance(patch, JointRecoveryPatchV1) else {}),
         }
         return {
             "version": HEADLESS_AUTHORING_VERSION, "mode": "recovery",
@@ -450,7 +518,9 @@ class FailedDraftRecovery:
             "graph_checksum": graph_checksum, "candidate_checksum": candidate_checksum,
             "validation": validation, "diagnostics": diagnostics,
             "recovery_diagnostics": diagnosis, "warnings": state.warnings,
-            "diff": {"operation_count": len(patch.operations), "operations": patch.model_dump(mode="json", exclude_unset=True)["operations"],
+            **({"joint_diff": joint_diff, "repair_receipt": joint_receipt,
+                "repaired_plan": updated_plan.model_dump(mode="json") if can_apply else None} if isinstance(patch, JointRecoveryPatchV1) else {}),
+            "diff": {"operation_count": len(patch.operations), "operations": [op.model_dump(mode="json", exclude_unset=True) for op in patch.operations],
                      "source": "retained_recipe" if isinstance(state.intent, GenerationRecipeV1) else "retained_intent", "graph_changed": graph_changed},
         }
 

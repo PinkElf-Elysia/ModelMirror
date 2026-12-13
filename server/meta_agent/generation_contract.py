@@ -7,7 +7,7 @@ from typing import Any, Literal
 from pydantic import ConfigDict, Field
 
 from .node_adapters import get_planner_node_adapter, planner_capability_metadata
-from .schemas import GraphIntentV3, MetaPlannerTask, MetaPlannerTaskPlan
+from .schemas import GenerationResultSemantics, GenerationTaskSemantics, GraphIntentV3, MetaPlannerTask, MetaPlannerTaskPlan
 from .write_contract import write_value_source_contract
 from .resource_generation_contract import scope_resource_schema
 try:
@@ -16,6 +16,60 @@ except ModuleNotFoundError as exc:
     if exc.name != "server":
         raise
     from workflow_native.node_contracts import WorkflowValueSchema
+
+
+SHARED_BRANCH_TASK_RULE = (
+    "同一已声明任务若覆盖 input_choice 的全部出口，分支选择的是它的实现，不是是否需要它；"
+    "该任务不能与其他前置职责放入 alternatives。单成员组不是待补齐的名单，不能通过加入共同必需项满足数量。"
+)
+
+
+DEPENDENCY_PLANNING_CONTRACT = {
+    "version": 1, "default": "all_dependencies_required",
+    "rule": "alternatives 的 task_id 是消费方；每组至少含两个来自该任务 depends_on 的不同前置职责，只取实际到达的一项。未分组项必须同时到达。"
+            "同一职责由不同出口分别实现时可共享已声明 task_id，不等于它有两个前置职责；此时不建备选组。"
+            "原需求确有不同职责时分别声明任务，再在实际消费方声明前置及备选组。不能虚构职责或先后关系满足数量要求。"
+            "必需集合与每个择一组之间仍是同时满足，不能把共同必需职责与择一职责放进同一组来凑够两个成员。",
+    "fields": {
+        "task_id": "在 plan.tasks 中声明的业务职责 ID，不是 Recipe 的 node_ref。一个职责可以由不同分支节点实现，节点名称不自动成为任务。",
+        "depends_on": "仅引用本次 plan.tasks 中已声明、不同于本任务的直接前置职责 ID；不填写实现节点名或后继。默认全部必需，互斥前置另在消费方声明 alternatives。",
+        "result_inputs": "从本任务 depends_on 中选择确实需要读取结果的已声明任务 ID；仅要求先执行时填 []。互斥组只读取实际到达成员，其余所选结果必须同时保留。",
+        "alternative_owner": "引用 plan.tasks 中已声明的消费方任务 ID，不是待选择的分支职责或路由节点名。",
+        "alternative_dependencies": "至少两个不同的已声明任务 ID，且均为该消费方 depends_on 的成员，真实业务路径只会提供其中一项。共同必需项不能进入该组；同一职责的不同节点实现不是两个任务。" + SHARED_BRANCH_TASK_RULE,
+        "branch_target": "仅引用本次 plan.tasks 中已声明的业务职责 ID；null 仅表示错误终点。若多个出口是同一职责的不同实现，引用同一 task_id，待 Recipe 用不同 node_ref 实现。",
+    },
+    "examples": {
+        "shared_task": {"depends_on": ["common", "choice"], "alternatives": [],
+                        "meaning": "common 始终必需；不同出口分别实现同一 choice 职责，消费方仍同时需要 common 与 choice。"},
+        "distinct_tasks": {"depends_on": ["common", "option_a", "option_b"],
+                           "alternatives": [{"task_id": "consumer", "dependencies": ["option_a", "option_b"]}],
+                           "meaning": "共同必需的 common 加上两个不同职责中的一项，不是三者择一。"},
+    },
+    "proof_rule": "dependency_relations 只展开计划声明，不证明它符合需求或已互斥；实际场景中同组成员共同到达必须拒绝。不得用并行或 Prompt 条件替代真实分支。",
+    "repair_rule": "逐项核对 issues.path，并连同该 ID 在 depends_on、result_inputs、alternatives 和 input_choice 的所有引用一起修正。"
+                   "若把分支实现节点误写成任务，改为引用真实已声明职责，不为同一职责的两个实现建立备选依赖。"
+                   "仅任务规划修正阶段可一并修正完整任务分解；联合修复阶段任务 ID、原依赖、结果要求及业务条件已经固定，不能补造任务。"
+                   "保留共同职责、分支和授权；按本阶段协议返回修正，不原样重交失败引用，也不把声明或 blocked 当作路径证明。",
+}
+
+
+def task_dependency_projection(plan: MetaPlannerTaskPlan) -> dict[str, Any]:
+    """Expand existing declarations only; ControlFlowAnalyzer owns path proof."""
+    semantics = plan.generation_semantics
+    groups: dict[str, list[list[str]]] = {}
+    if semantics:
+        for group in semantics.alternatives:
+            groups.setdefault(group.task_id, []).append(list(group.dependencies))
+    rows = []
+    for task in plan.tasks:
+        choices = groups.get(task.task_id, [])
+        optional = {ref for group in choices for ref in group}
+        rows.append({"task_id": task.task_id, "all_of": [ref for ref in task.depends_on if ref not in optional],
+                     "exactly_one_of": choices,
+                     "result_inputs": list(semantics.result_inputs.get(task.task_id, []))
+                     if isinstance(semantics, GenerationResultSemantics) else None})
+    return {"authority": "declared_plan_only", "path_proof_status": "blocked", "tasks": rows,
+            "rule": DEPENDENCY_PLANNING_CONTRACT["proof_rule"]}
 
 
 class GenerationTask(MetaPlannerTask):
@@ -30,6 +84,8 @@ class GenerationTaskPlan(MetaPlannerTaskPlan):
     model_config = ConfigDict(extra="forbid")
 
     tasks: list[GenerationTask] = Field(min_length=1, max_length=8)
+    # The persisted V2 attachment is assembled by the harness, never supplied wholesale.
+    generation_semantics: GenerationTaskSemantics | None = None
 
 
 def parse_generation_task_plan(payload: Any) -> MetaPlannerTaskPlan:
@@ -71,6 +127,12 @@ def _install_config(definitions: dict[str, Any], kind: str, available_kinds: set
     if adapter is None:
         raise ValueError("生成契约缺少节点 Adapter。")
     schema = deepcopy(adapter.config_model.model_json_schema())
+    if kind == "variable_aggregator":
+        # The Adapter validates this conditional shape after parsing; ordinary packs keep their original bounds.
+        schema.setdefault("allOf", []).append({
+            "if": {"required": ["selection_policy"], "properties": {"selection_policy": {"const": "exactly_one_arrived"}}},
+            "then": {"properties": {"output_fields": {"minItems": 2, "maxItems": 2, "uniqueItems": True}}},
+        })
     value_contract = write_value_source_contract(kind, available_kinds)
     if value_contract and not value_contract["input_available"]:
         schema["properties"]["value_source"] = {"type": "string", "const": "literal", "default": "literal"}

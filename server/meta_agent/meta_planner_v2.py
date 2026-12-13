@@ -49,12 +49,22 @@ except ModuleNotFoundError:
 from .capabilities import assert_scope_is_authorized
 from .failed_artifacts import FailedGenerationCapture, failed_artifact_summary, parse_recipe_resource_draft
 from .generation_recipe import (
-    GenerationRecipeV1, lower_generation_recipe, parse_generation_recipe,
-    recipe_node_contracts, recipe_schema, validate_recipe_generation_contract,
+    GenerationRecipeV1, lower_generation_recipe, parse_generation_recipe, parse_recipe_syntax, expand_recipe_rejoins,
+    recipe_node_contracts, recipe_schema, recipe_workflow_input_contract, validate_recipe_generation_contract,
 )
 from .recipe_edits import RECIPE_EDIT_PROTOCOL, RECIPE_EDIT_SYSTEM_PROMPT, apply_recipe_edits, recipe_edit_contract, recipe_edit_schema
-from .generation_diagnostics import GenerationDiagnostics, GraphPatchProgress, MAX_DIAGNOSTIC_ISSUES, schema_issue_projection
+from .joint_repair import (
+    JOINT_REPAIR_PROTOCOL, JOINT_REPAIR_SYSTEM_PROMPT, apply_joint_repair,
+    joint_repair_contract, joint_repair_schema, joint_task_binding_block, task_semantic_proof,
+    DRAFT_JOINT_REPAIR_PROTOCOL, DRAFT_JOINT_REPAIR_SYSTEM_PROMPT,
+    draft_joint_contract, draft_joint_schema, apply_draft_joint_repair,
+)
+from .generation_diagnostics import GenerationDiagnostics, GraphPatchProgress, JointRepairError, MAX_DIAGNOSTIC_ISSUES, schema_issue_projection
 from .generation_evidence import GenerationEvidence, GenerationEvidenceCall
+from .generation_harness import (
+    DEPENDENCY_PLANNING_CONTRACT, PlanningStopped, is_planning_stop, parse_planning_decision, planning_operations,
+    prepare_generation_prompt, project_generation,
+)
 from .generation_contract import (
     config_schema_ref,
     generation_task_plan_schema,
@@ -70,11 +80,14 @@ from .control_flow import (
     native_outcome_map,
     semantic_outcomes,
 )
+from .entry_contract import entry_format
 from .graph_ir_v3 import (
     GRAPH_IR_VERSION,
     GraphInputTypeError,
     GraphInputTypeIssue,
     graph_input_type_issue,
+    graph_final_output_contract,
+    graph_final_source_issues,
     graph_source_contract_issues,
     _schemas_compatible,
     annotate_candidate_with_graph_ir,
@@ -109,6 +122,7 @@ from .node_adapters import (
     get_planner_node_adapter,
 )
 from .planner import extract_json_object_text
+from .planning_consistency import _ref, _refs
 from .repair_context import project_patch_repair_context
 from .schemas import (
     MetaPlannerAgentBlueprint,
@@ -130,11 +144,13 @@ from .schemas import (
     MetaPlannerIRCompatibility,
     ResolvedGraphIRV3,
     MetaPlannerTaskPlan,
+    TaskAlternativeError,
     MetaPlannerTypedBlueprintV2,
     MetaPlannerWorkflowAgentConfig,
 )
 from .write_contract import WRITE_KINDS
 from .write_delivery import build_write_request_contexts
+from .role_visibility import role_read_issues
 
 
 CompletionCallback = Callable[[str, str, str, float, int], Awaitable[str]]
@@ -155,7 +171,8 @@ _REPAIR_PREPARATION_FAILED_MESSAGE = (
 TASK_PLAN_SYSTEM_PROMPT = """\
 You are the task-planning stage of ModelMirror Meta Planner Graph IR V3.
 Return one strict JSON object only. Do not include markdown or hidden reasoning.
-The object must contain exactly the task-plan fields summary, assumptions, and tasks;
+顶层必需字段为 summary、assumptions、tasks；可附 required_schema 中的 generation_semantics。
+未提供语义附件时沿用既有依赖约定；提供时必须遵守受限互斥备选契约，不得增加其他字段；
 never return a workflow, GraphIntent, status, error, or explanatory wrapper.
 Write every human-visible summary, assumption, title, objective, contract, and
 acceptance field in Simplified Chinese. Keep machine identifiers in their exact
@@ -168,8 +185,9 @@ must not become tasks; obey the supplied task_planning_contract.
 
 
 TASK_PLAN_REPAIR_SYSTEM_PROMPT = """\
-You repair one invalid ModelMirror Meta Planner task plan. Return one strict JSON
-object only with exactly summary, assumptions, and tasks. Do not include markdown,
+You repair one invalid ModelMirror Meta Planner task plan. Return one strict JSON object.
+顶层使用 summary、assumptions、tasks，可附 generation_semantics；以 required_schema 为准。
+Do not include markdown,
 hidden reasoning, a workflow, GraphIntent, status, error, or an explanatory wrapper.
 Write every human-visible field in Simplified Chinese while preserving machine
 identifiers and registered resource or schema field names exactly.
@@ -320,6 +338,35 @@ def _safe_exception_message(exc: Exception) -> str:
     return str(exc).replace("\r", " ").replace("\n", " ")[:2_000]
 
 
+def _plan_error(exc: Exception, payload: Any) -> str:
+    message = _safe_exception_message(exc)
+    if not isinstance(exc, ValidationError) or not isinstance(payload, dict) or payload.get("decision") != "ready":
+        return message
+    plan = payload.get("plan")
+    if not isinstance(plan, dict) or not isinstance(plan.get("generation_semantics"), dict):
+        return message
+    tasks = plan.get("tasks")
+    groups = plan["generation_semantics"].get("alternatives")
+    if not isinstance(tasks, list) or len(tasks) > 8 or not isinstance(groups, list) or len(groups) > 8:
+        return message
+    owners = {t["task_id"]: t for t in tasks if isinstance(t, dict) and _ref(t.get("task_id"))}
+    details = []
+    for issue in exc.errors(include_input=False, include_url=False)[:20]:
+        loc = issue.get("loc") or ()
+        cause = (issue.get("ctx") or {}).get("error")
+        index = cause.group_index if isinstance(cause, TaskAlternativeError) else next(
+            (loc[i + 2] for i in range(len(loc) - 2) if loc[i:i + 2] == ("generation_semantics", "alternatives")), None)
+        if not isinstance(index, int) or not 0 <= index < len(groups) or not isinstance(groups[index], dict):
+            continue
+        owner = _ref(groups[index].get("task_id"))
+        deps = owners.get(owner, {}).get("depends_on", [])
+        if owner in owners and isinstance(deps, list) and len(deps) <= 8:
+            known = _refs(d for d in deps if _ref(d) and d in owners)
+            details.append(f"消费任务 {owner}，已声明的有效直接前置：[{', '.join(known)}]。"
+                           "这仅核实引用身份，不证明互斥，不能将共同必需项填入备选组来满足最少成员数。")
+    return " ".join([message, *dict.fromkeys(details)]).strip()[:2000]
+
+
 def _safe_identifier(value: str, fallback: str) -> str:
     normalized = re.sub(r"[^A-Za-z0-9_]", "_", str(value or "").strip())
     normalized = re.sub(r"_+", "_", normalized).strip("_")
@@ -366,6 +413,7 @@ def _typed_ir_prompt_constraints(
         "task_dependencies": {
             task.task_id: list(task.depends_on) for task in plan.tasks
         },
+        "generation_semantics": plan.generation_semantics.model_dump(mode="json") if plan.generation_semantics is not None else None,
         "task_agent_bindings": {
             task.task_id: task.agent_id for task in plan.tasks
         },
@@ -887,7 +935,8 @@ def _graph_patch_repair_contract(
             f"Use a stable variable such as {node_ref}_{port}."
         )
     data_contract_issues = [item.repair_detail() for item in input_type_issues[:GRAPH_PATCH_MAX_OPERATIONS]]
-    source_contract_issues = graph_source_contract_issues(blueprint)
+    source_contract_issues = graph_source_contract_issues(blueprint, input_format=entry_format(request.goal),
+        require_entry_evidence=any("ENTRY_JSON_NOT_GROUNDED" in issue for issue in issues))
     for detail in data_contract_issues:
         target = nodes_by_ref.get(detail["node_ref"])
         if (target is None or target.kind != "workflow_agent"
@@ -1616,6 +1665,7 @@ def validate_task_plan(
     *,
     max_agents: int,
     authorized_agent_ids: set[str] | None = None,
+    diagnostics: GenerationDiagnostics | None = None,
 ) -> list[str]:
     issues: list[str] = []
     interaction_ids = [
@@ -1644,8 +1694,10 @@ def validate_task_plan(
                     f"Task {task.task_id} binds unauthorized expert "
                     f"{task.agent_id}."
                 )
-    dependency_issues, _ = _analyze_task_dependencies(plan)
+    dependency_issues, facts = _analyze_task_dependencies(plan)
     issues.extend(dependency_issues)
+    if diagnostics is not None:
+        diagnostics.planning.bind_plan(facts)
     return issues
 
 
@@ -1971,6 +2023,7 @@ def validate_blueprint_authorization(
     snapshot: MetaPlannerCapabilitySnapshot,
     *,
     diagnostics: GenerationDiagnostics | None = None,
+    require_entry_evidence: bool = False,
     input_type_issues: list[GraphInputTypeIssue] | None = None,
     control_dependency_issues: list[dict[str, Any]] | None = None,
     control_path_issues: list[dict[str, Any]] | None = None,
@@ -1979,6 +2032,7 @@ def validate_blueprint_authorization(
         plan,
         max_agents=request.max_agents,
         authorized_agent_ids=set(request.scope.agent_ids),
+        diagnostics=diagnostics,
     )
     if diagnostics is not None:
         diagnostics.messages(issues, category="task_plan")
@@ -2001,6 +2055,8 @@ def validate_blueprint_authorization(
     workflow_agent_count = sum(
         node.kind == "workflow_agent" for node in typed.nodes
     )
+    if diagnostics is not None:
+        diagnostics.planning.bind_nodes(typed.nodes, request.max_agents, basis="typed_intent")
     if workflow_agent_count > request.max_agents:
         issues.append(f"Typed IR exceeds max_agents={request.max_agents}.")
 
@@ -2030,7 +2086,8 @@ def validate_blueprint_authorization(
     if diagnostics is not None:
         diagnostics.messages(issues[global_issue_start:], category="authorization")
     if isinstance(blueprint, GraphIntentV3):
-        for item in graph_source_contract_issues(blueprint):
+        for item in graph_source_contract_issues(blueprint, input_format=entry_format(request.goal),
+                                                 require_entry_evidence=require_entry_evidence):
             issues.append(item["message"])
             if diagnostics is not None:
                 diagnostics.messages([item["message"]], category="type_ports", code=item["code"],
@@ -2252,14 +2309,22 @@ def validate_blueprint_authorization(
             authorized_type_nodes.difference_update(invalid)
         authoritative_outputs = {key: schema for key, schema in authoritative_outputs.items()
                                  if key[0] == "input" or key[0] in authorized_type_nodes}
+    for index, code, detail in role_read_issues(request, plan, blueprint, authoritative_outputs):
+        location = "" if index is None else f"节点[{index}]："
+        message = f"{code}：{location}{detail}"
+        issues.append(message)
+        if diagnostics is not None:
+            diagnostics.messages([message], category="authorization", code=code, node_index=index)
     coverage_issue_start = len(issues)
     for task_id in sorted(plan_ids):
         if not task_nodes[task_id]:
             issues.append(f"Planned task {task_id} is not covered by any IR node.")
     if diagnostics is not None:
         diagnostics.messages(issues[coverage_issue_start:], category="task_plan")
+        diagnostics.planning.bind_coverage(task_nodes, [task_id for task_id in sorted(plan_ids) if not task_nodes[task_id]])
 
     control_issue_start = len(issues)
+    control_report = None
     edge_keys: set[tuple[str, ...]] = set()
     known_refs = set(node_refs)
     control_edges = (
@@ -2311,15 +2376,11 @@ def validate_blueprint_authorization(
                 control_dependency_issues.extend(exc.dependency_issues)
             if control_path_issues is not None:
                 control_path_issues.extend(exc.path_issues)
-        graph_nodes = {node.ref: node for node in blueprint.nodes}
-        for source in blueprint.final_output.sources:
-            final_node = graph_nodes.get(source.node_ref)
-            if final_node is None:
-                issues.append("Graph IR final output references an unknown node.")
-            elif final_node.kind != "workflow_agent":
-                issues.append("Graph IR final outputs must come from workflow_agent nodes.")
-            elif source.port not in {item.port for item in final_node.outputs}:
-                issues.append("Graph IR final output references an unknown output port.")
+        final_issues = graph_final_source_issues(blueprint.nodes, blueprint.final_output)
+        issues.extend(issue["message"] for issue in final_issues)
+        if diagnostics is not None:
+            diagnostics.planning.bind_targets("final_sources", [source.node_ref for source in blueprint.final_output.sources],
+                                              [issue["node_ref"] for issue in final_issues])
     else:
         if len(sinks) != 1:
             issues.append(
@@ -2430,17 +2491,18 @@ def validate_blueprint_authorization(
     if diagnostics is not None:
         diagnostics.messages(issues[data_issue_start:], category="type_ports")
     dependency_issue_start = len(issues)
+    dependency_facts = []
     for task in plan.tasks:
         for dependency in task.depends_on:
             dependency_refs = {node.ref for node in task_nodes[dependency]}
             target_refs = {node.ref for node in task_nodes[task.task_id]}
-            if dependency_refs & target_refs:
-                continue
-            if not any(
+            represented = bool(dependency_refs & target_refs) or any(
                 source_ref in ancestors.get(target_ref, set())
                 for source_ref in dependency_refs
                 for target_ref in target_refs
-            ):
+            )
+            dependency_facts.append({"task_id": task.task_id, "dependency_id": dependency, "represented": represented})
+            if not represented:
                 issues.append(
                     f"Task dependency {dependency}->{task.task_id} is not "
                     "represented by the control graph."
@@ -2448,6 +2510,14 @@ def validate_blueprint_authorization(
 
     if diagnostics is not None:
         diagnostics.messages(issues[dependency_issue_start:], category="control_flow")
+        diagnostics.planning.bind_dependencies(dependency_facts, graph_valid=len(order) == len(typed.nodes))
+    proof_intent = blueprint if isinstance(blueprint, GraphIntentV3) else typed
+    semantic_issues, semantic_proof = task_semantic_proof(plan, proof_intent, control_report, ancestors, goal=request.goal)
+    issues.extend(semantic_issues)
+    if diagnostics is not None:
+        diagnostics.planning.bind_task_semantics(semantic_proof)
+        for message in semantic_issues:
+            diagnostics.messages([message], category="task_plan", code=message.split("：", 1)[0])
     binding_issue_start = len(issues)
     scoped = {
         "external_xpert": set(request.scope.external_xpert_ids),
@@ -2494,11 +2564,13 @@ def validate_blueprint_authorization(
 
     middleware_lookup = _middleware_lookup(snapshot)
     seen_middleware: set[tuple[str, str]] = set()
+    invalid_middleware_refs = []
     for binding in typed.middleware:
         target = next(
             (node for node in typed.nodes if node.ref == binding.target_ref), None
         )
         if target is None or target.kind != "workflow_agent":
+            invalid_middleware_refs.append(binding.target_ref)
             issues.append(
                 f"Middleware {binding.middleware_id} must target a workflow_agent ref."
             )
@@ -2534,6 +2606,7 @@ def validate_blueprint_authorization(
             issues.append(f"Prompt Profile {profile_id} is no longer available.")
     if diagnostics is not None:
         diagnostics.messages(issues[binding_issue_start:], category="resource_contract")
+        diagnostics.planning.bind_targets("middleware_targets", [binding.target_ref for binding in typed.middleware], invalid_middleware_refs)
     return list(dict.fromkeys(issues))
 
 
@@ -3007,6 +3080,10 @@ def compile_xpert_candidate(
                     has_runtime_resources=bool(resources_by_ref[ref]),
                     requires_runtime_mode=requires_runtime_mode,
                     write_request_context=write_request_contexts.get(ref, ""),
+                    task_delivery_requirements=(tuple(
+                        (task_id, task_by_id[task_id].output_contract, task_by_id[task_id].acceptance)
+                        for task_id in ir_node.task_ids if task_id in task_by_id
+                    ) if ir_node.kind == "workflow_agent" and plan.generation_semantics is not None else ()),
                     write_grant=(resolved_nodes_by_ref[ref].write_grant.model_dump(mode="json") if resolved_nodes_by_ref[ref].write_grant is not None else None),
                     vision_model_snapshot=(
                         resolved_nodes_by_ref[ref].vision_model_snapshot.model_dump(mode="json")
@@ -3340,7 +3417,10 @@ def _validation_report(
     preflight: PreflightCallback,
 ) -> dict[str, Any]:
     preview = _candidate_xpert(candidate, target=target)
-    workflow_validation = validate_workflow_graph(preview.draft.workflow)
+    workflow_validation = validate_workflow_graph(
+        preview.draft.workflow,
+        runtime_input_names={preview.draft.history_variable},
+    )
     publish_validation, _, _ = preflight(preview)
     stages = [
         {
@@ -3412,6 +3492,9 @@ def _authoritative_validation_report(
 
 
 class MetaPlannerV2Service:
+    project_generation = staticmethod(project_generation)
+    prepare_generation_prompt = staticmethod(prepare_generation_prompt)
+
     def __init__(
         self,
         *,
@@ -3419,11 +3502,15 @@ class MetaPlannerV2Service:
         preflight: PreflightCallback,
         completion: CompletionCallback | None = None,
         generation_evidence: GenerationEvidence | None = None,
+        joint_repair_enabled: bool = False,
+        context_harness_enabled: bool = False,
     ) -> None:
         self.authoring_service = authoring_service
         self.preflight = preflight
         self.completion = completion
         self.generation_evidence = generation_evidence
+        self.context_harness_enabled = context_harness_enabled
+        self.joint_repair_enabled = joint_repair_enabled or context_harness_enabled
 
     async def generate(
         self,
@@ -3454,6 +3541,14 @@ class MetaPlannerV2Service:
                     + ". Use create mode or wait for a dedicated compiler adapter."
                 )
 
+        harness_receipt = None
+        decision_operations = {}
+        if self.context_harness_enabled:
+            request, harness_receipt = project_generation(
+                request, snapshot, required_reads=_required_node_resource_reads(request, snapshot),
+            )
+            decision_operations = planning_operations(request, snapshot)
+
         repair_used = False
         repair_protocol = "none"
         warnings: list[str] = []
@@ -3463,11 +3558,14 @@ class MetaPlannerV2Service:
         candidate_origin = "model_generated"
         placeholder_validation: dict[str, Any] | None = None
         failed_capture = FailedGenerationCapture()
+        joint_receipt: dict[str, Any] | None = None
 
         async def complete(stage: str, model_id: str, system: str, prompt: str, temperature: float, max_tokens: int) -> str:
             nonlocal completion_count
             if completion_count >= 3:
                 raise ValueError("PLANNER_CALL_BUDGET_EXHAUSTED: 已达到三次模型调用上限。")
+            if self.context_harness_enabled:
+                system, prompt = prepare_generation_prompt(stage, system, prompt, request, snapshot)
             completion_count += 1
             with evidence.capture(stage, prompt) as call:
                 raw = await self.completion(model_id, system, prompt, temperature, max_tokens)
@@ -3478,6 +3576,10 @@ class MetaPlannerV2Service:
         plan_diagnostics.enter("task_plan")
 
         plan_prompt = self._plan_prompt(request, snapshot)
+        if self.joint_repair_enabled:
+            prompt_payload = json.loads(plan_prompt)
+            prompt_payload["generation_semantics_contract"] = DEPENDENCY_PLANNING_CONTRACT
+            plan_prompt = json.dumps(prompt_payload, ensure_ascii=False)
         raw_plan = await complete(
             "task_plan",
             request.planner_model_id,
@@ -3487,19 +3589,25 @@ class MetaPlannerV2Service:
             4_096,
         )
         plan: MetaPlannerTaskPlan | None = None
+        plan_payload = None
         try:
             plan_payload = _json_payload(raw_plan)
             evidence.last_call.validator(plan_payload)
-            plan = parse_generation_task_plan(plan_payload)
+            plan = (parse_planning_decision(plan_payload, operations=decision_operations, goal=request.goal)
+                    if self.context_harness_enabled else parse_generation_task_plan(plan_payload))
             plan_issues = validate_task_plan(
                 plan,
                 max_agents=request.max_agents,
                 authorized_agent_ids=set(request.scope.agent_ids),
+                diagnostics=plan_diagnostics,
             )
             plan_diagnostics.messages(plan_issues)
+        except PlanningStopped as exc:
+            exc.stop_context = evidence.last_call.stop_context(plan_payload)
+            raise
         except Exception as exc:
             plan_diagnostics.exception(exc)
-            plan_issues = [_safe_exception_message(exc)]
+            plan_issues = [_plan_error(exc, plan_payload)]
         generation_diagnostics.append(plan_diagnostics.as_dict())
         if plan_issues:
             repair_used = True
@@ -3513,25 +3621,33 @@ class MetaPlannerV2Service:
                     snapshot,
                     raw_plan,
                     plan_issues,
+                    context_harness_enabled=self.context_harness_enabled,
                 ),
                 0,
                 4_096,
             )
             repaired_plan_diagnostics = GenerationDiagnostics("task_plan_v1")
             repaired_plan_diagnostics.enter("task_plan")
+            repaired_plan_payload = None
             try:
                 repaired_plan_payload = _json_payload(repaired_raw_plan)
                 evidence.last_call.validator(repaired_plan_payload)
-                plan = parse_generation_task_plan(repaired_plan_payload)
+                plan = (parse_planning_decision(repaired_plan_payload, operations=decision_operations, goal=request.goal, previous=plan_payload,
+                                                stop_only=is_planning_stop(plan_payload))
+                        if self.context_harness_enabled else parse_generation_task_plan(repaired_plan_payload))
                 repaired_plan_issues = validate_task_plan(
                     plan,
                     max_agents=request.max_agents,
                     authorized_agent_ids=set(request.scope.agent_ids),
+                    diagnostics=repaired_plan_diagnostics,
                 )
                 repaired_plan_diagnostics.messages(repaired_plan_issues)
+            except PlanningStopped as exc:
+                exc.stop_context = evidence.last_call.stop_context(repaired_plan_payload)
+                raise
             except Exception as exc:
                 repaired_plan_diagnostics.exception(exc)
-                repaired_plan_issues = [_safe_exception_message(exc)]
+                repaired_plan_issues = [_plan_error(exc, repaired_plan_payload)]
             generation_diagnostics.append(repaired_plan_diagnostics.as_dict())
             if repaired_plan_issues:
                 raise ValueError(
@@ -3542,6 +3658,9 @@ class MetaPlannerV2Service:
                 "compilation."
             )
         assert plan is not None
+        if self.joint_repair_enabled and plan.generation_semantics is None:
+            plan = MetaPlannerTaskPlan.model_validate({**plan.model_dump(mode="json"),
+                "generation_semantics": {"version": 1, "alternatives": []}})
 
         raw_blueprint = await complete(
             "capability_compile",
@@ -3576,18 +3695,44 @@ class MetaPlannerV2Service:
         ]
         repair_prompt: str | None = None
         repair_preparation: dict[str, Any] | None = None
-        if issues and not repair_used:
+        if issues and not repair_used and self.joint_repair_enabled and compile_diagnostics.parsed_recipe is not None:
+            # Only trust the server proof. The bounded joint protocol cannot add routers or replace their inputs.
+            blocked_codes = {"TASK_BRANCH_ROUTER_MISSING", "TASK_BRANCH_SOURCE_MISSING"}
+            checks = generation_diagnostics[-1]["planning_consistency"]["checks"]
+            for check in checks:
+                codes = blocked_codes.intersection(check.get("business_branches", {}).get("issue_codes", ()))
+                if check["id"] == "task_requirements_per_path" and codes:
+                    repair_preparation = {"status": "manual_required", "protocol": JOINT_REPAIR_PROTOCOL,
+                        "completion_started": False, "reason_code": sorted(codes)[0]}
+                    warnings.append("原图缺少所需路由或原文输入，现有联合修复不能添加路由或替换路由输入。已保留失败产物，未派发修复调用。")
+                    break
+            if repair_preparation is None:
+                repair_preparation = joint_task_binding_block(plan, compile_diagnostics.parsed_recipe, checks)
+                if repair_preparation is not None:
+                    warnings.append("原计划中有任务未绑定到任何节点。本次联合修复只能继承已有任务绑定，无法补齐。请核对计划与原稿；未发起修复调用。")
+        if issues and not repair_used and repair_preparation is None:
             prepared_protocol = (
-                RECIPE_EDIT_PROTOCOL if compile_diagnostics.parsed_recipe is not None
+                (JOINT_REPAIR_PROTOCOL if self.joint_repair_enabled else RECIPE_EDIT_PROTOCOL) if compile_diagnostics.parsed_recipe is not None
                 else "graph_patch_v1" if blueprint is not None
+                else DRAFT_JOINT_REPAIR_PROTOCOL if self.joint_repair_enabled
                 else "generation_recipe_v1"
             )
             try:
                 if prepared_protocol == "graph_patch_v1":
                     repair_prompt = self._patch_repair_prompt(request, plan, snapshot, blueprint, issues)
+                elif prepared_protocol == JOINT_REPAIR_PROTOCOL:
+                    repair_prompt = self._joint_repair_prompt(
+                        request, plan, snapshot, target, recipe=compile_diagnostics.parsed_recipe,
+                        issues=issues, recipe_diagnostics=compile_diagnostics.as_dict(),
+                    )
                 elif prepared_protocol == RECIPE_EDIT_PROTOCOL:
                     repair_prompt = self._recipe_edit_prompt(
                         request, plan, snapshot, target, recipe=compile_diagnostics.parsed_recipe,
+                        issues=issues, recipe_diagnostics=compile_diagnostics.as_dict(),
+                    )
+                elif prepared_protocol == DRAFT_JOINT_REPAIR_PROTOCOL:
+                    repair_prompt = self._draft_joint_repair_prompt(
+                        request, plan, snapshot, target, raw_recipe=raw_blueprint,
                         issues=issues, recipe_diagnostics=compile_diagnostics.as_dict(),
                     )
                 else:
@@ -3748,6 +3893,63 @@ class MetaPlannerV2Service:
                         repair_blueprint if patch_progress.phase != "not_started" else blueprint,
                         failed=repair_diagnostics.failed_phase == "patch_apply",
                     )
+            elif self.joint_repair_enabled and (
+                compile_diagnostics.parsed_recipe is not None or prepared_protocol == DRAFT_JOINT_REPAIR_PROTOCOL
+            ):
+                draft_repair = prepared_protocol == DRAFT_JOINT_REPAIR_PROTOCOL
+                repair_protocol = DRAFT_JOINT_REPAIR_PROTOCOL if draft_repair else JOINT_REPAIR_PROTOCOL
+                repair_diagnostics = GenerationDiagnostics(repair_protocol)
+                base_recipe = compile_diagnostics.parsed_recipe
+                repair_diagnostics.parsed_recipe = base_recipe
+                repair_diagnostics.recipe_draft = compile_diagnostics.recipe_draft
+                repair_accepted = False
+                joint_receipt = {"protocol": repair_protocol, "status": "rejected"}
+                repaired_raw = await complete(repair_protocol, request.planner_model_id,
+                    DRAFT_JOINT_REPAIR_SYSTEM_PROMPT if draft_repair else JOINT_REPAIR_SYSTEM_PROMPT, repair_prompt, 0, 8_192)
+                try:
+                    repair_diagnostics.enter("patch_parse")
+                    joint_payload = _json_payload(repaired_raw)
+                    evidence.last_call.validator(joint_payload)
+                    repair_diagnostics.enter("patch_apply")
+                    updated_plan, updated_recipe, joint_receipt = (apply_draft_joint_repair if draft_repair else apply_joint_repair)(
+                        plan, raw_blueprint if draft_repair else base_recipe, joint_payload, request, snapshot, target=target,
+                    )
+                    if joint_receipt["status"] == "prepared":
+                        repair_diagnostics.recompile_executed = True
+                        reviewed = self._compile_and_validate(
+                            request=request, plan=updated_plan, raw_blueprint=updated_recipe.model_dump_json(),
+                            snapshot=snapshot, target=target, diagnostics=repair_diagnostics, require_recipe=True,
+                        )
+                        if not reviewed[3]:
+                            if reviewed[2].get("valid") is not True:
+                                raise JointRepairError("JOINT_REPAIR_REVALIDATION_FAILED")
+                            plan = updated_plan
+                            blueprint, candidate, validation, issues, graph_ir, compatibility = reviewed
+                            repair_accepted = True
+                            joint_receipt["status"] = "accepted"
+                        else:
+                            joint_receipt["status"] = "rejected"
+                            issues = reviewed[3]
+                            validation = reviewed[2]
+                    else:
+                        message = ("TASK_CLARIFICATION_REQUIRED：任务分支存在关键歧义，需要用户澄清。"
+                                   if joint_receipt["status"] == "needs_clarification"
+                                   else "JOINT_REPAIR_MANUAL_REQUIRED：固定契约内无法完成联合修复，需要人工处理。")
+                        issues = [message]
+                        repair_diagnostics.messages(issues, category="task_plan", code=(
+                            "TASK_CLARIFICATION_REQUIRED" if joint_receipt["status"] == "needs_clarification"
+                            else "JOINT_REPAIR_MANUAL_REQUIRED"))
+                except Exception as exc:
+                    repair_diagnostics.exception(exc)
+                    joint_receipt["status"] = "rejected"
+                    issues = [_safe_exception_message(exc)]
+                if not repair_accepted:
+                    # Keep only the coherent original plan/Recipe for recovery, never a half-applied pair.
+                    repair_diagnostics.parsed_recipe = base_recipe
+                    repair_diagnostics.recipe_draft = compile_diagnostics.recipe_draft
+                    candidate, graph_ir = {}, None
+                    validation = {"valid": False, "issues": issues}
+                repair_diagnostics.joint_repair = joint_receipt
             elif compile_diagnostics.parsed_recipe is not None:
                 repair_protocol = RECIPE_EDIT_PROTOCOL
                 repair_diagnostics = GenerationDiagnostics(repair_protocol)
@@ -3822,7 +4024,8 @@ class MetaPlannerV2Service:
                     issues.append(message)
                     repair_diagnostics.messages([message], category="recipe_lowering", code="RECIPE_CONTROL_FLOW_UNCHANGED")
             generation_diagnostics.append(repair_diagnostics.as_dict())
-            repair_input = repair_protocol in {"graph_patch_v1", RECIPE_EDIT_PROTOCOL} and not repair_diagnostics.recompile_executed
+            repair_input = (repair_protocol in {JOINT_REPAIR_PROTOCOL, DRAFT_JOINT_REPAIR_PROTOCOL} and not repair_accepted) or (
+                repair_protocol in {"graph_patch_v1", RECIPE_EDIT_PROTOCOL} and not repair_diagnostics.recompile_executed)
             failed_capture.record(
                 repair_base_intent if repair_input else blueprint,
                 repair_diagnostics,
@@ -3944,10 +4147,12 @@ class MetaPlannerV2Service:
             **({"placeholder_validation": placeholder_validation} if placeholder_validation is not None else {}),
             "repair_used": repair_used,
             "repair_protocol": repair_protocol,
+            **({"joint_repair": joint_receipt} if joint_receipt is not None else {}),
             **({"repair_preparation": repair_preparation} if repair_preparation is not None else {}),
             "generation_attempts": generation_attempts,
             "generation_diagnostics": generation_diagnostics,
             "generation_evidence": evidence.as_dict(),
+            **({"generation_harness": harness_receipt} if harness_receipt is not None else {}),
             "warnings": warnings,
             "human_modified": False,
         }
@@ -4145,19 +4350,40 @@ class MetaPlannerV2Service:
         # A parsed Intent remains eligible for the one typed Patch repair even
         # when a later semantic gate rejects it.
         blueprint: GraphIntentV3 | None = None
+        if diagnostics is not None:
+            diagnostics.planning.bind_plan(_analyze_task_dependencies(plan)[1])
         try:
             if diagnostics is not None:
                 diagnostics.enter("intent_parse")
             payload = _json_payload(raw_blueprint)
             # Validate the whole strict Recipe so a missing protocol marker does
             # not hide independent field errors from the single repair attempt.
-            if require_recipe or "generation_protocol_version" in payload:
+            is_recipe = require_recipe or "generation_protocol_version" in payload
+            if is_recipe:
                 if evidence_call is not None:
                     evidence_call.validator(payload)
                 recipe = None
                 try:
-                    recipe = parse_generation_recipe(payload)
-                    validate_recipe_generation_contract(payload, request, snapshot)
+                    try:
+                        recipe = parse_recipe_syntax(payload)
+                    except ValidationError as syntax_error:
+                        if diagnostics is not None:
+                            diagnostics.exception(syntax_error)
+                        # Independent structural checks must not be hidden by a
+                        # cardinality error in another part of the same response.
+                        try:
+                            validate_recipe_generation_contract(payload, request, snapshot, plan=plan)
+                        except ValidationError as contract_error:
+                            if diagnostics is not None:
+                                precise = [schema_issue_projection(error) for error in syntax_error.errors(include_input=False)]
+                                diagnosed = {tuple(item["location"]) for item in precise
+                                             if item["code"] != "SCHEMA_VALIDATION_FAILED"}
+                                independent = [error for error in contract_error.errors(include_input=False)
+                                               if tuple(error["loc"]) not in diagnosed]
+                                if independent:
+                                    diagnostics.exception(ValidationError.from_exception_data("GenerationRecipeContract", independent))
+                        raise syntax_error
+                    validate_recipe_generation_contract(payload, request, snapshot, plan=plan)
                 except ValidationError:
                     if diagnostics is not None:
                         from .resource_generation_contract import generation_resource_ids
@@ -4171,9 +4397,13 @@ class MetaPlannerV2Service:
                             )
                     raise
                 if diagnostics is not None:
+                    diagnostics.recipe_draft = recipe
+                recipe, _ = expand_recipe_rejoins(recipe)
+                if diagnostics is not None:
                     diagnostics.parsed_recipe = recipe
+                    diagnostics.planning.bind_nodes(recipe.nodes, request.max_agents, basis="parsed_recipe")
                     diagnostics.enter("recipe_lowering")
-                blueprint = lower_generation_recipe(recipe, request, snapshot, diagnostics=diagnostics)
+                blueprint = lower_generation_recipe(recipe, request, snapshot, plan=plan, diagnostics=diagnostics)
             elif payload.get("ir_version") == 2:
                 issue = (
                     "Legacy V2 IR is read-only compatibility input and is not "
@@ -4203,6 +4433,7 @@ class MetaPlannerV2Service:
             independent_types: list[GraphInputTypeIssue] = []
             issues = validate_blueprint_authorization(
                 request, plan, blueprint, snapshot, diagnostics=diagnostics, input_type_issues=independent_types,
+                require_entry_evidence=is_recipe or self.context_harness_enabled,
             )
             if issues:
                 for item in independent_types:
@@ -4284,10 +4515,13 @@ class MetaPlannerV2Service:
         snapshot: MetaPlannerCapabilitySnapshot,
         target: XpertDefinition | None,
     ) -> dict[str, Any]:
+        observer = GenerationDiagnostics("capability_compile")
+        observer.planning.bind_plan(_analyze_task_dependencies(plan)[1])
         return {
             "goal": request.goal,
             "display_language_contract": DISPLAY_LANGUAGE_CONTRACT,
             "task_plan": plan.model_dump(mode="json"),
+            "planning_consistency": observer.as_dict()["planning_consistency"],
             "default_agent_model_id": request.default_agent_model_id,
             "authorized_scope": request.scope.model_dump(mode="json"),
             "capability_snapshot": _planner_prompt_snapshot(request, snapshot),
@@ -4321,11 +4555,13 @@ class MetaPlannerV2Service:
         if recipe is not None:
             payload["invalid_generation"] = recipe.model_dump(mode="json")
             observer = GenerationDiagnostics("generation_recipe_v1")
+            observer.planning.bind_plan(_analyze_task_dependencies(plan)[1])
+            observer.planning.bind_nodes(recipe.nodes, request.max_agents, basis="parsed_recipe")
             observer.enter("intent_parse")
             paths, types = [], []
             observer.enter("recipe_lowering")
             try:
-                graph = lower_generation_recipe(recipe, request, snapshot, diagnostics=observer, input_origins=input_origins)
+                graph = lower_generation_recipe(recipe, request, snapshot, plan=plan, diagnostics=observer, input_origins=input_origins)
             except ValueError as exc:
                 observer.exception(exc)
                 graph = None
@@ -4333,6 +4569,7 @@ class MetaPlannerV2Service:
                 observer.bind_graph(graph)
                 observer.enter("authorization")
                 validate_blueprint_authorization(request, plan, graph, snapshot, diagnostics=observer,
+                    require_entry_evidence=True,
                     control_path_issues=paths, control_dependency_issues=dependencies, input_type_issues=types)
             details = observer.as_dict()
             local = details.pop("recipe_preflight", {})
@@ -4364,15 +4601,62 @@ class MetaPlannerV2Service:
                  "path_proof_status": feedback["path_proof_status"]}
         payload.update(
             repair_focus=focus,
+            planning_consistency=details.get("planning_consistency", payload["planning_consistency"]),
             validation_issues=(issues or [])[:30], lowering_diagnostics=compact_recipe_diagnostics(details), semantic_feedback=feedback,
             repair_rule="本次只返回完整 GenerationRecipeV1，不输出 Graph Patch 或原生工作流。优先按 repair_focus 的原始节点及字段修复；编译器辅助 ref 不属于可编辑 Recipe。保留目标、任务、业务条件和授权；服务端负责变量、端口类型、连边及编译。不会自动重试。",
             repair_checklist=recipe_repair_checklist(),
         )
-        priority = ("repair_rule", "repair_focus", "validation_issues", "lowering_diagnostics", "semantic_feedback",
+        priority = ("repair_rule", "repair_focus", "planning_consistency", "validation_issues", "lowering_diagnostics", "semantic_feedback",
                     "repair_checklist", "goal", "task_plan", "invalid_generation")
         ordered = {key: payload[key] for key in priority}
         ordered.update({key: value for key, value in payload.items() if key not in ordered})
         return json.dumps(ordered, ensure_ascii=False, separators=(",", ":"))
+
+    @staticmethod
+    def _draft_joint_repair_prompt(request, plan, snapshot, target, *, raw_recipe, issues, recipe_diagnostics):
+        payload = json.loads(MetaPlannerV2Service._recipe_repair_prompt(
+            request, plan, snapshot, target, recipe=None, invalid_blueprint=raw_recipe,
+            issues=issues, recipe_diagnostics=recipe_diagnostics,
+        ))
+        payload.update(
+            repair_protocol=DRAFT_JOINT_REPAIR_PROTOCOL,
+            draft_joint_contract=draft_joint_contract(plan, raw_recipe, request, snapshot, target=target),
+            required_schema=draft_joint_schema(plan, raw_recipe, request, snapshot, target=target),
+            repair_rule=DRAFT_JOINT_REPAIR_SYSTEM_PROMPT,
+        )
+        payload["repair_focus"]["obligation"] = (
+            "同时核对所有已知结构问题与 dependency_relations；当前路径证明被阻断。"
+            "可在固定任务前置集合内纠正 alternatives，并一并返回完整 Recipe；不得删除职责、分支或结果要求。"
+        )
+        return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+
+    @staticmethod
+    def _joint_repair_prompt(request, plan, snapshot, target, *, recipe, issues, recipe_diagnostics):
+        payload = json.loads(MetaPlannerV2Service._recipe_edit_prompt(
+            request, plan, snapshot, target, recipe=recipe, issues=issues, recipe_diagnostics=recipe_diagnostics,
+        ))
+        for key in ("repair_rule", "edit_contract", "rules", "repair_checklist", "cloneable_agent_refs"):
+            payload.pop(key, None)
+        payload["repair_focus"].pop("obligation", None)
+        constraints = _typed_ir_prompt_constraints(request, plan)
+        payload["task_constraints"] = {key: constraints[key] for key in (
+            "max_workflow_agent_nodes", "required_task_ids", "task_dependencies", "generation_semantics",
+            "task_agent_bindings", "authorized_agent_ids",
+        )}
+        payload.update(
+            repair_protocol=JOINT_REPAIR_PROTOCOL,
+            joint_contract=joint_repair_contract(plan, recipe, request, snapshot, target=target),
+            required_schema=joint_repair_schema(plan, recipe, request, snapshot, target=target),
+            repair_rule=JOINT_REPAIR_SYSTEM_PROMPT,
+            repair_checklist=[
+                "先核对共同诊断中的未完成证明和具体反例；不把 blocked 当作通过。",
+                "模板来源错误先按 location、reference_index 和 available_output_ports 核对；编译器入口使用 workflow_input_contract，不新增入口节点或猜测端口别名。只修输入时不必替换 Agent 或重写控制流；所有操作合并后统一判定变化并完整重验。",
+                "职责保留不等于旧节点必须保留；只在明确 source_refs 映射的原子组内替换 Agent。",
+                "既有业务配置、路由输入和未替换节点控制位置固定；不得改变模型身份、资源或影响上限。",
+                "互斥依赖必须在原业务场景中证明，其他依赖仍须同时成立；修复后全部重验。",
+            ],
+        )
+        return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
 
     @staticmethod
     def _recipe_edit_prompt(
@@ -4382,7 +4666,7 @@ class MetaPlannerV2Service:
         recipe_diagnostics: dict[str, Any] | None = None,
     ) -> str:
         # A legacy-readable draft is not necessarily eligible for bounded edits.
-        validate_recipe_generation_contract(recipe.model_dump(mode="json"), request, snapshot)
+        validate_recipe_generation_contract(recipe.model_dump(mode="json"), request, snapshot, plan=plan)
         # Reuse source-aware diagnostics; project only the fixed graph's edit surface.
         context = json.loads(MetaPlannerV2Service._recipe_repair_prompt(
             request, plan, snapshot, target, recipe=recipe, issues=issues,
@@ -4396,15 +4680,16 @@ class MetaPlannerV2Service:
         # Only the existing safe Schema vocabulary is needed to repair field/type mistakes.
         table_schemas = [{"id": table["id"], "schema_versions": [
             {"version": version.get("version"), "checksum": version.get("checksum"),
-             "fields": [{key: field.get(key) for key in ("name", "data_type", "required")}
+             "fields": [{"name": field.get("name"), "data_type": field.get("type", field.get("data_type")), "required": field.get("required")}
                         for field in version.get("fields", [])]}
-            for version in table.get("schema_versions", [])
+            for version in table.get("schema_versions", []) if version.get("version") == table.get("active_schema_version")
         ]} for table in context["capability_snapshot"]["resources"]["data_tables"] if table.get("id") in table_ids]
         edit_contract = recipe_edit_contract(recipe, request, snapshot)
         payload = {"repair_protocol": RECIPE_EDIT_PROTOCOL, "edit_contract": edit_contract}
         payload.update({key: context[key] for key in (
-            "repair_focus", "validation_issues", "lowering_diagnostics", "semantic_feedback",
+            "repair_focus", "planning_consistency", "validation_issues", "lowering_diagnostics", "semantic_feedback",
             "goal", "task_plan", "invalid_generation", "task_constraints", "authorized_scope",
+            "workflow_input_contract", "final_output_contract",
         )})
         payload.update(
             repair_protocol=RECIPE_EDIT_PROTOCOL,
@@ -4439,15 +4724,18 @@ class MetaPlannerV2Service:
         constraints = _typed_ir_prompt_constraints(request, plan)
         payload.update(
             generation_protocol_version=1,
-            required_schema=recipe_schema(request, snapshot),
+            required_schema=recipe_schema(request, snapshot, plan=plan),
+            workflow_input_contract=recipe_workflow_input_contract(),
+            final_output_contract=graph_final_output_contract(),
             node_contracts=recipe_node_contracts(request, snapshot),
             resource_contract=resource_generation_contract(request, snapshot),
             task_constraints={key: constraints[key] for key in (
                 "max_workflow_agent_nodes", "required_task_ids", "task_dependencies",
-                "task_agent_bindings", "authorized_agent_ids",
+                "generation_semantics", "task_agent_bindings", "authorized_agent_ids",
             )},
             rules=[
                 "nodes 只列已授权执行节点；纯节点、控制与资源节点不能承担计划任务。任务由 Agent 覆盖，最终 sources 只能是 Agent result。",
+                "generation_semantics.alternatives 将指定原依赖解释为恰好一个到达的互斥备选；未分组依赖必须同时到达。备选要有真实场景证明，不能把并行任务声明成可选。该附件不是第二张执行图，control_flow 仍是唯一拓扑。",
                 "非 Agent 的 inputs 只写 port/source_ref/source_port；输入顺序有语义，Aggregator 的 output_fields 与 values 输入按顺序一一对应。输出端口和变量由编译器生成。",
                 "Agent 推荐 inputs=null，只在 role_prompt/task_input 中用 {{input.user_input}} 或 {{来源ref.端口}} 声明来源。编译器去重引用，字符串直连，其他值经已授权的 JSON Serialize V2 转为紧凑 JSON。不要为此重复填写 inputs 或手工加序列化节点。旧数组形式仍要求来源全部显式绑定且 task 只接字符串。",
                 "模板端口必须存在于来源类型的 node_contracts.outputs；outputs=[] 的节点只有控制意义，不提供 result。matched/unmatched 等是控制 outcome，config 字段也不是可引用数据；不要构造属性路径或编译器内部 ref。",
@@ -4508,31 +4796,62 @@ class MetaPlannerV2Service:
         snapshot: MetaPlannerCapabilitySnapshot,
         raw_plan: str,
         issues: list[str],
+        *, context_harness_enabled: bool = False,
     ) -> str:
+        observer = GenerationDiagnostics("task_plan_v1")
+        retained = None if context_harness_enabled else raw_plan[:30_000]
+        stop_only = False
+        original = None
         try:
-            parsed = parse_generation_task_plan(_json_payload(raw_plan))
+            original = _json_payload(raw_plan)
+            if context_harness_enabled:
+                stop_only = is_planning_stop(original)
+                if original.get("decision") == "ready":
+                    retained = raw_plan[:30_000]
+                parsed = parse_planning_decision(original, operations=planning_operations(request, snapshot), goal=request.goal)
+            else:
+                parsed = parse_generation_task_plan(original)
             _, graph_diagnostics = _analyze_task_dependencies(parsed)
+            observer.planning.bind_plan(graph_diagnostics)
         except (ValueError, TypeError):
             graph_diagnostics = {
                 "status": "unavailable", "issue_codes": ["TASK_PLAN_PARSE_INVALID"],
             }
+            if context_harness_enabled and isinstance(original, dict) and original.get("decision") == "ready":
+                # Only recover evidence about the declared topology, never an executable plan.
+                body = original.get("plan")
+                try:
+                    topology = MetaPlannerTaskPlan.model_validate({
+                        "summary": "仅核对已声明的依赖", "tasks": body.get("tasks") if isinstance(body, dict) else None,
+                    })
+                except ValueError:
+                    pass
+                else:
+                    _, facts = _analyze_task_dependencies(topology)
+                    observer.planning.bind_plan(facts)
+                    check = next(c for c in observer.planning.as_dict()["checks"] if c["id"] == "task_topology")
+                    graph_diagnostics.update(status="partial", evidence_scope="declared_task_topology_only",
+                                             dependencies=check["dependencies"], task_count=check["task_count"],
+                                             topology_issue_codes=check["issue_codes"])
         return json.dumps(
             {
                 "goal": request.goal,
                 "display_language_contract": DISPLAY_LANGUAGE_CONTRACT,
                 "validation_issues": issues[:20],
                 "task_graph_diagnostics": graph_diagnostics,
+                "planning_consistency": observer.as_dict()["planning_consistency"],
                 "task_planning_contract": _task_planning_contract(
                     request, snapshot
                 ),
-                "invalid_task_plan": raw_plan[:30_000],
+                "invalid_task_plan": retained,
+                **({"stop_only": True} if stop_only else {}),
                 "max_tasks": 8,
                 "max_workflow_agents": request.max_agents,
                 "authorized_agent_ids": list(request.scope.agent_ids),
                 "required_schema": generation_task_plan_schema(),
                 "rules": [
                     "Return the task plan object directly; do not wrap it in plan or result.",
-                    "Use exactly the top-level fields summary, assumptions, and tasks.",
+                    "顶层使用 summary、assumptions、tasks，可附 generation_semantics；不得增加未声明字段。",
                     "Do not add deterministic helper operations as tasks.",
                     "Do not invent agents, resources, node kinds, or private content.",
                     "This is the only repair pass.",

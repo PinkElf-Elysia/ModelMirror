@@ -57,6 +57,47 @@ GRAPH_IR_VERSION = 3
 SUPPORTED_GRAPH_IR_VERSIONS = (2, 3)
 
 
+def graph_final_output_contract() -> dict[str, Any]:
+    from .node_adapters import get_planner_node_adapter
+
+    kind = "workflow_agent"
+    return {
+        "source_kind": kind,
+        "source_ports": [port.name for port in get_planner_node_adapter(kind).intent_port_contracts("output")],
+        "selection_policy": GraphIntentFinalOutputV3.model_fields["selection_policy"].default,
+        "rule": "最终来源只能引用已声明 Agent 的输出端口；序列化、聚合、查询、写入及其他辅助节点不能交付。输出格式由承担最终职责的 Agent 生成；转换结果如需用于交付，须由该 Agent 显式消费。不得擅自增加 Agent 或改写业务分支。",
+        "proof_boundary": "来源身份和端口可独立核对；通过不代表任务交付、路径或编译通过。最终来源不能有后续控制边，其他节点不能成为无终点死路。每个成功场景仍须恰好到达一个承担最终任务的来源，错误终点不能伪装为成功。",
+    }
+
+
+def graph_final_source_issues(nodes: list[GraphIntentNodeV3], final_output: GraphIntentFinalOutputV3) -> list[dict[str, Any]]:
+    """Shared local eligibility check; never claims reachability or task delivery."""
+    contract = graph_final_output_contract()
+    grouped: dict[str, list[GraphIntentNodeV3]] = defaultdict(list)
+    for node in nodes:
+        grouped[node.ref].append(node)
+    issues = []
+    for index, source in enumerate(final_output.sources):
+        matches = grouped.get(source.node_ref, [])
+        node = matches[0] if len(matches) == 1 else None
+        field = "node_ref"
+        if not matches:
+            code, message = "FINAL_SOURCE_UNKNOWN", "最终来源节点不存在。"
+        elif len(matches) != 1:
+            code, message = "FINAL_SOURCE_AMBIGUOUS", "最终来源节点身份不唯一。"
+        elif node.kind != contract["source_kind"]:
+            code, message = "FINAL_SOURCE_FORBIDDEN", "最终来源必须是 workflow_agent，不能使用辅助节点。"
+        elif source.port not in contract["source_ports"] or source.port not in {item.port for item in node.outputs}:
+            code, message = "FINAL_PORT_UNKNOWN", "最终来源必须使用该 Agent 的已声明契约输出端口。"
+            field = "port"
+        else:
+            continue
+        issues.append({"code": code, "message": message, "node_ref": source.node_ref,
+                       "source_kind": node.kind if node is not None else None,
+                       "location": ["final_output", "sources", index, field]})
+    return issues
+
+
 def graph_source_identity_issue(
     node_index: int, input_index: int, node_ref: str, binding: GraphIntentInputBindingV3,
     source_variables: list[str], *, source_exists: bool,
@@ -79,7 +120,8 @@ def graph_source_identity_issue(
     }
 
 
-def graph_source_contract_issues(intent: GraphIntentV3) -> list[dict[str, Any]]:
+def graph_source_contract_issues(intent: GraphIntentV3, *, input_format: str | None = None,
+                                 require_entry_evidence: bool = False) -> list[dict[str, Any]]:
     from .vision_contract import ATTACHMENT_INPUT_PORT
     from .write_contract import write_value_input_issue
 
@@ -100,7 +142,22 @@ def graph_source_contract_issues(intent: GraphIntentV3) -> list[dict[str, Any]]:
                 outputs.get((binding.source_ref, binding.source_port), []), source_exists=binding.source_ref in refs)
             if issue:
                 issues.append(issue)
-            value_issue = write_value_input_issue(node, binding, nodes.get(binding.source_ref))
+            source = nodes.get(binding.source_ref)
+            if not issue:
+                reason = None
+                if (node.kind == "json_deserialize" and binding.port == "json" and
+                        (binding.source_ref, binding.source_port) == ("input", "user_input") and
+                        (input_format == "text" or require_entry_evidence and input_format == "unconfirmed")):
+                    reason = ("ENTRY_JSON_NOT_GROUNDED", "缺少原需求的 JSON 入口依据；保留原文或请用户确认，不能强制改变输入格式。")
+                elif (source and source.kind == "workflow_agent" and binding.source_port == "result" and
+                      node.kind == "condition" and binding.port == "value" and str(node.config.get("field") or "").strip()):
+                    reason = ("MODEL_TEXT_FIELD_UNPARSED", "Agent.result 是文本；按字段分流前须严格解析并绑定解析后的对象。")
+                if reason:
+                    code, message = reason
+                    issues.append({"code": code, "message": f"{code}: {node.ref} 输入 {input_index}：{message}", "node_index": node_index,
+                                   "input_index": input_index, "node_ref": node.ref, "port": binding.port,
+                                   "source_ref": binding.source_ref, "source_port": binding.source_port})
+            value_issue = write_value_input_issue(node, binding, source)
             if value_issue:
                 issues.append({**value_issue, "node_index": node_index, "input_index": input_index})
     return issues
@@ -1528,12 +1585,12 @@ def resolve_graph_intent(
             )
         )
 
+    final_issues = graph_final_source_issues(intent.nodes, intent.final_output)
+    if final_issues:
+        raise ValueError(final_issues[0]["message"])
     final_sources: list[tuple[GraphIntentFinalOutputSourceV3, str, WorkflowValueSchema]] = []
     for source in intent.final_output.sources:
-        final_node = resolved_by_ref.get(source.node_ref)
         final_source = declared_outputs.get((source.node_ref, source.port))
-        if final_node is None or final_node.kind != "workflow_agent":
-            raise ValueError("Graph IR final outputs must come from workflow_agent nodes.")
         if final_source is None:
             raise ValueError("Graph IR final output does not match its source port.")
         final_sources.append((source, final_source[0], final_source[1]))

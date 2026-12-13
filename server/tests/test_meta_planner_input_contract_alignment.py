@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from copy import deepcopy
 import json
-from types import SimpleNamespace
 
 import httpx
 from jsonschema import Draft202012Validator
@@ -96,8 +95,9 @@ def _diagnose(graph, snap, req):
     def forbidden(*args):
         pytest.fail("非法类型图不得进入发布预检")
 
-    result = MetaPlannerV2Service._compile_and_validate(
-        SimpleNamespace(preflight=forbidden), request=req, plan=_plan(),
+    service = MetaPlannerV2Service(authoring_service=None, preflight=forbidden)
+    result = service._compile_and_validate(
+        request=req, plan=_plan(),
         raw_blueprint=graph.model_dump_json(), snapshot=snap, target=None, diagnostics=stage,
     )
     return result[3], stage.as_dict()
