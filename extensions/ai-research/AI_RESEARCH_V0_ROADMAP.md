@@ -166,9 +166,9 @@ V0 不创造统一科研数据库，也不复制上游内部数据模型。阶�
 
 P2R 必须先复用 Inspect 的公开 Agent/tool/sandbox 能力形成固定 ResearchStudio Host：每个 LLM phase 使用新上下文；只有 coherence phase 可在无网络、非 root、只读根文件系统、无 Docker socket、受限 CPU/内存/时间/文件/输出的临时 sandbox 中运行脚本；外部 API 不接受任意命令。`executed` 必须绑定 tool call、镜像 digest、脚本/输出哈希、exit code 和截断状态。主 JSON 与 `blocking_findings.json` 必须在同一 phase 原子交付。完整资格必须使用一个 integrity=`verified` 的 V0.1 OpenAlex 成果包，并锁定/验证 arXiv、OpenAlex、Semantic Scholar、OpenReview connector profile；缺失凭据或限流只能得到 `degraded`，不能得到 P2 pass。
 
-P2R 首次重跑仍使用已通过 Phase 1 契约的 `openai/gpt-5.4`，以隔离宿主修复变量；旧 run 不得续跑。只有可信重跑再次失败后，才讨论更换 framing；只有模型协议在可信宿主上失败后，才另行申请 Claude/Gemini 比较授权。P2R 通过前不得实现 stage worker、academic relay 产品运行面、假设/协议 API 或 UI，也不得把模块版本或 execution mode 提升为 V0.2。
+P2R 首次重跑使用已通过 Phase 1 契约的 `openai/gpt-5.4`、原始问题和零篇指定论文。旧 run 不得续跑。只有可信重跑再次失败后，才讨论更换 framing。只有模型协议在可信宿主上失败后，才另行申请 Claude/Gemini 比较授权。依据修订 V0.2-A3/A4，先验证 Windows 原生 Host、真实检索与全文、IdeaSpark 成品及同一候选的七段式实验计划。B4 独立审阅通过前不得实现产品 Host、假设/协议 API 或 UI。C8 验收通过前维持当前对外版本和关闭状态。
 
-**用户完成什么**：从 V0.1 的已验证综述与来源包启动 IdeaSpark，逐个查看候选、引用依据、碰撞检索、coherence 与 Phase 3 审计事实；人工选择一个候选后，复用 AI-Researcher 生成七段式实验计划，补齐类型化字段并冻结。未通过上游终态或未经人工批准的候选不得进入协议冻结。
+**用户旅程** 从已验证的 V0.1 项目查看研究问题，可选零至三篇公开参考论文。启动 IdeaSpark 后，按生成顺序查看全部尝试、候选原文、两类文献来源、相似工作、coherence、审查与修订。用户选定一个合格候选后，使用 AI-Researcher 生成七段式实验计划。用户补齐协议，冻结、下载并指定交给 V0.3 的版本。
 
 **复用组件**：固定提交 `a785e3aca7a2f0cb9775d45a7f2b5d3bf16f076a` 的 Microsoft ResearchStudio IdeaSpark 主机循环、prompt、确定性脚本、组合卡与终态；固定提交 `e5dd05a90bcadb436c07283c2f429367c6e525d3` 的 NoviScl AI-Researcher 实验计划 prompt、示例和七段式输出。模镜只实现受限模型控制、状态/receipt、输入成果包门禁、结构校验、人工选择与冻结，不自研科研 planner、候选评分、novelty 判断或实验方法。
 
@@ -177,6 +177,24 @@ P2R 首次重跑仍使用已通过 Phase 1 契约的 `openai/gpt-5.4`，以隔�
 **产品页面**：Research Question、IdeaSpark Attempts、Candidate Evidence、Human Selection、Experiment Plan、Protocol Completion、Freeze History。页面只有在 P2R 可信重跑与协议资格通过后实现。
 
 **验收产物**：逐 phase receipt、全部上游原始终态与失败尝试、`candidate-manifest.json`、版本化 `hypotheses.md`、人工批准事件、AI-Researcher 原始计划、`experiment-protocol.yaml`、SHA-256 manifest 与 V0.3 交接 receipt。完整 P2R 尚未通过时，这些是目标产物而非现有能力。
+
+#### V0.2 实施顺序与交接
+
+以下批次编号只排序实施工作。文末的 V0.2-A3、V0.2-A4 是路线修订编号，记录依据及例外范围。
+
+| 批次 | 可检查的交付 | 放行条件 |
+|---|---|---|
+| A0-R、A1-W、A2 | 登记修订，解决 Windows 的精确 Python 供应，逐文件记录失败诊断 | 沿用 #381 已合并的规范排序。Windows 和 Linux 均验证 3.12.13，失败保留非零退出，历史证明不变 |
+| A3a–c、A4 | 四组治理测试在宿主执行，容器保留产品测试。分别构建冻结的历史客户端与当前 base/head | 核对测试集合并集及当前共享源文件，治理变更独立审阅后在两端对同一新快照执行可信 Full |
+| B0a–c、B1 | 原生 Host 恢复、四源检索、真实方法章节、原版九列文献表、研究缺口、假设及 coherence | 每篇登记论文对应一行。主输出与阻断项原子交付，可从 Inspect 原始归档复核 |
+| B2a–b、B3a | 原候选或上游合并结果、专属双通道碰撞检索、审查、反证、修订和最终三张成品卡 | 三张卡合计一个候选。执行上游去重、阈值、上限和有限重试，保留检索词、所有失败及真实终态 |
+| B3b、B4 | 先离线验证原始问题与候选英文成品卡到 AI-Researcher 的适配，再申请真实运行 | 至少一个合格候选及该候选的原版七段式 JSON 经独立审阅。仅有失败回执或模拟输入时停止 |
+| C1–C2 | 项目入口、论文选择、生成、进度、事件、取消和恢复 | 模块同时一个作业，每项目至多五次外层尝试、三个成功候选。分别记录取消意图、应用和原始终态 |
+| C3–C5 | 候选证据、人工选择、实验计划 | 选择绑定候选和清单哈希，改选后旧计划仅供追溯。保留生成原文，展示引用依据，不排名、不默认批准 |
+| C6–C7 | 人工补全、版本历史、冻结和下载 | 预期结果标注“待实验验证”。按修订号保存草稿，冻结版本从 `v0001` 起只追加，交接指定版本的 YAML、规范 JSON、Markdown、清单与回执 |
+| C8 | 公开项目完整网页旅程，另用第二个真实项目验证可进入该阶段 | Control 与 Host 各重启两轮，核对哈希、选择与历史。验收 390/1440 px、键盘与轮询恢复、许可证、Full、适用 CI 和独立审阅后才允许 `0.4.0-v0.2` 显式启用，默认关闭 |
+
+Control 的 ProjectStore 单写 `hypothesis-protocol/stage.yaml`，成果通过校验后才原子更新清单。缺失表示未开始，损坏时停止。既有 `research.yaml` 保持 schema v1，项目仅附加可选 `hypothesisProtocol`。项目操作位于 `/api/v1/projects/{projectId}/hypothesis-protocol`，仅接受现有资源标识和固定动作，同键异内容返回 409。独立的 `/api/v1/internal/v0.2/jobs` 只接受 Host 身份，租约绑定输入、检查点、取消、成果与终态。普通请求上限 1 MB，每块最多 256 KiB，绑定作业、租约、文件、序号和哈希。
 
 ### V0.3：Jupyter 工作区与 R&D 迭代
 
@@ -409,3 +427,21 @@ Amendment ID / 日期：
 - **用户旅程、开源复用、许可证和交付影响**：本批不增加用户功能。继续复用原 ResearchStudio/AI-Researcher commit；Inspect 已在模块来源锁中，不新增科研算法。若后续固定 sandbox 需要新的镜像或依赖，必须先锁 digest、SBOM 和许可证，不得借 P2R 引入通用代码执行服务。
 - **新验收产物与停止条件**：保留失效 run 的原始终态、哈希和费用；新 run 必须有逐 phase receipt、可信 code-exec provenance、原子 multi-output、verified V0.1 bundle 以及完整 connector 资格。首先以 GPT-5.4 从新 run 重放。任一伪执行、输出截断不可判定、任意命令入口、bundle 不完整、connector degraded、凭据泄漏或上游科研 prompt/loop 被修改时继续 NO-GO。
 - **回退方法**：移除 P2R host/profile 与未通过的新 run，保留失效 run 和 V0.1 项目成果；桥关闭后恢复纯 V0.1。不得删除用户成果、旧资格证据或命名卷。
+
+### Amendment V0.2-A3 / 2026-12-14
+
+- **状态与批准** Codex 提出，用户选定 Windows 原生 Host 并明确要求实施修订计划。该决定批准实施路线，真实派发、治理晋升与发布分别确认。
+- **触发事实与范围** 基线 `f93ba7c6` 的 P2R 仅有部分受限调度。Windows 3.12.13 在可读目录上执行 `os.open(directory, os.O_RDONLY)` 会报权限错误，现有 Host 在发布后才同步目录。Linux Connector 锁不能证明 Windows 环境一致。变更仅限 V0.2 的运行拓扑、凭据和模块内帮助。
+- **备选与最小变更** 常驻 worker 调度临时沙箱需要额外容器控制通道。改用用户从 PowerShell 显式启动的本机 Host，独立锁定 Windows 依赖，只向本机控制面和指定模型桥发请求。仅临时 Linux Connector 按锁定动作访问公开学术源，只有 coherence 沙箱可隔离执行生成的 Python。两类容器都不挂载 Docker socket。普通 Docker 网络不提供域名级防火墙保证。
+- **影响** V0.1 的 OpenAlex、全部 Zotero 访问继续经 LDR。仅 V0.2 固定检索允许 Connector 直接访问 OpenAlex。产品 Host–Control、Host–Bridge、普通 S2S、资格 P2R 的凭据各自独立。依赖、镜像、许可证和 notice 分环境审阅。沿用 V0.1-A6 的主站帮助延期安排，C8 在可选模块内交付使用说明、同版截图和复核路径，主站入口继续延期。
+- **验收与停止** 先验证同卷不可覆盖发布、落地后异常和恢复，再申请付费调用。派发前持久化意图，完整响应落地后才能推进。恢复先复核已有哈希，缺少完整响应的未知派发标记 `dispatch_unknown`，禁止自动重试。任何凭据混用、越权出站、不可追溯执行均停止。
+- **回退** 关闭产品开关，在安全边界停止 Host，保留项目、冻结版、原始回执及 `runtime/stage-host/`，继续提供 V0.1。
+
+### Amendment V0.2-A4 / 2026-12-14
+
+- **状态与批准** Codex 提出，用户选定可选公开锚点和分源核验，随后要求实施修订计划。本条替代 V0.2-A1 中要求所有论文引用仅回指 V0.1 的限制。
+- **触发事实与范围** 原资格输入只传研究问题。锁定的 IdeaSpark 支持 `add_user_ref`，还会独立检索新论文。旧六篇夹具全文全部失败。仅允许项目旧引用会排除真实新增工作，只看登记成功则可能误收占位记录。
+- **最小变更** 产品由服务端复核项目清单和 `anchorRefs`，仅在抓取全文前登记已确认公开的标识。不得自动外发综述、私有资料或任意 URL。逐篇区分用户选择、登记、取得正文、实际引用。原版检索不能省略，首次 P2R 保持零锚点。
+- **引用与验收** 分开追溯 V0.1 记录和本轮 Phase 0/3 检索记录。只按无歧义的 DOI、arXiv、OpenReview 标识或可靠上游映射关联。零交集提醒用户。虚构、歧义和无记录引用阻止资格通过、批准、生成计划与冻结。首轮至少实取一篇方法章节，逐篇保留降级事实。检索失败不能记为零命中。
+- **交付与许可** 在 B0b 对全文环境另行锁定依赖、许可证和 notice，原 17 包探针只证明检索前提。B3b 在付费前验证七段式适配，不自创提示词、补写科研结论或提前引入 PDF 解析器。旧 Zotero 关联成果包问题继续单列。
+- **回退** 停止候选入口和新派发，保留两类来源记录与已有项目，恢复原文献浏览。不得用旧资格回执替代新运行。
