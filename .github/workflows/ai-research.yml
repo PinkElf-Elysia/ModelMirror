@@ -302,10 +302,38 @@ jobs:
           ref: ${{ needs.classify.outputs.candidate }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Set up Python for observational tests
+      - name: Set up Python for Linux observational tests
+        if: runner.os == 'Linux'
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12.13"
+      # setup-python has no Windows build for this security-only patch release.
+      - name: Verify and install CPython 3.12.13 for Windows observational tests
+        if: runner.os == 'Windows'
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'trust-cpython-3.12.13'
+          New-Item -ItemType Directory -Path $root -ErrorAction Stop | Out-Null
+          $archive = Join-Path $root 'python.tar.gz'
+          $url = 'https://github.com/astral-sh/python-build-standalone/releases/download/20260414/cpython-3.12.13%2B20260414-x86_64-pc-windows-msvc-install_only.tar.gz'
+          curl.exe --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 30 --max-time 600 --output $archive $url
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne 'c5a9e011e284c49c48106ca177342f3e3f64e95b4c6652d4a382cc7c9bb1cc46') {
+            throw 'Windows CPython archive digest mismatch'
+          }
+          tar.exe -xzf $archive -C $root
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $homeDir = Join-Path $root 'python'
+          if (-not (Test-Path -LiteralPath (Join-Path $homeDir 'python.exe') -PathType Leaf)) {
+            throw 'Missing Windows CPython executable'
+          }
+          $homeDir >> $env:GITHUB_PATH
+      - name: Check Windows interpreter selected for the remaining steps
+        if: runner.os == 'Windows'
+        run: |
+          python -I -S -B -c 'import os,pathlib,sys,sysconfig; expected = pathlib.Path(os.environ["RUNNER_TEMP"], "trust-cpython-3.12.13", "python", "python.exe"); assert pathlib.Path(sys.executable).samefile(expected) and sys.implementation.name == "cpython" and sys.version_info[:3] == (3,12,13) and sysconfig.get_platform() == "win-amd64"; print(sys.version)'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -m pip --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Load test dependencies and recorder from base Git blobs
         env:
           BASE_SHA: ${{ needs.classify.outputs.base }}
