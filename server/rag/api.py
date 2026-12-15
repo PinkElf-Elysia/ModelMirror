@@ -97,6 +97,14 @@ _strategy_tuning_store: RagStrategyTuningStore | None = None
 _strategy_tuner: RagStrategyTuner | None = None
 
 
+async def close_rag_rerank_clients() -> None:
+    # Never initialize a KB/storage service just to close an unused client pool.
+    if _rag_service is not None:
+        close = getattr(_rag_service.reranker, "aclose", None)
+        if close is not None:
+            await close()
+
+
 class KnowledgeBaseCreateRequest(BaseModel):
     name: str = Field(min_length=1, max_length=120)
 

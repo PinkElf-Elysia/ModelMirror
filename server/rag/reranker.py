@@ -11,6 +11,8 @@ from typing import Any
 
 import httpx
 
+from .rerank_http import RerankHttpClients
+
 
 @dataclass(slots=True)
 class RerankDocument:
@@ -72,6 +74,18 @@ class RerankAttemptError(RuntimeError):
 
 class RerankService:
     """Vendor-neutral API reranker with an OpenAI-compatible LLM fallback."""
+
+    def __init__(self) -> None:
+        self._http_clients = RerankHttpClients()
+
+    async def __aenter__(self) -> RerankService:
+        return self
+
+    async def __aexit__(self, *_: Any) -> None:
+        await self.aclose()
+
+    async def aclose(self) -> None:
+        await self._http_clients.aclose()
 
     def capabilities(self) -> dict[str, Any]:
         api_configured = bool(self._api_key() and self._api_url() and self._api_model())
@@ -324,12 +338,14 @@ class RerankService:
             model=model or self._api_model(),
             top_n=top_n,
         )
-        async with httpx.AsyncClient(
-            timeout=httpx.Timeout(timeout_seconds, connect=min(2.0, timeout_seconds))
+        target_url, target_key = self._api_url(), self._api_key()
+        async with self._http_clients.lease(
+            target="rerank_api", url=target_url, credential=target_key, model=model,
+            timeout=httpx.Timeout(timeout_seconds, connect=min(2.0, timeout_seconds)),
         ) as client:
             response = await client.post(
-                self._api_url(),
-                headers={"Authorization": f"Bearer {self._api_key()}"},
+                target_url,
+                headers={"Authorization": f"Bearer {target_key}"},
                 json=payload,
             )
             response.raise_for_status()
@@ -363,10 +379,11 @@ class RerankService:
                 _serialized_payload_char_count(payload)
             )
             try:
-                async with httpx.AsyncClient(
+                async with self._http_clients.lease(
+                    target=target_name, url=target_url, credential=target_key, model=model,
                     timeout=httpx.Timeout(
                         timeout_seconds, connect=min(2.0, timeout_seconds)
-                    )
+                    ),
                 ) as client:
                     response = await client.post(
                         target_url,
