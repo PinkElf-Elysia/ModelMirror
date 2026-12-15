@@ -91,13 +91,13 @@ class SqliteLexicalStore:
     def backend(self) -> str:
         return "sqlite_fts5"
 
-    def add_chunks(self, chunks: list[LexicalChunk]) -> None:
+    def add_chunks(self, chunks: list[LexicalChunk], *, profile: dict | None = None) -> None:
         if not chunks:
             return
         with self._lock, self._connect() as connection:
             # FTS DDL and rows must roll back together, including first writes.
             connection.execute("BEGIN IMMEDIATE")
-            lexical_v2_store.add_chunks(connection, chunks)
+            lexical_v2_store.add_chunks(connection, chunks, profile=profile)
 
     def query(self, namespace: str, query: str, top_k: int) -> list[LexicalSearchResult]:
         return self.query_with_receipt(namespace, query, top_k).results
@@ -105,6 +105,7 @@ class SqliteLexicalStore:
     def query_with_receipt(
         self, namespace: str, query: str, top_k: int, *,
         expected_contract: str | None = None,
+        expected_profile: dict | None = None,
         candidate_top_k: int | None = None,
     ) -> LexicalQueryOutcome:
         with self._lock, self._connect() as connection:
@@ -113,6 +114,7 @@ class SqliteLexicalStore:
             if expected_contract is not None and expected_contract != actual:
                 raise ValueError("rag_lexical_contract_mismatch")
             if current:
+                lexical_v2_store.validate_namespace(connection, namespace, expected_profile=expected_profile)
                 rows, receipt = lexical_v2_store.query(
                     connection, namespace, query, top_k, candidate_top_k=candidate_top_k,
                 )

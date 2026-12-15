@@ -10,7 +10,10 @@ from dataclasses import dataclass
 
 LEGACY_LEXICAL_CONTRACT = "sqlite-fts5-lexical-v1"
 LEXICAL_CONTRACT = "sqlite-fts5-lexical-v2"
-QUERY_POLICY = "minimum_should_match_auto_v1"
+FROZEN_QUERY_POLICY = "minimum_should_match_auto_v1"
+QUESTION_QUERY_POLICY = "minimum_should_match_question_v2"
+QUERY_POLICY = QUESTION_QUERY_POLICY
+SUPPORTED_QUERY_POLICIES = (FROZEN_QUERY_POLICY, QUESTION_QUERY_POLICY)
 TOKENIZER_CONTRACT = "ordered_nfkc_cjk_bigram_identifier_v2"
 FTS_TOKENIZER = "unicode61 remove_diacritics 0"
 MAX_QUERY_TOKENS = 64
@@ -20,12 +23,22 @@ _CJK_ONLY = re.compile(rf"^[{_CJK}]+$")
 _ID_PREFIX = "ragidentifier"
 
 
-def lexical_profile() -> dict[str, str]:
+def lexical_profile(*, query_policy: str = QUERY_POLICY) -> dict[str, str]:
+    if query_policy not in SUPPORTED_QUERY_POLICIES:
+        raise ValueError("rag_lexical_contract_mismatch")
     return {
         "contract_version": LEXICAL_CONTRACT,
-        "query_policy": QUERY_POLICY,
+        "query_policy": query_policy,
         "tokenizer_contract": TOKENIZER_CONTRACT,
     }
+
+
+def known_lexical_profile(value: object) -> dict[str, str]:
+    """Read a frozen identity without relabelling it as the current policy."""
+    if not isinstance(value, dict) or value.get("query_policy") not in SUPPORTED_QUERY_POLICIES:
+        return {}
+    profile = lexical_profile(query_policy=value["query_policy"])
+    return profile if all(value.get(key) == expected for key, expected in profile.items()) else {}
 
 
 def query_fingerprint(text: str) -> str:
@@ -39,7 +52,7 @@ def safe_index_receipt(value: object) -> dict:
         return {}
     if (
         value.get("receipt_version") != "rag-lexical-index-receipt-v2"
-        or any(value.get(key) != expected for key, expected in lexical_profile().items())
+        or not known_lexical_profile(value)
         or type(value.get("chunk_count")) is not int or value["chunk_count"] <= 0
         or not isinstance(value.get("candidate_version_id"), str)
         or not re.fullmatch(r"kpv_[a-zA-Z0-9_]+", value["candidate_version_id"])
@@ -59,12 +72,13 @@ def safe_query_receipt(value: object) -> dict:
         return {}
     if value.get("contract_version") == LEGACY_LEXICAL_CONTRACT:
         return {"contract_version": LEGACY_LEXICAL_CONTRACT, "query_policy": "legacy_or_v1", "status": "legacy_read_only"}
-    if any(value.get(key) != expected for key, expected in lexical_profile().items()):
+    profile = known_lexical_profile(value)
+    if not profile:
         return {}
     fingerprint = value.get("query_fingerprint")
     if not isinstance(fingerprint, str) or not re.fullmatch(r"[0-9a-f]{64}", fingerprint):
         return {}
-    receipt: dict = lexical_profile()
+    receipt: dict = dict(profile)
     receipt["query_fingerprint"] = fingerprint
     receipt["candidate_pool_saturated"] = value.get("candidate_pool_saturated") is True
     for key in ("candidate_limit", "initial_candidate_count", "minimum_should_match_count", "final_count", "effective_term_count", "required_term_count", "mandatory_identifier_count", "mandatory_phrase_count"):
@@ -72,6 +86,15 @@ def safe_query_receipt(value: object) -> dict:
         if type(count) is not int or not 0 <= count <= 500:
             return {}
         receipt[key] = count
+    if profile["query_policy"] == QUESTION_QUERY_POLICY:
+        if value.get("admission_mode") not in ("ordinary_msm", "mandatory_clauses"):
+            return {}
+        receipt["admission_mode"] = value["admission_mode"]
+        for key in ("raw_ordinary_term_count", "ignored_wrapper_term_count"):
+            count = value.get(key)
+            if type(count) is not int or not 0 <= count <= MAX_QUERY_TOKENS:
+                return {}
+            receipt[key] = count
     reasons = {None, "query_syntax_invalid", "query_budget_exceeded", "query_has_no_evidence_terms", "minimum_should_match_not_met", "mandatory_or_terms_not_matched"}
     reason = value.get("rejection_reason")
     receipt["rejection_reason"] = reason if isinstance(reason, (str, type(None))) and reason in reasons else "lexical_receipt_invalid"
@@ -139,9 +162,42 @@ class LexicalQueryPlan:
     identifier_count: int
     phrase_count: int
     rejection_reason: str | None = None
+    raw_ordinary_term_count: int = 0
+    ignored_wrapper_term_count: int = 0
+    admission_mode: str = "ordinary_msm"
 
 
-def plan_query(text: str) -> LexicalQueryPlan:
+_COURTESY_EN = re.compile(
+    r"^(?:(?:please\s+)?(?:could|can|would)\s+you\s+(?:tell|show)\s+me|please\s+tell\s+me)\b\s*",
+    re.IGNORECASE,
+)
+_QUESTION_EN = re.compile(
+    r"^(?:what|where|which)\s+(?:is|are)(?:\s+the)?(?:\s+|(?=[?？]|$))",
+    re.IGNORECASE,
+)
+_COURTESY_ZH = re.compile(r"^请问[，,:：\s]*")
+_QUESTION_ZH = re.compile(r"(?:是什么|在哪里|有哪些)[?？]?\s*$")
+
+
+def _admission_parts(parts: list[str]) -> list[str]:
+    """Strip finite boundary syntax only, never quoted content or interior words.
+
+    This is not a stop-word list, a corpus-dependent selector, or a semantic
+    rewrite. The raw query continues to own identifiers, phrases, confidence
+    terms, budget and fingerprint. No vocabulary comes from the regression Gold.
+    """
+    result = list(parts)
+    first = result[0].lstrip()
+    first = _COURTESY_EN.sub("", first, count=1)
+    first = _QUESTION_EN.sub("", first, count=1)
+    result[0] = _COURTESY_ZH.sub("", first, count=1)
+    result[-1] = _QUESTION_ZH.sub("", result[-1], count=1)
+    return result
+
+
+def plan_query(text: str, *, query_policy: str = QUERY_POLICY) -> LexicalQueryPlan:
+    if query_policy not in SUPPORTED_QUERY_POLICIES:
+        raise ValueError("rag_lexical_contract_mismatch")
     # Quotes and identifiers are required clauses, not optional OR terms.
     normalized = unicodedata.normalize("NFKC", text).translate(str.maketrans({"“": '"', "”": '"'}))
     parts = normalized.split('"')
@@ -149,10 +205,12 @@ def plan_query(text: str) -> LexicalQueryPlan:
     if len(parts) % 2 == 0:
         return LexicalQueryPlan("", (), (), 0, 0, 0, "query_syntax_invalid")
     ordinary: list[str] = []
+    raw_ordinary: list[str] = []
     identifiers: list[str] = []
     phrases: list[tuple[str, ...]] = []
     confidence: list[str] = []
     token_count = 0
+    admission_parts = _admission_parts(parts) if query_policy == QUESTION_QUERY_POLICY else parts
     for index, part in enumerate(parts):
         classified_tokens = _tokens(part)
         tokens = [token for token, _ in classified_tokens]
@@ -167,17 +225,24 @@ def plan_query(text: str) -> LexicalQueryPlan:
             phrases.append(tuple(tokens))
         else:
             identifiers.extend(token for token, is_identifier in classified_tokens if is_identifier and significant_token(token))
-            ordinary.extend(token for token, is_identifier in classified_tokens if not is_identifier and significant_token(token))
+            raw_ordinary.extend(token for token, is_identifier in classified_tokens if not is_identifier and significant_token(token))
+            ordinary.extend(token for token, is_identifier in _tokens(admission_parts[index]) if not is_identifier and significant_token(token))
     ordinary = list(dict.fromkeys(ordinary))
     identifiers = list(dict.fromkeys(identifiers))
     phrases = list(dict.fromkeys(phrases))
     clauses = [quote_phrase([token]) for token in identifiers]
     clauses.extend(quote_phrase(tokens) for tokens in phrases)
-    if ordinary:
+    mandatory_admission = bool(clauses) and query_policy == QUESTION_QUERY_POLICY
+    if ordinary and not mandatory_admission:
         clauses.append("(" + " OR ".join(quote_phrase([token]) for token in ordinary) + ")")
     if not clauses:
-        return LexicalQueryPlan(empty.expression, (), (), 0, 0, 0, "query_has_no_evidence_terms")
+        return LexicalQueryPlan(empty.expression, (), (), 0, 0, 0, "query_has_no_evidence_terms",
+                                raw_ordinary_term_count=len(set(raw_ordinary)),
+                                ignored_wrapper_term_count=len(set(raw_ordinary).difference(ordinary)))
     return LexicalQueryPlan(
         " AND ".join(clauses), tuple(ordinary), tuple(dict.fromkeys(confidence)),
-        minimum_should_match(len(ordinary)), len(identifiers), len(phrases),
+        0 if mandatory_admission else minimum_should_match(len(ordinary)), len(identifiers), len(phrases),
+        raw_ordinary_term_count=len(set(raw_ordinary)),
+        ignored_wrapper_term_count=len(set(raw_ordinary).difference(ordinary)),
+        admission_mode="mandatory_clauses" if mandatory_admission else "ordinary_msm",
     )

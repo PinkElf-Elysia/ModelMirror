@@ -116,7 +116,7 @@ def _lexical_index_receipt(
     return {
         "receipt_version": "rag-lexical-index-receipt-v2",
         "contract_version": "sqlite-fts5-lexical-v2",
-        "query_policy": "minimum_should_match_auto_v1",
+        "query_policy": "minimum_should_match_question_v2",
         "tokenizer_contract": "ordered_nfkc_cjk_bigram_identifier_v2",
         "chunk_count": 3,
         "candidate_version_id": owner_version_id,
@@ -129,7 +129,7 @@ def _lexical_index_receipt(
 def _lexical_query_receipt() -> dict[str, Any]:
     return {
         "contract_version": "sqlite-fts5-lexical-v2",
-        "query_policy": "minimum_should_match_auto_v1",
+        "query_policy": "minimum_should_match_question_v2",
         "tokenizer_contract": "ordered_nfkc_cjk_bigram_identifier_v2",
         "query_fingerprint": hashlib.sha256(b"alpha").hexdigest(),
         "candidate_limit": 24,
@@ -138,6 +138,9 @@ def _lexical_query_receipt() -> dict[str, Any]:
         "final_count": 1,
         "effective_term_count": 1,
         "required_term_count": 1,
+        "raw_ordinary_term_count": 1,
+        "ignored_wrapper_term_count": 0,
+        "admission_mode": "ordinary_msm",
         "mandatory_identifier_count": 0,
         "mandatory_phrase_count": 0,
         "rejection_reason": None,
@@ -271,7 +274,7 @@ def _synthetic_future_formal_target(
                     **(
                         {
                             "contract_version": "sqlite-fts5-lexical-v2",
-                            "query_policy": "minimum_should_match_auto_v1",
+                            "query_policy": "minimum_should_match_question_v2",
                             "tokenizer_contract": (
                                 "ordered_nfkc_cjk_bigram_identifier_v2"
                             ),
@@ -436,7 +439,7 @@ def _synthetic_future_runtime_projection(
 @pytest.mark.parametrize("mode", ["fulltext", "hybrid"])
 @pytest.mark.parametrize(
     "mutation",
-    ["missing", "mismatch", "owner", "namespace", "chunk_sequence"],
+    ["missing", "mismatch", "owner", "namespace", "chunk_sequence", "policy"],
 )
 def test_r4b_lexical_receipt_formal_admission_requires_current_index_receipt(
     monkeypatch: pytest.MonkeyPatch,
@@ -462,6 +465,8 @@ def test_r4b_lexical_receipt_formal_admission_requires_current_index_receipt(
         evidence["lexical_index_receipt"][
             "candidate_namespace_fingerprint"
         ] = "9" * 64
+    elif mutation == "policy":
+        evidence["lexical_index_receipt"]["query_policy"] = "minimum_should_match_auto_v1"
     else:
         evidence["lexical_index_receipt"]["chunk_sequence_hash"] = "9" * 64
 

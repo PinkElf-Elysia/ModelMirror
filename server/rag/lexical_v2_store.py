@@ -9,9 +9,9 @@ from dataclasses import asdict
 from typing import Any
 
 from .lexical_contract import (
-    FTS_TOKENIZER, LEXICAL_CONTRACT, QUERY_POLICY, TOKENIZER_CONTRACT,
+    FTS_TOKENIZER,
     plan_query, quote_phrase, tokenize_for_search_v2,
-    lexical_profile, query_fingerprint,
+    lexical_profile, known_lexical_profile, query_fingerprint, QUESTION_QUERY_POLICY,
 )
 from .source_metadata import encode_heading_path
 
@@ -66,21 +66,32 @@ def _fts_definition(namespace: str) -> str:
     return f"CREATE VIRTUAL TABLE {_table(namespace)} USING fts5(chunk_id UNINDEXED, tokens, tokenize='{FTS_TOKENIZER}')"
 
 
-def validate_namespace(connection: sqlite3.Connection, namespace: str) -> str:
+def namespace_profile(connection: sqlite3.Connection, namespace: str) -> dict[str, str]:
     row = connection.execute(
         "SELECT contract_version, query_policy, tokenizer_contract FROM rag_lexical_namespaces_v2 WHERE namespace = ?",
         (namespace,),
     ).fetchone()
+    profile = known_lexical_profile(dict(zip(("contract_version", "query_policy", "tokenizer_contract"), row))) if row else {}
+    if not profile:
+        raise ValueError("rag_lexical_contract_mismatch")
+    return profile
+
+
+def validate_namespace(connection: sqlite3.Connection, namespace: str, *, expected_profile: dict | None = None) -> str:
+    profile = namespace_profile(connection, namespace)
     schema = connection.execute("SELECT sql FROM sqlite_master WHERE name = ?", (_table(namespace),)).fetchone()
     if (
-        row is None or tuple(row) != (LEXICAL_CONTRACT, QUERY_POLICY, TOKENIZER_CONTRACT)
+        (expected_profile is not None and (not known_lexical_profile(expected_profile) or profile != known_lexical_profile(expected_profile)))
         or schema is None or schema[0] != _fts_definition(namespace)
     ):
         raise ValueError("rag_lexical_contract_mismatch")
     return _table(namespace)
 
 
-def add_chunks(connection: sqlite3.Connection, chunks: list[Any]) -> None:
+def add_chunks(connection: sqlite3.Connection, chunks: list[Any], *, profile: dict | None = None) -> None:
+    profile = lexical_profile() if profile is None else known_lexical_profile(profile)
+    if not profile:
+        raise ValueError("rag_lexical_contract_mismatch")
     for namespace in dict.fromkeys(chunk.namespace for chunk in chunks):
         # An existing v1 namespace is never upgraded or written through v2.
         if connection.execute("SELECT 1 FROM rag_chunks WHERE namespace = ? LIMIT 1", (namespace,)).fetchone():
@@ -89,9 +100,9 @@ def add_chunks(connection: sqlite3.Connection, chunks: list[Any]) -> None:
             connection.execute(_fts_definition(namespace))
             connection.execute(
                 "INSERT INTO rag_lexical_namespaces_v2 VALUES (?, ?, ?, ?)",
-                (namespace, LEXICAL_CONTRACT, QUERY_POLICY, TOKENIZER_CONTRACT),
+                (namespace, profile["contract_version"], profile["query_policy"], profile["tokenizer_contract"]),
             )
-        validate_namespace(connection, namespace)
+        validate_namespace(connection, namespace, expected_profile=profile)
     for chunk in chunks:
         table = _table(chunk.namespace)
         values = asdict(chunk)
@@ -111,13 +122,12 @@ def query(
     *, candidate_top_k: int | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     table = validate_namespace(connection, namespace)
-    plan = plan_query(text)
+    profile = namespace_profile(connection, namespace)
+    plan = plan_query(text, query_policy=profile["query_policy"])
     requested_k = max(0, int(top_k if candidate_top_k is None else candidate_top_k))
     limit = min(max(requested_k * 8, requested_k), 500)
     receipt: dict[str, Any] = {
-        "contract_version": LEXICAL_CONTRACT,
-        "query_policy": QUERY_POLICY,
-        "tokenizer_contract": TOKENIZER_CONTRACT,
+        **profile,
         "query_fingerprint": query_fingerprint(text),
         "candidate_limit": limit,
         "initial_candidate_count": 0,
@@ -131,6 +141,10 @@ def query(
         "rejection_reason": plan.rejection_reason,
         "candidates": [],
     }
+    if profile["query_policy"] == QUESTION_QUERY_POLICY:
+        receipt.update(raw_ordinary_term_count=plan.raw_ordinary_term_count,
+                       ignored_wrapper_term_count=plan.ignored_wrapper_term_count,
+                       admission_mode=plan.admission_mode)
     if not plan.expression or not limit or top_k <= 0:
         return [], receipt
     rows = connection.execute(
@@ -193,7 +207,7 @@ def index_receipt(connection: sqlite3.Connection, namespace: str) -> dict[str, A
         digest.update(b"\n")
     return {
         "receipt_version": "rag-lexical-index-receipt-v2",
-        **lexical_profile(),
+        **namespace_profile(connection, namespace),
         "chunk_count": len(rows),
         "indexed_tokens_hash": digest.hexdigest(),
     }

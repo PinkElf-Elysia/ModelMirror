@@ -140,7 +140,7 @@ export const ragDiversityBaseline = { commit: "f0150fb5", date: "2026-08-27" };
 export const rssReviewBaseline = { commit: "821067a7", date: "2026-08-27" };
 export const ragFormalIntegrityBaseline = { commit: "be056e99", date: "2026-08-28" };
 // 验证的是该实现基线与随本 PR 审查的增量，不声称它包含未来的文档提交。
-export const ragContentContractBaseline = { commit: "f67f4013", date: "2026-09-08" };
+export const ragContentContractBaseline = { commit: "d0aa44b3", date: "2026-09-12" };
 export const skillExperienceBaseline = { commit: "bf486f25", date: "2026-08-27" };
 export const emailReviewBaseline = { commit: "afda87ff", date: "2026-08-28" };
 export const workflowErrorRoutingBaseline = { commit: "48254740", date: "2026-09-01" };
