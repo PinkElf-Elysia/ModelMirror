@@ -385,8 +385,8 @@
       "sha256": "da33fbc665c144afd24c7eec7eed77edda3167906a9fa5be8144bd4595902416"
     },
     "V0_2_UPSTREAM_QUALIFICATION.md": {
-      "sizeBytes": 24540,
-      "sha256": "35963133f7058117e83da47c7030d57771d2f0e0ed3e6a5872b8a9301b2ee73e"
+      "sizeBytes": 27158,
+      "sha256": "c9e0cb624c1431d9a79f707e05ac32b4223c974028db0d37f766fb4f89d5a536"
     },
     "THIRD_PARTY_NOTICES.md": {
       "sizeBytes": 6092,
@@ -461,12 +461,12 @@
       "sha256": "6c2c4a5f71b347e528755fb1326a559288bc2ae68867ce4d73f457e420bea6d9"
     },
     "AGENTS.md": {
-      "sizeBytes": 7470,
-      "sha256": "4593f9db4a89f3cba0699b8518ebadfd5cee03d9eacd42a83532d081ebb0ce65"
+      "sizeBytes": 9113,
+      "sha256": "cfe47cd247118da202ad149606eb694b82c7940589521f5bf12964c2a0260a1d"
     },
     "AI_RESEARCH_V0_ROADMAP.md": {
-      "sizeBytes": 47278,
-      "sha256": "15d727d35df1fdadade79a908fbd934a3e8e1cc996252b6de378b1162952cd6d"
+      "sizeBytes": 54039,
+      "sha256": "02026dc7b9bcce64b379e0e3004ed1c9447320966171d8c798a02b9dc8f92bbc"
     },
     "G1_CLOSEOUT.md": {
       "sizeBytes": 11076,
