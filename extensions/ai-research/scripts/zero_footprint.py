@@ -3,13 +3,17 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 
 MODULE_ROOT = Path(__file__).resolve().parent.parent
+RUNTIME_ROOT = MODULE_ROOT / "runtime"
+MAX_EVIDENCE_BYTES = 2 * 1024 * 1024  # acceptance_manifest.safe_runtime_file
 REPO_ROOT = MODULE_ROOT.parents[1]
 MODULE_PREFIX = "extensions/ai-research/"
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -72,15 +76,21 @@ def git_blob(commit: str, relative: str) -> bytes:
     return result.stdout
 
 
-def client_dist(root: Path) -> dict[str, object]:
-    if not root.is_dir():
+def client_dist(
+    root: Path, *, inventory: list[dict[str, object]] | None = None
+) -> dict[str, object]:
+    if not root.is_dir() or root.is_symlink() or root.is_junction():
         raise BaselineFailure(f"client dist is missing: {root}")
     entries = list(root.iterdir())
     if len(entries) == 1 and entries[0].name == "dist" and entries[0].is_dir():
         root = entries[0]
+        if root.is_symlink() or root.is_junction():
+            raise BaselineFailure("linked client dist")
     files: list[tuple[bytes, str, Path]] = []
     canonical_paths: set[str] = set()
     for path in root.rglob("*"):
+        if path.is_symlink() or path.is_junction():
+            raise BaselineFailure("linked client dist entry")
         if not path.is_file():
             continue
         relative = path.relative_to(root).as_posix()
@@ -88,14 +98,22 @@ def client_dist(root: Path) -> dict[str, object]:
             raise BaselineFailure(f"duplicate canonical client dist path: {relative}")
         canonical_paths.add(relative)
         files.append((relative.encode("utf-8"), relative, path))
+    if not files:
+        raise BaselineFailure("empty client dist")
     files.sort(key=lambda item: item[0])
-    pairs = b""
-    for _sort_key, relative, path in files:
-        pairs += relative.encode("utf-8") + b"\0" + sha256(path).encode("ascii") + b"\n"
+    aggregate = hashlib.sha256()
+    total_bytes = 0
+    for encoded, relative, path in files:
+        digest = sha256(path)
+        size = path.stat().st_size
+        aggregate.update(encoded + b"\0" + digest.encode("ascii") + b"\n")
+        total_bytes += size
+        if inventory is not None:
+            inventory.append({"path": relative, "sizeBytes": size, "sha256": digest})
     return {
         "fileCount": len(files),
-        "totalBytes": sum(path.stat().st_size for _key, _relative, path in files),
-        "aggregateSha256": hashlib.sha256(pairs).hexdigest(),
+        "totalBytes": total_bytes,
+        "aggregateSha256": aggregate.hexdigest(),
     }
 
 
@@ -289,16 +307,11 @@ def validate_current_client_proof(
         )
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--source-client-dist", type=Path, required=True)
-    parser.add_argument("--baseline-client-dist", type=Path, required=True)
-    parser.add_argument("--client-dist", type=Path, required=True)
-    parser.add_argument("--base", required=True)
-    args = parser.parse_args(argv)
-
+def verify(args: argparse.Namespace, receipt: dict[str, object]) -> None:
+    receipt["stage"] = "git_identity"
     base_commit = resolve_commit(args.base)
     head_commit = resolve_commit("HEAD")
+    receipt.update(baseCommit=base_commit, headCommit=head_commit, stage="trusted_configuration")
     source_lock, boundary = load_trusted_configuration(base_commit)
     validate_trust_files_unchanged(base_commit, head_commit)
     locked_reference = source_lock.get("modelMirrorBaseCommit")
@@ -309,47 +322,122 @@ def main(argv: list[str] | None = None) -> int:
     if boundary.get("baseCommit") != locked_reference:
         raise BaselineFailure("module boundary and source lock disagree on locked source commit")
 
+    receipt["stage"] = "lineage"
     locked_commit, lineage_base, lineage_head = validate_lineage(
         str(locked_reference), args.base
     )
     if lineage_base != base_commit or lineage_head != head_commit:
         raise BaselineFailure("resolved Git identities changed during zero-footprint validation")
-    source_client_dist = client_dist(args.source_client_dist.resolve())
-    baseline_client_dist = client_dist(args.baseline_client_dist.resolve())
-    current_client_dist = client_dist(args.client_dist.resolve())
+    receipt["lockedSourceCommit"] = locked_commit
+    inventories: dict[str, list[dict[str, object]]] = {}
+    if args.output is not None:
+        receipt["clientFiles"] = inventories
 
+    def collect(name: str, root: Path) -> dict[str, object]:
+        receipt["stage"] = name
+        inventory = inventories.setdefault(name, []) if args.output is not None else None
+        proof = client_dist(root, inventory=inventory)
+        receipt[name] = proof
+        return proof
+
+    source_client_dist = collect("sourceClientDist", args.source_client_dist)
+    baseline_client_dist = collect("baselineClientDist", args.baseline_client_dist)
+    current_client_dist = collect("clientDist", args.client_dist)
+
+    receipt["stage"] = "locked_source"
     validate_locked_source(source_lock, locked_commit, source_client_dist)
+    receipt["stage"] = "current_scope"
     current_paths = validate_current_scope(base_commit, head_commit, boundary)
     validate_protected_batch_files(source_lock, base_commit, head_commit)
+    receipt["stage"] = "current_client_proof"
     validate_current_client_proof(baseline_client_dist, current_client_dist)
 
+    receipt["stage"] = "compose_render"
     services, volumes = render_current_compose()
-    validate_current_compose(source_lock, services, volumes)
-    print(
-        json.dumps(
-            {
-                "status": "passed",
-                "lockedSourceCommit": locked_commit,
-                "baseCommit": base_commit,
-                "headCommit": head_commit,
-                "sourceClientDist": source_client_dist,
-                "baselineClientDist": baseline_client_dist,
-                "clientDist": current_client_dist,
-                "currentBatchPaths": current_paths,
-                "currentComposeServices": services,
-                "currentComposeVolumes": volumes,
-                "currentComposeServiceCount": len(services),
-                "currentComposeVolumeCount": len(volumes),
-            },
-            sort_keys=True,
-        )
+    receipt.update(
+        stage="compose_compare", currentComposeServices=services, currentComposeVolumes=volumes,
     )
+    validate_current_compose(source_lock, services, volumes)
+    receipt.update(
+        status="passed", stage="complete", currentBatchPaths=current_paths,
+        currentComposeServiceCount=len(services), currentComposeVolumeCount=len(volumes),
+    )
+
+
+def write_diagnostic(path: Path, receipt: dict[str, object]) -> None:
+    target = path.absolute()
+    if ".." in path.parts or not target.parent.is_relative_to(RUNTIME_ROOT):
+        raise BaselineFailure("diagnostic output must be under runtime/")
+    current = target
+    while True:
+        if current.is_symlink() or current.is_junction():
+            raise BaselineFailure("linked diagnostic path")
+        if current == RUNTIME_ROOT:
+            break
+        current = current.parent
+    target.parent.mkdir(parents=True, exist_ok=True)
+    encoded = (json.dumps(receipt, sort_keys=True) + "\n").encode("utf-8")
+    oversized = len(encoded) > MAX_EVIDENCE_BYTES
+    if oversized:
+        # A rejected report must still be readable and must never qualify for Full.
+        failure = {
+            key: receipt[key] for key in (
+                "diagnosticSchemaVersion", "baseCommit", "headCommit", "lockedSourceCommit",
+                "sourceClientDist", "baselineClientDist", "clientDist", "stage", "errorType",
+            ) if key in receipt
+        }
+        failure.update(status="failed", evidenceLimitExceeded=True, originalBytes=len(encoded))
+        if receipt["status"] == "passed":
+            failure.update(stage="diagnostic_size", errorType="BaselineFailure")
+        encoded = (json.dumps(failure, sort_keys=True) + "\n").encode("utf-8")
+    # The link creates the destination only if absent. Never truncate older evidence.
+    handle = tempfile.NamedTemporaryFile(dir=target.parent, delete=False)
+    temporary = Path(handle.name)
+    try:
+        with handle:
+            handle.write(encoded)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.link(temporary, target)
+    finally:
+        temporary.unlink(missing_ok=True)
+    if oversized:
+        raise BaselineFailure("diagnostic exceeds the evidence limit")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--source-client-dist", type=Path, required=True)
+    parser.add_argument("--baseline-client-dist", type=Path, required=True)
+    parser.add_argument("--client-dist", type=Path, required=True)
+    parser.add_argument("--base", required=True)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args(argv)
+    receipt: dict[str, object] = {"diagnosticSchemaVersion": 1, "status": "failed"}
+    try:
+        verify(args, receipt)
+    except (Exception, KeyboardInterrupt) as exc:
+        # Do not expose paths, subprocess output, or raw exception messages.
+        receipt.update(status="failed", errorType=type(exc).__name__)
+        if args.output is not None:
+            try:
+                write_diagnostic(args.output, receipt)
+            except (OSError, BaselineFailure) as publication:
+                print(f"diagnostic publication failed: {type(publication).__name__}", file=sys.stderr)
+        raise
+    if args.output is not None:
+        write_diagnostic(args.output, receipt)
+        # Preserve the small stdout summary used by CLI callers and CI logs.
+        receipt.pop("clientFiles", None)
+    else:
+        del receipt["stage"], receipt["diagnosticSchemaVersion"]
+    print(json.dumps(receipt, sort_keys=True))
     return 0
 
 
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except (BaselineFailure, subprocess.CalledProcessError, json.JSONDecodeError) as exc:
-        print(f"zero-footprint validation failed: {exc}", file=sys.stderr)
+    except (Exception, KeyboardInterrupt) as exc:
+        print(f"zero-footprint validation failed: {type(exc).__name__}", file=sys.stderr)
         raise SystemExit(1)

@@ -383,15 +383,10 @@ if unexpected:
             "--base", $comparisonBase,
             "--source-client-dist", $clientSourceProof,
             "--baseline-client-dist", $clientBaselineProof,
-            "--client-dist", $clientCurrentProof
+            "--client-dist", $clientCurrentProof,
+            "--output", $zeroFootprintPath
         )
-        $zeroFootprintOutput = & $pythonFile @($pythonPrefix + $zeroFootprintArgs)
-        if ($LASTEXITCODE -ne 0) { throw "zero-footprint validation failed" }
-        [System.IO.File]::WriteAllText(
-            $zeroFootprintPath,
-            (($zeroFootprintOutput -join "`n").Trim() + "`n"),
-            [System.Text.UTF8Encoding]::new($false)
-        )
+        Invoke-Python $zeroFootprintArgs | Out-Null
         $manifestArgs = @(
             "scripts/acceptance_manifest.py",
             "--base", $comparisonBase,
