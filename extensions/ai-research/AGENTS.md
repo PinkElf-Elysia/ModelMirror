@@ -11,7 +11,7 @@ These rules apply to every file under `extensions/ai-research/`.
 
 ## Boundary
 
-- This directory is an optional AI/Agent research extension. AR1 execution remains fixture-only; V0.1 permits the approved live literature workflow. V0.2 product execution remains disabled until the P2R qualification-integrity pre-batch in Amendment V0.2-A2 passes.
+- This directory is an optional AI/Agent research extension. AR1 remains fixture-only and V0.1 permits the approved live literature workflow. Amendments V0.2-A2 through A4 require independent B4 acceptance of a fresh IdeaSpark candidate and its AI-Researcher plan before product implementation. Keep public V0.2 admission disabled, productVisible=false and the version at 0.3.0-v0.1 until C8 acceptance. P2R and isolated product acceptance runs require separate authorization. Activation must remain opt-in.
 - Live literature and V0.2 hypothesis/protocol capabilities must remain `scientificClaim=none`. They are not scientific benchmarks, leaderboards, autonomous research systems, experiment execution services, or production multi-tenant services.
 - The Research Console is module-local. Its source, lockfile, build, static output, and runtime must remain independent of the parent client.
 - Runtime code must not import, open, or mount parent `client/`, `server/`, databases, storage, credentials, or build outputs. The only parent runtime integration is the approved, bearer-authenticated local model bridge over HTTP.
@@ -26,17 +26,18 @@ These rules apply to every file under `extensions/ai-research/`.
 - Local Deep Research is fixed to v1.10.6 and may only be driven through its documented HTTP/session routes. Do not import its Python package or inspect its encrypted database.
 - Microsoft ResearchStudio IdeaSpark is fixed to commit `a785e3aca7a2f0cb9775d45a7f2b5d3bf16f076a`. Only the locked `ResearchStudio-Idea/skills/idea_spark` host loop, prompts, deterministic scripts, schemas, and terminal facts may be adapted; do not run its installer or accept arbitrary upstream commands.
 - NoviScl AI-Researcher is fixed to commit `e5dd05a90bcadb436c07283c2f429367c6e525d3`. V0.2 may reuse its locked experiment-plan prompt, examples, and seven-section output contract, but not its provider-key loading, direct provider client, experiment execution, or mutable source checkout.
-- OpenAlex and Zotero access must flow through Local Deep Research. Zotero credentials never enter ModelMirror APIs, UI state, project files, or logs.
+- V0.1 OpenAlex and all Zotero access must flow through Local Deep Research. Zotero credentials never enter ModelMirror APIs, UI state, project files, or logs. Only V0.2 fixed IdeaSpark retrieval may access OpenAlex directly via the temporary Linux Connector, alongside arXiv, Semantic Scholar and OpenReview. Require public records, a bounded destination policy, separate dependency locks and no model credentials in the Connector.
+- For the first P2R run use the verified original question with no user references. After B4 the product may register up to three verified public project references via upstream add_user_ref before full-text retrieval. Never forward a review or private library automatically. Track selection, registration, retrieved body and actual citation separately. Resolve citations against verified V0.1 or recorded Phase 0/3 sources. Warn on zero overlap and block unresolved or ambiguous citations.
 - Do not patch upstream scientific tasks or scorers. Test fixtures must stay clearly labelled `fixture_only` and `harness_only`.
 - V0.2 must generate candidates sequentially, preserve every upstream terminal state, and never add a ModelMirror scientific score, rank, novelty verdict, or hidden fallback to another upstream. A human must select a candidate and complete any missing typed protocol fields before freezing.
-- Only a verified V0.1 literature bundle may seed V0.2. The worker may receive a bounded, canonical project bundle and fixed profile identifiers; it must not receive arbitrary model IDs, system prompts, Python modules, commands, paths, environment overrides, or provider credentials.
+- Only a verified V0.1 literature bundle may seed V0.2. The operator starts a Windows-native Host explicitly from PowerShell. Keep its dependency lock separate from the temporary Linux containers. The Host accepts only bounded project inputs and fixed profile identifiers. Preserve V0.1 data and keep the product ProjectStore as the sole writer of stage.yaml. Do not mount a Docker socket or install a persistent stage service.
 - A qualification fixture may test schema or degraded-mode behavior, but it cannot qualify the end-to-end V0.2 journey or replace the verified V0.1 bundle gate.
 - Keep exact dependency locks, source hashes, image digests, licenses, notices, and an auditable upgrade boundary.
 - UI dependencies must use exact versions and registry integrity locks. `workspace:`, `file:`, symlinks, and parent source imports are forbidden.
 
 ## Security and evidence
 
-- The worker runs as non-root with no network, read-only root filesystem, no Docker socket, dropped capabilities, bounded resources, and validated paths.
+- Both the fixture worker and the coherence sandbox run as non-root with no network, read-only root filesystem, no Docker socket, dropped capabilities, bounded resources, and validated paths.
 - Process exit code is transport evidence, not evaluation outcome. Preserve the raw EvalLog status and error.
 - Persist `cancelRequested`, `cancelApplied`, and raw upstream terminal status separately.
 - Do not emit scientific metric names or claims. Allowed metrics are operational only.
@@ -45,6 +46,7 @@ These rules apply to every file under `extensions/ai-research/`.
 - `execution.mode=executed` is admissible only when a trusted runtime receipt proves the tool call, sandbox image, script hash, exit code, complete stdout/stderr hashes, limits, and truncation state. Model-authored script/output text without that receipt is untrusted narrative and must fail qualification.
 - Only the coherence phase may execute model-generated Python. A later upstream phase that asks for code execution must stop qualification unless a separately approved amendment preserves this boundary; it must not reuse the coherence tool implicitly.
 - Preserve invalidated qualification artifacts, upstream terminal states, hashes, usage, and cost. Correct their authority/status instead of deleting or rewriting the underlying facts.
+- Keep the two product credentials (Host–Control and Host–Bridge) separate from each other, ordinary S2S and qualification P2R. No credentials in the browser, job packages, artifacts, logs or spool. Persist dispatch intent before sending and the complete response before advancing. Reconcile published hashes first on recovery. Never automatically retry dispatch_unknown. Each live run requires separate input, call, token and time approval.
 
 ## Work method
 
