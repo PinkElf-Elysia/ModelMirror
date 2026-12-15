@@ -98,6 +98,21 @@ def test_verified_speech_profiles_cover_multiple_providers() -> None:
     assert "marin" in OPENAI_SPEECH_PROFILES["gpt-4o-mini-tts"]
 
 
+def test_stepaudio_3_uses_seven_voices_mp3_and_manual_verification() -> None:
+    model_id = "stepfun/stepaudio-3-tts"
+    contract = OPENROUTER_AUDIO_CONTRACTS[model_id]
+    assert contract.manual_verification_required
+    assert contract.output_formats == ("mp3",)
+    assert len(set(contract.voices)) == 7
+    assert "lively-girl" in contract.voices
+    assert speech_request_payload(
+        model_id=model_id, text="测试", voice="lively-girl", response_format="mp3", speed=1.5,
+    ) == {
+        "model": model_id, "input": "测试", "voice": "lively-girl",
+        "response_format": "mp3", "speed": 1.5,
+    }
+
+
 def test_mai_voice_21_contracts_use_all_catalog_voices_and_manual_gate(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

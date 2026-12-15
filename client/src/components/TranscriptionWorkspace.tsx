@@ -129,6 +129,7 @@ export function validateAudioFile(
         ? `当前 Managed Provider 仅认证 ${formats} 音频，请转换格式后重试。`
         : "当前 Managed Provider 没有可用的已认证音频格式，请先在设置页重新认证。";
     }
+    if (acceptedFormats.length === 1) return `请选择 ${acceptedFormats[0].toUpperCase()} 音频。`;
     return "请选择 WAV、MP3、FLAC、M4A、OGG、WebM 或 AAC 音频。";
   }
   if (file.size <= 0) {
@@ -350,11 +351,12 @@ export default function TranscriptionWorkspace({
   const abortRef = useRef<AbortController | null>(null);
   const copyTimerRef = useRef<number | null>(null);
   const isRunning = status === "uploading" || status === "processing";
+  const isStepAudio = model.id === "stepfun/stepaudio-3-asr-max";
   const acceptedInputFormats =
     controlState.mode === "managed"
       ? controlState.formats
       : controlState.mode === "legacy"
-        ? LEGACY_AUDIO_FORMATS
+        ? isStepAudio ? ["wav"] : LEGACY_AUDIO_FORMATS
         : [];
   const managedFormatRestricted = controlState.mode === "managed";
   const controlBlocked =
@@ -525,7 +527,7 @@ export default function TranscriptionWorkspace({
     try {
       const nextResult = await requestTranscription({
         file,
-        language,
+        language: isStepAudio ? "auto" : language,
         modelId: model.id,
         signal: controller.signal,
         onProgress: ({ phase, percent }) => {
@@ -620,7 +622,7 @@ export default function TranscriptionWorkspace({
             <div className="border-b border-white/10 px-5 py-5 sm:px-6">
               <h2 className="text-lg font-semibold text-white">选择音频</h2>
               <p className="mt-1 text-sm leading-6 text-slate-400">
-                {managedFormatRestricted
+                {managedFormatRestricted || (isStepAudio && controlState.mode === "legacy")
                   ? `${acceptedInputFormats.map((format) => format.toUpperCase()).join("、") || "暂无"}，单个文件不超过 25 MiB。`
                   : controlState.mode === "legacy"
                     ? "WAV、MP3、FLAC、M4A、OGG、WebM、AAC，单个文件不超过 25 MiB。"
@@ -721,10 +723,10 @@ export default function TranscriptionWorkspace({
                 </label>
                 <select
                   className="w-full rounded-lg border border-white/15 bg-ink-950 px-3 py-3 text-sm text-white outline-none transition focus:border-brand-300/60 focus:ring-4 focus:ring-brand-300/10 disabled:cursor-not-allowed disabled:opacity-60 sm:max-w-xs"
-                  disabled={isRunning || controlBlocked}
+                  disabled={isRunning || controlBlocked || isStepAudio}
                   id="transcription-language"
                   onChange={(event) => setLanguage(event.target.value)}
-                  value={language}
+                  value={isStepAudio ? "auto" : language}
                 >
                   {LANGUAGE_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -733,7 +735,7 @@ export default function TranscriptionWorkspace({
                   ))}
                 </select>
                 <p className="mt-2 text-xs leading-5 text-slate-400">
-                  不确定时保持“自动识别”；明确语言通常能减少识别歧义。
+                  {isStepAudio ? "此模型自动识别录音语言。" : "不确定时保持“自动识别”；明确语言通常能减少识别歧义。"}
                 </p>
               </div>
 

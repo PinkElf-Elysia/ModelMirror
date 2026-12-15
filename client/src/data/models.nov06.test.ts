@@ -551,7 +551,7 @@ describe("November 6 refresh", () => {
     }
 
     for (const [id, contextLength] of [
-      ["baseten/groundhog-1", 16_384],
+      ["baseten/groundhog-1", 131_072],
       ["baseten/bison-1", 135_168],
     ] as const) {
       expect(models.find((m) => m.id === id)).toMatchObject({

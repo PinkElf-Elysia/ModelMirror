@@ -4,21 +4,12 @@ import { estimateImageCost } from "../utils/imageCostEstimate";
 
 const ids = ["elorian/glimpse", "qwen/qwen-image-2.1-turbo", "qwen/qwen-image-2.1-pro", "perplexity/pplx-decider-flash-v1.2", "perplexity/pplx-decider-v1.2", "xingchen-agi/xing4.0-29b-a4b:free", "~perplexity/pplx-decider-flash-latest", "reflection/beam-1.0-501b-a23b"];
 describe("October 16 expanded contracts", () => {
-  it("promotes Flash 1017 without changing the previous model identity", () => {
+  it("retains Flash 1017 as a separate ordinary model with the current flat rate", () => {
     const model = models.find(m => m.id === "deepseek/deepseek-v4.1-flash-1017")!;
-    expect(models.indexOf(model)).toBe(3);
+    expect(models.indexOf(model)).toBeGreaterThanOrEqual(20);
     expect(model).toMatchObject({ context_length: 1048576, input_modalities: ["text", "image"], output_modalities: ["text"], ui_entrypoint: "chat", reasoning_declared: true });
-    const weekdays = ["monday", "tuesday", "wednesday", "thursday", "friday"];
-    const offPeak = { input: 0.15, output: 0.6 };
-    const peak = { input: 0.3, output: 1.2 };
-    expect(model.pricing_time_windows).toMatchObject([
-      { utc_days: ["saturday", "sunday"], utc_start: 0, utc_end: 0, pricing: offPeak },
-      { utc_days: weekdays, utc_start: 0, utc_end: 100, pricing: offPeak },
-      { utc_days: weekdays, utc_start: 100, utc_end: 400, pricing: peak },
-      { utc_days: weekdays, utc_start: 400, utc_end: 600, pricing: offPeak },
-      { utc_days: weekdays, utc_start: 600, utc_end: 1000, pricing: peak },
-      { utc_days: weekdays, utc_start: 1000, utc_end: 0, pricing: offPeak },
-    ]);
+    expect(model.pricing).toEqual({ input: 0.036, output: 0.5 });
+    expect(model.pricing_time_windows).toEqual([]);
     expect(models.findIndex(m => m.id === "deepseek/deepseek-v4.1-flash")).toBeGreaterThanOrEqual(20);
   });
   it.each(ids)("keeps %s unique and after six rows", id => {

@@ -241,6 +241,49 @@ async def test_transcription_service_uses_openrouter_and_records_safe_audit(
 
 
 @pytest.mark.asyncio
+async def test_stepaudio_3_asr_only_accepts_wav_and_automatic_language(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model_id = "stepfun/stepaudio-3-asr-max"
+    monkeypatch.delenv("MULTIMODAL_VERIFICATION_MODEL_IDS", raising=False)
+    with pytest.raises(MultimodalServiceError) as gated:
+        TranscriptionService._model_id(model_id)
+    assert gated.value.code == "transcription_verification_required"
+    monkeypatch.setenv("MULTIMODAL_VERIFICATION_MODEL_IDS", model_id)
+    submitted = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/models"):
+            return httpx.Response(200, json={"data": [{
+                "id": model_id,
+                "architecture": {"input_modalities": ["audio"], "output_modalities": ["transcription"]},
+            }]})
+        assert request.url.path.endswith("/audio/transcriptions")
+        submitted.append(json.loads(request.content))
+        return httpx.Response(200, json={"text": "你好", "model": model_id})
+
+    adapter = OpenRouterSttAdapter(
+        client_factory=lambda: httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+    )
+    service = TranscriptionService(openrouter_service(tmp_path), adapter=adapter)
+    audio = dict(model_id=model_id, filename="test.wav", content_type="audio/wav", content=WAV_BYTES)
+    with pytest.raises(MultimodalServiceError) as unsupported:
+        await service.transcribe(**audio, language="zh")
+    assert unsupported.value.code == "unsupported_transcription_language"
+    with pytest.raises(MultimodalServiceError) as invalid:
+        await service.transcribe(
+            model_id=model_id, filename="test.mp3", content_type="audio/mpeg", content=MP3_BYTES, language="auto",
+        )
+    assert invalid.value.code == "unsupported_model_audio_format"
+    result = await service.transcribe(**audio, language="auto")
+    assert result.text == "你好"
+    assert submitted == [{
+        "model": model_id, "response_format": "json",
+        "input_audio": {"data": base64.b64encode(WAV_BYTES).decode(), "format": "wav"},
+    }]
+
+
+@pytest.mark.asyncio
 async def test_openrouter_adapter_forwards_base64_json_and_caches_catalog() -> None:
     requests: list[httpx.Request] = []
 

@@ -17,7 +17,7 @@ export const REQUIRED_AUDIO_HOUR_PRICING_OVERLAYS = new Map([
     normalizedPriceMultiplier: 3_600, sourcePriceMultiplier: 3_600,
     marketPricing: Object.freeze({pricingField: "prompt", displayKind: "unit", skuLabel: "Audio Seconds", unitLabel: "/second", priceMultiplier: 3_600, pricingJsonKey: "stt:audio_seconds", pricingJsonMultiplier: 3_600}),
   })],
-  ...["mistralai/voxtral-small-transcribe-3-0", "mistralai/voxtral-mini-transcribe-3-0"].map((id) => [id, Object.freeze({
+  ...["mistralai/voxtral-small-transcribe-3-0", "mistralai/voxtral-mini-transcribe-3-0", "stepfun/stepaudio-3-asr-max"].map((id) => [id, Object.freeze({
     unit: "audio_hour", pricingBasis: "media", sourcePricingField: "prompt",
     normalizedPricingField: "input", normalizedPriceDivisor: 1_000_000,
     normalizedPriceMultiplier: 3_600, sourcePriceMultiplier: 3_600,
@@ -138,6 +138,15 @@ export const REQUIRED_AUDIO_HOUR_PRICING_OVERLAYS = new Map([
 // Speech units must never silently fall back to token prices.
 export const REQUIRED_UNIT_PRICING_OVERLAYS = new Map([
   ...REQUIRED_AUDIO_HOUR_PRICING_OVERLAYS,
+  ["stepfun/stepaudio-3-tts", Object.freeze({
+    unit: "character_million", pricingBasis: "media", sourcePricingField: "prompt",
+    normalizedPricingField: "input", normalizedPriceDivisor: 1, sourcePriceMultiplier: 1_000_000,
+    marketPricing: Object.freeze({
+      pricingField: "prompt", displayKind: "unit", skuLabel: "Characters",
+      unitLabel: "/M characters", priceMultiplier: 1_000_000,
+      pricingJsonKey: "tts:characters", pricingJsonMultiplier: 1_000_000,
+    }),
+  })],
   ...[
     ["qwen/qwen3-tts-1.7b", "character_million"],
     ["speechify/simba-3.5", "character_million"],

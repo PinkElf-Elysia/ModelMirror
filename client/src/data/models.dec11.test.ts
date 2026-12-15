@@ -61,8 +61,8 @@ describe("December 11 OpenRouter snapshot", () => {
 
   it("separates expired records, delistings and withdrawn Batch tiers at capture time", () => {
     const counted = models.filter((m) => m.catalog_counted);
-    expect(counted).toHaveLength(921);
-    expect(counted.filter((m) => m.catalog_status === "live")).toHaveLength(658);
+    expect(counted).toHaveLength(929);
+    expect(counted.filter((m) => m.catalog_status === "live")).toHaveLength(666);
     expect(counted.filter((m) => m.catalog_status === "uncertain")).toHaveLength(190);
     expect(counted.filter((m) => m.catalog_status === "expired")).toHaveLength(73);
     expect(byId.get("tencent/hy3")).toMatchObject({ active: true, catalog_status: "uncertain" });
