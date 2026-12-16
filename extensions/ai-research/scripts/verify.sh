@@ -336,7 +336,7 @@ python scripts/zero_footprint.py \
   --source-client-dist "$CLIENT_SOURCE_PROOF_DIR" \
   --baseline-client-dist "$CLIENT_BASELINE_PROOF_DIR" \
   --client-dist "$CLIENT_CURRENT_PROOF_DIR" \
-  > "$DIAGNOSTICS/zero-footprint.json"
+  --output "$DIAGNOSTICS/zero-footprint.json"
 MANIFEST_ARGS=(
   scripts/acceptance_manifest.py
   --base "$BASE"

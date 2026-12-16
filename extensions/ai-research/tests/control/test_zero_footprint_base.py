@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -898,10 +899,12 @@ def test_all_zero_base_is_rejected() -> None:
         zero_footprint.resolve_commit("0" * 40)
 
 
+@pytest.mark.parametrize("outcome", ["stdout", "passed", "conflict", "missing", "compose"])
 def test_main_receipt_records_locked_base_head_and_three_proofs(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
+    outcome: str,
 ) -> None:
     locked = "1" * 40
     base = "2" * 40
@@ -909,9 +912,29 @@ def test_main_receipt_records_locked_base_head_and_three_proofs(
     source_proof_path = tmp_path / "source-proof"
     base_proof_path = tmp_path / "base-proof"
     head_proof_path = tmp_path / "head-proof"
-    source_proof = _dist(source_proof_path, "locked")
-    base_proof = _dist(base_proof_path, "current")
-    _dist(head_proof_path, "current")
+    expected_proofs: dict[str, dict[str, object]] = {}
+    expected_files: dict[str, list[dict[str, object]]] = {}
+    for name, root, value in (
+        ("sourceClientDist", source_proof_path, "locked"),
+        ("baselineClientDist", base_proof_path, "current"),
+        ("clientDist", head_proof_path, "changed" if outcome == "conflict" else "current"),
+    ):
+        if name == "clientDist" and outcome == "missing":
+            continue
+        files = {"Zeta.js": "Z", "assets/alpha.js": "a", "index.html": value}
+        for relative, content in reversed(files.items()):
+            _write(root, relative, content)
+        expected_proofs[name] = zero_footprint.client_dist(root)
+        expected_files[name] = [
+            {
+                "path": relative,
+                "sizeBytes": len(content.encode("utf-8")),
+                "sha256": zero_footprint.sha256_bytes(content.encode("utf-8")),
+            }
+            for relative, content in files.items()
+        ]
+    source_proof = expected_proofs["sourceClientDist"]
+    base_proof = expected_proofs["baselineClientDist"]
     source_lock = _source_lock(locked, source_proof)
     boundary = {"baseCommit": locked, "allowedParentFiles": []}
     commits = {base: base, "HEAD": head}
@@ -925,36 +948,218 @@ def test_main_receipt_records_locked_base_head_and_three_proofs(
     monkeypatch.setattr(
         zero_footprint, "validate_lineage", lambda *_: (locked, base, head)
     )
-    monkeypatch.setattr(zero_footprint, "validate_locked_source", lambda *_: None)
+    locked_files = {
+        (locked, "docker-compose.yml"): b"locked compose",
+        (locked, "server/requirements.txt"): b"locked requirements",
+    }
+    monkeypatch.setattr(zero_footprint, "git_blob", lambda *args: locked_files[args])
     monkeypatch.setattr(zero_footprint, "validate_current_scope", lambda *_: ["safe"])
     monkeypatch.setattr(zero_footprint, "validate_protected_batch_files", lambda *_: None)
-    monkeypatch.setattr(
-        zero_footprint, "render_current_compose", lambda: (["server"], ["data"])
-    )
+    services = ["unexpected"] if outcome == "compose" else ["server"]
+    monkeypatch.setattr(zero_footprint, "render_current_compose", lambda: (services, ["data"]))
 
-    assert (
-        zero_footprint.main(
-            [
-                "--source-client-dist",
-                str(source_proof_path),
-                "--baseline-client-dist",
-                str(base_proof_path),
-                "--client-dist",
-                str(head_proof_path),
-                "--base",
-                base,
-            ]
-        )
-        == 0
-    )
+    argv = [
+        "--source-client-dist", str(source_proof_path),
+        "--baseline-client-dist", str(base_proof_path),
+        "--client-dist", str(head_proof_path),
+        "--base", base,
+    ]
+    runtime = tmp_path / "runtime"
+    output = runtime / "diagnostics" / "zero-footprint.json"
+    if outcome != "stdout":
+        monkeypatch.setattr(zero_footprint, "RUNTIME_ROOT", runtime, raising=False)
+        argv.extend(["--output", str(output)])
 
-    receipt = json.loads(capsys.readouterr().out)
+    if outcome in {"conflict", "missing", "compose"}:
+        error, stage = {
+            "conflict": ("root client changed", "current_client_proof"),
+            "missing": ("client dist is missing", "clientDist"),
+            "compose": ("default Compose service set changed", "compose_compare"),
+        }[outcome]
+        with pytest.raises(zero_footprint.BaselineFailure, match=error):
+            zero_footprint.main(argv)
+        assert capsys.readouterr().out == ""
+        encoded_receipt = output.read_text(encoding="utf-8")
+        receipt = json.loads(encoded_receipt)
+        assert receipt["status"] == "failed"
+        assert receipt["stage"] == stage
+        if outcome == "compose":
+            assert receipt["currentComposeServices"] == ["unexpected"]
+        assert receipt["errorType"] == "BaselineFailure"
+        assert json.dumps(str(tmp_path))[1:-1] not in encoded_receipt
+    else:
+        assert zero_footprint.main(argv) == 0
+        receipt = json.loads(capsys.readouterr().out)
+        assert receipt["status"] == "passed"
+        assert receipt["clientDist"] == base_proof
+        assert "clientFiles" not in receipt
+        if outcome == "passed":
+            document = json.loads(output.read_bytes())
+            assert receipt == {key: value for key, value in document.items() if key != "clientFiles"}
+            receipt = document
+            assert receipt["stage"] == "complete"
+
     assert receipt["lockedSourceCommit"] == locked
     assert receipt["baseCommit"] == base
     assert receipt["headCommit"] == head
     assert receipt["sourceClientDist"] == source_proof
     assert receipt["baselineClientDist"] == base_proof
-    assert receipt["clientDist"] == base_proof
+    if outcome != "stdout":
+        assert receipt["diagnosticSchemaVersion"] == 1
+        for name, proof in expected_proofs.items():
+            assert receipt[name] == proof
+        if outcome == "missing":
+            assert "clientDist" not in receipt
+            expected_files["clientDist"] = []
+        assert receipt["clientFiles"] == expected_files
+
+
+@pytest.mark.parametrize(
+    "error_type", [zero_footprint.BaselineFailure, TypeError, KeyboardInterrupt],
+)
+def test_early_failure_writes_nonempty_sanitized_diagnostic(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    error_type: type[BaseException],
+) -> None:
+    output = tmp_path / "zero-footprint.json"
+    monkeypatch.setattr(zero_footprint, "RUNTIME_ROOT", tmp_path, raising=False)
+    failure = error_type("sensitive-error-detail")
+
+    def fail(_reference: str) -> str:
+        raise failure
+
+    monkeypatch.setattr(zero_footprint, "resolve_commit", fail)
+    with pytest.raises(error_type) as caught:
+        zero_footprint.main([
+            "--base", "HEAD",
+            "--source-client-dist", "missing-source",
+            "--baseline-client-dist", "missing-base",
+            "--client-dist", "missing-head",
+            "--output", str(output),
+        ])
+    assert caught.value is failure
+    assert json.loads(output.read_bytes()) == {
+        "diagnosticSchemaVersion": 1,
+        "status": "failed",
+        "stage": "git_identity",
+        "errorType": error_type.__name__,
+    }
+    assert b"sensitive-error-detail" not in output.read_bytes()
+
+
+def test_diagnostic_is_published_after_flush_and_cannot_replace_old_evidence(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(zero_footprint, "RUNTIME_ROOT", tmp_path, raising=False)
+    output = tmp_path / "zero-footprint.json"
+    payload = {"status": "failed", "stage": "locked_source"}
+    events: list[str] = []
+    real_fsync, real_link = os.fsync, os.link
+
+    def fsync(fd: int) -> None:
+        real_fsync(fd)
+        events.append("fsync")
+
+    def publish(source: Path, target: Path) -> None:
+        assert not target.exists()
+        assert json.loads(source.read_bytes()) == payload
+        real_link(source, target)
+        events.append("publish")
+
+    with monkeypatch.context() as patches:
+        patches.setattr(os, "fsync", fsync)
+        patches.setattr(os, "link", publish)
+        zero_footprint.write_diagnostic(output, payload)
+
+    assert events == ["fsync", "publish"]
+    original = output.read_bytes()
+    with pytest.raises(FileExistsError):
+        zero_footprint.write_diagnostic(output, {"status": "passed"})
+    assert output.read_bytes() == original
+    assert list(tmp_path.iterdir()) == [output]
+
+
+def test_failed_atomic_publication_leaves_no_partial_diagnostic(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(zero_footprint, "RUNTIME_ROOT", tmp_path, raising=False)
+    output = tmp_path / "zero-footprint.json"
+
+    def fail(*_args: object) -> None:
+        raise OSError("publication unavailable")
+
+    monkeypatch.setattr(os, "link", fail)
+    with pytest.raises(OSError, match="publication unavailable"):
+        zero_footprint.write_diagnostic(output, {"status": "failed"})
+    assert not output.exists()
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_empty_proof_and_oversized_diagnostic_cannot_be_accepted(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    with pytest.raises(zero_footprint.BaselineFailure, match="empty client dist"):
+        zero_footprint.client_dist(tmp_path)
+    monkeypatch.setattr(zero_footprint, "RUNTIME_ROOT", tmp_path)
+    target = tmp_path / "zero-footprint.json"
+    large = {"status": "passed", "clientFiles": ["x" * acceptance_manifest.MAX_EVIDENCE_BYTES]}
+    with pytest.raises(zero_footprint.BaselineFailure, match="evidence limit"):
+        zero_footprint.write_diagnostic(target, large)
+    _, raw = acceptance_manifest.safe_runtime_file(target, tmp_path)
+    assert json.loads(raw)["evidenceLimitExceeded"] is True
+    assert json.loads(raw)["status"] == "failed"
+
+
+def test_cli_publication_conflict_preserves_error_and_sanitizes_stderr(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(zero_footprint, "RUNTIME_ROOT", tmp_path)
+    path = tmp_path / "zero-footprint.json"
+    path.write_bytes(b"preserve")
+    with pytest.raises(zero_footprint.BaselineFailure, match="all-zero"):
+        zero_footprint.main([
+            "--base", "000", "--output", str(path), "--client-dist", "unused",
+            "--source-client-dist", "unused", "--baseline-client-dist", "unused",
+        ])
+    assert path.read_bytes() == b"preserve"
+    assert capsys.readouterr().err == "diagnostic publication failed: FileExistsError\n"
+    result = subprocess.run(
+        [sys.executable, "-I", "-B", str(SCRIPT), "--base", "unresolved-sensitive-marker",
+         "--source-client-dist", ".", "--baseline-client-dist", ".", "--client-dist", "."],
+        capture_output=True, text=True,
+    )
+    assert result.returncode != 0
+    assert "unresolved-sensitive-marker" not in result.stderr
+    assert "zero-footprint validation failed" in result.stderr
+
+
+@pytest.mark.parametrize(
+    "target", ["outside", "parent-traversal", "symlink", "symlink-parent", "junction"],
+)
+def test_diagnostic_rejects_unsafe_output_path(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, target: str
+) -> None:
+    runtime = tmp_path / "runtime"
+    runtime.mkdir()
+    output = runtime / "zero-footprint.json"
+    monkeypatch.setattr(zero_footprint, "RUNTIME_ROOT", runtime, raising=False)
+    if target == "outside":
+        output = tmp_path / output.name
+    elif target == "parent-traversal":
+        output = runtime / "nested" / ".." / output.name
+    elif target == "symlink":
+        monkeypatch.setattr(type(output), "is_symlink", lambda path: path == output)
+    else:
+        linked_parent = runtime / "linked"
+        linked_parent.mkdir()
+        output = linked_parent / output.name
+        attribute = "is_junction" if target == "junction" else "is_symlink"
+        monkeypatch.setattr(type(output), attribute, lambda path: path == linked_parent)
+
+    with pytest.raises(zero_footprint.BaselineFailure):
+        zero_footprint.write_diagnostic(output, {"status": "failed"})
+    assert list(tmp_path.rglob("*.json")) == []
 
 
 def test_base_and_head_client_proofs_must_match(tmp_path: Path) -> None:
@@ -1148,7 +1353,7 @@ def test_acceptance_manifest_validates_optional_literature_evidence(
 
 
 @pytest.mark.parametrize("attack", [
-    "dirty", "head-change", "stale-zero", "missing-file", "cross-run",
+    "dirty", "head-change", "stale-zero", "failed-zero", "missing-file", "cross-run",
     "missing-security-check", "wrong-audited-run",
 ])
 def test_acceptance_manifest_rejects_unbound_or_incomplete_evidence(
@@ -1170,6 +1375,7 @@ def test_acceptance_manifest_rejects_unbound_or_incomplete_evidence(
     else:
         name = {
             "stale-zero": "zero-footprint.json",
+            "failed-zero": "zero-footprint.json",
             "missing-security-check": "security-attacks.json",
             "wrong-audited-run": "runtime-audit.json",
         }[attack]
@@ -1177,6 +1383,8 @@ def test_acceptance_manifest_rejects_unbound_or_incomplete_evidence(
         value = json.loads(path.read_text(encoding="utf-8"))
         if attack == "stale-zero":
             value["headCommit"] = "9" * 40
+        elif attack == "failed-zero":
+            value["status"] = "failed"
         elif attack == "missing-security-check":
             value["checks"].pop()
         else:
@@ -1496,10 +1704,18 @@ def test_verify_scripts_build_three_proofs_and_pass_full_zero_footprint_interfac
         assert 'diff --quiet --no-ext-diff "$BASE" HEAD --' in script
         assert 'diff --quiet --no-ext-diff --cached HEAD --' in script
         assert 'diff --quiet --no-ext-diff -- "${TRUST_FILES[@]}"' in script
+        invocation = script.split("python scripts/zero_footprint.py", 1)[1]
+        invocation = invocation.split("\nMANIFEST_ARGS=(", 1)[0]
+        assert '--output "$DIAGNOSTICS/zero-footprint.json"' in invocation
+        assert ">" not in invocation
     else:
         assert "diff --quiet --no-ext-diff $comparisonBase HEAD --" in script
         assert "diff --quiet --no-ext-diff --cached HEAD --" in script
         assert "diff --quiet --no-ext-diff -- @trustFiles" in script
+        assert '$zeroFootprintPath = Join-Path $diagnostics "zero-footprint.json"' in script
+        assert '"--output", $zeroFootprintPath' in script
+        assert "$zeroFootprintOutput" not in script
+        assert "[System.IO.File]::WriteAllText(\n            $zeroFootprintPath," not in script
 
 
 def test_windows_verifier_uses_short_system_pytest_temp_root() -> None:
