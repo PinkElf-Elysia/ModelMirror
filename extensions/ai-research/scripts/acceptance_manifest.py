@@ -140,8 +140,8 @@ def validate_gate_binding(
     if set(embedded) - (REQUIRED_JSON | {"literature-acceptance-state.json"}) or set(hashed) != REQUIRED_HASHED:
         raise ManifestFailure("unknown evidence must not enter the acceptance receipt")
     for name in (
-        "view-degraded-state.json", "runtime-audit.json",
-        "security-attacks.json", "zero-footprint.json",
+        "view-degraded-state.json", "outbox-state.json", "worker-restart-state.json",
+        "runtime-audit.json", "security-attacks.json", "zero-footprint.json",
     ):
         require_passed_json(embedded, name)
     zero = embedded["zero-footprint.json"]
@@ -155,23 +155,37 @@ def validate_gate_binding(
         or set(checks) != SECURITY_CHECKS
     ):
         raise ManifestFailure("security attack evidence is incomplete")
+    initial = embedded["acceptance-state.json"]
+    if not isinstance(initial, dict):
+        raise ManifestFailure("initial fixture state is malformed")
+    runs, tracking = initial.get("runs"), initial.get("mlflowRuns")
+    if not all(isinstance(ids, list) and len(ids) == 3 for ids in (runs, tracking)):
+        raise ManifestFailure("three initial fixture and MLflow identities are required")
+
+    audited = embedded["runtime-audit.json"].get("runs")
+    if not isinstance(audited, list) or len(audited) != 6:
+        raise ManifestFailure("runtime audit must cover six fixtures")
+    expected = list(zip(runs, tracking, strict=True))
     try:
-        expected_runs = [
-            *embedded["acceptance-state.json"]["runs"],
-            embedded["view-degraded-state.json"]["runId"],
-            embedded["outbox-state.json"]["runId"],
-            embedded["worker-restart-state.json"]["runId"],
-        ]
-        audited_runs = [item["runId"] for item in embedded["runtime-audit.json"]["runs"]]
+        for name in ("view-degraded-state.json", "outbox-state.json", "worker-restart-state.json"):
+            state = embedded[name]
+            expected.append((state["runId"], state["mlflowRunId"]))
+        observed = [(item["runId"], item["mlflowRunId"]) for item in audited]
     except (KeyError, TypeError) as exc:
         raise ManifestFailure("fixture evidence identities are malformed") from exc
+
+    # Neither the order of audit rows nor matching two independent ID sets proves ownership.
     if (
-        not expected_runs or any(not isinstance(item, str) or not item for item in expected_runs)
-        or any(not isinstance(item, str) or not item for item in audited_runs)
-        or len(set(expected_runs)) != len(expected_runs)
-        or sorted(audited_runs) != sorted(expected_runs)
+        any(
+            not isinstance(run, str) or not re.fullmatch(r"ar0_[0-9a-f]{32}", run)
+            or not isinstance(mlflow, str) or not re.fullmatch(r"[0-9a-f]{32}", mlflow)
+            for run, mlflow in expected
+        )
+        or len({run for run, _ in expected}) != 6
+        or len({mlflow for _, mlflow in expected}) != 6
+        or any(pair not in observed for pair in expected)
     ):
-        raise ManifestFailure("runtime audit does not cover this run's fixture identities")
+        raise ManifestFailure("runtime audit does not match the six fixture and MLflow pairs")
     if "literature-acceptance-state.json" in embedded:
         literature = embedded["literature-acceptance-state.json"]
         if (
