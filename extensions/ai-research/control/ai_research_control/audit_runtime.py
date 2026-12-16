@@ -109,21 +109,22 @@ def audit_run(
         or not trace.data.spans
     ):
         raise RuntimeError(f"{run_id}: MLflow trace identity or content is inconsistent")
-    # The CLI audits runs created by scripts/acceptance.py. Only export the fixed
-    # role, never the ledger key. Three distinct probes use the success case.
-    key = re.fullmatch(
-        r"ar[01]:[0-9a-f]{32}:(success|error|cancel|view-degraded|outbox|worker-restart)",
-        run["idempotency_key"],
-    )
-    if key is None:
-        raise RuntimeError(f"{run_id}: unknown acceptance fixture role")
-    return {
-        "fixtureRole": key[1],
+    result = {
         "runId": run_id,
         "mlflowRunId": mlflow_ids["runId"],
         "traceId": mlflow_ids["traceId"],
         "artifactCount": len(artifact_names),
     }
+    # Full must distinguish the three success probes. Ordinary single-run
+    # audits have no role, and the ledger key never leaves this process.
+    match = re.fullmatch(
+        r"(?:ar0:[0-9a-f]{32}:(success|error|cancel|outbox|worker-restart)"
+        r"|ar1:[0-9a-f]{32}:(view-degraded))",
+        run["idempotency_key"],
+    )
+    if match:
+        result["fixtureRole"] = match[1] or match[2]
+    return result
 
 
 def main() -> int:

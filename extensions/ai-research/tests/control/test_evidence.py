@@ -220,7 +220,7 @@ def test_queued_cancel_can_create_receipt_without_worker_artifacts(tmp_path: Pat
 
 
 @pytest.mark.parametrize("change", [
-    "tracking-id", "owner", "experiment", "trace", "receipt-id", "disk", "role", None,
+    "tracking-id", "owner", "experiment", "trace", "receipt-id", "disk", "manual", None,
 ])
 def test_runtime_audit_checks_the_returned_identity_and_saved_receipt(
     tmp_path: Path, change: str | None
@@ -231,7 +231,7 @@ def test_runtime_audit_checks_the_returned_identity_and_saved_receipt(
     run_id, tracking_id, trace_id = "ar0_" + "1" * 32, "2" * 32, "tr-" + "3" * 32
     row = run_record(run_id)
     row.update(
-        idempotency_key="ar0:" + "4" * 32 + (":other" if change == "role" else ":outbox"),
+        idempotency_key="manual-audit-001" if change == "manual" else "ar0:" + "4" * 32 + ":outbox",
         cancel_requested=False, cancel_applied=False, error_type=None, evidence_state="synced",
         mlflow_run_id=tracking_id, evidence_synced_at="2026-08-23T00:00:03Z",
     )
@@ -269,9 +269,12 @@ def test_runtime_audit_checks_the_returned_identity_and_saved_receipt(
         list_artifacts=lambda *_: [SimpleNamespace(path="evidence/receipt.json")],
     )
     store = SimpleNamespace(get=lambda _: row)
-    if change is None:
+    if change in {None, "manual"}:
         result = audit_run(run_id, settings=config, store=store, client=client)
-        assert result["fixtureRole"] == "outbox"
+        if change == "manual":
+            assert "fixtureRole" not in result
+        else:
+            assert result["fixtureRole"] == "outbox"
         assert row["idempotency_key"] not in json.dumps(result)
     else:
         with pytest.raises(RuntimeError):

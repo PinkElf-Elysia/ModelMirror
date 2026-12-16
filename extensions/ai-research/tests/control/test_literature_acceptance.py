@@ -202,7 +202,9 @@ def test_fixture_secondary_identity_is_saved_only_after_verification(
         assert result["offline"] == {"runId": row["runId"], "evidenceState": "pending"}
 
 
-@pytest.mark.parametrize("attack", ["missing", "another-run", "synced", "early-id", "invalid-id"])
+@pytest.mark.parametrize("attack", [
+    "missing", "another-run", "synced", "early-id", "invalid-id", "wrong-case", "wrong-inspect",
+])
 def test_fixture_outbox_recovery_needs_offline_observation(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, attack: str
 ) -> None:
@@ -220,10 +222,15 @@ def test_fixture_outbox_recovery_needs_offline_observation(
     script.write_state(state, pending)
     monkeypatch.setattr(script, "wait_ready", lambda: pytest.fail("unexpected probe"))
     with pytest.raises(script.AcceptanceFailure):
-        if attack == "early-id":
-            monkeypatch.setattr(
-                script, "wait_terminal_without_sync", lambda _: {**row, "evidenceState": "failed"}
-            )
+        if attack in {"early-id", "wrong-case", "wrong-inspect"}:
+            row["evidenceState"] = "failed"
+            if attack != "early-id":
+                row["mlflowRunId"] = None
+                if attack == "wrong-case":
+                    row["caseId"] = "task_error"
+                else:
+                    row["inspectStatus"] = "error"
+            monkeypatch.setattr(script, "wait_terminal_without_sync", lambda _: row)
             script.outbox_terminal(state)
         else:
             script.outbox_recovery(state)

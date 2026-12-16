@@ -531,10 +531,8 @@ def read_probe_state(path: Path) -> dict[str, Any]:
 def outbox_terminal(state_path: Path) -> None:
     run_id = read_probe_state(state_path)["runId"]
     run = wait_terminal_without_sync(run_id)
-    if (
-        run.get("runId") != run_id or run.get("outcome") != "success"
-        or run.get("evidenceState") not in ("pending", "failed")
-    ):
+    verify_run(run, "success")
+    if run.get("runId") != run_id or run.get("evidenceState") not in ("pending", "failed"):
         raise AcceptanceFailure(f"offline terminal/outbox state was not preserved: {run}")
     if "mlflowRunId" not in run or run["mlflowRunId"] is not None:
         raise AcceptanceFailure("offline run acquired a false MLflow identity")

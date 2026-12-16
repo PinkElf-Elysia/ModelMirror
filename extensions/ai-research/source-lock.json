@@ -445,8 +445,8 @@
       "sha256": "475507445e54587d8151dd578b71b22ab5bfcb0e3247ac6d485590efd391dcbf"
     },
     "scripts/acceptance.py": {
-      "sizeBytes": 24644,
-      "sha256": "1e0358890e3b3d61e368e4653692d87831f2ce78e2c492cbf4cc797177729ee4"
+      "sizeBytes": 24616,
+      "sha256": "20ef49c2c14781079f61251aafefb675edfc5c0f706e478d47f6a9f229ae0dc9"
     },
     "scripts/acceptance_manifest.py": {
       "sizeBytes": 13138,
