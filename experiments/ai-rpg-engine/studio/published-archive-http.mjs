@@ -1,4 +1,4 @@
-import {readFile} from 'node:fs/promises';
+import {lstat,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {REVIEWED_PLUGIN_IDS, SPEECH_ID, VOICE_LIBRARY_ID} from '../plugins/catalog.mjs';
 import {managedHttp} from './managed/host.mjs';
@@ -23,16 +23,25 @@ export async function openPublishedArchiveHttp({catalogDirectory, publishedCatal
         const channel = settings?.managedTrial?.channel ?? null;
         const dialogue = settings?.managedTrial?.dialogue===true;
         const boundary = settings?.managedTrial?.boundary===true;
+        const agreement = settings?.managedTrial?.agreement===true;
         const participant = settings?.managedTrial?.participant===true;
         const evolution = settings?.managedTrial?.evolution===true;
         const disclosure = settings?.managedTrial?.disclosure===true;
         const managed = managedOffline || channel ?
           (await import('./managed/adapter.mjs')).managedAdapter(card, record.item.configSha256, channel, dialogue,
-            settings?.managedTrial?.authorizeSpeech,boundary,disclosure,evolution,participant,settings?.managedTrial?.reviewHoldout===true) : null;
+            settings?.managedTrial?.authorizeSpeech,boundary,disclosure,evolution,participant,settings?.managedTrial?.reviewHoldout===true,
+            agreement?record.item.id:null) : null;
         // The isolated simulation hall still opens non-participating cards in
         // their normal offline mode. A controlled request must never fall back.
         const selected = channel==='simulation' && !managed ? null : settings;
-        const voiceStore = participant ? 'managed-participant' : evolution ? 'managed-evolution' : disclosure ? 'managed-disclosure' : boundary ? 'managed-boundary' : channel==='controlled' ? 'managed-dialogue-controlled' : 'managed-dialogue';
+        const voiceStore = agreement ? 'managed-consent' : participant ? 'managed-participant' : evolution ? 'managed-evolution' : disclosure ? 'managed-disclosure' : boundary ? 'managed-boundary' : channel==='controlled' ? 'managed-dialogue-controlled' : 'managed-dialogue';
+        if (agreement && !managed) {
+          const prior = join(directory, 'published-archive', record.workId, record.versionId, voiceStore);
+          const installed = await lstat(prior).catch(error => {
+            if (error.code !== 'ENOENT') throw error;
+          });
+          if (installed) throw Error('CONSENT_PACK_MISSING');
+        }
         const location = join(directory, 'published-archive', record.workId, record.versionId,
           managed?.voices ? voiceStore : managed?.channel ? 'managed-'+managed.channel : selected ? 'real' : 'offline');
         return openArchive(location, path => createPublishedArchiveHost(path, selected, {card, autoSummaryV2, pluginFeatures: features, managed}));

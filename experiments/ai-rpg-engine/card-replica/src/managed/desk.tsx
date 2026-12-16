@@ -117,7 +117,8 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
       <button type="button" className="managed-entry" aria-haspopup="dialog" onClick={()=>{
         setMessage('');show(review?'records':v.active&&turns?'actions':'status');
       }}>
-        {v.active?<><strong>{review?'待确认行动':line?(line.accepted?'已采用发言':'核对发言'):participant?.canAsk?'状态与行动 · '+participant.ask:dialogue?.options.length?'状态与行动 · 可听发言':'状态与行动'}</strong><span>{rows.find(row=>row.section==='schedule')?.value} · {rows.find(row=>row.section==='assets')?.value}</span></>:
+        {v.active?<><strong>{review?'待确认行动':line?(line.accepted?'已采用发言':'核对发言'):participant?.canAsk?'状态与行动 · '+participant.ask:dialogue?.options.length?'状态与行动 · 可听发言':'状态与行动'}</strong><span>{v.agreement?[rows.find(x=>x.key==='stage/session')?.value,participant?.text??rows.find(x=>x.key==='stage/notice')?.value].filter(Boolean).join(' · '):
+            [rows.find(row=>row.section==='schedule')?.value,rows.find(row=>row.section==='assets')?.value].filter(Boolean).join(' · ')}</span></>:
           <><strong>托管状态 · {v.channel==='simulation'?'离线模拟':v.channel==='controlled'?'受控调用':'试验版'}</strong><span>{v.name}　查看条件</span></>}
       </button>
       {check||proceedButton}
@@ -160,7 +161,7 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
         </section>}
         {!v.active&&<fieldset disabled={blocked||pending}>
           {choice?.visit?<VisitSetup view={v} index={preset} change={setPreset}/>:<>
-          <legend>{choice?.description?'选择本局时间规则，开局后固定':'选择本局初值'}</legend>
+          <legend>{v.agreement?'选择实验起点，开局后固定':choice?.description?'选择本局时间规则，开局后固定':'选择本局初值'}</legend>
           {v.options.map((p,i)=><label key={p.id}><input type="radio" name="managed-preset"
             checked={preset===i} onChange={()=>setPreset(i)}/>{p.label}</label>)}
           {choice?.description&&<small>{choice.description}</small>}

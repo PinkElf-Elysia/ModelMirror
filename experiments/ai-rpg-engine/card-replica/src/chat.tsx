@@ -162,7 +162,7 @@ function LegacyChatView({sessionId,exit,opened}:{sessionId:string;exit:()=>void;
     accept(next);
     const local=client.current;
     const confirmedInput=result.status==='executed'&&result.input;
-    const draft=confirmedInput&&local.draft===confirmedInput?'':result.status==='enabled'&&!local.draft.trim()?s.managed.opening:local.draft;
+    const draft=confirmedInput&&local.draft===confirmedInput?'':result.status==='enabled'&&!local.draft.trim()?(next.managed?.opening??s.managed.opening):local.draft;
     persist({...local,managedOp:null,draft});
     setReviewed(null);
    }

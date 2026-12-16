@@ -10,6 +10,8 @@ import {JointFixtureProvider} from './joint-fixture.mjs';
 import {start as startArchive} from '../studio/server.mjs';
 import {startAuthoringServer} from './server.mjs';
 
+const agreement=process.argv.includes('--managed-consent');
+if(agreement&&process.argv.some(x=>x.startsWith('--managed')&&x!=='--managed-consent'))throw Error('Choose exactly one managed preview mode');
 const participant=process.argv.includes('--managed-participant');
 if(participant&&process.argv.includes('--managed-evolution'))throw Error('Choose exactly one managed preview mode');
 const evolution=participant||process.argv.includes('--managed-evolution');
@@ -20,10 +22,10 @@ const boundary=disclosure||process.argv.includes('--managed-boundary');
 if(boundary&&process.argv.includes('--managed-dialogue'))throw Error('Choose exactly one managed preview mode');
 const dialogue=boundary||process.argv.includes('--managed-dialogue');
 if(dialogue&&process.argv.includes('--managed-trial'))throw Error('Choose exactly one managed preview mode');
-const trial=dialogue||process.argv.includes('--managed-trial');
+const trial=agreement||dialogue||process.argv.includes('--managed-trial');
 if(trial&&process.argv.includes('--managed'))throw Error('Choose exactly one managed preview mode');
-const [storagePath,catalogPath,sitePort='19253',playerPort='19254']=process.argv.slice(2).filter(value=>!['--recover','--managed','--managed-trial','--managed-dialogue','--managed-boundary','--managed-disclosure','--managed-evolution','--managed-participant'].includes(value));
-if(!storagePath||!catalogPath)throw Error('Usage: node hall-offline.mjs data-root catalog.json [site-port player-port] [--managed | --managed-trial | --managed-dialogue | --managed-boundary | --managed-disclosure | --managed-evolution | --managed-participant]');
+const [storagePath,catalogPath,sitePort='19253',playerPort='19254']=process.argv.slice(2).filter(value=>!['--recover','--managed','--managed-trial','--managed-dialogue','--managed-boundary','--managed-disclosure','--managed-evolution','--managed-participant','--managed-consent'].includes(value));
+if(!storagePath||!catalogPath)throw Error('Usage: node hall-offline.mjs data-root catalog.json [site-port player-port] [--managed | --managed-trial | --managed-dialogue | --managed-boundary | --managed-disclosure | --managed-evolution | --managed-participant | --managed-consent]');
 if ([sitePort,playerPort].some(value => !/^[1-9]\d{0,4}$/.test(value) || Number(value)>65535) || sitePort===playerPort) {
   throw Error('Select two different local ports between 1 and 65535');
 }
@@ -50,7 +52,7 @@ try {
   process.env.RPG_HALL_CATALOG=catalog;
   process.env.RPG_HALL_MANAGED_OFFLINE=process.argv.includes('--managed')?'1':'0';
   archive=await startArchive({port:0,directory:join(root,'native-chat'),cardDist,
-    hallControl:trial?(await import('../studio/managed/simulation.mjs')).simulatedControl({dialogue,boundary,disclosure,evolution,participant}):null,
+    hallControl:trial?(await import('../studio/managed/simulation.mjs')).simulatedControl({dialogue,boundary,disclosure,evolution,participant,agreement}):null,
     hallDirectory:fileURLToPath(new URL('../story-hall/',import.meta.url)),hallPublishedCatalog:catalog,
     origins:[process.env.RPG_HALL_CHAT_ORIGIN,'http://localhost:'+sitePort],messageTools:true,transcript:true,autoSummaryV2:true});
   process.env.VITE_RPG_HALL_NATIVE_CHAT='1';

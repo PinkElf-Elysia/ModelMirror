@@ -39,3 +39,14 @@ test('a cancellation changes the session revision even without a new world event
  assert.equal(statusReadKey({...active,managed:{active:true}}),'paper');
  assert.equal(statusReadKey({...active,managed:undefined}),'paper');
 });
+
+test('consent holds the new revision even if the previous memory read finishes late',async()=>{
+ const reader=createStatusRead(),old=deferred(),active={id:'run',managed:{active:true,agreement:true},revision:12};
+ const previous=reader.run(statusReadKey(active),()=>old.promise);
+ const current=reader.run(statusReadKey({...active,revision:13}),async()=>13);
+ old.resolve(12);
+ assert.deepEqual(await Promise.all([previous,current]),[12,13]);
+ const blank={...active,managed:{active:false,agreement:true}};
+ assert.equal(statusReadKey(blank),active.id);
+ assert.notEqual(statusReadKey(blank),statusReadKey(active));
+});

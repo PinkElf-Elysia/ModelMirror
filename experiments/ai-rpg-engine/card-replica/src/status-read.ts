@@ -3,7 +3,7 @@ import type {Session} from './session-client';
 // Proposing and cancelling update the archive revision even when the ledger
 // never changes. A pending older read must not satisfy the new revision.
 export function statusReadKey(s:Pick<Session,'id'|'revision'|'managed'>) {
- return s.managed?.active&&s.managed.disclosure ? s.id+':'+s.revision : s.id;
+ return s.managed?.active&&(s.managed.disclosure||s.managed.agreement) ? s.id+':'+s.revision : s.id;
 }
 
 // Join overlapping status reads so a slow reply is not perpetually superseded

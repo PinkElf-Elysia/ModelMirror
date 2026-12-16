@@ -29,7 +29,15 @@ export function createDisclosures(definition,profile,styles){
       Array.isArray(o.when)&&o.when.length>=2&&o.when.slice(1).every(v=>Object.hasOwn(definition.stages[o.when[0]]?.values??{},v)));
     for(const f of o.facts)valid(actions.has(f.after)&&small(f.text,160));
   }
-  valid(Array.isArray(routes)&&routes.length>0&&routes.length<=16);
+  // Direct agreements read the actor's own observation of a confirmed
+  // request. They have no transfer routes and cannot import outside claims.
+  if(definition.participant?.kind==='direct'){
+    const d=definition.participant,o=observers[0];
+    valid(profile.kind==='direct'&&Array.isArray(routes)&&routes.length===0&&observers.length===1&&
+      o.id===d.actor&&hash(o.when)===hash(['session','open'])&&o.facts.length===2&&
+      [d.request,d.allow].every(k=>o.facts.filter(f=>f.after===k).length===1));
+    for(const f of o.facts)keys(f,['after','text','timed']);
+  }else valid(Array.isArray(routes)&&routes.length>0&&routes.length<=16);
   const routesByAction=new Map(),reserved=new Set();
   for(const route of routes){
     keys(route,['stage','recipient','topic','send','claim','proof','speaker','deliver','open']);

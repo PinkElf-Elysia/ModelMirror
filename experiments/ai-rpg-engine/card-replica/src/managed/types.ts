@@ -16,10 +16,11 @@ type Receipt={number:number;at:string;action:string;changes:[string,string,strin
 type Event=Receipt&{forTurn:number;decision?:number};
 type Strategy='fixed'|'task';
 export type Participant={
-  name:string;subject:string;ask:string;mode:Strategy;minutes:number;until:string;
+  name:string;subject:string;ask:string;mode:Strategy;kind?:'direct';minutes?:number;until?:string;
   phase:'unasked'|'ready'|'inspect'|'decline'|'accept'|'unknown'|'invalid';
-  state:'active'|'expired'|'completed';text:string;canAsk:boolean;reason:string|null;
+  state:'active'|'expired'|'completed'|'ended';text:string;canAsk:boolean;reason:string|null;
   next:Pick<Action,'actionId'|'targetId'>|null;
+  alternative?:Pick<Action,'actionId'|'targetId'>;
   history:{turn:number;at:string;text:string;source:number[]}[];
 };
 type Quote={turn:number;name:string;line:string;sources:string[]};
@@ -40,7 +41,7 @@ export type Perspective={
 };
 export type Speech={key:string;name:string;speaker:string;line:string;cited:{ref:string;source:string;text:string;time?:string}[]};
 type Dialogue={options:{id:string;name:string}[];pending:(Speech&{accepted:boolean})|null;spoken:(Speech&{turn:number})[]};
-export type ManagedView={name:string;note:string;opening:string;simulationHint?:string;channel?:ManagedChannel}&(
+export type ManagedView={name:string;note:string;opening:string;agreement?:boolean;simulationHint?:string;channel?:ManagedChannel}&(
   {active:false;options:{id:string;hash:string;label:string;description?:string;visit?:string;strategy?:Strategy;rows:Row[]}[]}
   |{active:true;participant?:Participant|null;evolution?:Evolution;disclosure?:DisclosureLog;basis?:Basis;perspective?:Perspective;dialogue?:Dialogue;stateRevision:number;rows:Row[];actions:Action[];events:Event[];review:Review|null;unread:number}
 );
