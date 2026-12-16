@@ -1265,7 +1265,16 @@ def _manifest_case(
         "outbox-state.json": {"status": "passed", **pairs[4]},
         "worker-restart-state.json": {"status": "passed", **pairs[5]},
         # Runtime audit order is not evidence of a role or of an MLflow pairing.
-        "runtime-audit.json": {"status": "passed", "runs": pairs[::-1]},
+        "runtime-audit.json": {
+            "status": "passed",
+            "runs": [
+                {**entry, "fixtureRole": role}
+                for entry, role in zip(
+                    pairs, ("success", "error", "cancel", "view-degraded", "outbox", "worker-restart"),
+                    strict=True,
+                )
+            ][::-1],
+        },
         "security-attacks.json": {
             "status": "passed", "checks": sorted(acceptance_manifest.SECURITY_CHECKS)
         },
@@ -1399,6 +1408,7 @@ def test_acceptance_manifest_rejects_unbound_or_incomplete_evidence(
     "empty", "missing", "extra", "non-list", "short-mlflow", "swapped-mlflow",
     "shared-mlflow", "duplicate-run", "duplicate-audit", "missing-audit-id",
     "invalid-pair", "view", "outbox", "worker-restart", "pending-outbox",
+    "exchanged-probes", "repeated-role", "unknown-role", "missing-role",
 ])
 def test_acceptance_manifest_refuses_incomplete_fixture_bindings(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, attack: str
@@ -1436,6 +1446,15 @@ def test_acceptance_manifest_refuses_incomplete_fixture_bindings(
         del audited[0]["mlflowRunId"]
     elif attack == "invalid-pair":
         initial["mlflowRuns"][0] = audited[-1]["mlflowRunId"] = None
+    elif attack == "exchanged-probes":
+        a, b = "view-degraded-state.json", "outbox-state.json"
+        files[a], files[b] = files[b], files[a]
+    elif attack == "repeated-role":
+        audited[0]["fixtureRole"] = audited[1]["fixtureRole"]
+    elif attack == "unknown-role":
+        audited[0]["fixtureRole"] = "unknown"
+    elif attack == "missing-role":
+        del audited[0]["fixtureRole"]
     elif attack == "pending-outbox":
         del files["outbox-state.json"]["status"]
     else:

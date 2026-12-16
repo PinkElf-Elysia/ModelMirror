@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -10,9 +11,11 @@ from ai_research_control.config import Settings
 from ai_research_control.evidence import (
     EvidenceError,
     build_receipt,
+    finalize_mlflow,
     read_verified_artifact,
     verify_persisted_receipt,
     verify_receipt,
+    write_receipt,
 )
 
 
@@ -214,3 +217,62 @@ def test_queued_cancel_can_create_receipt_without_worker_artifacts(tmp_path: Pat
     assert receipt["artifacts"] == {}
     assert (destination / "receipt.json").is_file()
     verify_receipt(destination, receipt)
+
+
+@pytest.mark.parametrize("change", [
+    "tracking-id", "owner", "experiment", "trace", "receipt-id", "disk", "role", None,
+])
+def test_runtime_audit_checks_the_returned_identity_and_saved_receipt(
+    tmp_path: Path, change: str | None
+) -> None:
+    from ai_research_control.audit_runtime import audit_run
+
+    config = settings(tmp_path)
+    run_id, tracking_id, trace_id = "ar0_" + "1" * 32, "2" * 32, "tr-" + "3" * 32
+    row = run_record(run_id)
+    row.update(
+        idempotency_key="ar0:" + "4" * 32 + (":other" if change == "role" else ":outbox"),
+        cancel_requested=False, cancel_applied=False, error_type=None, evidence_state="synced",
+        mlflow_run_id=tracking_id, evidence_synced_at="2026-08-23T00:00:03Z",
+    )
+    initial, directory = build_receipt(config, row, {})
+    receipt = finalize_mlflow(
+        directory, initial, experiment_id="7", run_id=tracking_id,
+        trace_id=trace_id, synced_at=row["evidence_synced_at"],
+    )
+    if change == "receipt-id":
+        receipt = write_receipt(directory, {**receipt, "runId": "ar0_" + "5" * 32})
+    if change == "disk":
+        (directory / "receipt.json").write_text("{}", encoding="utf-8")
+    row["receipt_json"] = receipt
+
+    tracked = SimpleNamespace(
+        info=SimpleNamespace(
+            run_id="5" * 32 if change == "tracking-id" else tracking_id,
+            experiment_id="8" if change == "experiment" else "7",
+        ),
+        data=SimpleNamespace(
+            metrics={}, params={"claim_level": "harness_only", "pack_status": "fixture_only"},
+            tags={"modelmirror.run_id": "other" if change == "owner" else run_id},
+        ),
+    )
+    trace = SimpleNamespace(
+        info=SimpleNamespace(
+            trace_id="tr-other" if change == "trace" else trace_id,
+            tags={"modelmirror.run_id": run_id},
+            trace_location=SimpleNamespace(mlflow_experiment=SimpleNamespace(experiment_id="7")),
+        ),
+        data=SimpleNamespace(spans=[object()]),
+    )
+    client = SimpleNamespace(
+        get_run=lambda _: tracked, get_trace=lambda _, display: trace,
+        list_artifacts=lambda *_: [SimpleNamespace(path="evidence/receipt.json")],
+    )
+    store = SimpleNamespace(get=lambda _: row)
+    if change is None:
+        result = audit_run(run_id, settings=config, store=store, client=client)
+        assert result["fixtureRole"] == "outbox"
+        assert row["idempotency_key"] not in json.dumps(result)
+    else:
+        with pytest.raises(RuntimeError):
+            audit_run(run_id, settings=config, store=store, client=client)

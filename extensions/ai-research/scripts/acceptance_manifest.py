@@ -165,25 +165,25 @@ def validate_gate_binding(
     audited = embedded["runtime-audit.json"].get("runs")
     if not isinstance(audited, list) or len(audited) != 6:
         raise ManifestFailure("runtime audit must cover six fixtures")
-    expected = list(zip(runs, tracking, strict=True))
+    expected = list(zip(("success", "error", "cancel"), runs, tracking, strict=True))
     try:
-        for name in ("view-degraded-state.json", "outbox-state.json", "worker-restart-state.json"):
-            state = embedded[name]
-            expected.append((state["runId"], state["mlflowRunId"]))
-        observed = [(item["runId"], item["mlflowRunId"]) for item in audited]
+        for role in ("view-degraded", "outbox", "worker-restart"):
+            state = embedded[f"{role}-state.json"]
+            expected.append((role, state["runId"], state["mlflowRunId"]))
+        observed = [(item["fixtureRole"], item["runId"], item["mlflowRunId"]) for item in audited]
     except (KeyError, TypeError) as exc:
         raise ManifestFailure("fixture evidence identities are malformed") from exc
 
-    # Neither the order of audit rows nor matching two independent ID sets proves ownership.
+    # Match all six distinct roles, even when the audit rows are reordered.
     if (
         any(
             not isinstance(run, str) or not re.fullmatch(r"ar0_[0-9a-f]{32}", run)
             or not isinstance(mlflow, str) or not re.fullmatch(r"[0-9a-f]{32}", mlflow)
-            for run, mlflow in expected
+            for _, run, mlflow in expected
         )
-        or len({run for run, _ in expected}) != 6
-        or len({mlflow for _, mlflow in expected}) != 6
-        or any(pair not in observed for pair in expected)
+        or len({run for _, run, _ in expected}) != 6
+        or len({mlflow for _, _, mlflow in expected}) != 6
+        or any(binding not in observed for binding in expected)
     ):
         raise ManifestFailure("runtime audit does not match the six fixture and MLflow pairs")
     if "literature-acceptance-state.json" in embedded:
