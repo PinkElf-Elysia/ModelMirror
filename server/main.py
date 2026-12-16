@@ -132,6 +132,7 @@ except ModuleNotFoundError:
 
 try:
     from server.rag.api import (
+        close_rag_rerank_clients,
         configure_evaluation_executor,
         configure_pipeline_executor,
         configure_strategy_tuner,
@@ -150,6 +151,7 @@ try:
     )
 except ModuleNotFoundError:
     from rag.api import (
+        close_rag_rerank_clients,
         configure_evaluation_executor,
         configure_pipeline_executor,
         configure_strategy_tuner,
@@ -32279,6 +32281,7 @@ async def _stop_runtime_service_steps(
 async def shutdown_mcp_sessions() -> None:
     global runtime_services_started
     if not runtime_services_started:
+        await close_rag_rerank_clients()
         return
     steps: list[tuple[str, Callable[[], Awaitable[Any]]]] = [
         ("provider_batch", stop_provider_batch_recovery),
@@ -32315,6 +32318,7 @@ async def shutdown_mcp_sessions() -> None:
             ("mcp_ttl", mcp_manager.stop_ttl_cleanup),
             ("mcp_sessions", mcp_manager.close_all),
             ("tool_registry", tool_registry.clear),
+            ("rag_rerank", close_rag_rerank_clients),
         ]
     )
     try:

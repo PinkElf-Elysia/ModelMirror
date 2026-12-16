@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from server.rag.lexical_store import LexicalChunk, SqliteLexicalStore
+from server.rag.lexical_contract import FROZEN_QUERY_POLICY, QUESTION_QUERY_POLICY, lexical_profile
 from server.tests.rag_legacy_lexical_fixture import (
     LegacyLexicalRow,
     create_legacy_lexical_fixture,
@@ -143,16 +144,17 @@ def test_v2_token_stream_preserves_mixed_order_repetitions_and_nfkc() -> None:
     assert "数据库" not in tokenize_for_search_v2("数据库").split()
 
 
-def test_receipt_is_request_local_bounded_deterministic_and_text_free(store) -> None:
-    store.add_chunks([chunk(str(index), "alpha beta ZX-4812 secret") for index in range(60)])
+@pytest.mark.parametrize("policy,required", [(FROZEN_QUERY_POLICY, 2), (QUESTION_QUERY_POLICY, 0)])
+def test_receipt_is_request_local_bounded_deterministic_and_text_free(store, policy, required) -> None:
+    store.add_chunks([chunk(str(index), "alpha beta ZX-4812 secret") for index in range(60)], profile=lexical_profile(query_policy=policy))
     first = store.query_with_receipt(NAMESPACE, 'alpha beta "ZX-4812 secret"', 2)
     second = store.query_with_receipt(NAMESPACE, "alpha", 1)
     assert first.receipt["contract_version"] == "sqlite-fts5-lexical-v2"
-    assert first.receipt["query_policy"] == "minimum_should_match_auto_v1"
+    assert first.receipt["query_policy"] == policy
     assert first.receipt["candidate_limit"] == 16
     assert first.receipt["initial_candidate_count"] == 16
     assert first.receipt["candidate_pool_saturated"] is True
-    assert first.receipt["required_term_count"] == 2
+    assert first.receipt["required_term_count"] == required
     assert second.receipt["candidate_limit"] == 8
     assert first.receipt == store.query_with_receipt(NAMESPACE, 'alpha beta "ZX-4812 secret"', 2).receipt
     encoded = json.dumps(first.receipt).lower()

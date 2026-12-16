@@ -1136,7 +1136,7 @@ def test_synthetic_future_formal_admission_schema_requires_same_corpus_and_compl
                 "lexical_index_receipt": {
                     "receipt_version": "rag-lexical-index-receipt-v2",
                     "contract_version": "sqlite-fts5-lexical-v2",
-                    "query_policy": "minimum_should_match_auto_v1",
+                    "query_policy": "minimum_should_match_question_v2",
                     "tokenizer_contract": "ordered_nfkc_cjk_bigram_identifier_v2",
                     "chunk_count": 3,
                     "candidate_version_id": owner_version_id,
@@ -1196,7 +1196,7 @@ def test_synthetic_future_formal_admission_schema_requires_same_corpus_and_compl
                     "lexical": {
                         "required": True, "backend": "sqlite_fts5",
                         "contract_version": "sqlite-fts5-lexical-v2",
-                        "query_policy": "minimum_should_match_auto_v1",
+                        "query_policy": "minimum_should_match_question_v2",
                         "tokenizer_contract": "ordered_nfkc_cjk_bigram_identifier_v2",
                     },
                 },

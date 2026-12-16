@@ -1,0 +1,35 @@
+{
+  "contract": "rag-query-admission-regression-v1",
+  "role": "regression_guard",
+  "origin": "Project-owned source excerpts; exposed diagnostic queries, never qualification or calibration",
+  "source_commit": "75ac7117319b6cd40d02fbf894517874b86f3517",
+  "cases": [
+    {
+      "id": "p01",
+      "file": "docs/AGENT_TABLES.md",
+      "line": 95,
+      "text": "- `data_table_query`：字段白名单、递归 `and/or` 条件、排序、`list/first` 返回模式，\n  默认最多 20 条、上限 200 条。",
+      "query": "What is the default row limit and hard maximum for data_table_query?",
+      "identifier": "data_table_query",
+      "anchor": "默认最多 20 条、上限 200 条。"
+    },
+    {
+      "id": "p03",
+      "file": "docs/FRONTEND.md",
+      "line": 63,
+      "text": "| `/rag/:kbId/evaluation` | `KnowledgeEvaluationPage` | 检索评测。 |",
+      "query": "Which page component is mapped to /rag/:kbId/evaluation?",
+      "identifier": "/rag/:kbId/evaluation",
+      "anchor": "KnowledgeEvaluationPage"
+    },
+    {
+      "id": "p27",
+      "file": "docs/FRONTEND.md",
+      "line": 60,
+      "text": "| `/workflow-native` | `WorkflowNativePage` | workflow-native 实验入口。 |",
+      "query": "Is workflow-native the default workflow editor or the experimental entry?",
+      "identifier": "workflow-native",
+      "anchor": "workflow-native 实验入口。"
+    }
+  ]
+}

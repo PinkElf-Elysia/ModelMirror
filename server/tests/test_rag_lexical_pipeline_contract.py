@@ -8,6 +8,7 @@ import pytest
 
 from server.rag.pipeline_executor import KnowledgePipelineExecutor
 from server.rag.rag_service import PipelineContentContractError, PipelineJobStateError
+from server.rag.lexical_contract import QUESTION_QUERY_POLICY
 from server.tests.test_rag_chunking_contract import _service
 
 
@@ -86,15 +87,18 @@ async def test_hybrid_second_index_failure_discards_both_namespaces(tmp_path, mo
     job = service.create_pipeline_job(kb["id"], draft_version=draft["version"], source_document_ids=[document["id"]])
     namespace = service.validate_pipeline_job_execution_contract(job["job_id"])["candidate_namespace"]
     original = service.lexical_store.add_chunks
+    wrote_before_failure = []
 
-    def fail_after_write(chunks):
-        original(chunks)
+    def fail_after_write(chunks, **kwargs):
+        original(chunks, **kwargs)
         assert service.vector_store.count_namespace(namespace) > 0
+        wrote_before_failure.append(True)
         raise RuntimeError("synthetic lexical write failure")
 
     monkeypatch.setattr(service.lexical_store, "add_chunks", fail_after_write)
     assert await KnowledgePipelineExecutor(service).run_once()
     assert service.get_pipeline_job(job["job_id"])["status"] == "failed"
+    assert wrote_before_failure == [True]
     assert service.lexical_store.count_namespace(namespace) == 0
     assert service.vector_store.count_namespace(namespace) == 0
     assert service.list_pipeline_versions(kb["id"]) == []
@@ -155,8 +159,8 @@ async def test_lexical_tokens_tampered_after_write_cannot_publish_version(tmp_pa
     job = service.create_pipeline_job(kb["id"], draft_version=draft["version"], source_document_ids=[document["id"]])
     original = service.lexical_store.add_chunks
 
-    def tamper(chunks):
-        original(chunks)
+    def tamper(chunks, **kwargs):
+        original(chunks, **kwargs)
         with sqlite3.connect(service.lexical_store.path) as connection:
             table = connection.execute("SELECT name FROM sqlite_master WHERE name LIKE 'rag_fts_v2_%' AND sql LIKE 'CREATE VIRTUAL TABLE%'").fetchone()[0]
             connection.execute(f"UPDATE {table} SET tokens = ?", ("unrelated fabricated tokens",))
@@ -179,7 +183,7 @@ def test_diagnostic_evaluation_receipt_does_not_store_query_or_identifier_text(t
     receipt["raw_query"] = "ZX-4812 secret"
     receipt["candidates"][0]["text"] = "ZX-4812 secret"
     safe = _safe_retrieval_receipt({"lexical_receipt": receipt})["lexical_receipt"]
-    assert safe["query_policy"] == "minimum_should_match_auto_v1"
+    assert safe["query_policy"] == QUESTION_QUERY_POLICY
     assert safe["final_count"] == 1
     assert "ZX-4812" not in json.dumps(safe)
     assert "secret" not in json.dumps(safe)
