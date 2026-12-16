@@ -1,4 +1,5 @@
 import {useRef,useState} from 'react';
+import {ReadingBasis} from './basis';
 import {Modal} from '../modal';
 import type {Change,ManagedCommand,ManagedResult,ManagedView,Perspective,Speech} from './types';
 import './desk.css';
@@ -56,7 +57,7 @@ export function SpokenLine({view,turn}:{view?:ManagedView|null;turn:number}) {
   </section>;
 }
 
-type Section='status'|'actions'|'records'|'evidence';
+type Section='status'|'actions'|'records'|'evidence'|'basis';
 export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pending,run,proceed}:Props) {
   const [open,setOpen]=useState(false);
   const [preset,setPreset]=useState(0);
@@ -163,7 +164,11 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
           <dl className="managed-values">{rows.map(({label,value,source},i)=>
             <div key={i}><dt>{label}</dt><dd>{value}{source&&<small>{source}</small>}</dd></div>)}</dl>
         </details>
-        {v.active?<>{v.perspective&&<details open={section==='evidence'}>
+        {v.active?<>{v.basis&&<details open={section==='basis'}>
+          <summary onClick={toggle('basis')}>本轮依据</summary>
+          <ReadingBasis basis={v.basis}/>
+        </details>}
+        {v.perspective&&<details open={section==='evidence'}>
           <summary onClick={toggle('evidence')}>事件依据与人物所知</summary>
           <Evidence view={v.perspective}/>
         </details>}

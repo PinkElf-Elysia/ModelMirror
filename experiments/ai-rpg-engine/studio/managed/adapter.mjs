@@ -1,3 +1,4 @@
+import {contextVersion,boundaryVersion,narrationPolicy,actionPolicy,actionFacts} from '../../agent-core/managed/context.mjs';
 import {hash, need, validateBinding} from '../../agent-core/contracts.mjs';
 import {clockText,createRules} from '../../agent-core/managed/rules.mjs';
 import {atTurn,verifyLedger} from '../../agent-core/managed/ledger.mjs';
@@ -6,6 +7,7 @@ import {packs} from './packs.mjs';
 import {bindVoices,voiceContract} from './voices.mjs';
 import {preManaged} from './compat.mjs';
 import {offlineAction} from './offline.mjs';
+import {readingBasis} from './basis.mjs';
 import {composePanels} from './panels.mjs';
 
 const marker='【宿主已核准的本轮资料】';
@@ -38,7 +40,8 @@ const info=pack=>pack.facts.map(([label,value])=>({label,value,section:'identity
 
 // The published library has already verified the package bytes. Retain both
 // identities: the distribution checksum and this installation's work/version.
-export function managedAdapter(card,sourceHash,channel=null,dialogue=false,authorizeSpeech=null) {
+export function managedAdapter(card,sourceHash,channel=null,dialogue=false,authorizeSpeech=null,boundary=false) {
+  need(!boundary||boundary===true&&dialogue===true&&channel==='simulation','MANAGED_BOUNDARY_OFFLINE');
   need(!dialogue||dialogue===true&&(channel==='simulation'||
     channel==='controlled'&&typeof authorizeSpeech==='function'),'SPEECH_OFFLINE_ONLY');
   need(channel===null||['simulation','controlled'].includes(channel),'MANAGED_CHANNEL');
@@ -48,9 +51,10 @@ export function managedAdapter(card,sourceHash,channel=null,dialogue=false,autho
   const instruction=channel?policy+'\n'+perspectivePolicy:policy;
   const context=channel?[effective,instruction,pack.facts,pack.perspective,channel]:[effective,policy,pack.facts];
   if(dialogue)context.push(voiceContract(pack.speakers));
+  if(boundary)context.push(contextVersion,narrationPolicy,actionPolicy,pack.ledger);
   const presets=pack.presets.map(p=>{
     const rules=createRules(p.rules);
-    const binding=validateBinding({adapterId:p.rules.id,adapterVersion:dialogue?'3':channel?'2':pack.version,stateSchemaVersion:'1',
+    const binding=validateBinding({adapterId:p.rules.id,adapterVersion:boundary?boundaryVersion:dialogue?'3':channel?'2':pack.version,stateSchemaVersion:'1',
       rulesVersion:p.rules.version,sourceHash,effectiveContextHash:hash(context),
       manifestHash:hash([card.workId,card.versionId,card.configurationHash,p.id,rules.hash,rules.registry.hash])});
     return {id:p.id,label:p.label,rules,binding,project:channel&&createPerspective(rules,p.rules,pack.perspective)};
@@ -61,6 +65,7 @@ export function managedAdapter(card,sourceHash,channel=null,dialogue=false,autho
     return chosen;
   }
   function verify(s) {
+    need(!boundary||s.memoryComposition,'MANAGED_COMPOSITION_REQUIRED');
     const {rules,binding}=resolve(s.managed.preset);
     verifyLedger(s.managed,rules,binding,s.turns.length);
     if(voices)voices.verify(s);
@@ -75,19 +80,42 @@ export function managedAdapter(card,sourceHash,channel=null,dialogue=false,autho
     return {turn,revision,rows:[...info(pack),...rules.rows(state)],events:current.map(receipt)};
   }
   const voices=dialogue?bindVoices(pack.speakers,perspective,frame):null;
-  function assemble(s,input) {
+  function registered(s,f) {
+    return {turn:f.turn,revision:f.revision,values:f.rows.map(r=>[r.label,r.value,...(r.source?[r.source]:[])]),
+      receipts:f.events,...(channel?perspective(s,f.turn):{})};
+  }
+  function forAction(s,scene){
+    const refs=[];
+    for(const reason of scene.reasons)for(const {number} of reason.via)
+      refs[number-1]=receipt(s.managed.events[number-1]);
+    return actionFacts(scene,scene.reasons,refs);
+  }
+  function build(s,input,action) {
     // The ordinary compiler is the only component that runs worldbook matching.
-    const built=card.assemble(s,input);
+    const built=card.assemble(action?{history:[]}:s,input);
     if(!s.managed)return built;
     const f=frame(s,s.turns.length+1);
     const system=built.messages[0].content;
     need(system.split(card.system).length===2,'MANAGED_PROMPT_MISMATCH');
-    const scene={turn:f.turn,revision:f.revision,values:f.rows.map(r=>[r.label,r.value,...(r.source?[r.source]:[])]),
-      receipts:f.events,...(channel?perspective(s,f.turn):{})};
-    const narration=voices?.narrate(s,scene)??'';
-    built.messages[0]={role:'system',content:system.replace(card.system,()=>effective)+'\n\n'+instruction+narration+'\n'+marker+'\n'+JSON.stringify(scene)};
+    const scene=registered(s,f);
+    let facts=scene,directive=instruction;
+    if(action) {
+      facts=forAction(s,scene);
+      directive=actionPolicy;
+    }else{
+      const voice=voices?.narrate(s,scene,boundary)??'';
+      directive+=boundary?'\n'+narrationPolicy:voice;
+    }
+    built.messages[0]={role:'system',content:system.replace(card.system,()=>effective)+'\n\n'+directive+'\n'+marker+'\n'+JSON.stringify(facts)};
     return built;
   }
+  const assemble=(s,input)=>build(s,input,false);
+  // The store has already verified the session under its lock. Do not ask the
+  // narrative memory pipeline to build (and subsequently redact) an action.
+  const assembleAction=(s,input)=>{
+    need(boundary&&s.managed?.binding.adapterVersion===boundaryVersion,'MANAGED_CONTEXT_VERSION');
+    return build(s,input,true);
+  };
   const introduction={name:pack.name,note:channel?pack.trialNote:pack.note,opening:pack.opening,
     ...(channel?{channel}:{}),...(channel==='simulation'?{simulationHint:pack.simulationHint}:{})};
   function view(s) {
@@ -106,13 +134,14 @@ export function managedAdapter(card,sourceHash,channel=null,dialogue=false,autho
       events:m.events.map(e=>({...receipt(e),forTurn:e.forTurn})),unread:f.events.length,
       ...(channel?{perspective:perspective(s,f.turn)}:{}),
       ...(voices?{dialogue:voices.view(s)}:{}),
+      ...(boundary?{basis:readingBasis(s,frame,voices,forAction(s,registered(s,f)))}:{}),
       panels:s.turns.map((_,index)=>frame(s,index+1))};
   }
   function present(send) {
     return (status,payload)=>{
       if(channel==='simulation'&&payload?.mode==='controlled-real'&&payload.providerEnabled===true) {
         payload={...payload,mode:'controlled-simulation',offlineSimulation:true,providerEnabled:false,
-          model:'离线模拟',managedChannel:channel};
+          model:'离线模拟',managedChannel:channel,...(boundary?{managedBoundary:true}:{})};
       }
       const s=payload?.session??payload;
       if(channel&&Array.isArray(s?.turns))s.managedChannel=channel;
@@ -129,6 +158,6 @@ export function managedAdapter(card,sourceHash,channel=null,dialogue=false,autho
     if(!line)return null;
     return pack.story(JSON.parse(line),messages.at(-1).content);
   }
-  if(channel)return {resolve,verify,assemble,view,present,channel,sourceHash,voices};
+  if(channel)return {resolve,verify,assemble,view,present,channel,sourceHash,voices,boundary,...(boundary?{assembleAction}:{})};
   return {resolve,verify,assemble,view,present,reply,model:request=>offlineAction(pack,request)};
 }

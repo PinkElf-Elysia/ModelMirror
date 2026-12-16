@@ -47,8 +47,9 @@ export function withManagedStore(Base,profile,adapter) {
     async interpreter(s,data,port) {
       // Already holding the session lock. Use the same policy as the ordinary
       // archive's prepareHistoryRequest without acquiring that lock again.
-      const policy=this.memoryTasks.policyFor(s,await this.memoryAuthorizations(s.id));
-      const {messages}=profile.context.memory(s,data.input,policy);
+      const {messages}=adapter.boundary
+        ? adapter.assembleAction(s,data.input)
+        : profile.context.memory(s,data.input,this.memoryTasks.policyFor(s,await this.memoryAuthorizations(s.id)));
       const {rules}=adapter.resolve(s.managed.preset);
       return bindInterpretation({messages,registry:rules.registry,input:data.input,
         dispatch:(request,stage)=>port.dispatch(s,data.operationId,request,stage)});

@@ -42,7 +42,7 @@ export function bindVoices(styles,perspective,frame){
       spoken:lines.filter(r=>r.turn<next(s)).map(r=>({...checked(s,r),turn:r.turn}))
     };
   }
-  function narrate(s,scene){
+  function narrate(s,scene,grouped=false){
     const row=at(s,scene.turn),prev=at(s,scene.turn-1);
     if(row){
       // The current dialogue belongs to the participant alone. Narration
@@ -50,10 +50,12 @@ export function bindVoices(styles,perspective,frame){
       delete scene.observers;
       scene.openingSpeech=publicLine(row);
     }
+    if(grouped)return '';
     if(prev)scene.lastSpeech=publicLine(prev);
     return row||prev?'\n'+policy:'';
   }
-  return {verify,view,narrate,pending,choose:(s,id)=>option(s,next(s),id)};
+  return {verify,view,narrate,pending,choose:(s,id)=>option(s,next(s),id),
+    briefAt:(s,turn,id)=>option(s,turn,id).brief};
 }
 
 export const voiceContract=styles=>[speechVersion,speakerInstruction,policy,styles];

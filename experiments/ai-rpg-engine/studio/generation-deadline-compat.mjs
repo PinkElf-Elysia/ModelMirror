@@ -1,11 +1,12 @@
 import {readFile} from 'node:fs/promises';
 import {canonical,sha} from '../plugins/catalog.mjs';
+import {beforeManagedContext,priorContextStatus} from './managed/prior-context.mjs';
 import {artifactChanges,baseChanges} from './generation-deadline-digests.mjs';
 
 // Translate reviewed transport-only edits on a temporary validation copy.
 // The original validator still checks the complete descriptor and setup.
 export function deadlineRuntimeStatus(session, current, validate) {
-  const result = validate(session);
+  const result = priorContextStatus(session,validate);
   const saved = session.runtime;
   if (result.compatible || !saved?.descriptor || saved.hash !== sha(canonical(saved.descriptor))) return result;
   const descriptor = structuredClone(saved.descriptor);
@@ -37,7 +38,7 @@ export function deadlineRuntimeStatus(session, current, validate) {
 const importBaseline = JSON.parse(await readFile(new URL('./imported-runtime-baseline.json', import.meta.url), 'utf8'));
 
 export function beforeTranscriptImport(artifacts) {
-  const prior = {...artifacts};
+  const prior = beforeManagedContext(artifacts);
   for (const [path, [previous, installed]] of Object.entries(importBaseline.artifacts)) {
     if (prior[path] === installed) prior[path] = previous;
   }

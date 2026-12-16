@@ -1,0 +1,48 @@
+/* In this long, scrollable view the header must cover the whole top inset.
+   The host forces a 20px mobile dialog inset with !important.
+   Only the fourth-round inspector includes .managed-basis. */
+.rpg-chat-workspace dialog.chat-dialog.managed-dialog:has(.managed-basis) {padding-top:0!important}
+.rpg-chat-workspace dialog.managed-dialog:has(.managed-basis)>header {
+  top:0;
+  padding-top:14px;
+}
+.managed-content .managed-basis {
+  font-size:14px;
+  line-height:1.65;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}
+.managed-basis .basis-title {
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  padding:10px 12px;
+  border-inline-start:3px solid var(--chat-blue);
+  background:var(--chat-bg);
+}
+.managed-basis section {padding:14px 0}
+.managed-basis section+section {border-top:1px solid var(--chat-line)}
+.managed-content .managed-basis h3 {margin:0 0 7px;font-size:14px;font-weight:650}
+.managed-content .managed-basis p {margin:4px 0;white-space:pre-wrap}
+.managed-content .managed-basis blockquote {
+  border-left:2px solid var(--chat-line);
+  margin:8px 0;
+  padding:0 0 0 12px;
+  color:var(--chat-ink);
+}
+.managed-basis ol,.managed-basis dl {padding:0;margin:0}
+.managed-basis ol li,.managed-basis .basis-table>div {
+  display:grid;
+  grid-template-columns:minmax(88px,auto) 1fr;
+  gap:10px;
+  padding:4px 0;
+  align-items:baseline;
+}
+.managed-basis .basis-table>div {grid-template-columns:minmax(70px,32%) 1fr}
+.managed-basis li strong {font-weight:500}
+.managed-basis li span,.managed-basis dt,.basis-title span {color:var(--chat-muted)}
+.managed-content .managed-basis dd {margin:0}
+.managed-content .managed-basis details {border:0}
+.managed-content .managed-basis summary {font-size:14px;font-weight:500;color:var(--chat-blue);padding:10px 0}
+.managed-content .managed-basis details[open] {padding-bottom:0}
+.managed-content .managed-basis details div+div {margin-top:8px}

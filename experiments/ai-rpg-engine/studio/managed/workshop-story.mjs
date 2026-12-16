@@ -61,7 +61,7 @@ const afterCounter=[
   '你从柜面的倒影里看见了钟楼。巷口有晒陶架挡路，想赶到约定的地方，得沿着架子再绕一段。门边的矮凳空着，柜上的木尺把两张收据分得很清楚。'
 ];
 
-export function workshopStory(scene,input) {
+export function workshopStory(scene,input,boundary=false) {
   const values=Object.fromEntries(scene.values);
   const arrived=values['所在地点']==='钟楼下';
   const late=values['钟楼赴约'].includes('迟到');
@@ -72,7 +72,7 @@ export function workshopStory(scene,input) {
     '已交付 · 待签收':'甲号纸灯已经交到你手里，签收一栏仍空着。提绳在指间留下浅浅一道印子，先前的付款凭据替不了签收。',
     '已结清 · 待领取':'甲件的余款已经结清。你能确认的是这笔账付过了，灯还留在寄修铺，交付和签收都没有完成。'
   }[state]||'甲件的余款还没结清，灯仍在寄修铺。你手里的甲号修条能证明这件东西归你，却不能证明已经交过款。';
-  const separate=scene.openingSpeech||scene.lastSpeech;
+  const separate=(boundary&&arrived)||scene.openingSpeech||scene.lastSpeech;
   const timing=arrived&&separate?(values['钟楼赴约'].includes('提前')?'你提前来到了钟楼下。':late?'你来迟了。':'你正赶上约定的钟点。'):arrived?(values['钟楼赴约'].includes('提前')?'你提前来到了钟楼下，长椅边的人抬头表示已经看见你了。':late?'你来迟了。对方指了指钟面，问起迟到的缘由，却没有替你猜测。':'你正赶上约定的钟点。长椅边的人朝你招了招手，说来得正好。'):values['钟楼赴约'].includes('已逾期')?'你仍在铺里，约定的时辰已经过了。':'钟楼那边的约还在，你仍留在寄修铺。';
   const facts=possession+'乙件的订钱虽然是你垫的，另一位客人还没有授权你代领。'+timing;
   const short=scene.turn>1&&!steps.length&&/核对|余额|还剩|多少钱|查表|确认|存档|改错/u.test(input);
@@ -81,6 +81,7 @@ export function workshopStory(scene,input) {
     'A 核对两件的凭据（不耗时）　B 询问掌柜（不耗时）　C 前往钟楼（步行十分钟，需确认）　或自由输入。';
   let paragraphs=separate?[...(arrived?afterGreeting:afterCounter)]:arrived?[...square]:scene.turn===1?[...counter]:[...atShop];
   if(scene.lastSpeech&&!scene.openingSpeech&&!steps.length)paragraphs=['街上的声音渐渐盖过方才那句话。'];
+  if(boundary&&arrived&&!scene.openingSpeech&&!steps.length&&!short)paragraphs=['风从钟楼下吹过去，街上的声音渐渐又近了。你停在长椅边，抬眼望向钟面。'];
   if(short) paragraphs=[/余额|还剩|多少钱/u.test(input)?'你核对自己的钱袋。随身余额'+(values['随身余额']==='未设定'?'尚未设定，不能先算成零。':'为 '+values['随身余额']+'。'):'你在原处核对手头的凭据。没有新的行动回执。'];
   paragraphs.splice(1,0,facts);
   const clock=scene.reasons?.find(reason=>reason.comparison);
