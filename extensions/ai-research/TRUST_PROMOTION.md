@@ -1,6 +1,52 @@
 # Trust-only 审阅与首次安装边界
 
-## 本批契约
+## V0.2 夹具审阅的独立过渡规则
+
+本节仅适用于已人工审阅的六组夹具绑定修复。下文的历史安装记录及 #357 的
+功能批与本次 F0–F3 分开。V0.2 仍关闭，Inspect 和 MLflow 仅提供工程验收
+证据。未改变部署、模型、科研资格或产品入口。
+
+1. 原基线 A 为 `38d00cd68e6a06ce9a07a72af67f38bb20df2741`。
+   原修复链依次为 `aefe1fa6`、`add6dc9f`、`38bd348a`、
+   `529cc08d00a097a1f6e2ba0b618486feabd02fd6`。固定 F3 Git 对象绑定整条父链。
+2. 治理批 G 单独从 A 建立，仅涉及审阅器、审阅器测试、本文、来源锁和既有
+   科研工作流。来源锁只刷新前三个文件的大小与 SHA-256。A 的审阅器必须
+   拒绝 G 自我晋升。维护者需核对独立 Diff、固定对象、拒绝原因与双平台
+   测试后另行决定。若受保护检查未满足，保留阻塞。
+3. 仅在治理批已接受并进入主线后，以实际事件基线 B 核对 A 到 B 的五文件
+   差异。G 必须是 A 的单父子提交。B 只允许是 G 本身，或父序为 A、G 且
+   文件树与 G 一致的合并提交。不得在 G 之后插入空提交或其他历史。
+   另行授权后可在独立分支形成同步提交 S，第一个父提交必须是原 F3，第二个父提交
+   必须是 B。保留两个父提交，禁止压平、重放成新四层、插入额外提交或改写
+   任何一层。B 到 S 只允许以下六个原 F3 普通文件与合成的来源锁。
+
+   - `scripts/acceptance.py`、`scripts/acceptance_manifest.py`、
+     `tests/control/test_zero_footprint_base.py` 的描述符从原 F3 字节重算。
+   - `control/ai_research_control/audit_runtime.py`、
+     `tests/control/test_evidence.py` 和 `tests/control/test_literature_acceptance.py`
+     也必须与原 F3 的 Git 对象、模式、大小和 SHA-256 一致。
+   - 根据 B 的锁只替换第一组的三个描述符。两次合成均使用现有 UTF-8、
+     两空格缩进、原键顺序和结尾 LF 格式，逐字节核对。不允许旧锁整体覆盖。
+4. `fixture_binding` 的 PR 范围与历史客户端证明仍由基线独立生成。只有
+   push 观测允许在 S 外另有一层父序为 B、S 且树与 S 完全相同的合并提交。
+   `--push-merge` 仅适用于 `scope` 和 `record-tests`，不签发合并前证明。
+   变更范围不符时，原 F3 的引入不能退回普通功能、主仓库或其他维护路由。
+5. 普通 CI 保留两端四组治理测试。Linux 另从基线取 `control/requirements.lock`
+   并校验哈希，实际运行两组 Control 测试。固定 JUnit 身份由已审阅的 255 个
+   宿主用例、四个新增治理回归和 Linux 独有的 42 个用例组成。按完整
+   `[classname, name]` 对排序，以紧凑 UTF-8 JSON 计算 SHA-256。缺项、重名、
+   参数替换、非法跳过或报告错绑均拒绝。用例变化需单独审阅，不得用候选
+   的收集结果自动更新门禁。普通事件结果仅作观察，不进入基线事件。
+
+验收使用下文四组治理测试命令。对已同步的 F 批在 Linux 追加
+`--rootdir=. -o pythonpath=control tests/control/test_evidence.py tests/control/test_literature_acceptance.py`。
+基线只检查 Git 对象并独立重建锁定的历史客户端。仍须人工复核
+`scope`、`source-proof`、双平台 `record-tests` 和离线 `review`。
+此路径不能代替真实夹具验收或 Trusted Full。F 批合入后再单独审阅 A3，
+以最终接受的主线重新运行 A4。未发布时可搁置本治理差异，已接受的治理
+撤回需另行批准并保留全部旧记录。
+
+## 初次安装契约（历史记录）
 
 本批是证明工具的治理前置批，不是 V0.2 产品批。P2R 保持
 `disabled_no_go`、`productVisible=false`，不调用模型，不建立任何资格结论。
