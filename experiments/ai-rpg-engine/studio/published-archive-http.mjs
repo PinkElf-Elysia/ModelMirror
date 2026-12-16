@@ -23,6 +23,7 @@ export async function openPublishedArchiveHttp({catalogDirectory, publishedCatal
         const channel = settings?.managedTrial?.channel ?? null;
         const dialogue = settings?.managedTrial?.dialogue===true;
         const boundary = settings?.managedTrial?.boundary===true;
+        const engine = settings?.managedTrial?.engine===true;
         const agreement = settings?.managedTrial?.agreement===true;
         const participant = settings?.managedTrial?.participant===true;
         const evolution = settings?.managedTrial?.evolution===true;
@@ -30,17 +31,17 @@ export async function openPublishedArchiveHttp({catalogDirectory, publishedCatal
         const managed = managedOffline || channel ?
           (await import('./managed/adapter.mjs')).managedAdapter(card, record.item.configSha256, channel, dialogue,
             settings?.managedTrial?.authorizeSpeech,boundary,disclosure,evolution,participant,settings?.managedTrial?.reviewHoldout===true,
-            agreement?record.item.id:null) : null;
+            agreement?record.item.id:null,engine) : null;
         // The isolated simulation hall still opens non-participating cards in
         // their normal offline mode. A controlled request must never fall back.
         const selected = channel==='simulation' && !managed ? null : settings;
-        const voiceStore = agreement ? 'managed-consent' : participant ? 'managed-participant' : evolution ? 'managed-evolution' : disclosure ? 'managed-disclosure' : boundary ? 'managed-boundary' : channel==='controlled' ? 'managed-dialogue-controlled' : 'managed-dialogue';
-        if (agreement && !managed) {
+        const voiceStore = engine ? 'managed-engine' : agreement ? 'managed-consent' : participant ? 'managed-participant' : evolution ? 'managed-evolution' : disclosure ? 'managed-disclosure' : boundary ? 'managed-boundary' : channel==='controlled' ? 'managed-dialogue-controlled' : 'managed-dialogue';
+        if ((engine || agreement) && !managed) {
           const prior = join(directory, 'published-archive', record.workId, record.versionId, voiceStore);
           const installed = await lstat(prior).catch(error => {
             if (error.code !== 'ENOENT') throw error;
           });
-          if (installed) throw Error('CONSENT_PACK_MISSING');
+          if (installed) throw Error(engine?'ENGINE_PACK_MISSING':'CONSENT_PACK_MISSING');
         }
         const location = join(directory, 'published-archive', record.workId, record.versionId,
           managed?.voices ? voiceStore : managed?.channel ? 'managed-'+managed.channel : selected ? 'real' : 'offline');

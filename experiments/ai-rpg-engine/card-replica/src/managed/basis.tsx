@@ -4,12 +4,13 @@ import './basis.css';
 const turns=(ids:number[])=>ids.length?'第 '+ids.join('、')+' 轮':'无';
 const numbers=(ids:number[])=>ids.length?ids.map(id=>'#'+id).join('、'):'无';
 
-export function ReadingBasis({basis:{used:u,next}}:{basis:Basis}) {
+export function ReadingBasis({basis:{used:u,next,version}}:{basis:Basis}) {
   if(!u)return <p className="managed-help">发送开局后，可在这里查看旁白实际使用的资料。</p>;
   return <div className="managed-basis">
     <div className="basis-title">
       <strong>第 {u.turn} 轮旁白</strong><span>登记版本 {u.revision}</span>
     </div>
+    {u.prior?.length?<p>本轮回查　{numbers(u.prior.map(e=>e.number))}</p>:null}
     {next.revision!==u.revision&&<p className="managed-help">之后的行动已另行登记，下一次续写才会带上。</p>}
     <section>
       <h3>本轮新增回执</h3>
@@ -17,7 +18,7 @@ export function ReadingBasis({basis:{used:u,next}}:{basis:Basis}) {
         <span>#{e.number}　{e.at}</span><strong>{e.action}</strong>
       </li>)}</ol>:<p>本轮没有新结算。</p>}
       <details>
-        <summary>查看当时的登记状态</summary>
+        <summary>{version==='managed-context/2'?'查看本轮送入的登记资料':'查看当时的登记状态'}</summary>
         <dl className="basis-table">{u.rows.map((r,i)=><div key={i}><dt>{r.label}</dt><dd>{r.value}</dd></div>)}</dl>
       </details>
     </section>

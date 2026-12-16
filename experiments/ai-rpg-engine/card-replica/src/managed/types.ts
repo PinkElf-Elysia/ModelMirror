@@ -4,16 +4,19 @@ export type Evolution={mode:'a'|'b'|'c';description:string;opportunity:null|
   {phase:'available';scene:string;goals:{id:string;label:string}[]}|
   (Decision&{phase:'review'|'accepted';title:string;follow:string;minutes:number;used:boolean})|
   (Decision&{phase:'unknown'|'invalid'|'none'|'cancelled'})};
-export type Change={expiry?:{at:number;start:number;end:number};label:string;from:string;to:string};
+export type Change={step?:number;expiry?:{at:number;start:number;end:number};label:string;from:string;to:string};
 type Action={actionId:string;targetId:string;label:string;reason?:string;changes?:Change[]};
 export type Disclosure={
   recipient:string;kind:'tell'|'show'|'seal'|'deliver'|'open';
   parts:{type:'claim'|'document'|'quote';source:string;text:string;at?:string;number?:number;turn?:number}[]
 };
 export type DisclosureLog={history:(Disclosure&{at:string;number:number;turn:number})[];blocked:string[]};
-type Review={disclosure?:Disclosure;proposalId:string;proposalHash:string;input:string|null;label:string;changes:Change[]};
+type Step={label:string;start:number;end:number;late:boolean|null};
+type Preview={steps:Step[];terms:string[];risks:{label:string;step:number;at:number;due:number;effect:string}[];total:Change[];minutes:number};
+export type Plan={choice:string|null;preview:Preview;options:{key:string;name:string;preview:Preview}[]};
+type Review={plan?:Plan;disclosure?:Disclosure;proposalId:string;proposalHash:string;input:string|null;label:string;changes:Change[]};
 type Receipt={number:number;at:string;action:string;changes:[string,string,string][]};
-type Event=Receipt&{forTurn:number;decision?:number};
+type Event=Receipt&{steps?:Step[];forTurn:number;decision?:number};
 type Strategy='fixed'|'task';
 export type Participant={
   name:string;subject:string;ask:string;mode:Strategy;kind?:'direct';minutes?:number;until?:string;
@@ -25,10 +28,10 @@ export type Participant={
 };
 type Quote={turn:number;name:string;line:string;sources:string[]};
 export type Basis={
-  version:'managed-context/1';
+  version:'managed-context/1'|'managed-context/2';
   next:{revision:number;unread:number[];prior:number[]};
   used:null|{
-    turn:number;revision:number;rows:Row[];events:Receipt[];requestHash:string;
+    turn:number;revision:number;rows:Row[];events:Receipt[];prior?:{number:number}[];requestHash:string;
     opening:Quote|null;known:Speech['cited'];history:{turn:number;speech:Quote|null}[];
     summary:{from:number;to:number;manual:boolean;text:string}[]|null;gaps:number[];
     memory:{id:string;version:number;name:string;text:string;kind:string;sourceTurns?:number[]}[]|null;
@@ -41,14 +44,18 @@ export type Perspective={
 };
 export type Speech={key:string;name:string;speaker:string;line:string;cited:{ref:string;source:string;text:string;time?:string}[]};
 type Dialogue={options:{id:string;name:string}[];pending:(Speech&{accepted:boolean})|null;spoken:(Speech&{turn:number})[]};
-export type ManagedView={name:string;note:string;opening:string;agreement?:boolean;simulationHint?:string;channel?:ManagedChannel}&(
+export type ManagedView={engine?:boolean;name:string;note:string;opening:string;agreement?:boolean;simulationHint?:string;channel?:ManagedChannel}&(
   {active:false;options:{id:string;hash:string;label:string;description?:string;visit?:string;strategy?:Strategy;rows:Row[]}[]}
-  |{active:true;participant?:Participant|null;evolution?:Evolution;disclosure?:DisclosureLog;basis?:Basis;perspective?:Perspective;dialogue?:Dialogue;stateRevision:number;rows:Row[];actions:Action[];events:Event[];review:Review|null;unread:number}
+  |{active:true;pendingStory?:{input:string;kind:'chat'|'receipt'};participant?:Participant|null;evolution?:Evolution;disclosure?:DisclosureLog;basis?:Basis;perspective?:Perspective;dialogue?:Dialogue;stateRevision:number;rows:Row[];actions:Action[];events:Event[];review:Review|null;unread:number}
 );
-export type ManagedCommand='ask-participant'|'explore'|'enable'|'propose'|'confirm'|'cancel'|'check'|'speak'|'adopt-speech'|'discard-speech';
+export type ManagedCommand='chat'|'choose'|'ask-participant'|'explore'|'enable'|'propose'|'confirm'|'cancel'|'check'|'speak'|'adopt-speech'|'discard-speech';
 export type ManagedResult={status:string;reason?:string;receipt?:{label:string;changes:Change[]};input?:string|null};
 export function managedMessage(code:string) {
   const messages:Record<string,string>={
+    ACTION_CHOICE_REQUIRED:'请先决定如何处理约期，再确认执行。',
+    ACTION_INPUT:'本地演练每次最多接受 2000 字的非空输入。',
+    ENGINE_STORY_PENDING:'请先继续尚未写完的这一轮，不用再次办理。',
+    ENGINE_CHAT_REQUIRED:'请核对待续写的原话。',
     PARTICIPANT_UNAVAILABLE:'现在不能再次询问。请查看对方的决定和有效时限。',
     PARTICIPANT_NO_SOURCE:'对方尚未取得这次决定所需的见闻。',
     PARTICIPANT_REQUIRED:'还没有取得对方对此事的同意。',

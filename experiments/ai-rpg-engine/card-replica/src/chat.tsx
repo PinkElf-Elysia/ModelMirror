@@ -144,7 +144,11 @@ function LegacyChatView({sessionId,exit,opened}:{sessionId:string;exit:()=>void;
  useEffect(()=>{if(s)setList(rows=>rows.map(row=>row.id===s.id?{...row,name:s.name,turns:timeline.length}:row));},[s?.id,s?.revision,timeline.length]);
  function showList(){setSidebar(v=>!v);void refreshList();}
  function returnToCard(){navigate(()=>{if(studio&&window.parent!==window)window.parent.postMessage({type:'rpg-chat-route',card:cardStoragePrefix(),id:''},location.origin);exit();});}
- async function manage(kind:ManagedCommand,data:object={}):Promise<ManagedResult>{
+ // A one-use continuation is armed only by a local chat result or a new
+ // confirmation. A reload never arms it. Recovery uses the saved input.
+ const continuation=useRef<number|null>(null);
+ const engine=s?.managed?.active&&s.managed.engine?s.managed:null;
+ async function manage(kind:ManagedCommand,data:object={},pauseForVoice=false):Promise<ManagedResult>{
   if(lock.current||!s?.managed||storageError)throw Error('请等当前操作完成。');
   const check=kind==='check';
   const op=check?client.current.managedOp:crypto.randomUUID();
@@ -161,7 +165,11 @@ function LegacyChatView({sessionId,exit,opened}:{sessionId:string;exit:()=>void;
    if(live.current){
     accept(next);
     const local=client.current;
-    const confirmedInput=result.status==='executed'&&result.input;
+    const confirmedInput=!next.managed?.engine&&result.status==='executed'&&result.input;
+    if(next.managed?.active&&next.managed.engine&&next.managed.pendingStory&&!check&&
+        (kind==='chat'&&result.status==='narrate'||kind==='confirm'&&result.status==='executed'&&!pauseForVoice)){
+      continuation.current=next.revision;
+    }
     const draft=confirmedInput&&local.draft===confirmedInput?'':result.status==='enabled'&&!local.draft.trim()?(next.managed?.opening??s.managed.opening):local.draft;
     persist({...local,managedOp:null,draft});
     setReviewed(null);
@@ -174,15 +182,34 @@ function LegacyChatView({sessionId,exit,opened}:{sessionId:string;exit:()=>void;
    }
    throw Error(managedMessage((error as Error).message));
   }finally{
-   if(live.current&&s.managedChannel&&(check||kind==='speak'||kind==='explore'||kind==='ask-participant'||kind==='propose'&&'input' in data))void loadBudget();
+   if(live.current&&s.managedChannel&&(check||kind==='chat'||kind==='speak'||kind==='explore'||kind==='ask-participant'||kind==='propose'&&'input' in data))void loadBudget();
    lock.current=false;
    if(live.current)setBusy(false);
   }
  }
+ useEffect(()=>{
+  if(!s||continuation.current!==s.revision||busy||lock.current||!engine?.pendingStory)return;
+  // Keep the ticket until this revision's async history and memory policies are ready.
+  void send(true);
+ });
  function continueStory(){
+  if(engine?.pendingStory){void send(true);return;}
   if(!client.current.draft.trim()&&persist({...client.current,draft:'请根据尚未叙述的已确认行动继续剧情。'}))void send();
  }
- async function send(){if(voiceInput.active||trashed||requirementsBlocked||comparisonBlocked||lock.current||storageError||memory.blocked||memoryBudgetBlocked||summary.blocked||historyUnavailable||modelUnavailable||sendBlocked(s,client.current,busy,remaining)||!s)return;const req={...(s.memoryComposition&&reviewed?.input===client.current.draft?reviewed:{}),input:client.current.draft,requestId:crypto.randomUUID(),revision:s.revision,...(s.generationParameters?{expectedGeneration:s.generationParameters.expected}:{}),...(s.memoryPalace?{expectedMemoryRevision:memory.status!.memoryRevision}:{}),...(s.modelSelection?{expectedSelectionRevision:s.modelSelection.revision}:{}),...(s.rollingSummary?{expectedContextPolicyRevision:(s.memoryPalace?memory.status!:summary.status!).effectivePolicy.revision}:{}),...(s.historyWindow?{expectedHistoryPolicyRevision:history!.historyPolicyRevision}:{})};if(!persist({...client.current,failed:null,request:req}))return;lock.current=true;setBusy(true);setGenerating(true);setError('');setNotice('');try{const next=await api('sessions/'+sessionId+'/send',wireRequest(s,req));if(!live.current)return;accept(next);setReviewed(null);const record=next.requests[req.requestId];if(record?.status!=='complete')setError(record?.status==='cancelled'?'已取消，迟到结果不会进入历史。':record?.status==='failed'?memoryFailureNotice(record.error):record?.error||'结果尚未确认，请恢复记录核对。');}catch(e){if(live.current){persist({...client.current,...(e instanceof ApiError&&e.status<500&&e.message!=='REQUEST_FAILED'?{request:null}:{}),failed:{requestId:req.requestId,input:req.input,partial:partialText.current,error:(e as Error).message}});try{accept(await api('sessions/'+sessionId));}catch{/* Retain the original request until explicitly resolved. */}setError(memoryFailureNotice((e as Error).message));}}finally{if(live.current){lock.current=false;setBusy(false);setGenerating(false);await Promise.all([loadBudget(),summary.refresh(),memory.refresh()]);composer.current?.focus();}}}
+ async function send(resume=false){
+  const input=resume&&engine?.pendingStory?engine.pendingStory.input:client.current.draft;
+  if(voiceInput.active||trashed||requirementsBlocked||comparisonBlocked||lock.current||storageError||memory.blocked||memoryBudgetBlocked||summary.blocked||historyUnavailable||modelUnavailable||sendBlocked(s,{...client.current,draft:input},busy,remaining)||!s)return;
+  if(resume)continuation.current=null;
+  if(engine&&s.turns.length&&!resume){
+   if(engine.pendingStory){setNotice('请先完成上一轮。输入框里的草稿已保留。');return;}
+   setNotice('');
+   try{
+    const r=await manage('chat',{input});
+    if(live.current&&r.reason)setNotice(r.reason);
+   }catch(error){if(live.current)setError((error as Error).message);}
+   return;
+  }
+  const req={...(s.memoryComposition&&reviewed?.input===input?reviewed:{}),input,requestId:crypto.randomUUID(),revision:s.revision,...(s.generationParameters?{expectedGeneration:s.generationParameters.expected}:{}),...(s.memoryPalace?{expectedMemoryRevision:memory.status!.memoryRevision}:{}),...(s.modelSelection?{expectedSelectionRevision:s.modelSelection.revision}:{}),...(s.rollingSummary?{expectedContextPolicyRevision:(s.memoryPalace?memory.status!:summary.status!).effectivePolicy.revision}:{}),...(s.historyWindow?{expectedHistoryPolicyRevision:history!.historyPolicyRevision}:{})};if(!persist({...client.current,failed:null,request:req}))return;lock.current=true;setBusy(true);setGenerating(true);setError('');setNotice('');try{const next=await api('sessions/'+sessionId+'/send',wireRequest(s,req));if(!live.current)return;accept(next);setReviewed(null);const record=next.requests[req.requestId];if(record?.status!=='complete')setError(record?.status==='cancelled'?'已取消，迟到结果不会进入历史。':record?.status==='failed'?memoryFailureNotice(record.error):record?.error||'结果尚未确认，请恢复记录核对。');}catch(e){if(live.current){persist({...client.current,...(e instanceof ApiError&&e.status<500&&e.message!=='REQUEST_FAILED'?{request:null}:{}),failed:{requestId:req.requestId,input:req.input,partial:partialText.current,error:(e as Error).message}});try{accept(await api('sessions/'+sessionId));}catch{/* Retain the original request until explicitly resolved. */}setError(memoryFailureNotice((e as Error).message));}}finally{if(live.current){lock.current=false;setBusy(false);setGenerating(false);await Promise.all([loadBudget(),summary.refresh(),memory.refresh()]);composer.current?.focus();}}}
  async function changePlugin(p:Plugin){const g=grants[p.id];if(lock.current||!s||!catalog||!g)return false;lock.current=true;setBusy(true);setPluginError('');const action=g.enabled?'disable':'enable';try{await api('sessions/'+sessionId+'/plugins/'+p.id+'/'+action,{operationId:crypto.randomUUID(),pluginId:p.id,version:p.version,artifactSha256:p.artifactSha256,manifestSha256:p.manifestSha256,expectedRegistryRevision:catalog.revision,sessionId,expectedSessionRevision:s.revision,...(action==='enable'?{permissions:p.permissions}:{})});accept(await api('sessions/'+sessionId));await loadPlugin();if(s.historyWindow)await loadHistory();await summary.refresh();await memory.refresh();if(p.id==='rpg.memory-palace'&&action==='enable')setPanel('memory');if(p.id==='rpg.rolling-summary'&&action==='enable')setPanel('summary');return true;}catch(e){await loadPlugin();try{accept(await api('sessions/'+sessionId));}catch{/* Keep the last confirmed session. */}setPluginError(pluginFailure(e));return false;}finally{lock.current=false;setBusy(false);}}
  async function createBranch(recover=false){if(lock.current||!s||storageError)return;const request:BranchRecord=recover&&client.current.branch?client.current.branch:{operationId:crypto.randomUUID(),expectedSessionRevision:branchTurn!.revision,turn:branchTurn!.turn,name:branchName.trim(),...(useComposition&&!s.memoryComposition?{useComposition:true as const}:{})};if(!request.name||!request.turn)return;if(!persist({...client.current,branch:request}))return;lock.current=true;setBusy(true);setError('');try{const result=await api('sessions/'+sessionId+'/branches',request);if(!live.current)return;if(!persist({...client.current,branch:null}))return;opened(result.session.id);}catch(e){setError((e as Error).message+'；可用同一操作恢复创建结果，不会重复建立分支。');}finally{lock.current=false;setBusy(false);}}
  const speech=useSpeech(sessionId,!!grants['rpg.speech']?.enabled,!!grants['rpg.speech']?.installed,!!grants['rpg.voice-library']?.enabled);
@@ -398,7 +425,7 @@ function LegacyChatView({sessionId,exit,opened}:{sessionId:string;exit:()=>void;
   busy={busy} pending={!!local.managedOp} run={manage} proceed={continueStory}
   blocked={deleteBlocked||voiceInput.active||comparisonBlocked}
   storyBlocked={memoryBudgetBlocked||historyUnavailable||modelUnavailable||sendBlocked(s,{...local,draft:'继续剧情'},busy,remaining)}/>}
- <form className="composer" onSubmit={e=>{e.preventDefault();void send();}}><textarea ref={composer} aria-label="对话输入" placeholder="接下来，你想做什么？" value={local.draft} disabled={busy||trashed||!!local.lifecycle||incompatible||!!initial.error} maxLength={20000} onChange={e=>persist({...client.current,draft:e.target.value})} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();void send();}}}/><span>{local.draft.length}</span>{voiceInput.button}{generating?<button type="button" className="send" aria-label="取消生成" onClick={()=>api('sessions/'+sessionId+'/cancel',{}).catch(e=>setError(e.message))}>■</button>:<button className="send" aria-label="发送" disabled={voiceInput.active||trashed||requirementsBlocked||comparisonBlocked||!!storageError||memory.blocked||memoryBudgetBlocked||summary.blocked||historyUnavailable||modelUnavailable||sendBlocked(s,local,busy,remaining)}>↑</button>}</form><p className="composer-hint"><span>{managedActive?'发送只写剧情 · 行动需提议并确认':'Enter 发送 · Shift + Enter 换行'}</span><span>{s?.managedChannel==='simulation'?`离线模拟 · 剩余 ${remaining??'待核对'} 次`:s?.mode==='real'?`可用 ${remaining??'待核对'} 次${reserved?` · 预留 ${reserved} 次`:''}`:'剧情离线预览'}</span></p></div></div>
+ <form className="composer" onSubmit={e=>{e.preventDefault();void send();}}><textarea ref={composer} aria-label="对话输入" placeholder={engine&&s?.turns.length?'说说你的打算，确认后才会办理':'接下来，你想做什么？'} value={local.draft} disabled={busy||trashed||!!local.lifecycle||incompatible||!!initial.error} maxLength={20000} onChange={e=>persist({...client.current,draft:e.target.value})} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();void send();}}}/><span>{local.draft.length}</span>{voiceInput.button}{generating?<button type="button" className="send" aria-label="取消生成" onClick={()=>api('sessions/'+sessionId+'/cancel',{}).catch(e=>setError(e.message))}>■</button>:<button className="send" aria-label="发送" disabled={!!engine?.pendingStory||voiceInput.active||trashed||requirementsBlocked||comparisonBlocked||!!storageError||memory.blocked||memoryBudgetBlocked||summary.blocked||historyUnavailable||modelUnavailable||sendBlocked(s,local,busy,remaining)}>↑</button>}</form><p className="composer-hint"><span>{engine?'聊天可提议行动 · 确认后办理':managedActive?'发送只写剧情 · 行动需提议并确认':'Enter 发送 · Shift + Enter 换行'}</span><span>{s?.managedChannel==='simulation'?`离线模拟 · 剩余 ${remaining??'待核对'} 次`:s?.mode==='real'?`可用 ${remaining??'待核对'} 次${reserved?` · 预留 ${reserved} 次`:''}`:'剧情离线预览'}</span></p></div></div>
  {(panel==='versions'||panel==='trash')&&<SessionHistoryDialog kind={panel} id={sessionId} busy={busy||pending&&!trashed} choose={chooseSessionChange} close={close}/>}
  {sessionChange&&<SessionChangeDialog target={sessionChange} busy={busy} confirm={()=>void changeSession(sessionChange)} close={()=>{if(!busy)setSessionChange(null);}}/>}
  {panel==='reading'&&<Modal title="阅读设置" className="chat-dialog reading-dialog" close={close}><fieldset><legend>阅读背景</legend><div className="two"><button className="secondary" aria-pressed={!reading.dark} onClick={()=>setReading({...reading,dark:false})}>浅色</button><button className="secondary" aria-pressed={reading.dark} onClick={()=>setReading({...reading,dark:true})}>深色</button></div></fieldset><label>正文字号 <output>{reading.font}px</output><input aria-label="正文字号" type="range" min={15} max={20} step={1} value={reading.font} onChange={e=>setReading({...reading,font:Number(e.target.value)})}/></label><label className="history-check"><input type="checkbox" checked={reading.wide} onChange={e=>setReading({...reading,wide:e.target.checked})}/>宽版阅读</label><p className="dialog-hint">仅调整平台文字的阅读方式。角色卡自带的排版保持原样。</p></Modal>}

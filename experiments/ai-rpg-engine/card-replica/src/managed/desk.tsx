@@ -1,4 +1,5 @@
-import {useRef,useState} from 'react';
+import {EnginePreview} from './engine';
+import {useEffect,useRef,useState} from 'react';
 import {DisclosurePreview,DeliveryHistory} from './delivery';
 import {EvolutionNotice,OpportunityReview} from './evolution';
 import {ParticipantNotice,VisitSetup} from './participant';
@@ -9,7 +10,7 @@ import './desk.css';
 
 type Props={
   view:ManagedView;turns:number;draft:string;busy:boolean;blocked:boolean;storyBlocked:boolean;pending:boolean;
-  run:(kind:ManagedCommand,data?:object)=>Promise<ManagedResult>;
+  run:(kind:ManagedCommand,data?:object,pauseForVoice?:boolean)=>Promise<ManagedResult>;
   proceed:()=>void;
 };
 
@@ -68,6 +69,14 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
   const [message,setMessage]=useState('');
   const top=useRef<HTMLDivElement>(null);
   const review=v.active?v.review:null;
+  const continuation=v.active&&v.engine?v.pendingStory:null;
+  const [pausedTicket,pause]=useState<string|null>(null);
+  const waitForVoice=!!review&&pausedTicket===review.proposalId;
+  const deciding=!!review?.plan?.options.length;
+  const reviewKey=review?.plan?review.proposalId:null;
+  useEffect(()=>{
+    if(reviewKey){setMessage('');setSection(null);setOpen(true);}
+  },[reviewKey]);
   const participant=v.active?v.participant:null;
   const asked=(participant?.history.at(-1)?.turn??0)>turns;
   const offer=v.active?v.evolution?.opportunity:null;
@@ -84,7 +93,8 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
     if(busy||(kind!=='check'&&(blocked||pending)))return;
     setMessage('');
     try {
-      const r=await run(kind,data);
+      const r=await run(kind,data,kind==='confirm'&&waitForVoice);
+      if(v.engine&&(r.status==='executed'&&!waitForVoice||r.status==='cancelled')){setOpen(false);return;}
       if(r.status==='enabled') {
         setOpen(false);
         return;
@@ -104,10 +114,10 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
   }
   const available=!!turns&&!blocked&&!pending&&!review;
   const actionable=available&&!line;
-  const canContinue=available&&(!line||line.accepted)&&!storyBlocked&&!draft.trim();
-  const proceedButton=v.active&&(!!v.unread||asked)&&!review&&<button type="button" className="managed-next"
-    disabled={!canContinue} title={draft.trim()?'保留草稿时，请正常发送来续写':'一次续写全部待叙述行动'}
-    onClick={()=>{setOpen(false);proceed();}}>{line?.accepted?'带原话续写':'继续剧情'}{v.unread?' · '+v.unread:''}</button>;
+  const canContinue=available&&(!line||line.accepted)&&!storyBlocked&&(!!continuation||!draft.trim());
+  const proceedButton=v.active&&(!!v.unread||asked||!!continuation)&&!review&&<button type="button" className="managed-next"
+    disabled={!canContinue} title={continuation?'只完成这次原话，不重复结算':draft.trim()?'保留草稿时，请正常发送来续写':'一次续写全部待叙述行动'}
+    onClick={()=>{setOpen(false);proceed();}}>{line?.accepted?'带原话续写':continuation?'完成本轮':'继续剧情'}{v.unread?' · '+v.unread:''}</button>;
   const check=pending&&<button type="button" className="managed-next" disabled={busy} onClick={()=>void submit('check')}>核对本次操作</button>;
   function toggle(where:Section) {
     return (event:React.MouseEvent)=>{event.preventDefault();setSection(section===where?null:where);};
@@ -117,13 +127,13 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
       <button type="button" className="managed-entry" aria-haspopup="dialog" onClick={()=>{
         setMessage('');show(review?'records':v.active&&turns?'actions':'status');
       }}>
-        {v.active?<><strong>{review?'待确认行动':line?(line.accepted?'已采用发言':'核对发言'):participant?.canAsk?'状态与行动 · '+participant.ask:dialogue?.options.length?'状态与行动 · 可听发言':'状态与行动'}</strong><span>{v.agreement?[rows.find(x=>x.key==='stage/session')?.value,participant?.text??rows.find(x=>x.key==='stage/notice')?.value].filter(Boolean).join(' · '):
+        {v.active?<><strong>{review?deciding?'请选择安排':'待确认行动':line?(line.accepted?'已采用发言':'核对发言'):participant?.canAsk?'状态与行动 · '+participant.ask:dialogue?.options.length?'状态与行动 · 可听发言':'状态与行动'}</strong><span>{v.agreement?[rows.find(x=>x.key==='stage/session')?.value,participant?.text??rows.find(x=>x.key==='stage/notice')?.value].filter(Boolean).join(' · '):
             [rows.find(row=>row.section==='schedule')?.value,rows.find(row=>row.section==='assets')?.value].filter(Boolean).join(' · ')}</span></>:
           <><strong>托管状态 · {v.channel==='simulation'?'离线模拟':v.channel==='controlled'?'受控调用':'试验版'}</strong><span>{v.name}　查看条件</span></>}
       </button>
       {check||proceedButton}
-      {v.active&&turns>0&&!pending&&!review&&!line&&<button className="managed-intent" type="button"
-        title="用输入框里的原话提议一项行动" disabled={!actionable||!draft.trim()||draft.length>2000}
+      {v.active&&turns>0&&!pending&&!review&&!line&&!continuation&&<button className="managed-intent" type="button"
+        title={v.engine?'直接解释输入框里的行动，确认前不执行':'用输入框里的原话提议一项行动'} disabled={!actionable||!draft.trim()||draft.length>2000}
         onClick={()=>void submit('propose',{input:draft})}>提议行动</button>}
       {review&&!pending&&<button type="button" className="managed-next" onClick={()=>show('records')}>查看提案</button>}
     </div>
@@ -134,6 +144,7 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
         {v.active&&participant?<ParticipantNotice view={v} item={participant} disabled={!actionable||busy}
           ask={()=>void submit('ask-participant')} preview={action=>void submit('propose',{action})}/>:
           v.active&&v.evolution&&<EvolutionNotice view={v} disabled={!actionable} busy={busy} ask={goal=>void submit('explore',{goal})}/>}
+        {continuation&&<div className="engine-pending"><p>待续写「{continuation.input}」</p>{proceedButton}</div>}
         {message&&<p role="status" className="managed-status">{message}</p>}
         {pending&&<div className="managed-buttons">{check}<span>仅查询原操作，不会重发。</span></div>}
         {v.active&&!!v.disclosure?.blocked.length&&<p role="status" className="managed-help">
@@ -147,11 +158,11 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
           <div className="managed-buttons">
             {!line.accepted&&<button type="button" className="chat-primary" disabled={!available}
               onClick={()=>void submit('adopt-speech',{key:line.key})}>采用到下轮</button>}
-            {line.accepted&&proceedButton}
+            {line.accepted&&!continuation&&proceedButton}
             <button type="button" className="secondary" disabled={!available}
               onClick={()=>void submit('discard-speech',{key:line.key})}>{line.accepted?'撤回采用':'放弃这句'}</button>
           </div>
-          {line.accepted&&draft.trim()&&<p className="managed-help">输入框里有草稿。关闭面板，发送草稿即可带上原话。</p>}
+          {line.accepted&&!continuation&&draft.trim()&&<p className="managed-help">输入框里有草稿。关闭面板，发送草稿即可带上原话。</p>}
         </section>:(!v.active||!v.evolution||!review)&&!!dialogue?.options.length&&<section className="managed-invite" aria-label="在场人物">
           <h3>听听在场的人怎么说</h3>
           <p className="managed-help">{v.active&&v.disclosure?'人物只按自己已获知的内容发言。':'只交给对方亲见、亲闻的事。'}你可以先核对台词，也可以直接续写。</p>
@@ -168,15 +179,22 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
           </>}
         </fieldset>}
         {review&&<section className="managed-review" aria-label="待确认提案">
-          <h3>待确认 · {review.label}</h3>
+          <h3>{deciding?'约期冲突 · 选择安排':'待确认 · '+review.label}</h3>
           {proposed&&<OpportunityReview item={offer}/>}
           {review.changes.some(c=>c.expiry)&&<p className="evo-deadline">这一步将跨过截止时间，以下变化会一起生效。</p>}
           {review.input&&<blockquote>{review.input}</blockquote>}
           {review.disclosure&&<DisclosurePreview item={review.disclosure}/>}
-          <Changes items={review.changes}/>
+          {review.plan?<EnginePreview plan={review.plan} changes={review.changes} disabled={busy||blocked||pending}
+            choose={choice=>void submit('choose',{choice,proposalHash:review.proposalHash,proposalId:review.proposalId})}/>:
+            <Changes items={review.changes}/>}
+          {review.plan&&!deciding&&<label className="engine-pause">
+            <input type="checkbox" checked={waitForVoice} disabled={busy||blocked||pending}
+              onChange={e=>pause(e.target.checked?review.proposalId:null)}/>
+            确认后先看回执，稍后续写
+          </label>}
           <div className="managed-buttons">
-            <button type="button" className="chat-primary" disabled={blocked||pending}
-              onClick={()=>void submit('confirm',{proposalId:review.proposalId,proposalHash:review.proposalHash})}>{proposed?'采纳机会':'确认执行'}</button>
+            {!deciding&&<button type="button" className="chat-primary" disabled={busy||blocked||pending}
+              onClick={()=>void submit('confirm',{proposalId:review.proposalId,proposalHash:review.proposalHash})}>{proposed?'采纳机会':'确认执行'}</button>}
             <button type="button" className="secondary" disabled={blocked||pending}
               onClick={()=>void submit('cancel',{proposalId:review.proposalId,proposalHash:review.proposalHash})}>{proposed?'婉拒机会':'取消提案'}</button>
           </div>
@@ -201,11 +219,11 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
         <details open={section==='actions'}>
           <summary onClick={toggle('actions')}>可用行动</summary>
           {!turns?<p>先发送开局，之后就可以提议行动。</p>:<>
-          <p className="managed-help">选择一项预览，确认后才生效。也可在输入框写下行动，点击「提议行动」。</p>
+          <p className="managed-help">{v.engine?'在聊天中描述行动，或选择一项预览。最多四步，整组确认后生效。':'选择一项预览，确认后才生效。也可在输入框写下行动，点击「提议行动」。'}</p>
           {v.simulationHint&&<p className="managed-help">{v.simulationHint}</p>}
           <ul className="managed-list">{v.actions.map(a=><li key={a.actionId+'/'+a.targetId}>
             <div><strong>{a.label}</strong><small>{a.reason||a.changes?.map(c=>c.label+' '+c.from+' → '+c.to).join('，')}</small></div>
-            <button type="button" className="secondary" aria-label={'预览'+a.label} disabled={!!a.reason||!actionable}
+            <button type="button" className="secondary" aria-label={'预览'+a.label} disabled={!!a.reason||!actionable||!!continuation}
               onClick={()=>void submit('propose',{action:{actionId:a.actionId,targetId:a.targetId}})}>预览</button>
           </li>)}</ul></>}
         </details>
@@ -218,7 +236,7 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
             <Changes items={e.changes.map(([label,from,to])=>({label,from,to}))}/>
           </section>)}
         </details>
-        {!review&&!line&&turns>0&&<div className="managed-buttons">{proceedButton}
+        {!v.engine&&!review&&!line&&turns>0&&<div className="managed-buttons">{proceedButton}
           <span>{draft.trim()&&(v.unread||asked)?'草稿已保留，正常发送可带上本轮回执。':'可连续操作，再一次续写。'}</span>
         </div>}
         <p className="managed-help">本局保留回合顺序，可从已完成回合创建分支。暂不支持重新生成、改删回合、恢复旧版本和转录。</p>

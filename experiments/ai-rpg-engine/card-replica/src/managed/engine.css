@@ -1,0 +1,22 @@
+.managed-dialog .engine-option {
+  color:var(--chat-ink);text-align:left;cursor:pointer;display:block;width:100%;
+  border-radius:10px;border:1px solid var(--chat-line);background:var(--chat-surface);
+  padding:14px;margin:10px 0;font:inherit;line-height:1.6;
+}
+.managed-dialog .engine-option:is(:hover,:focus-visible) {border-color:var(--chat-blue)}
+.engine-option>span {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+.engine-option b {color:var(--chat-blue);font-weight:600}
+.engine-option small {margin-top:6px}
+.engine-review>ol {list-style:none;padding:0;margin:8px 0 16px;}
+.engine-review>ol li {border-inline-start:2px solid var(--chat-line);padding:0 0 8px 12px;position:relative}
+.engine-review>ol li:before {content:"";position:absolute;top:.5em;left:-4px;width:6px;height:6px;border-radius:50%;background:var(--chat-blue)}
+.engine-review li span {font-weight:600}
+.engine-review h4 {font-size:14px;margin:12px 0 0}
+.managed-dialog .engine-review li small {margin:2px 0;line-height:1.55}
+.managed-dialog .engine-review .managed-values>div {grid-template-columns:minmax(85px,1fr) 1.65fr}
+.managed-dialog .engine-review .managed-values>div:last-child {border:none}
+.managed-dialog .engine-pause{display:flex;align-items:center;gap:8px;min-height:40px;margin-top:8px;font-size:14px;cursor:pointer}
+.managed-dialog .engine-pause input{width:17px;height:17px;margin:0;accent-color:var(--chat-blue)}
+.managed-dialog .engine-pending p{overflow-wrap:anywhere;min-width:0}
+.managed-dialog .engine-pending button{flex:none}
+.managed-dialog .engine-pending {display:flex;align-items:center;gap:10px;justify-content:space-between}
