@@ -4,7 +4,14 @@ import {createRules} from '../../../agent-core/managed/rules.mjs';
 import {need} from '../../../agent-core/contracts.mjs';
 import {packs} from '../packs.mjs';
 
-const tools=createRules(packs[0].presets[0].rules).registry.tools();
+// The private boundary driver explicitly pins the reviewed shop registry.
+// No selection is read from a model message or from the web UI.
+const args=process.argv.slice(2);
+need(!args.length||args.length===1&&args[0]==='--paper-only','WIRE_PROFILE');
+const id=args.length?'card-store':packs[0].presets[0].rules.id;
+const preset=packs.flatMap(p=>p.presets).find(p=>p.rules.id===id);
+need(preset&&(!args.length||preset.id==='start'),'WIRE_PACK');
+const tools=createRules(preset.rules).registry.tools();
 let raw='';
 process.stdin.setEncoding('utf8');
 for await(const part of process.stdin){

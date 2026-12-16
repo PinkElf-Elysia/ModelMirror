@@ -75,7 +75,14 @@ export function trialTransport(control,adapter,cardId) {
   // recovery path still owns anything already dispatched.
   const cleared=new Set();
   function stories(transport) {
-    return {...transport,async execute(task,signal,guard) {
+    return {...transport,...(simulation&&adapter.boundary?{
+      // The local published-card selection stores the fixed parameters but
+      // omits the catalog capacity. Use only the matched, offline story pin.
+      simulatedCapacity(selection){
+        const pin=pins[story];
+        return matches(selection,pin)&&Number.isSafeInteger(pin.contextLength)&&pin.contextLength>0?pin.contextLength:null;
+      }
+    }:{}),async execute(task,signal,guard) {
       const {sessionId,requestId,selection,messages}=task;
       const {selectionId,selectionRevision,parameters}=selection;
       const wire={sessionId,requestId,selectionId,selectionRevision,messages,parameters};

@@ -119,7 +119,7 @@ export function createMemoryTasks({store,plugins,transport,buildStory=null,commi
    let plan=planFor(s,a,kind,input.summaryTurn),reusedOverflow=null;
    const generation=transport.freeze?await transport.freeze(s,input,plan.map(p=>p.purpose)):null;
    if(kind==='send'&&s.memoryComposition){
-    const preview=compositionPreview(s,await buildStory(s,input.input,policy),plan,generation?.choices.story);
+    const preview=compositionPreview(s,await buildStory(s,input.input,policy),plan,generation?.choices.story,transport);
     if(preview.capacityError)throw fail(preview.capacityError);
     if(input.previewHash!==undefined&&input.previewHash!==preview.previewHash)throw fail('MEMORY_PREVIEW_CHANGED');
     if(input.omitGaps!==undefined&&(input.omitGaps!==true||input.previewHash!==preview.previewHash))throw fail('MEMORY_GAP_CONFIRMATION_INVALID');

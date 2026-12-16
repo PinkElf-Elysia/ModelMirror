@@ -204,7 +204,7 @@ export function createMemoryStoreClass(profile=null){
    const auth=await this.memoryAuthorizations(id),policy=this.memoryTasks.policyFor(s,auth);
    const plan=this.memoryTasks.planFor(s,auth,'send');
    const generation=this.control.freeze?await this.control.freeze(s,input,['story']):null;
-   return compositionPreview(s,assembleMemoryRequest(s,input.input,policy),plan,generation?.choices.story);
+   return compositionPreview(s,assembleMemoryRequest(s,input.input,policy),plan,generation?.choices.story,this.control);
   });
  }
  async configureComposition(id,input){

@@ -3,6 +3,30 @@ import {parseFragment,serialize} from 'parse5';
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const text=n=>n?.value??(n?.childNodes??[]).map(text).join('');
 const heading=n=>n.tagName==='details'?text(n.childNodes.find(x=>x.tagName==='summary')).trim():'';
+// Drop only a declared account block. Source offsets keep the rest of the
+// author's Markdown, whitespace, inline entities and other panels intact.
+export function withoutLedger(raw,title){
+  if(!raw.includes('<'))return raw;
+  const pending=[parseFragment(raw,{sourceCodeLocationInfo:true})],ranges=[];
+  while(pending.length){
+    const node=pending.pop(),loc=node.sourceCodeLocation;
+    // A parser-created closing tag can span unrelated prose to the end
+    // of the response. Only splice ranges with an explicit closing tag.
+    if(heading(node)===title&&loc?.endTag){
+      ranges.push([loc.startOffset,loc.endOffset]);
+    }else if(node.childNodes){
+      for(const child of node.childNodes)pending.push(child);
+    }
+  }
+  if(!ranges.length)return raw;
+  let end=0,clean='';
+  for(const [start,stop] of ranges.sort((a,b)=>a[0]-b[0])){
+    if(start>=end)clean+=raw.slice(end,start);
+    end=Math.max(end,stop);
+  }
+  return clean+raw.slice(end);
+}
+
 function table(rows) {
   return '<table><tbody>'+rows.map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table>';
 }

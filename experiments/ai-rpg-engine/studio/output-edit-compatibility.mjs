@@ -1,3 +1,4 @@
+import {beforeManagedContext,priorContextStatus,priorBase} from './managed/prior-context.mjs';
 import {beforeGenerationDeadline,beforeTranscriptImport} from './generation-deadline-compat.mjs';
 import {compositionBefore,compositionSharedBefore,compositionBases,compositionSharedBases, reviewedCompositionFile} from './memory-composition-compat.mjs';
 import {beforeVoiceLibrary,beforeVoiceLibraryBases} from './voice-library-compatibility.mjs';
@@ -102,8 +103,10 @@ const currentMainBefore={"studio/server.mjs": "4866d319abda899b1eedd01853ab1bc12
 const currentMainBases=["afd2204a6fa78049f37ce2d02de7a06bdb03e0cc608a0ab92e1ce44c08e795e6", "14b31129e4792063017ffbf61105c2c257feebbb30d4fc35496d59c4d07698cb", "55a13599de28f33e1567ae6b86f6c4bb35a2a07a6d4038f91232af027524a8cf", "cd46068710b2b8ea06635feb594e3ae1192fa17501f6a17d17dde673244003b6", "c053b940b0925ae4b54c62b6380c237477ed6ac186f0c98045c067954ca4278b"];
 const {groups:sharedBefore}=JSON.parse(await readFile(new URL('./shared-runtime-baselines.json',import.meta.url),'utf8'));
 const importBaseline=JSON.parse(await readFile(new URL('./imported-runtime-baseline.json',import.meta.url),'utf8'));
-const installedBases=[earthRuntime,modelRuntime,historyRuntime,summaryRuntime,memoryRuntime].map(r=>r.hash);
-const installed=Object.fromEntries(await Promise.all([...new Set([...Object.keys(importBaseline.artifacts),'studio/provider.mjs','studio/memory-composition.mjs','studio/memory-composition-compat.mjs',...Object.keys(compositionBefore),...Object.keys(beforeVoiceLibrary),...Object.keys(beforeSpeechUpgrade),...Object.keys(beforeSpeechSynced),...Object.keys(beforeSpeechShop),...Object.keys(beforeSpeechRelease),...Object.keys(beforeSpeechMain),...Object.keys(beforeSpeech),...Object.keys(before),...Object.keys(mainBefore),...Object.keys(latestBefore),...Object.keys(recoveryBefore),...Object.keys(upgradeBefore),...Object.keys(currentMainBefore),...sharedBefore.flatMap(([p])=>Object.keys(p)),'studio/summary-v2-runtime-compat.mjs','studio/free-opening-runtime-compat.mjs','studio/default-summary-v2.mjs','plugins/auto-summary-v2.mjs','studio/output-edits.mjs'])].map(async p=>[p,sha(await readFile(new URL('../'+p,import.meta.url)))])));
+const nativeBases=[earthRuntime,modelRuntime,historyRuntime,summaryRuntime,memoryRuntime].map(r=>r.hash);
+const installedBases=nativeBases.map(priorBase);
+const nativeFiles=Object.fromEntries(await Promise.all([...new Set([...Object.keys(importBaseline.artifacts),'studio/provider.mjs','studio/memory-composition.mjs','studio/memory-composition-compat.mjs',...Object.keys(compositionBefore),...Object.keys(beforeVoiceLibrary),...Object.keys(beforeSpeechUpgrade),...Object.keys(beforeSpeechSynced),...Object.keys(beforeSpeechShop),...Object.keys(beforeSpeechRelease),...Object.keys(beforeSpeechMain),...Object.keys(beforeSpeech),...Object.keys(before),...Object.keys(mainBefore),...Object.keys(latestBefore),...Object.keys(recoveryBefore),...Object.keys(upgradeBefore),...Object.keys(currentMainBefore),...sharedBefore.flatMap(([p])=>Object.keys(p)),'studio/summary-v2-runtime-compat.mjs','studio/free-opening-runtime-compat.mjs','studio/default-summary-v2.mjs','plugins/auto-summary-v2.mjs','studio/output-edits.mjs'])].map(async p=>[p,sha(await readFile(new URL('../'+p,import.meta.url)))])));
+const installed=beforeManagedContext(nativeFiles);
 const promoted=Object.entries(importBaseline.artifacts).filter(([path,[,after]])=>installed[path]===after);
 const current={...installed,...Object.fromEntries(promoted.map(([path,[before]])=>[path,before]))};
 const newBases=importBaseline.bases;
@@ -121,12 +124,26 @@ if(previousServer){
   const previous=structuredClone(runtime.descriptor);
   for(const key of ['artifacts','hostArtifacts'])if(previous[key])previous[key]=beforeTranscriptImport(previous[key]);
   if(previous.hostArtifacts?.[serverPath]===current[serverPath])previous.hostArtifacts[serverPath]=previousServer;
-  if(previous.baseRuntimeHash===installedBases[hallBases.length-1] && previous.baseRuntimeHash)previous.baseRuntimeHash=hallBases.at(-1);
+  if(previous.baseRuntimeHash===nativeBases[hallBases.length-1] && previous.baseRuntimeHash)previous.baseRuntimeHash=hallBases.at(-1);
   hallBases.push(sha(canonical(previous)));
  }
 }
+// A pre-output-edit layer can be applied over a newer host. Files outside
+// that layer must all come from the same installation. Require an exact
+// whole-descriptor match before lowering those shared files for validation.
+const editBaseline=JSON.parse(await readFile(new URL('./output-edit-baseline.json',import.meta.url),'utf8'));
+function editLayerHash({descriptor},base){
+ const copy=structuredClone(descriptor);
+ for(const [path,digest] of Object.entries(editBaseline.artifacts))
+  if(Object.hasOwn(copy.hostArtifacts,path))copy.hostArtifacts[path]=digest;
+ delete copy.hostArtifacts['studio/output-edits.mjs'];
+ copy.baseRuntimeHash=base;
+ return sha(canonical(copy));
+}
+const installedEditLayers=new Set([editLayerHash(summaryRuntime,oldBases[2]),editLayerHash(memoryRuntime,oldBases[3])]);
 export function preserveOutputEditRuntime(store){
- const validate=store.status.bind(store);
+ const nativeStatus=store.status.bind(store);
+ const validate=s=>priorContextStatus(s,nativeStatus);
  function original(s){
   const status=validate(s);
   if(status.code!=='RUNTIME_VERSION_MISMATCH'||s.runtime.hash!==sha(canonical(s.runtime.descriptor)))return status;
@@ -144,6 +161,8 @@ export function preserveOutputEditRuntime(store){
   if(result.code!=='RUNTIME_VERSION_MISMATCH')return result;
   for(const [previous,bases] of [[compositionBefore,compositionBases],[compositionSharedBefore,compositionSharedBases],...sharedBefore,[beforeVoiceLibrary,beforeVoiceLibraryBases],[beforeSpeechUpgrade,beforeSpeechUpgradeBases],[beforeSpeechSynced,beforeSpeechSyncedBases],[currentMainBefore,currentMainBases],[upgradeBefore,upgradeBases],[beforeSpeechShop,beforeSpeechShopBases],[beforeSpeechRelease,beforeSpeechReleaseBases],[beforeSpeechMain,beforeSpeechMainBases],[{...beforeSpeech,...recoveryBefore},beforeSpeechBases],[recoveryBefore,recoveryBases],[latestBefore,latestBases],[mainBefore,mainBases],[before,oldBases]]){
    const descriptor=structuredClone(s.runtime.descriptor);
+   if(previous===before&&!s.managed&&installedEditLayers.has(s.runtime.hash)&&s.runtime.hash===sha(canonical(descriptor)))
+    descriptor.hostArtifacts=beforeManagedContext(descriptor.hostArtifacts);
    let changed=false;
    for(const artifacts of [descriptor.artifacts,descriptor.hostArtifacts,descriptor.content?.cardArtifacts]){
     if(!artifacts)continue;

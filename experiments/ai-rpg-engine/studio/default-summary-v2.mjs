@@ -2,6 +2,8 @@ import {eligibleBatch,retainedTurns} from './memory-composition.mjs';
 import {largeMessages,pendingBatch,smallMessages,summaryContext} from '../plugins/auto-summary-v2.mjs';
 import {canonical,sha,fail} from '../plugins/catalog.mjs';
 import {activeSummary} from './summary-state.mjs';
+import {turnReading} from './managed/reading.mjs';
+import {usesBoundary} from '../agent-core/managed/context.mjs';
 import {replyText} from './output-edits.mjs';
 
 const seal=body=>({...body,hash:sha(canonical(body))});
@@ -56,7 +58,9 @@ export function summaryV2Source(s,stageId,turn,authorization){
  if(stageId==='round-summary-small'){
   const id=turn??s.turns.length,source=s.turns[id-1];
   if(!source||id<=state.through||(turn&&!summaryV2Recent(s,state).some(t=>t.id===turn)))throw fail('SUMMARY_V2_TURN_UNAVAILABLE');
-  return {binding:{hash:state.hash,id,requestId:source.requestId,...(s.memoryComposition?{outputHash:sha(replyText(s,source))}:{})},messages:smallMessages({...source,raw:replyText(s,source)})};
+  const raw=replyText(s,source),messages=smallMessages({...source,raw:turnReading(s,id,raw)});
+  return {binding:{hash:state.hash,id,requestId:source.requestId,...(s.memoryComposition?{outputHash:sha(raw)}:{}),
+   ...(usesBoundary(s)?{projectionHash:sha(canonical(messages))}:{})},messages};
  }
  const covered=state.turns.filter(t=>t.id<=state.covered),pending=pendingBatch(state);
  const merge=stageId==='round-summary-merge'||!covered.length;
@@ -71,16 +75,16 @@ export function summaryV2Source(s,stageId,turn,authorization){
  return {binding:{hash:state.hash,covered:batch.at(-1).id},messages:largeMessages(merge?state.large:state.inherited,batch)};
 }
 
-function replaceText(state,turn,text){
+function replaceText(state,turn,text,boundary){
  const {hash,...body}=state;
- if(!turn)return seal({...body,large:text});
- return seal({...body,turns:body.turns.map(t=>t.id===turn?{...t,small:text}:t)});
+ if(!turn)return seal({...body,large:text,...(boundary?{manualLarge:true}:{})});
+ return seal({...body,turns:body.turns.map(t=>t.id===turn?{...t,small:text,...(boundary?{manual:true}:{})}:t)});
 }
 
 export function reviseSummaryV2(s,turn,text){
  const state=summaryV2State(s);
  if(!validSummaryText(text)||!(turn?summaryV2Recent(s,state).some(t=>t.id===turn&&t.small):state.large))throw fail('SUMMARY_V2_EDIT_INVALID',400);
- return replaceText(state,turn,text);
+ return replaceText(state,turn,text,usesBoundary(s));
 }
 
 export function publishSummaryV2(s,task,result,turn,authorization){
@@ -91,7 +95,10 @@ export function publishSummaryV2(s,task,result,turn,authorization){
   const turns=state.turns.filter(t=>t.id!==binding.id);
   turns.push({id:binding.id,requestId:binding.requestId,small:result.raw,...(s.memoryComposition?{outputHash:sha(replyText(s,s.turns[binding.id-1]))}:{})});
   s.autoSummaryV2=seal({...state,turns:turns.sort((a,b)=>a.id-b.id)});
- }else s.autoSummaryV2=seal({...state,large:result.raw,covered:binding.covered});
+ }else{
+  if(usesBoundary(s))delete state.manualLarge;
+  s.autoSummaryV2=seal({...state,large:result.raw,covered:binding.covered});
+ }
  s.revision++;
 }
 

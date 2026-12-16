@@ -2,7 +2,19 @@ type Row={label:string;value:string;source?:string;section:string};
 export type Change={label:string;from:string;to:string};
 type Action={actionId:string;targetId:string;label:string;reason?:string;changes?:Change[]};
 type Review={proposalId:string;proposalHash:string;input:string|null;label:string;changes:Change[]};
-type Event={number:number;at:string;action:string;changes:[string,string,string][];forTurn:number};
+type Receipt={number:number;at:string;action:string;changes:[string,string,string][]};
+type Event=Receipt&{forTurn:number};
+type Quote={turn:number;name:string;line:string;sources:string[]};
+export type Basis={
+  version:'managed-context/1';
+  next:{revision:number;unread:number[];prior:number[]};
+  used:null|{
+    turn:number;revision:number;rows:Row[];events:Receipt[];requestHash:string;
+    opening:Quote|null;known:Speech['cited'];history:{turn:number;speech:Quote|null}[];
+    summary:{from:number;to:number;manual:boolean;text:string}[]|null;gaps:number[];
+    memory:{id:string;version:number;name:string;text:string;kind:string;sourceTurns?:number[]}[]|null;
+  };
+};
 export type ManagedChannel='simulation'|'controlled';
 export type Perspective={
   reasons:{topic:string;result:string;via:{number:number;action:string;at:string}[];comparison?:string}[];
@@ -12,7 +24,7 @@ export type Speech={key:string;name:string;speaker:string;line:string;cited:{ref
 type Dialogue={options:{id:string;name:string}[];pending:(Speech&{accepted:boolean})|null;spoken:(Speech&{turn:number})[]};
 export type ManagedView={name:string;note:string;opening:string;simulationHint?:string;channel?:ManagedChannel}&(
   {active:false;options:{id:string;hash:string;label:string;rows:Row[]}[]}
-  |{active:true;perspective?:Perspective;dialogue?:Dialogue;stateRevision:number;rows:Row[];actions:Action[];events:Event[];review:Review|null;unread:number}
+  |{active:true;basis?:Basis;perspective?:Perspective;dialogue?:Dialogue;stateRevision:number;rows:Row[];actions:Action[];events:Event[];review:Review|null;unread:number}
 );
 export type ManagedCommand='enable'|'propose'|'confirm'|'cancel'|'check'|'speak'|'adopt-speech'|'discard-speech';
 export type ManagedResult={status:string;reason?:string;receipt?:{label:string;changes:Change[]};input?:string|null};
