@@ -65,3 +65,44 @@ export function composePanels(html,frame,pack) {
   children.splice(children.indexOf(scene)+1,0,local);
   return serialize(doc);
 }
+
+// Reconstruct an immutable display copy for each turn. Only committed action
+// turns advance STM numbering. Six source rows stay traceable inside each LTM.
+export function enginePanels(turns,frames,pack){
+  const notes=[];
+  return turns.map((t,i)=>{
+    const frame=frames[i],clean=withoutLedger(t.html,pack.memory);
+    const root=parseFragment(clean);
+    let location='';
+    function inspect(n){
+      if(heading(n)===pack.scene&&!location)location=n.childNodes.filter(x=>x.tagName!=='summary')
+        .map(text).join(' ').replace(/\s+/gu,' ').trim().slice(0,110);
+      else for(const c of n.childNodes??[])inspect(c);
+    }
+    inspect(root);
+    if(frame.events.length){
+      const trace=frame.events.map(e=>'回执 '+e.number+' · '+e.at+' '+e.action).join(' / ');
+      const where=frame.rows.find(x=>x.key==='place')?.value;
+      notes.push('S'+(notes.length+1)+' · 第 '+frame.turn+' 轮 · '+[where,trace,location&&'现场摘录「'+location+'」'].filter(Boolean).join(' · '));
+    }
+    const rows=[['PIN',frame.pins?.join(' / ')||'暂无']];
+    let first=0;
+    for(;first+6<=notes.length;first+=6)rows.push(['LTM · L'+(first/6+1),notes.slice(first,first+6).join(' / ')]);
+    if(!first)rows.push(['LTM','暂无']);
+    rows.push(['STM',notes.slice(first).join(' / ')||'暂无']);
+    const memory=details(pack.memory,table(rows));
+    memory.attrs=[];
+    const rendered=parseFragment(composePanels(clean,frame,pack));
+    function insert(n){
+      const list=n.childNodes??[],at=list.findIndex(x=>heading(x)===(pack.beforeMemory??pack.ledger));
+      if(at>=0){
+        list.splice(at+1,0,memory);
+        memory.parentNode=n;
+        return true;
+      }
+      return list.some(insert);
+    }
+    if(!insert(rendered))rendered.childNodes.push(memory);
+    return {...t,html:serialize(rendered)};
+  });
+}

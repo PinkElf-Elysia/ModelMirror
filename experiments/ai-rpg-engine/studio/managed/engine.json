@@ -1,0 +1,102 @@
+{
+  "id": "floating-workshop",
+  "version": "2",
+  "focus":[
+    {"aliases":["借","手车","见证","押金","履约","信用","布商"],"actions":["borrow/cart"],"actors":["merchant"],"places":["market"],"optional":["stage/attendance","lease/cart"]},
+    {"aliases":["见证","作证"],"actions":["invite/witness"]},
+    {"aliases":["休息","跨日","次日","明早"],"actions":["rest/morning"]},
+    {"aliases":["还车","归还","还回","交回","期限"],"actions":["return/cart"],"actors":["merchant"]},
+    {"aliases":["买","购买","材料","用布","物资","布料"],"actions":["buy/cloth"]},
+    {"aliases":["练","手艺","熟练","进度","技能","工坊"],"actions":["practice/craft"],"places":["workshop"],"optional":["resource/xp","resource/wear"]},
+    {"aliases":["裁布尺","保养","耐久","工具","物资"],"actions":["maintain/tool"]},
+    {"aliases":["做布袋","制作","出师","升阶","突破"],"actions":["craft/bag","advance/craft"]},
+    {"aliases":["新手艺","技能格"],"actions":["learn/lesson"]},
+    {"aliases":["余额","珂尔"],"keys":["resource/wallet","resource/held"]},
+    {"aliases":["好感","关系网"],"keys":["resource/friend","resource/reverse","resource/credit"]}
+  ],
+  "profiles":{
+    "merchant":{"style":"务实，区分押金、信用与好感。","topics":["cart","credit"]},
+    "witness":{"style":"只复述亲见的范围。","present":{"stage":"attendance","is":"present"},"topics":["cart"]},
+    "mentor":{"style":"简短，只谈亲手指导的练习。","topics":["craft"]}
+  },
+  "provenance": {
+    "book": ["entry-1-1", "entry-4-1", "entry-8-1", "entry-11-1", "entry-13-1", "entry-20-1", "entry-21-1", "entry-24-1", "entry-29-1"],
+    "sample": "初代浮城独立演练。金额、时点、熟练度和履约条件为试验值，并非原作通用公式。"
+  },
+  "start": 570,
+  "place":{"label":"所在场景","initial":"market","values":{"market":"布市","workshop":"织坊","lodging":"住处"}},
+  "actors": {"player":"你","merchant":"布商","witness":"织坊邻人","mentor":"师傅"},
+  "resources": {
+    "wallet":{"label":"可用余额","unit":"珂尔","initial":120,"max":1000000},
+    "held":{"label":"占用押金","unit":"珂尔","initial":0,"max":1000000},
+    "cloth":{"label":"练习用布","unit":"份","initial":0,"max":99},
+    "wear":{"label":"裁布尺耐久","unit":"点","initial":2,"max":2},
+    "credit":{"label":"履约信用","unit":"级","initial":1,"max":2},
+    "reverse":{"label":"履约信用","unit":"级","initial":1,"max":2},
+    "friend":{"label":"好感","unit":"点","initial":null,"max":100},
+    "slots":{"label":"已用技能格","unit":"格","initial":1,"max":2},
+    "rank":{"label":"布艺阶位","unit":"阶","initial":2,"max":3},
+    "xp":{"label":"布艺熟练度","unit":"点","initial":40,"max":50},
+    "bag":{"label":"自制布袋","unit":"只","initial":0,"max":12}
+  },
+  "items":{
+    "cart":{"label":"手车","owner":"merchant","holder":"merchant","source":"布商自有，借用只移交保管","rarity":"普通","effect":"载物"},
+    "tool":{"label":"裁布尺","owner":"player","holder":"player","source":"开局个人物件","rarity":"普通","effect":"练习裁布","wear":"wear"}
+  },
+  "stacks":{
+    "cloth":{"owner":"player","source":"商铺购买","rarity":"普通","effect":"练习或制作"},
+    "bag":{"owner":"player","source":"独立制作","rarity":"普通","effect":"收纳"}
+  },
+  "relations":{
+    "credit":{"from":"merchant","to":"player","axis":"performance"},
+    "reverse":{"from":"player","to":"merchant","axis":"performance"},
+    "friend":{"from":"merchant","to":"player","axis":"affinity"}
+  },
+  "skills":{
+    "craft":{"label":"布艺","slots":"slots","rank":"rank","progress":"xp","certificate":"qualification","qualified":"verified"}
+  },
+  "leases":{
+    "cart":{"wallet":"wallet","reserve":"held","nextDayMinute":600,"credit":"credit","min":1,"discountAt":2,"normal":40,"discount":20,"returnAction":"return"}
+  },
+  "stages":{
+    "attendance":{"label":"见证情况","initial":"away","values":{"away":"未到场","present":"在场"}},
+    "qualification":{"label":"独立交验凭据","initial":"learning","values":{"learning":"受指导练习，尚未交验","verified":"已由师傅确认"}},
+    "lesson":{"label":"新技能","initial":"none","values":{"none":"未占格","enrolled":"已登记一格"}}
+  },
+  "grants":{},
+  "deadlines":{},
+  "actions":[
+    {"actionId":"invite","targetId":"witness","label":"请见证人到场",
+     "requires":[{"kind":"stage","id":"attendance","is":"away","reason":"见证人已经到场"}],
+     "effects":[{"kind":"advance","minutes":30},{"kind":"stage","id":"attendance","to":"present"}],
+     "seen":{"witness":"到场见证。","merchant":"见证人已到场。"}},
+    {"actionId":"borrow","targetId":"cart","label":"办理借车","place":"market",
+     "requires":[{"kind":"stage","id":"attendance","is":"present","reason":"请先找见证人到场"},{"kind":"holder","id":"cart","is":"merchant","reason":"车已借出"}],
+     "effects":[{"kind":"holder","id":"cart","to":"player"}],"extra":[{"kind":"reserve","id":"cart"}],
+     "seen":{"merchant":"手车借出，约好次日归还。","witness":"亲见交车，物主仍是布商。"}},
+    {"actionId":"buy","targetId":"cloth","label":"购买练习用布","place":"market","quantity":{"default":2,"max":8},
+     "requires":[],"effects":[{"kind":"advance","minutes":30}],
+     "extra":[{"kind":"purchase","id":"cloth","wallet":"wallet","price":10}]},
+    {"actionId":"practice","targetId":"craft","label":"练习一次布艺","place":"workshop",
+     "requires":[{"kind":"holder","id":"tool","is":"player","reason":"练习工具不在手边"},{"kind":"stock","id":"cloth","min":1,"reason":"缺一份练习用布"},{"kind":"stock","id":"wear","min":1,"reason":"裁布尺已耗尽，先保养"}],
+     "effects":[{"kind":"delta","id":"cloth","amount":-1},{"kind":"delta","id":"wear","amount":-1},{"kind":"advance","minutes":120}],
+     "extra":[{"kind":"train","id":"craft","gain":5}],"seen":{"mentor":"在工坊指导完成了一次练习。"}},
+    {"actionId":"rest","targetId":"morning","label":"休息至次日 08:30","place":"lodging",
+     "requires":[],"effects":[{"kind":"nextMorning","minute":510}]},
+    {"actionId":"return","targetId":"cart","label":"送还手车","place":"market",
+     "requires":[{"kind":"holder","id":"cart","is":"player","reason":"没有借入此物"}],
+     "effects":[{"kind":"advance","minutes":30},{"kind":"holder","id":"cart","to":"merchant"}],
+     "extra":[{"kind":"release","id":"cart"}],"seen":{"merchant":"当面收回了手车。"}},
+    {"actionId":"maintain","targetId":"tool","label":"保养裁布尺","place":"workshop",
+     "requires":[{"kind":"holder","id":"tool","is":"player","reason":"工具不在手边"}],
+     "effects":[{"kind":"advance","minutes":30}],"extra":[{"kind":"restore","id":"wear","gain":2}]},
+    {"actionId":"craft","targetId":"bag","label":"独立制作布袋","place":"workshop","closeMinute":1080,
+     "requires":[{"kind":"stock","id":"rank","min":3,"reason":"需布艺三阶"},{"kind":"stage","id":"qualification","is":"verified","reason":"未取得独立交验凭据"},{"kind":"stock","id":"cloth","min":1,"reason":"缺一份布料"}],
+     "effects":[{"kind":"delta","id":"cloth","amount":-1},{"kind":"delta","id":"bag","amount":1},{"kind":"advance","minutes":60}]},
+    {"actionId":"advance","targetId":"craft","label":"凭交验证明申请升阶",
+     "requires":[],"effects":[{"kind":"advance","minutes":30}],"extra":[{"kind":"promote","id":"craft"}]},
+    {"actionId":"learn","targetId":"lesson","label":"登记一格新手艺",
+     "requires":[{"kind":"stage","id":"lesson","is":"none","reason":"已经登记过这项手艺"}],
+     "effects":[{"kind":"delta","id":"slots","amount":1},{"kind":"stage","id":"lesson","to":"enrolled"},{"kind":"advance","minutes":30}]}
+  ]
+}

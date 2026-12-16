@@ -1,0 +1,16 @@
+{
+  "case": "共用排练室的临时器材",
+  "rename": {
+    "merchant": "管理员", "witness": "剧务", "cart": "录音机", "cloth": "试录带",
+    "tool": "耳机", "wallet": "活动点", "craft": "剪辑"
+  },
+  "parameters": {
+    "lender": "witness", "credit": 2, "reverse": 0, "pledge": 15,
+    "unitPrice": 7, "practiceMinutes": 50, "maxProgress": 43, "leaseMinutes": 1380
+  },
+  "expect": {
+    "balanceAfterLoan": 105, "balanceAfterPurchase": 91, "progress": 43,
+    "finish": 680, "due": 1980, "balanceAfterReturn": 106,
+    "order": ["buy", "invite", "borrow", "practice"]
+  }
+}

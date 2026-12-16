@@ -40,6 +40,16 @@ test('a cancellation changes the session revision even without a new world event
  assert.equal(statusReadKey({...active,managed:undefined}),'paper');
 });
 
+test('a receipt and a completed narration never reuse a pending status read',async()=>{
+ const reader=createStatusRead(),old=deferred(),active={id:'isolated',managed:{active:true,engine:true},revision:8};
+ const previous=reader.run(statusReadKey(active),()=>old.promise);
+ const story=reader.run(statusReadKey({...active,revision:9}),async()=>'complete');
+ assert.notEqual(story,previous);
+ old.resolve('pending');
+ assert.deepEqual(await Promise.all([previous,story]),['pending','complete']);
+ assert.equal(statusReadKey({...active,managed:{active:false,engine:true}}),'isolated');
+});
+
 test('consent holds the new revision even if the previous memory read finishes late',async()=>{
  const reader=createStatusRead(),old=deferred(),active={id:'run',managed:{active:true,agreement:true},revision:12};
  const previous=reader.run(statusReadKey(active),()=>old.promise);

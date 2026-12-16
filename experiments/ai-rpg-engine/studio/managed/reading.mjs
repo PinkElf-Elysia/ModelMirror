@@ -1,5 +1,5 @@
 import {need} from '../../agent-core/contracts.mjs';
-import {directAdapterVersion,usesBoundary,spokenHistory,speechForTurn} from '../../agent-core/managed/context.mjs';
+import {directAdapterVersion,engineVersion,usesBoundary,spokenHistory,speechForTurn} from '../../agent-core/managed/context.mjs';
 import {packs} from './packs.mjs';
 import {withoutLedger} from './panels.mjs';
 
@@ -9,7 +9,8 @@ export function narrativeCopy(s,text) {
   if(!usesBoundary(s)||s.managed.binding.adapterVersion===directAdapterVersion)return text;
   const pack=packs.find(p=>p.sha===s.managed.binding.sourceHash);
   need(pack?.ledger,'MANAGED_PROMPT_MISMATCH');
-  const cleaned=withoutLedger(text,pack.ledger);
+  const raw=withoutLedger(text,pack.ledger);
+  const cleaned=s.managed.binding.adapterVersion===engineVersion?withoutLedger(raw,pack.memory):raw;
   return cleaned.trim()?cleaned:'【本轮无可用旁白】';
 }
 

@@ -1,5 +1,5 @@
 import {join} from 'node:path';
-import {writeFile} from 'node:fs/promises';
+import {readFile,writeFile} from 'node:fs/promises';
 import {hash,need} from '../../agent-core/contracts.mjs';
 import {decodeSSE} from '../../agent-core/actions/transport.mjs';
 import {fail} from '../../plugins/catalog.mjs';
@@ -37,6 +37,7 @@ export function trialTransport(control,adapter,cardId) {
     control.serviceToken.length<32||!Array.isArray(trial.sources)||!trial.sources.includes(adapter.sourceHash))
     throw fail('MANAGED_TRIAL_DISABLED');
   const {serviceToken}=control;
+  if(adapter.engine)need(trial.engine===true&&trial.channel==='simulation','ENGINE_OFFLINE_ONLY');
   const fetcher=(target,options)=>control.fetcher(target,options,adapter.sourceHash);
   const endpoint=new URL(control.baseURL);
   const simulation=trial.channel==='simulation';
@@ -78,6 +79,25 @@ export function trialTransport(control,adapter,cardId) {
   // A grant is in memory only, and valid once for this exact body. The stock
   // recovery path still owns anything already dispatched.
   const cleared=new Set();
+  // Completed native text is inserted through the usual archive validation
+  // and recovery path. It has its own storage slot, never a second generation.
+  let archiveBudget;
+  const replays=new Map();
+  async function nativeReply(ticket,wire){
+    need(ticket.id===wire.sessionId&&ticket.inputHash===hash(wire.messages),'ENGINE_CHAT_CHANGED');
+    const key=group(cardId,ticket.id,ticket.op,2);
+    const g=await archiveBudget.recover(key);
+    need(g?.leases.length===1&&!g.released?.length,'ENGINE_RECEIPT_MISSING');
+    const dir=await archiveBudget.resolve(g.leases[0],{sessionId:ticket.id,purpose:'story'});
+    const request=JSON.parse(await readFile(join(dir,'managed-request.json'),'utf8'));
+    const result=JSON.parse(await readFile(join(dir,'managed-result.json'),'utf8'));
+    const {message,finishReason,receipt}=result;
+    need(request.sessionId===ticket.id&&receipt.sessionId===ticket.id&&receipt.requestId===request.requestId&&
+      receipt.requestHash===hash(request)&&hash(request.messages)===ticket.inputHash&&finishReason==='stop'&&
+      !message.tool_calls?.length&&hash(message.content)===ticket.replyHash&&receipt.messageHash===hash(message)&&
+      receipt.rawHash===ticket.replyHash&&hash(result.sse)===receipt.sseHash,'ENGINE_RECEIPT_MISMATCH');
+    return {message,finishReason,status:'completed'};
+  }
   function stories(transport) {
     return {...transport,...(simulation&&adapter.boundary?{
       // The local published-card selection stores the fixed parameters but
@@ -95,6 +115,8 @@ export function trialTransport(control,adapter,cardId) {
       try {
         need(matches(selection,pins[story]),'MANAGED_SELECTION_CHANGED');
         await admit(story,wire,task.purpose,task.stageId);
+        const relay=adapter.relay?.current();
+        if(relay&&task.stageId==='story')replays.set(key,await nativeReply(relay,wire));
       } catch(error) {
         return {dispatched:false,failureKnown:true,failureCode:
           error?.code==='MANAGED_SELECTION_CHANGED'?'MANAGED_SELECTION_CHANGED':'MANAGED_APPROVAL_REQUIRED'};
@@ -102,7 +124,7 @@ export function trialTransport(control,adapter,cardId) {
       need(!cleared.has(key),'MANAGED_REQUEST_BUSY');
       cleared.add(key);
       try {return await transport.execute(task,signal,guard);}
-      finally {cleared.delete(key);}
+      finally {cleared.delete(key);replays.delete(key);}
     }};
   }
   const scoped={...control,async fetcher(target,options){
@@ -110,15 +132,21 @@ export function trialTransport(control,adapter,cardId) {
       return Response.json({models:[await catalogue(story,options)]});
     need(target.href===url('chat/completions',story).href&&options.method==='POST','MANAGED_TRIAL_ROUTE');
     need(cleared.delete(hash(JSON.parse(options.body))),'MANAGED_APPROVAL_REQUIRED');
+    const replay=replays.get(hash(JSON.parse(options.body)));
+    if(replay)return control.fetcher(target,options,adapter.sourceHash,replay);
     return fetcher(target,options);
   }};
   function actions(budget){
+    if(adapter.engine)archiveBudget=budget;
     async function pending(id,op) {
       const g=await budget.recover(group(cardId,id,op,0));
-      return !!g&&!g.released?.includes(0);
+      if(g&&!g.released?.includes(0))return true;
+      if(!adapter.engine)return false;
+      const route=await budget.recover(group(cardId,id,op,2));
+      return !!route&&!route.released?.includes(0);
     }
     async function dispatch(s,op,request,stage) {
-      need([0,1].includes(stage)&&matches(s.modelState.current,pins[story]),'MANAGED_SELECTION_CHANGED');
+      need(([0,1].includes(stage)||stage===2&&adapter.engine)&&matches(s.modelState.current,pins[story]),'MANAGED_SELECTION_CHANGED');
       const sessionId=s.id,groupId=group(cardId,sessionId,op,stage);
       const pin=await catalogue(native,{method:'GET',redirect:'error',headers,signal:AbortSignal.timeout(10000)});
       const {selectionId,selectionRevision,parameters}=pin;
@@ -127,7 +155,7 @@ export function trialTransport(control,adapter,cardId) {
       const body=JSON.stringify(wire);
       need(Buffer.byteLength(body)<=2*1024*1024&&!body.includes(serviceToken),'MANAGED_ACTION_CAPACITY');
       if(pin.contextLength)need(Buffer.byteLength(body)+parameters.max_tokens+256<=pin.contextLength,'MANAGED_ACTION_CAPACITY');
-      const [lease]=await budget.reserve(groupId,sessionId,[{purpose:'story',stageId:stage?'managed-proposal':'managed-interpret'}]);
+      const [lease]=await budget.reserve(groupId,sessionId,[{purpose:'story',stageId:stage===2?'managed-chat':stage?'managed-proposal':'managed-interpret'}]);
       let claimed=false;
       try {
         const dir=await budget.resolve(lease,{sessionId,purpose:'story'});

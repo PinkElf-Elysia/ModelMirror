@@ -1,7 +1,7 @@
 // A read-only view for the ordinary player. Only the last assembled request
 // and its verified snapshots are used. No re-run of book matching or plugins.
 import {need} from '../../agent-core/contracts.mjs';
-import {contextVersion,speechForTurn} from '../../agent-core/managed/context.mjs';
+import {contextVersion,engineVersion,sceneVersion,speechForTurn} from '../../agent-core/managed/context.mjs';
 import {memoryOrigin} from './reading.mjs';
 
 function summaries(s,policy){
@@ -34,7 +34,7 @@ function recalled(policy){
 }
 
 export function readingBasis(s,frame,voices,action) {
-  const version=contextVersion;
+  const version=s.managed.binding.adapterVersion===engineVersion?sceneVersion:contextVersion;
   const next={revision:action.revision,unread:action.receipts.map(e=>e.number),prior:action.prior.map(e=>e.number)};
   const turn=s.turns.length;
   if(!turn)return {version,next,used:null};

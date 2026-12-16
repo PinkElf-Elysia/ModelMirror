@@ -2,13 +2,15 @@ import {clone,need} from '../contracts.mjs';
 
 // A projection of a verified ledger. These functions never inspect story prose
 // for claims or use text as the source of a permission, effect or observation.
+export {engineVersion,sceneVersion} from './engine-scene.mjs';
+import {engineVersion} from './engine-scene.mjs';
 export const contextVersion='managed-context/1';
 export const boundaryVersion='4';
 export const disclosureAdapterVersion='5';
 export const evolutionAdapterVersion='6';
 export const participantAdapterVersion='7';
 export const directAdapterVersion='8';
-export const usesBoundary=s=>[boundaryVersion,disclosureAdapterVersion,evolutionAdapterVersion,participantAdapterVersion,directAdapterVersion].includes(s?.managed?.binding?.adapterVersion);
+export const usesBoundary=s=>[boundaryVersion,disclosureAdapterVersion,evolutionAdapterVersion,participantAdapterVersion,directAdapterVersion,engineVersion].includes(s?.managed?.binding?.adapterVersion);
 
 export const narrationPolicy=[
   '登记结果以 values、receipts 和可回查的事件为准。历史旁白、总结、记忆和人物说法只能用于叙事衔接。',
