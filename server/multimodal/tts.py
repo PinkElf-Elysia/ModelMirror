@@ -34,7 +34,8 @@ logger = logging.getLogger("modelmirror.multimodal")
 MAX_SPEECH_INPUT_CHARS = 4_000
 MAX_SPEECH_BYTES = 20 * 1024 * 1024
 CATALOG_CACHE_SECONDS = 300.0
-SPEECH_PROFILE_VERSION = "tts-contracts-2026-10-13-heygen-drama"
+SPEECH_PROFILE_VERSION = "tts-contracts-2026-12-15-stepaudio3"
+STEP_AUDIO_TTS_ID = "stepfun/stepaudio-3-tts"
 HEYGEN_SPEECH_MODEL_IDS = frozenset({"heygen/heygen-voice-1", "heygen/heygen-voice-1-turbo", "heygen/heygen-voice-1-turbo:free"})
 HEYGEN_VOICES = ("nadine", "tabitha", "bram", "gareth", "noelle", "meredith", "sabrina", "lucian", "weston", "vincent")
 DRAMA_3_MODEL_ID = "fish-audio/drama-3"
@@ -273,6 +274,7 @@ MICROSOFT_MAI_VOICE_21_FLASH_VOICES = tuple(
 )
 MANUAL_SPEECH_PROFILE_IDS = frozenset(
     {
+        STEP_AUDIO_TTS_ID,
         QWEN3_TTS_17B_MODEL_ID,
         "speechify/simba-3.5",
         "bytedance-seed/seed-tts-3-0",
@@ -303,6 +305,11 @@ SPEECH_OUTPUT_FORMATS: dict[str, str] = {
     GEMINI_38_FLASH_LITE_TTS_MODEL_ID: "wav",
 }
 ALLOWED_SPEECH_PROFILES: dict[str, tuple[str, ...]] = {
+    STEP_AUDIO_TTS_ID: (
+        "lively-girl", "livelybreezy-female", "elegantgentle-female",
+        "magnetic-voiced-male", "vibrant-youth", "soft-spoken-gentleman",
+        "zixinnansheng",
+    ),
     "assemblyai/assemblyai-tts-1-1": ("aai-antonioluis", "aai-audrey", "aai-carrie", "aai-constanza"),
     "qwen/qwen-audio-3.1-tts-plus": ("longanlingxin_v3.1", "xunanchuan_v3.1", "longanhuan_v3.1", "longanfengyue_v3.1"),
     "qwen/qwen-audio-3.1-tts-flash": ("longanlingxin_v3.1", "longanhuan_v3.1", "longanfengyue_v3.1", "xunanchuan_v3.1"),

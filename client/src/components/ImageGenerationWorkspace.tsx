@@ -135,11 +135,12 @@ export default function ImageGenerationWorkspace({
     [catalog, model.id],
   );
   const supported = profile?.supported_parameters ?? {};
-  const referenceLimit = Math.max(
+  const removesBackground = model.id === "recraft/remove-background";
+  const referenceLimit = removesBackground ? 1 : Math.max(
     0,
     Number(supported.input_references?.max ?? 0),
   );
-  const referenceMinimum = Math.max(
+  const referenceMinimum = removesBackground ? 1 : Math.max(
     0,
     Number(supported.input_references?.min ?? 0),
   );
@@ -153,6 +154,16 @@ export default function ImageGenerationWorkspace({
   const costEstimate = useMemo(
     () => {
       if (!profile) return null;
+      if (removesBackground) {
+        const rates: ImagePricingItem[] = profile.pricing?.length
+          ? profile.pricing
+          : model.media_pricing?.unit === "image"
+            ? [{ billable: "output_image", unit: "image", cost_usd: model.media_pricing.usd }]
+            : [];
+        // The required original is included in Recraft's per-output fee.
+        const outputOnly = rates.every((r) => r.billable === "output_image" && r.unit === "image");
+        return estimateImageCost(rates, { outputCount: 1, referenceCount: outputOnly ? 0 : 1 });
+      }
       // Riverflow settles dynamic processing charges after completion.
       if (model.id === "sourceful/riverflow-v2.6-pro") return null;
       const pricing = profile.pricing?.length
@@ -187,6 +198,8 @@ export default function ImageGenerationWorkspace({
     },
     [
       model.id,
+      model.media_pricing,
+      removesBackground,
       parameters.n,
       parameters.quality,
       parameters.resolution,
@@ -225,7 +238,7 @@ export default function ImageGenerationWorkspace({
       return;
     }
     setReferences((current) =>
-      [...current, ...next].slice(0, referenceLimit),
+      (removesBackground && next.length ? next : [...current, ...next]).slice(0, referenceLimit),
     );
   }
 
@@ -235,17 +248,19 @@ export default function ImageGenerationWorkspace({
       setError("该模型的图片生成能力尚未获得实时确认，请刷新后重试。");
       return;
     }
-    if (references.length < referenceMinimum) {
-      setError(`该模型至少需要 ${referenceMinimum} 张风格参考图。`);
+    if (references.length < referenceMinimum || (removesBackground && references.length !== 1)) {
+      setError(removesBackground ? "请上传一张原图。" : `该模型至少需要 ${referenceMinimum} 张风格参考图。`);
       return;
     }
     setBusy(true);
     setError(null);
     const form = new FormData();
     form.append("model_id", model.id);
-    form.append("prompt", prompt.trim());
-    for (const [key, value] of Object.entries(parameters)) {
-      if (value) form.append(key, value);
+    if (!removesBackground) {
+      form.append("prompt", prompt.trim());
+      for (const [key, value] of Object.entries(parameters)) {
+        if (value) form.append(key, value);
+      }
     }
     for (const file of references) form.append("reference_images", file);
     try {
@@ -286,7 +301,7 @@ export default function ImageGenerationWorkspace({
               <p className="text-sm font-semibold text-fuchsia-200">图片生成与编辑</p>
               <h1 className="mt-2 text-3xl font-semibold text-white">{model.name}</h1>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">
-                参数只显示实时目录确认支持的选项；生成完成并校验后才会展示结果。
+                {removesBackground ? "上传一张照片或插画，保留主体并将背景变为透明。" : "参数只显示实时目录确认支持的选项；生成完成并校验后才会展示结果。"}
               </p>
             </div>
             <Link className="text-sm text-slate-300 hover:text-white" to="/models">
@@ -295,6 +310,7 @@ export default function ImageGenerationWorkspace({
           </div>
 
           <form className="mt-7 space-y-5" onSubmit={submit}>
+            {!removesBackground && <>
             <label className="block">
               <span className="text-sm font-semibold text-white">创作描述</span>
               <textarea
@@ -373,13 +389,16 @@ export default function ImageGenerationWorkspace({
               ) : null}
             </div>
 
+            </>}
             {referenceLimit > 0 ? (
               <div className="rounded-lg border border-white/10 bg-ink-950/45 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="text-sm font-semibold text-white">参考图</p>
+                    <p className="text-sm font-semibold text-white">{removesBackground ? "原图" : "参考图"}</p>
                     <p className="mt-1 text-xs text-slate-400">
-                      {referenceMinimum > 0
+                      {removesBackground
+                        ? "支持 PNG、JPEG、WebP，短边至少 256 像素，不超过 1,600 万像素和 10 MiB。"
+                        : referenceMinimum > 0
                         ? `用于创建生成风格，必须上传 ${referenceMinimum}–${referenceLimit} 张${requiresRecraftReferenceSize ? "；每张短边至少 256 像素" : ""}。`
                         : `用于图片编辑或保持主体风格，最多 ${referenceLimit} 张。`}
                     </p>
@@ -389,7 +408,7 @@ export default function ImageGenerationWorkspace({
                     <input
                       accept="image/jpeg,image/png,image/webp"
                       className="sr-only"
-                      multiple
+                      multiple={!removesBackground}
                       onChange={addReferences}
                       type="file"
                     />
@@ -418,7 +437,9 @@ export default function ImageGenerationWorkspace({
                     预估费用 {costLabel}
                   </p>
                   <p className="mt-1 text-xs leading-5 text-slate-400">
-                    {costEstimate.inputUsd > 0
+                    {removesBackground
+                      ? "按一张输出图片估算。"
+                      : costEstimate.inputUsd > 0
                       ? `已包含参考图相关费用 ${formatUsd(costEstimate.inputUsd)}。`
                       : costEstimate.exact
                         ? "按当前分辨率、质量和生成数量估算。"
@@ -459,7 +480,7 @@ export default function ImageGenerationWorkspace({
               className="w-full rounded-lg bg-fuchsia-300 px-4 py-3 text-sm font-semibold text-ink-950 disabled:cursor-not-allowed disabled:opacity-50"
               disabled={
                 busy ||
-                !prompt.trim() ||
+                (removesBackground ? references.length !== 1 : !prompt.trim()) ||
                 profile?.interaction_status !== "ready" ||
                 references.length < referenceMinimum
               }
@@ -467,6 +488,8 @@ export default function ImageGenerationWorkspace({
             >
               {busy
                 ? "正在生成并校验完整图片…"
+                : removesBackground
+                  ? `移除背景 · ${costLabel ? `预计 ${costLabel}` : "费用以网关结算为准"}`
                 : costLabel
                   ? `生成图片 · 预计 ${costLabel}`
                   : "生成图片 · 费用以网关结算为准"}

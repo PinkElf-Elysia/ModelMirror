@@ -3421,6 +3421,15 @@ class ChatRequest(BaseModel):
         return self
 
 
+PRISM_QUESTIONS = {
+    "is_ai": {
+        "type": "noul",
+        "instructions": "Was this text written by an AI model?",
+        "criteria": {"true": "Written by an AI model", "false": "Written by a human"},
+    }
+}
+
+
 class OpenRouterDecisionRequest(BaseModel):
     model: Literal[
         "baseten/groundhog-1",
@@ -3436,6 +3445,8 @@ class OpenRouterDecisionRequest(BaseModel):
         "perplexity/pplx-decider-v1.3:free",
         "perplexity/pplx-decider-flash-v1.3:free",
         "nace-ai/drex-max-finance",
+        "nace-ai/drex-max-v2",
+        "morph/prism",
         "parallel/decisions-fast:free",
         "parallel/decisions-fast",
         "liquid/d1.1",
@@ -3488,6 +3499,13 @@ class OpenRouterDecisionRequest(BaseModel):
 
     @model_validator(mode="after")
     def validate_decision_contract(self) -> "OpenRouterDecisionRequest":
+        if self.model == "morph/prism":
+            if self.questions != PRISM_QUESTIONS:
+                raise ValueError("Prism only accepts the fixed AI text detection question.")
+            if len(self.state.split()) < 25:
+                raise ValueError("Prism requires at least 25 words.")
+        if self.model == "nace-ai/drex-max-v2" and len(self.questions) > 16:
+            raise ValueError("Drex Max v2 accepts at most 16 questions per request.")
         if self.model != "openai/gpt-6-luna-decisions" and len(self.questions) > 50:
             raise ValueError("This decision model accepts at most 50 questions per request.")
         serialized_size = len(json.dumps(self.questions, ensure_ascii=False))

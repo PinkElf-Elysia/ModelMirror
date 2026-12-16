@@ -26,6 +26,7 @@ const ALLOWED_INPUT_MODALITIES = new Set([
 ]);
 const BATCH_VARIANT_SUFFIX = ":batch";
 const SPECIALIZED_CATALOG_MODEL_IDS = new Set([
+  "recraft/remove-background",
   "qwen/qwen3-tts-1.7b",
   "bytedance-seed/seedream-5-5", "speechify/simba-3.5",
   "minimax/minimax-h3-image", "minimax/minimax-h3-image-highspeed",
