@@ -1,0 +1,597 @@
+{
+  "offline": true,
+  "realCalls": 0,
+  "units": [
+    "Unicode code points",
+    "UTF-8 bytes"
+  ],
+  "history": "rpg.history-window enabled after the opening. Concatenated message content between system and current input.",
+  "note": "State and nonempty events are measured separately inside system. Panel counts are complete details blocks. Ordinary offline reply is a stub. Do not sum overlapping columns or infer cost.",
+  "samples": [
+    {
+      "mode": "ordinary",
+      "card": "刀剑神域 · 完整版",
+      "sizes": [
+        {
+          "turn": 1,
+          "system": [
+            3874,
+            10461
+          ],
+          "player": [
+            55,
+            165
+          ],
+          "state": [
+            0,
+            0
+          ],
+          "events": [
+            0,
+            0
+          ],
+          "receiptCount": 0,
+          "history": [
+            0,
+            0
+          ],
+          "raw": [
+            22,
+            66
+          ],
+          "rawPanels": [
+            0,
+            0
+          ],
+          "displayedPanels": [
+            0,
+            0
+          ],
+          "proseHan": 20
+        },
+        {
+          "turn": 2,
+          "system": [
+            3817,
+            10300
+          ],
+          "player": [
+            18,
+            54
+          ],
+          "state": [
+            0,
+            0
+          ],
+          "events": [
+            0,
+            0
+          ],
+          "receiptCount": 0,
+          "history": [
+            77,
+            231
+          ],
+          "raw": [
+            22,
+            66
+          ],
+          "rawPanels": [
+            0,
+            0
+          ],
+          "displayedPanels": [
+            0,
+            0
+          ],
+          "proseHan": 20
+        },
+        {
+          "turn": 3,
+          "system": [
+            3817,
+            10300
+          ],
+          "player": [
+            11,
+            33
+          ],
+          "state": [
+            0,
+            0
+          ],
+          "events": [
+            0,
+            0
+          ],
+          "receiptCount": 0,
+          "history": [
+            117,
+            351
+          ],
+          "raw": [
+            22,
+            66
+          ],
+          "rawPanels": [
+            0,
+            0
+          ],
+          "displayedPanels": [
+            0,
+            0
+          ],
+          "proseHan": 20
+        }
+      ]
+    },
+    {
+      "mode": "on-time",
+      "card": "刀剑神域 · 完整版",
+      "sizes": [
+        {
+          "turn": 1,
+          "system": [
+            4058,
+            10990
+          ],
+          "player": [
+            55,
+            165
+          ],
+          "state": [
+            325,
+            618
+          ],
+          "events": [
+            0,
+            0
+          ],
+          "receiptCount": 0,
+          "history": [
+            0,
+            0
+          ],
+          "raw": [
+            1752,
+            4720
+          ],
+          "rawPanels": [
+            288,
+            396
+          ],
+          "displayedPanels": [
+            1030,
+            1483
+          ],
+          "proseHan": 1253
+        },
+        {
+          "turn": 2,
+          "system": [
+            4483,
+            11525
+          ],
+          "player": [
+            18,
+            54
+          ],
+          "state": [
+            323,
+            605
+          ],
+          "events": [
+            486,
+            711
+          ],
+          "receiptCount": 4,
+          "history": [
+            1807,
+            4885
+          ],
+          "raw": [
+            1731,
+            4652
+          ],
+          "rawPanels": [
+            315,
+            472
+          ],
+          "displayedPanels": [
+            1618,
+            2419
+          ],
+          "proseHan": 1232
+        },
+        {
+          "turn": 3,
+          "system": [
+            3999,
+            10816
+          ],
+          "player": [
+            11,
+            33
+          ],
+          "state": [
+            323,
+            605
+          ],
+          "events": [
+            0,
+            0
+          ],
+          "receiptCount": 0,
+          "history": [
+            3556,
+            9591
+          ],
+          "raw": [
+            455,
+            861
+          ],
+          "rawPanels": [
+            290,
+            402
+          ],
+          "displayedPanels": [
+            1037,
+            1482
+          ],
+          "proseHan": 105
+        }
+      ]
+    },
+    {
+      "mode": "late",
+      "card": "刀剑神域 · 完整版",
+      "sizes": [
+        {
+          "turn": 1,
+          "system": [
+            4058,
+            10990
+          ],
+          "player": [
+            55,
+            165
+          ],
+          "state": [
+            325,
+            618
+          ],
+          "events": [
+            0,
+            0
+          ],
+          "receiptCount": 0,
+          "history": [
+            0,
+            0
+          ],
+          "raw": [
+            1752,
+            4720
+          ],
+          "rawPanels": [
+            288,
+            396
+          ],
+          "displayedPanels": [
+            1030,
+            1483
+          ],
+          "proseHan": 1253
+        },
+        {
+          "turn": 2,
+          "system": [
+            4573,
+            11637
+          ],
+          "player": [
+            18,
+            54
+          ],
+          "state": [
+            329,
+            615
+          ],
+          "events": [
+            570,
+            813
+          ],
+          "receiptCount": 5,
+          "history": [
+            1807,
+            4885
+          ],
+          "raw": [
+            1738,
+            4673
+          ],
+          "rawPanels": [
+            321,
+            490
+          ],
+          "displayedPanels": [
+            1692,
+            2534
+          ],
+          "proseHan": 1232
+        },
+        {
+          "turn": 3,
+          "system": [
+            4005,
+            10826
+          ],
+          "player": [
+            11,
+            33
+          ],
+          "state": [
+            329,
+            615
+          ],
+          "events": [
+            0,
+            0
+          ],
+          "receiptCount": 0,
+          "history": [
+            3563,
+            9612
+          ],
+          "raw": [
+            456,
+            864
+          ],
+          "rawPanels": [
+            290,
+            402
+          ],
+          "displayedPanels": [
+            1049,
+            1502
+          ],
+          "proseHan": 105
+        }
+      ]
+    },
+    {
+      "mode": "ordinary",
+      "card": "卡牌商店模拟器 · 完整版",
+      "sizes": [
+        {
+          "turn": 1,
+          "system": [
+            3677,
+            9307
+          ],
+          "player": [
+            25,
+            75
+          ],
+          "state": [
+            0,
+            0
+          ],
+          "events": [
+            0,
+            0
+          ],
+          "receiptCount": 0,
+          "history": [
+            0,
+            0
+          ],
+          "raw": [
+            22,
+            66
+          ],
+          "rawPanels": [
+            0,
+            0
+          ],
+          "displayedPanels": [
+            0,
+            0
+          ],
+          "proseHan": 20
+        },
+        {
+          "turn": 2,
+          "system": [
+            3677,
+            9307
+          ],
+          "player": [
+            18,
+            54
+          ],
+          "state": [
+            0,
+            0
+          ],
+          "events": [
+            0,
+            0
+          ],
+          "receiptCount": 0,
+          "history": [
+            47,
+            141
+          ],
+          "raw": [
+            22,
+            66
+          ],
+          "rawPanels": [
+            0,
+            0
+          ],
+          "displayedPanels": [
+            0,
+            0
+          ],
+          "proseHan": 20
+        },
+        {
+          "turn": 3,
+          "system": [
+            3677,
+            9307
+          ],
+          "player": [
+            14,
+            42
+          ],
+          "state": [
+            0,
+            0
+          ],
+          "events": [
+            0,
+            0
+          ],
+          "receiptCount": 0,
+          "history": [
+            87,
+            261
+          ],
+          "raw": [
+            22,
+            66
+          ],
+          "rawPanels": [
+            0,
+            0
+          ],
+          "displayedPanels": [
+            0,
+            0
+          ],
+          "proseHan": 20
+        }
+      ]
+    },
+    {
+      "mode": "first-sale",
+      "card": "卡牌商店模拟器 · 完整版",
+      "sizes": [
+        {
+          "turn": 1,
+          "system": [
+            3876,
+            9827
+          ],
+          "player": [
+            25,
+            75
+          ],
+          "state": [
+            223,
+            378
+          ],
+          "events": [
+            0,
+            0
+          ],
+          "receiptCount": 0,
+          "history": [
+            0,
+            0
+          ],
+          "raw": [
+            316,
+            540
+          ],
+          "rawPanels": [
+            272,
+            424
+          ],
+          "displayedPanels": [
+            836,
+            1174
+          ],
+          "proseHan": 32
+        },
+        {
+          "turn": 2,
+          "system": [
+            4583,
+            10870
+          ],
+          "player": [
+            18,
+            54
+          ],
+          "state": [
+            226,
+            385
+          ],
+          "events": [
+            706,
+            1038
+          ],
+          "receiptCount": 6,
+          "history": [
+            341,
+            615
+          ],
+          "raw": [
+            370,
+            678
+          ],
+          "rawPanels": [
+            327,
+            573
+          ],
+          "displayedPanels": [
+            1745,
+            2720
+          ],
+          "proseHan": 29
+        },
+        {
+          "turn": 3,
+          "system": [
+            3879,
+            9834
+          ],
+          "player": [
+            14,
+            42
+          ],
+          "state": [
+            226,
+            385
+          ],
+          "events": [
+            0,
+            0
+          ],
+          "receiptCount": 0,
+          "history": [
+            729,
+            1347
+          ],
+          "raw": [
+            316,
+            540
+          ],
+          "rawPanels": [
+            272,
+            424
+          ],
+          "displayedPanels": [
+            839,
+            1181
+          ],
+          "proseHan": 32
+        }
+      ]
+    }
+  ]
+}

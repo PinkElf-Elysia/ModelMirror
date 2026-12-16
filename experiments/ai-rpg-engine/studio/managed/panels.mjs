@@ -1,0 +1,43 @@
+import {parseFragment,serialize} from 'parse5';
+
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const text=n=>n?.value??(n?.childNodes??[]).map(text).join('');
+const heading=n=>n.tagName==='details'?text(n.childNodes.find(x=>x.tagName==='summary')).trim():'';
+function table(rows) {
+  return '<table><tbody>'+rows.map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table>';
+}
+function details(name,content) {
+  return parseFragment('<details open><summary>'+esc(name)+'</summary>'+content+'</details>').childNodes[0];
+}
+// Only splice the display copy, after the standard renderer has sanitized it.
+// The text provider receipt, saved raw story and history are never rewritten.
+export function composePanels(html,frame,pack) {
+  const doc=parseFragment(html);
+  const timeline=table(frame.rows.filter(x=>x.section==='schedule').map(x=>[x.label,x.value]));
+  const ledger=table(frame.rows.map(x=>[x.label,x.value+(x.source?' · '+x.source:'')]));
+  const changes=frame.events.flatMap(e=>e.changes.map(([what,before,after])=>[e.action+' · '+what,before+' → '+after]));
+  const local=details(pack.ledger,ledger+(changes.length?table(changes):'<p>本轮无新结算</p>'));
+  let scene;
+  function inspect(parent) {
+    parent.childNodes=parent.childNodes.filter(n=>{
+      if(heading(n)===pack.ledger)return false;
+      if(heading(n)===pack.scene&&!scene)scene=n;
+      if(n.childNodes)inspect(n);
+      return true;
+    });
+  }
+  inspect(doc);
+  if(!scene) {
+    scene=details(pack.scene,'');
+    scene.parentNode=doc;
+    const index=doc.childNodes.findIndex(n=>heading(n)===pack.memory);
+    doc.childNodes.splice(index<0?doc.childNodes.length:index,0,scene);
+  }
+  const clock=parseFragment(timeline).childNodes[0];
+  clock.parentNode=scene;
+  scene.childNodes.splice(scene.childNodes.findIndex(n=>n.tagName==='summary')+1,0,clock);
+  const children=scene.parentNode.childNodes;
+  local.parentNode=scene.parentNode;
+  children.splice(children.indexOf(scene)+1,0,local);
+  return serialize(doc);
+}
