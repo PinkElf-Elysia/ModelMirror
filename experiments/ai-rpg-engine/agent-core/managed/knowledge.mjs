@@ -18,8 +18,10 @@ function select(rows,turn) {
 }
 
 function direct(f,e,state,definition) {
+  if(f.expiry&&!e.changes.some(c=>c.expiry))return null;
   if(f.held&&state.holders[f.held]!=='player')return null;
   const fact={source:'亲见',text:f.text};
+  if(f.timed)fact.time=clockText(e.end);
   if(f.deadline){
     const change=e.changes.find(c=>c.group==='arrivals'&&c.key===f.deadline);
     need(change,'DISCLOSURE_ARRIVAL');
@@ -37,7 +39,7 @@ function shared(part,e){
 export function createKnowledge(rules,definition,profile,styles) {
   const {observers}=clone(profile), people=clone(styles);
   const {disclosures}=rules;
-  return function knowledgeAt(ledger,turn,through=ledger.events.length) {
+  return function knowledgeAt(ledger,turn,through=ledger.events.length,decisionActor=null) {
     need(Number.isSafeInteger(through)&&through>=0&&through<=ledger.events.length,'DISCLOSURE_REVISION');
     need(Number.isSafeInteger(turn)&&turn>=1,'MANAGED_TURN');
     const state=rules.initial(),memory=new Map(people.map(s=>[s.id,[]]));
@@ -83,7 +85,9 @@ export function createKnowledge(rules,definition,profile,styles) {
       if(chosen.blocked){blocked.push(person.name);continue;}
       const known=chosen.items.map(x=>x.fact);
       readable.push({name:person.name,known});
-      if(turn<2||!chosen.items.some(x=>x.turn===turn))continue;
+      // Decision tasks may revisit a witnessed offer from a completed story.
+      // Keep the fresh-observation rule for ordinary speech.
+      if(turn<2||!known.length||(decisionActor!==o.id&&!chosen.items.some(x=>x.turn===turn)))continue;
       const brief={...speakerBrief(person,{name:o.name,known}),disclosure:true};
       const links=chosen.items.map((x,i)=>({ref:'k'+(i+1),key:x.key,...x.source}));
       options.push({id:o.id,brief,links});

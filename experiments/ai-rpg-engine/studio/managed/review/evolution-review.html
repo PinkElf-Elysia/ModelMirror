@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="rpg-disclosure-review" content="evolution-6">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>时间与选择 · 普通卡离线验收</title>
+<style>
+:root{color-scheme:light;--ink:#172a45;--muted:#50637d;--rule:#d5dfea;--accent:#2059bc;--soft:#edf4ff;--paper:#fff;--clay:#8b4509;--warm:#fff4e2;--bg:#f4f7fb;font:15px/1.6 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,dl,dd,ol{margin:0}
+body{overflow-wrap:anywhere;padding-bottom:40px}
+.wrap{max-width:1152px;padding:0 32px;margin:auto}
+header{background:#152944;color:white}
+header .wrap,.tools,.nav,.split,.eyebrow,.modes,.bar,.inline,.step-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header .wrap{min-height:58px;justify-content:space-between}
+header b{letter-spacing:.025em;font-size:16px}
+header span{color:#c4d2e9;font-weight:400}
+a{color:inherit;text-underline-offset:4px}
+header a{text-decoration:none;padding:10px 0}
+header a:hover{text-decoration:underline}
+button,select,textarea{font:inherit;color:inherit}
+button,select,summary{cursor:pointer}
+button,select{border-radius:6px;border:1px solid var(--rule);background:var(--paper);padding:8px 14px;min-height:41px;line-height:1.4}
+button:hover,select:hover{border-color:#90acde;color:var(--accent)}
+button[aria-pressed=true],.primary{background:var(--accent);border-color:var(--accent);color:white;font-weight:600}
+button:disabled{cursor:default;opacity:.48}
+:focus-visible{outline:3px solid #cc710c;outline-offset:3px}
+nav{background:var(--paper);border-bottom:1px solid var(--rule)}
+.nav{gap:26px}
+.nav button,.nav button[aria-pressed=true]{padding:14px 2px 12px;background:transparent;color:var(--muted);border:none;border-radius:0;border-bottom:3px solid transparent;font-weight:550}
+.nav button[aria-pressed=true]{color:var(--accent);border-color:currentColor}
+main{margin-top:25px}
+h1{font-size:26px;font-weight:700;line-height:1.36;letter-spacing:.01em}
+h2{font-size:19px;line-height:1.55}
+h3{font-size:16px;line-height:1.6}
+small,.hint,.muted,.eyebrow,footer{font-size:13px;color:var(--muted)}
+.hint{margin-top:6px}
+.split,.bar,.step-title{justify-content:space-between}
+.tools{gap:7px}
+.modes{gap:6px}
+.modes button{font-size:14px}
+.panel.guide {border:none;background:transparent;margin-top:6px;color:var(--accent)}
+.guide details{padding-left:0;padding-right:0;border-top:0}
+.guide summary{padding:8px 0}
+.guide .chain{color:var(--ink)}
+.guide+.panel{margin-top:6px}
+.panel{border:1px solid var(--rule);border-radius:10px;background:var(--paper);margin-top:18px}
+.pad{padding:22px 24px}
+.pad>*+*{margin-top:16px}
+.timeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:18px 16px 13px;border-bottom:1px solid var(--rule)}
+.tick{position:relative;text-align:left;padding:10px 12px;border:0;border-radius:6px;background:transparent;min-width:0}
+.tick:hover{background:#f4f7fc}
+.tick[aria-pressed=true]{background:var(--soft);color:var(--accent)}
+.tick b,.tick span{display:block}
+.tick b{font:600 20px/1.3 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.tick span{font-size:14px;margin-top:6px}
+.tick i{display:block;height:2px;margin:13px -12px 9px;background:var(--rule)}
+.tick i::before{content:"";position:absolute;left:13px;width:8px;height:8px;margin-top:-3px;border-radius:50%;background:#93a6c1;outline:3px solid white}
+.tick[aria-pressed=true] i::before{background:var(--accent);outline:3px solid var(--soft)}
+.tick:first-child i{margin-left:3px}
+.tick:last-child i{width:16px}
+.controls{padding:14px 24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.controls select{flex:1;max-width:100%;min-width:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.grid>section+section{border-left:1px solid var(--rule)}
+.eyebrow{gap:7px;font-weight:550}
+.eyebrow b{color:var(--accent)}
+.explain{background:var(--soft);padding:12px 15px;border-radius:6px;font-size:14px}
+.alert{color:var(--clay);background:var(--warm)}
+.chain{padding-left:22px;font-size:14px}
+.chain li{padding:6px 0}
+.chain li::marker{color:var(--muted)}
+.chain p{color:var(--muted);margin-top:3px}
+.chain time{margin-right:10px;font-weight:600;color:var(--ink)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+dl>div{display:grid;grid-template-columns:minmax(90px,34%) 1fr;gap:8px;align-items:baseline;padding:8px 0;font-size:14px}
+dl>div+div,.strip+.strip{border-top:1px solid #e7edf5}
+dt{color:var(--muted)}
+dd{font-weight:570}
+.strip{padding:11px 0}
+.strip p{margin-top:4px;font-size:14px}
+details{border-top:1px solid var(--rule);padding:0 24px}
+details:last-child{margin-bottom:0}
+details[open]{padding-bottom:18px}
+summary{padding:14px 0;font-weight:600}
+summary:hover{color:var(--accent)}
+summary small{margin-left:8px;font-weight:400}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-height:360px;overflow:auto;background:#f5f7fb;border-radius:5px;padding:13px 16px;font:13px/1.7 Consolas,"Microsoft YaHei UI",monospace}
+.quote{font:17px/1.85 "Songti SC","SimSun",serif;color:#172941}
+.source{font-size:13px;color:var(--muted)}
+.review{margin-top:18px}
+.review .pair{gap:0}
+.review section{padding:20px 24px}
+.review section+section{border-left:1px solid var(--rule)}
+.review h3{font-size:19px;margin:6px 0}
+.review .choice{font-size:17px;font-weight:600;padding-top:6px}
+.review .choice small{display:block;margin-top:5px;font-weight:400}
+textarea{width:100%;padding:12px;border:1px solid var(--rule);border-radius:6px;resize:vertical;line-height:1.55;min-height:78px;display:block;margin-top:6px}
+label{display:block;font-size:14px}
+.field{display:flex;flex-wrap:wrap;gap:7px 18px}
+.field label{display:flex;align-items:center;gap:7px;min-height:36px;cursor:pointer}
+input[type=radio],input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px;margin:0}
+hr{border:0;border-top:1px solid var(--rule);margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}
+th,td{padding:9px 6px;border-bottom:1px solid #e7edf5;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+footer{padding-top:18px}
+footer p+p{margin-top:4px}
+details>p{margin:6px 0}
+strong{font-weight:600}
+@media(max-width:800px){
+  .wrap{padding:0 20px}.pad,.review section{padding:18px}
+  .grid{display:block}.grid>section+section{border-left:none;border-top:1px solid var(--rule)}
+  .modes{margin-top:4px}
+}
+@media(max-width:560px){
+  :root{font-size:14px}.wrap{padding:0 14px}.nav{gap:0;justify-content:space-between}
+  .nav button{font-size:14px;min-height:45px}header .wrap{min-height:50px}header b{font-size:14px}
+  header span{display:none}main{margin-top:18px}h1{font-size:22px}h2{font-size:17px}
+  .panel{margin-top:13px}.pad,.review section{padding:15px}.pad>*+*{margin-top:12px}
+  .split{gap:8px}.modes{display:grid;grid-auto-flow:column;width:100%;grid-auto-columns:1fr}
+  button,select{padding:9px 10px;min-height:44px}
+  .modes button{font-size:13px;padding:8px 4px}
+  .timeline{padding:8px 6px}.tick{padding:8px 2px;text-align:center}
+  .tick b{font-size:16px}.tick i,.tick:first-child i,.tick:last-child i{margin:12px -2px 8px;width:auto}
+  .tick i::before{left:calc(50% - 4px)}.tick span{font-size:12px}
+  .controls{gap:6px;padding:10px}.controls select{font-size:14px;padding-left:6px}
+  .pair{grid-template-columns:1fr;gap:12px}
+  .review section+section{border-left:0;border-top:1px solid var(--rule)}
+  details{padding:0 15px}summary small{margin-left:4px}pre{padding:10px;font-size:12px}
+  table{font-size:12px}td,th{padding:8px 3px}
+  .quote{font-size:16px}textarea{font-size:16px}
+}
+</style>
+</head><body>
+<header><div class="wrap"><b>时间与选择　<span>第二阶段 · 第六轮</span></b><a href="__HALL__" target="_blank" rel="noopener noreferrer">进入离线故事馆 ↗</a></div></header>
+<nav aria-label="对照场景"><div class="wrap nav" id="nav"></div></nav>
+<div class="wrap"><main id="main"></main>
+<footer><p>本机离线模拟 · 只读存档 · 无真实模型请求。页面操作不改变玩家存档。</p>
+<p id="seal"></p></footer></div>
+<script>const data=__DATA__;
+__SOURCE__
+</script></body></html>

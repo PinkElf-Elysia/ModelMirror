@@ -1,4 +1,5 @@
 import {bounded, clone, hash, need} from '../contracts.mjs';
+import {createOpportunity} from './opportunity.mjs';
 import {integerDelta} from '../arithmetic.mjs';
 import {prepare} from '../actions/rules.mjs';
 import {createRegistry} from '../actions/registry.mjs';
@@ -44,6 +45,13 @@ function validatePack(p) {
       entries(v.values).every(([k,x]) => ident(k) && text(x)));
   }
   for (const v of Object.values(p.deadlines)) check(text(v.label) && int(v.at));
+  if(Object.hasOwn(p,'window')){
+    const w=p.window;
+    check(exact(w,['stage','open','closed','at','label']) && text(w.label) &&
+      int(w.at) && w.at>=p.start && has(p.stages,w.stage) && w.open!==w.closed &&
+      [w.open,w.closed].every(id=>has(p.stages[w.stage].values,id)) &&
+      p.stages[w.stage].initial!==w.closed);
+  }
   check(Array.isArray(p.actions) && p.actions.length > 0 && p.actions.length <= 64);
   const seen = new Set();
   for (const a of p.actions) {
@@ -68,6 +76,8 @@ function validatePack(p) {
         case 'advance': check(int(e.minutes) && e.minutes > 0); break;
         case 'holder': check(has(p.items,e.id) && has(p.actors,e.to)); break;
         case 'stage': check(has(p.stages,e.id) && has(p.stages[e.id].values,e.to) &&
+          (p.window?.stage!==e.id || (e.to!==p.window.closed &&
+            !a.requires.some(c=>c.kind==='stage' && c.id===e.id && c.is===p.window.closed))) &&
           a.requires.some(c => c.kind === 'stage' && c.id === e.id && c.is !== e.to)); break;
         case 'grant': check(has(p.grants,e.id) && typeof e.active === 'boolean'); break;
         case 'arrive': check(has(p.deadlines,e.id)); break;
@@ -77,7 +87,7 @@ function validatePack(p) {
   }
 }
 
-export function createRules(definition) {
+export function createRules(definition,{legacyDirectorHash=null}={}) {
   validatePack(definition);
   const p = clone(definition);
   const initial = () => ({
@@ -94,6 +104,10 @@ export function createRules(definition) {
       entries(values).every(([key,value]) => valid(value,table[key])),'MANAGED_STATE');
     match(s.resources,p.resources,(n,v) => n === null || (int(n) && n <= v.max));
     match(s.stages,p.stages,(x,v) => ident(x) && Object.hasOwn(v.values,x));
+    if(p.window && s.stages[p.window.stage]===p.window.open)
+      need(s.clock<=p.window.at,'MANAGED_STATE');
+    if(p.window && s.stages[p.window.stage]===p.window.closed)
+      need(s.clock>p.window.at,'MANAGED_STATE');
     match(s.holders,p.items,x => ident(x) && Object.hasOwn(p.actors,x));
     match(s.grants,p.grants,x => typeof x === 'boolean');
     match(s.arrivals,p.deadlines,n => n === null || (int(n) && n >= p.start && n <= s.clock));
@@ -147,6 +161,14 @@ export function createRules(definition) {
           break;
       }
     }
+    // A single, inclusive cutoff. Fold the mandatory consequence into the
+    // original estimate, so confirmation, history and counterfactuals agree.
+    const w=p.window;
+    if(w && state.clock<=w.at && w.at<s.clock && s.stages[w.stage]===w.open) {
+      const field=p.stages[w.stage];
+      apply('stages',w.stage,w.closed,field.label+' · 截止 '+clockText(w.at),v=>field.values[v]);
+      changes.at(-1).expiry={at:w.at,start:state.clock,end:s.clock};
+    }
     validate(s);
     return {state:s,changes,result:{...args,label:a.label}};
   }
@@ -160,6 +182,9 @@ export function createRules(definition) {
     validate(s);
     return [
       {key:'clock',label:'当地时间',value:clockText(s.clock),section:'schedule'},
+      ...(p.window?[{key:'cutoff/'+p.window.stage,label:p.window.label,section:'schedule',
+        value:clockText(p.window.at)+'（含当刻） · '+(s.stages[p.window.stage]===p.window.open
+          ? '剩余 '+(p.window.at-s.clock)+' 分钟' : p.stages[p.window.stage].values[s.stages[p.window.stage]])}]:[]),
       ...entries(p.deadlines).map(([k,v])=>({key:'deadline/'+k,label:v.label,value:clockText(v.at)+' 约定 · '+
         (s.arrivals[k]===null && s.clock>v.at?'已逾期':arrivalText(k,s.arrivals[k])),section:'schedule'})),
       ...entries(p.resources).map(([k,v])=>({key:'resource/'+k,label:v.label,
@@ -171,11 +196,18 @@ export function createRules(definition) {
         value:p.actors[v.actor]+' · '+(s.grants[k]?'有效':'未授权'),source:v.source,section:'progress'}))
     ];
   }
+  const playerActions=p.actions.filter(a=>!a.reserved);
+  function playerCommand(args) {
+    const a=command(args);
+    need(!a.reserved,'ACTION_UNSUPPORTED');
+    return a;
+  }
   function actions(state) {
-    return p.actions.map(({actionId,targetId,label})=>{
+    return playerActions.flatMap(({actionId,targetId,label,afterOffer})=>{
       const args={actionId,targetId};
       try {return {...args,label,changes:evaluate(state,args).changes};}
       catch(error) {
+        if(afterOffer&&error.code==='ACTION_PRECONDITION')return [];
         const reason=error.reason||({STATE_INITIAL_VALUE_REQUIRED:'初值未设定，无法结算',STATE_INSUFFICIENT:'可用数量或余额不足',
           STATE_BOUND_EXCEEDED:'已达上限',STATE_NUMBER_OVERFLOW:'数值超出范围',ACTION_ALREADY_DONE:'已经完成'})[error.code];
         if(!reason) throw error;
@@ -192,11 +224,19 @@ export function createRules(definition) {
     entry('query_local_state','read','仅查询当前玩家可见的已登记资料，不推断未知项。',{section:{type:'string',enum:sections}},
       a=>need(exact(a,['section'])&&sections.includes(a.section),'ACTION_ARGUMENTS'),
       (r,a)=>({stateRevision:r.stateRevision,section:a.section,coverage:'registered-only',
-        rows:a.section==='actions'?(r.registeredActions??actions(r.state)):rows(r.state).filter(row=>row.section===a.section)})),
+        rows:a.section==='actions'?(r.registeredActions??(p.participant?[]:actions(r.state))):rows(r.state).filter(row=>row.section===a.section)})),
     entry('prepare_action','proposal','只预演一项明确要求的行动。不得用询价、否定、未授权或不明确的目标代替玩家选择。',{
-      actionId:{type:'string',enum:[...new Set(p.actions.map(a=>a.actionId))]},
-      targetId:{type:'string',enum:[...new Set(p.actions.map(a=>a.targetId))]}
-    },command,(r,args)=>prepare(r,rule,args))
+      actionId:{type:'string',enum:[...new Set(playerActions.map(a=>a.actionId))]},
+      targetId:{type:'string',enum:[...new Set(playerActions.map(a=>a.targetId))]}
+    },playerCommand,(r,args)=>{
+      if(p.participant){
+        const row=r.registeredActions?.find(x=>x.actionId===args.actionId&&x.targetId===args.targetId);
+        if(!row||row.reason)throw Object.assign(Error('ACTION_PRECONDITION'),{
+          code:'ACTION_PRECONDITION',reason:row?.reason??'当前没有可核实的行动资格。',status:409});
+      }
+      return prepare(r,rule,args);
+    })
   ]);
-  return Object.freeze({rule,initial,validate,rows,actions,registry,hash:hash(p)});
+  const opportunity=createOpportunity(p,rule,clockText,legacyDirectorHash);
+  return Object.freeze({...(p.participant?{needsParticipant:true}:{}),rule,initial,validate,rows,actions,registry,hash:hash(p),...(opportunity?{opportunity}:{})});
 }

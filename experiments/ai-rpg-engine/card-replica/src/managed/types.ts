@@ -1,5 +1,10 @@
-type Row={label:string;value:string;source?:string;section:string};
-export type Change={label:string;from:string;to:string};
+type Row={key?:string;label:string;value:string;source?:string;section:string};
+type Decision={scene:string;trigger:number;closure:number;goal:string};
+export type Evolution={mode:'a'|'b'|'c';description:string;opportunity:null|
+  {phase:'available';scene:string;goals:{id:string;label:string}[]}|
+  (Decision&{phase:'review'|'accepted';title:string;follow:string;minutes:number;used:boolean})|
+  (Decision&{phase:'unknown'|'invalid'|'none'|'cancelled'})};
+export type Change={expiry?:{at:number;start:number;end:number};label:string;from:string;to:string};
 type Action={actionId:string;targetId:string;label:string;reason?:string;changes?:Change[]};
 export type Disclosure={
   recipient:string;kind:'tell'|'show'|'seal'|'deliver'|'open';
@@ -8,7 +13,15 @@ export type Disclosure={
 export type DisclosureLog={history:(Disclosure&{at:string;number:number;turn:number})[];blocked:string[]};
 type Review={disclosure?:Disclosure;proposalId:string;proposalHash:string;input:string|null;label:string;changes:Change[]};
 type Receipt={number:number;at:string;action:string;changes:[string,string,string][]};
-type Event=Receipt&{forTurn:number};
+type Event=Receipt&{forTurn:number;decision?:number};
+type Strategy='fixed'|'task';
+export type Participant={
+  name:string;subject:string;ask:string;mode:Strategy;minutes:number;until:string;
+  phase:'unasked'|'ready'|'inspect'|'decline'|'accept'|'unknown'|'invalid';
+  state:'active'|'expired'|'completed';text:string;canAsk:boolean;reason:string|null;
+  next:Pick<Action,'actionId'|'targetId'>|null;
+  history:{turn:number;at:string;text:string;source:number[]}[];
+};
 type Quote={turn:number;name:string;line:string;sources:string[]};
 export type Basis={
   version:'managed-context/1';
@@ -28,13 +41,20 @@ export type Perspective={
 export type Speech={key:string;name:string;speaker:string;line:string;cited:{ref:string;source:string;text:string;time?:string}[]};
 type Dialogue={options:{id:string;name:string}[];pending:(Speech&{accepted:boolean})|null;spoken:(Speech&{turn:number})[]};
 export type ManagedView={name:string;note:string;opening:string;simulationHint?:string;channel?:ManagedChannel}&(
-  {active:false;options:{id:string;hash:string;label:string;rows:Row[]}[]}
-  |{active:true;disclosure?:DisclosureLog;basis?:Basis;perspective?:Perspective;dialogue?:Dialogue;stateRevision:number;rows:Row[];actions:Action[];events:Event[];review:Review|null;unread:number}
+  {active:false;options:{id:string;hash:string;label:string;description?:string;visit?:string;strategy?:Strategy;rows:Row[]}[]}
+  |{active:true;participant?:Participant|null;evolution?:Evolution;disclosure?:DisclosureLog;basis?:Basis;perspective?:Perspective;dialogue?:Dialogue;stateRevision:number;rows:Row[];actions:Action[];events:Event[];review:Review|null;unread:number}
 );
-export type ManagedCommand='enable'|'propose'|'confirm'|'cancel'|'check'|'speak'|'adopt-speech'|'discard-speech';
+export type ManagedCommand='ask-participant'|'explore'|'enable'|'propose'|'confirm'|'cancel'|'check'|'speak'|'adopt-speech'|'discard-speech';
 export type ManagedResult={status:string;reason?:string;receipt?:{label:string;changes:Change[]};input?:string|null};
 export function managedMessage(code:string) {
   const messages:Record<string,string>={
+    PARTICIPANT_UNAVAILABLE:'现在不能再次询问。请查看对方的决定和有效时限。',
+    PARTICIPANT_NO_SOURCE:'对方尚未取得这次决定所需的见闻。',
+    PARTICIPANT_REQUIRED:'还没有取得对方对此事的同意。',
+    PARTICIPANT_STALE:'当时的见闻或决定已无法核实，未办理。',
+    OPPORTUNITY_UNAVAILABLE:'本次机会已处理，请查看当前安排。',
+    OPPORTUNITY_STALE:'时间或可选行动已变化，请重新查看当前状态。',
+    OPPORTUNITY_INELIGIBLE:'当前没有符合条件的后续机会。',
     STATE_STALE:'存档已更新。请核对当前状态，再决定是否重新提议。',
     SPEECH_REVIEW_PENDING:'请先采用或放弃人物发言。',
     SPEECH_STALE:'这句发言已失效。请核对当前存档。',

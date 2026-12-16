@@ -1,0 +1,55 @@
+.managed-content .visit-field {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  cursor:default;
+  gap:18px;
+}
+.visit-field select {
+  width:100%;
+  padding:8px 12px;
+  min-height:44px;
+  font:inherit;
+  color:var(--chat-ink);
+  background:var(--chat-surface);
+  border:1px solid var(--chat-line);
+  border-radius:6px;
+}
+.visit-strategies {display:flex;flex-wrap:wrap;gap:0 22px}
+.visit-strategies label {min-height:44px}
+.visit-panel {
+  background:var(--chat-bg);
+  color:var(--chat-ink);
+  border-radius:8px;
+  padding:14px 16px;
+  margin:0 0 16px;
+}
+.visit-time {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:0 12px;
+  border-bottom:1px solid var(--chat-line);
+  padding-bottom:10px;
+  margin-bottom:10px;
+}
+.visit-time strong {font-size:19px;line-height:1.25}
+.visit-time span:last-child {margin-inline-start:auto;font-size:13px;color:var(--chat-blue);font-weight:600}
+.rpg-chat-workspace .managed-dialog .visit-panel h3 {font-size:17px;margin:3px 0 4px}
+.rpg-chat-workspace .managed-dialog .visit-panel button {
+  margin-top:12px;
+  min-height:44px;
+  max-width:100%;
+  padding:8px 16px;
+  white-space:normal;
+  line-height:1.5;
+}
+.managed-content details.visit-history {margin-top:12px;padding:0}
+.managed-content .visit-history summary {padding:10px 0 0;font-size:13px}
+.visit-history>div {margin:8px 0}
+@media (max-width:520px) {
+  .visit-field select {font-size:16px}
+  .visit-panel {padding:12px}
+  .visit-panel button {width:100%}
+  .visit-time {gap:3px 10px}
+  .visit-time span:nth-child(2) {order:1;flex-basis:100%}
+}

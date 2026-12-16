@@ -174,7 +174,7 @@ function LegacyChatView({sessionId,exit,opened}:{sessionId:string;exit:()=>void;
    }
    throw Error(managedMessage((error as Error).message));
   }finally{
-   if(live.current&&s.managedChannel&&(check||kind==='speak'||kind==='propose'&&'input' in data))void loadBudget();
+   if(live.current&&s.managedChannel&&(check||kind==='speak'||kind==='explore'||kind==='ask-participant'||kind==='propose'&&'input' in data))void loadBudget();
    lock.current=false;
    if(live.current)setBusy(false);
   }
