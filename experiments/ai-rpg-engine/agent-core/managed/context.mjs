@@ -4,7 +4,8 @@ import {clone,need} from '../contracts.mjs';
 // for claims or use text as the source of a permission, effect or observation.
 export const contextVersion='managed-context/1';
 export const boundaryVersion='4';
-export const usesBoundary=s=>s?.managed?.binding?.adapterVersion===boundaryVersion;
+export const disclosureAdapterVersion='5';
+export const usesBoundary=s=>[boundaryVersion,disclosureAdapterVersion].includes(s?.managed?.binding?.adapterVersion);
 
 export const narrationPolicy=[
   '登记结果以 values、receipts 和可回查的事件为准。历史旁白、总结、记忆和人物说法只能用于叙事衔接。',

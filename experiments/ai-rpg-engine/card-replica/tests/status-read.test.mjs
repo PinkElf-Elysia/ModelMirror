@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createStatusRead} from '../src/status-read.ts';
+import {createStatusRead,statusReadKey} from '../src/status-read.ts';
 const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
 test('polls and manual refresh join a slow status read instead of starving its result',async()=>{
  const gate=deferred(),reader=createStatusRead();let calls=0,sequence=0,committed=null;
@@ -25,4 +25,17 @@ test('a failed read releases the slot and does not suppress the diagnostic',asyn
  const joined=reader.run('earth',async()=>null);assert.equal(joined,first);
  gate.reject(new Error('status unavailable'));await assert.rejects(first,/status unavailable/);
  assert.equal(await reader.run('earth',async()=> 'recovered'),'recovered');
+});
+
+test('a cancellation changes the session revision even without a new world event',async()=>{
+ const previous=deferred(),reader=createStatusRead();
+ const active={id:'paper',managed:{active:true,disclosure:{history:[]}},revision:5};
+ const pending=reader.run(statusReadKey(active),()=>previous.promise);
+ const next=statusReadKey({...active,revision:6});
+ const refreshed=reader.run(next,async()=>6);
+ assert.equal(reader.run(next,async()=>0),refreshed);
+ previous.resolve(5);
+ assert.deepEqual(await Promise.all([pending,refreshed]),[5,6]);
+ assert.equal(statusReadKey({...active,managed:{active:true}}),'paper');
+ assert.equal(statusReadKey({...active,managed:undefined}),'paper');
 });

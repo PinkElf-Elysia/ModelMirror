@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {createStatusRead} from './status-read';
+import {createStatusRead,statusReadKey} from './status-read';
 import {cardStoragePrefix} from './session-client';
 import {Modal} from './modal';
 import {ModelPicker} from './model-picker';
@@ -19,7 +19,7 @@ export function useRollingSummary(s:Session|null,accept:(s:Session)=>void){
  const [status,setStatus]=useState<SummaryStatus|null>(null),[error,setError]=useState(''),[statusError,setStatusError]=useState(''),[working,setWorking]=useState(false),[pending,setPending]=useState<{operationId:string}|null>(null),[storageBroken,setBroken]=useState(false);
  const reads=useRef(createStatusRead<SummaryStatus|null>());
  const current=useRef(s),handler=useRef(accept),lock=useRef(false),live=useRef(true),seq=useRef(0);current.current=s;handler.current=accept;
- async function refresh(){const id=current.current?.id;if(!id||!current.current?.rollingSummary)return null;return reads.current.run(id,async()=>{const v=++seq.current;try{const h=await api('sessions/'+id+'/rolling-summary');if(live.current&&v===seq.current&&current.current?.id===id){setStatus(h);setStatusError('');if(h.sessionRevision!==current.current?.revision){const next=await api('sessions/'+id);if(live.current&&v===seq.current)handler.current(next);}}return h as SummaryStatus;}catch{if(live.current&&v===seq.current&&current.current?.id===id){setStatus(null);setStatusError('自动总结状态暂不可用，请恢复记录核对。');}return null;}});}
+ async function refresh(){const id=current.current?.id;if(!id||!current.current?.rollingSummary)return null;return reads.current.run(statusReadKey(current.current),async()=>{const v=++seq.current;try{const h=await api('sessions/'+id+'/rolling-summary');if(live.current&&v===seq.current&&current.current?.id===id){setStatus(h);setStatusError('');if(h.sessionRevision!==current.current?.revision){const next=await api('sessions/'+id);if(live.current&&v===seq.current)handler.current(next);}}return h as SummaryStatus;}catch{if(live.current&&v===seq.current&&current.current?.id===id){setStatus(null);setStatusError('自动总结状态暂不可用，请恢复记录核对。');}return null;}});}
  useEffect(()=>{live.current=true;if(!s?.rollingSummary)return;try{const raw=localStorage.getItem(key(s.id));if(raw){const x=JSON.parse(raw);if(!/^[a-zA-Z0-9-]{1,80}$/.test(x?.operationId))throw Error();setPending(x);}}catch{setBroken(true);setError('无法读取总结操作记录，请保留浏览器数据。');}void refresh();return()=>{live.current=false;seq.current++;reads.current.clear();};},[s?.id,!!s?.rollingSummary]);
  const polling=!!(working||status?.busy||status?.pendingOperationId);
  useEffect(()=>{

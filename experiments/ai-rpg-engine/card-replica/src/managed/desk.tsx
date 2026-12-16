@@ -1,4 +1,5 @@
 import {useRef,useState} from 'react';
+import {DisclosurePreview,DeliveryHistory} from './delivery';
 import {ReadingBasis} from './basis';
 import {Modal} from '../modal';
 import type {Change,ManagedCommand,ManagedResult,ManagedView,Perspective,Speech} from './types';
@@ -57,7 +58,7 @@ export function SpokenLine({view,turn}:{view?:ManagedView|null;turn:number}) {
   </section>;
 }
 
-type Section='status'|'actions'|'records'|'evidence'|'basis';
+type Section='status'|'actions'|'records'|'evidence'|'basis'|'delivery';
 export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pending,run,proceed}:Props) {
   const [open,setOpen]=useState(false);
   const [preset,setPreset]=useState(0);
@@ -123,6 +124,9 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
         {v.channel==='controlled'&&<p className="managed-help">文字提议最多请求模型两次，发送和续写也可能计费。按钮预览和确认在本地完成。</p>}
         {message&&<p role="status" className="managed-status">{message}</p>}
         {pending&&<div className="managed-buttons">{check}<span>仅查询原操作，不会重发。</span></div>}
+        {v.active&&!!v.disclosure?.blocked.length&&<p role="status" className="managed-help">
+          {v.disclosure.blocked.join('、')}的相关见闻超过本轮发言容量，暂不请其开口。仍可继续剧情。
+        </p>}
         {line?<section className="managed-review managed-speaker" aria-label="核对人物发言">
           <h3>{line.name} · {line.accepted?'已采用，等待续写':'待核对'}</h3>
           <blockquote>“{line.line}”</blockquote>
@@ -138,7 +142,7 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
           {line.accepted&&draft.trim()&&<p className="managed-help">输入框里有草稿。关闭面板，发送草稿即可带上原话。</p>}
         </section>:!!dialogue?.options.length&&<section className="managed-invite" aria-label="在场人物">
           <h3>听听在场的人怎么说</h3>
-          <p className="managed-help">只交给对方亲见、亲闻的事。你可以先核对台词，也可以直接续写。</p>
+          <p className="managed-help">{v.active&&v.disclosure?'人物只按自己已获知的内容发言。':'只交给对方亲见、亲闻的事。'}你可以先核对台词，也可以直接续写。</p>
           <div className="managed-buttons">{dialogue.options.map(o=>
             <button key={o.id} type="button" className="secondary" disabled={!actionable}
               onClick={()=>void submit('speak',{speaker:o.id})}>让{o.name}先开口</button>)}</div>
@@ -151,6 +155,7 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
         {review&&<section className="managed-review" aria-label="待确认提案">
           <h3>待确认 · {review.label}</h3>
           {review.input&&<blockquote>{review.input}</blockquote>}
+          {review.disclosure&&<DisclosurePreview item={review.disclosure}/>}
           <Changes items={review.changes}/>
           <div className="managed-buttons">
             <button type="button" className="chat-primary" disabled={blocked||pending}
@@ -167,6 +172,10 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
         {v.active?<>{v.basis&&<details open={section==='basis'}>
           <summary onClick={toggle('basis')}>本轮依据</summary>
           <ReadingBasis basis={v.basis}/>
+        </details>}
+        {v.disclosure&&<details open={section==='delivery'}>
+          <summary onClick={toggle('delivery')}>交接与来源 · {v.disclosure.history.length}</summary>
+          <DeliveryHistory log={v.disclosure} turns={turns}/>
         </details>}
         {v.perspective&&<details open={section==='evidence'}>
           <summary onClick={toggle('evidence')}>事件依据与人物所知</summary>

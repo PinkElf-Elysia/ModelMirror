@@ -23,13 +23,14 @@ export async function openPublishedArchiveHttp({catalogDirectory, publishedCatal
         const channel = settings?.managedTrial?.channel ?? null;
         const dialogue = settings?.managedTrial?.dialogue===true;
         const boundary = settings?.managedTrial?.boundary===true;
+        const disclosure = settings?.managedTrial?.disclosure===true;
         const managed = managedOffline || channel ?
           (await import('./managed/adapter.mjs')).managedAdapter(card, record.item.configSha256, channel, dialogue,
-            settings?.managedTrial?.authorizeSpeech,boundary) : null;
+            settings?.managedTrial?.authorizeSpeech,boundary,disclosure) : null;
         // The isolated simulation hall still opens non-participating cards in
         // their normal offline mode. A controlled request must never fall back.
         const selected = channel==='simulation' && !managed ? null : settings;
-        const voiceStore = boundary ? 'managed-boundary' : channel==='controlled' ? 'managed-dialogue-controlled' : 'managed-dialogue';
+        const voiceStore = disclosure ? 'managed-disclosure' : boundary ? 'managed-boundary' : channel==='controlled' ? 'managed-dialogue-controlled' : 'managed-dialogue';
         const location = join(directory, 'published-archive', record.workId, record.versionId,
           managed?.voices ? voiceStore : managed?.channel ? 'managed-'+managed.channel : selected ? 'real' : 'offline');
         return openArchive(location, path => createPublishedArchiveHost(path, selected, {card, autoSummaryV2, pluginFeatures: features, managed}));
