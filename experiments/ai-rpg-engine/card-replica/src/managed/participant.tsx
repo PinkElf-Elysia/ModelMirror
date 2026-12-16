@@ -25,6 +25,15 @@ export function VisitSetup({view,index,change}:{view:Start;index:number;change:(
 }
 
 function hint(p:Participant){
+  if(p.kind==='direct'){
+    if(p.state==='ended')return '本场的答复不能在下一场使用。';
+    if(p.state==='completed')return '已执行一次。可以继续聊天，不能再次使用本次许可。';
+    if(p.reason)return p.reason;
+    if(p.phase==='unasked')return '对方已收到说明。聊天和发言都不能代替本人答复。';
+    if(p.phase==='accept')return '只对本场这一次有效。预览后由你确认，取消不会改变答复。';
+    if(p.phase==='decline')return p.alternative?'本场不再询问。你可以换个做法，或继续聊天。':'本场不再询问。可以继续聊天，或结束本场。';
+    return '暂时无法核实。没有获得许可，仍能继续聊天。';
+  }
   if(p.state==='expired')return '原决定只保留在记录里。你可以继续交谈。';
   if(p.state==='completed')return '已记入行动记录，不会重复办理。';
   if(p.reason)return p.reason;
@@ -42,10 +51,14 @@ export function ParticipantNotice({view,item:p,ask,preview,disabled}:{
   view:Current;item:Participant;ask:()=>void;preview:(a:NonNullable<Participant['next']>)=>void;disabled:boolean;
 }){
   const now=view.rows.find(x=>x.key==='clock')?.value;
-  const next=p.next,action=next&&view.actions.find(a=>a.actionId===next.actionId&&a.targetId===next.targetId);
+  const next=p.next??p.alternative,action=next&&view.actions.find(a=>a.actionId===next.actionId&&a.targetId===next.targetId);
+  const badge=p.kind==='direct'
+    ?p.state==='completed'?'已执行一次':p.state==='ended'?'本场已结束':p.phase==='accept'?'同意 · 未执行':
+      p.phase==='decline'?'已拒绝':p.canAsk?'待询问':'未核实'
+    :p.state==='completed'?'已办理':p.state==='expired'?'已过期':'至 '+p.until+' 有效';
   return <section className="visit-panel" aria-label={p.name+'的决定'}>
     <div className="visit-time"><strong>{now}</strong><span>{p.subject}</span>
-      <span>{p.state==='completed'?'已办理':p.state==='expired'?'已过期':'至 '+p.until+' 有效'}</span></div>
+      <span>{badge}</span></div>
     <small>{p.name} · {modes[p.mode]}</small>
     <h3 aria-live="polite">{p.text}</h3>
     {!view.review&&<>

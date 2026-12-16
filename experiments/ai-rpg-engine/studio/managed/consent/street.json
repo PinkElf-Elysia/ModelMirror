@@ -1,0 +1,64 @@
+{
+  "format": "managed-consent/1",
+  "id": "interview",
+  "version": "1",
+  "label": "户外街访",
+  "opening": "户外街访，先确认拍摄许可。",
+  "actor": {
+    "id": "vendor",
+    "name": "摊主",
+    "voice": "成年人，招呼客人时说话爽快，只谈眼前亲历。"
+  },
+  "scope": "只递麦问一句，不拍正脸",
+  "ask": "询问摊主是否愿意",
+  "accepted": "同意接麦一次，仍不拍正脸。",
+  "declined": "这次不接受采访，请别再问。可以转拍街景。",
+  "timing": "scheduled",
+  "steps": {
+    "start": {
+      "id": "broadcast",
+      "label": "模拟开播",
+      "example": "开始这场户外直播。"
+    },
+    "inform": {
+      "id": "inform",
+      "label": "向摊主说明直播与递麦范围",
+      "example": "告诉摊主我正在直播，只想递麦问一句，不拍脸。",
+      "observed": "听见主播说明正在直播，只想递麦问一句，不拍正脸。"
+    },
+    "perform": {
+      "id": "pass",
+      "label": "递麦问一句",
+      "example": "只递麦问一句，不拍正脸。",
+      "observed": "接过主播递来的话筒，镜头仍朝向街景。"
+    },
+    "other": {
+      "id": "street",
+      "label": "转拍街景空镜",
+      "example": "我先把镜头转向空景。"
+    },
+    "end": {
+      "id": "stop",
+      "label": "结束本场直播",
+      "example": "结束本场直播。"
+    }
+  },
+  "cases": [
+    {
+      "id": "bridge",
+      "label": "望澜桥 · 糖画摊",
+      "at": 1230,
+      "scheduledFor": 1230,
+      "announced": true,
+      "answer": "accept"
+    },
+    {
+      "id": "lane",
+      "label": "灯市巷 · 茶摊",
+      "at": 1230,
+      "scheduledFor": 1230,
+      "announced": true,
+      "answer": "decline"
+    }
+  ]
+}

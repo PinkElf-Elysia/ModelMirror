@@ -1,0 +1,66 @@
+{
+  "format": "managed-consent/1",
+  "id": "chime",
+  "version": "1",
+  "label": "五楼的提示音",
+  "opening": "演示时段，先问清这段提示音能否外放。",
+  "actor": {
+    "id": "steward",
+    "name": "值班负责人",
+    "voice": "成年，负责活动室这一个时段。只谈当面收到的请求和自己听见的声音。"
+  },
+  "scope": "仅在本场外放一次现有的电梯提示音，不含录制或发行",
+  "ask": "询问本场外放意见",
+  "accepted": "本场可以外放这段电梯提示音一次。",
+  "declined": "这场请别外放。我想给隔壁留点安静。",
+  "timing": "free",
+  "steps": {
+    "start": {
+      "id": "seat",
+      "label": "开始本场试玩",
+      "example": "开始社区双椅试玩。"
+    },
+    "inform": {
+      "id": "brief",
+      "label": "说明一次外放的范围",
+      "example": "告诉值班负责人，只想在本场外放一次电梯提示音。",
+      "observed": "听到有人请求在本场外放一次现有的电梯提示音。"
+    },
+    "perform": {
+      "id": "play-cue",
+      "label": "外放一次电梯提示音",
+      "example": "在本场外放一次电梯提示音。",
+      "observed": "在活动室听到一次电梯提示音。"
+    },
+    "other": {
+      "id": "check-board",
+      "label": "核对纸面分镜",
+      "example": "我在纸面分镜上核对提示音的位置。"
+    },
+    "end": {
+      "id": "finish",
+      "label": "结束本场试玩",
+      "example": "收起桌签，结束本场试玩。"
+    }
+  },
+  "cases": [
+    {
+      "id": "a",
+      "label": "双椅试玩 · 日场甲",
+      "at": 840,
+      "answer": "accept"
+    },
+    {
+      "id": "b",
+      "label": "双椅试玩 · 日场乙",
+      "at": 840,
+      "answer": "decline"
+    },
+    {
+      "id": "c",
+      "label": "双椅试玩 · 日场丙",
+      "at": 840,
+      "answer": "unknown"
+    }
+  ]
+}

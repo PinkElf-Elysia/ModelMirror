@@ -1,6 +1,7 @@
 import {bounded,clone,hash,id,keys,need} from '../contracts.mjs';
 import {actionKey,eventKey} from './disclosure.mjs';
 import {clockText} from './rules.mjs';
+import {checkDirectShape,directVersion} from './direct-pack.mjs';
 
 export const participantVersion='managed-participant/1';
 export const participantInstruction=[
@@ -23,8 +24,7 @@ const messages={
 
 // One bounded negotiation per registered offer. The card supplies identities,
 // action keys, timing, policy and copy. No player text is interpreted here.
-export function createParticipant(definition,rule,knowledge){
-  const p=clone(definition),d=p.participant,w=p.window;
+function timedPolicy(p,d,w){
   const actions=new Map(p.actions.map(a=>[actionKey(a),a]));
   valid(d&&w&&!p.offer&&id(d.actor)&&d.actor!=='player'&&Object.hasOwn(p.actors,d.actor)&&
     ['fixed','task'].includes(d.mode)&&short(d.goal)&&short(d.ask)&&short(d.subject)&&
@@ -43,13 +43,26 @@ export function createParticipant(definition,rule,knowledge){
     if(activates(e))valid(a===offer);
     else if(a!==exchange)valid(!a.requires.some(c=>c.kind==='stage'&&c.id===w.stage&&[w.open,w.closed].includes(c.is)));
   }
-  const minutes=inspect.effects.find(e=>e.kind==='advance').minutes;
   const labels=d.labels;
   valid(labels&&Object.keys(labels).length===3);
   valid(['accept','decline','inspect'].every(k=>short(labels?.[k]))&&
     ['accept','inspect','decline'].includes(d.first)&&['accept','decline'].includes(d.second));
+  return {offer,inspect,exchange};
+}
+
+export function createParticipant(definition,rule,knowledge){
+  const p=clone(definition),d=p.participant,w=p.window;
+  const direct=d?.kind==='direct';
+  let exchange,inspect;
+  if(direct){
+    valid(id(d.actor)&&d.actor!=='player'&&Object.hasOwn(p.actors,d.actor)&&
+      short(d.ask)&&short(d.subject)&&short(d.labels?.accept)&&short(d.labels?.decline));
+    exchange=checkDirectShape(p).perform;
+  }else ({exchange,inspect}=timedPolicy(p,d,w));
+  const labels=d.labels,requestKey=direct?d.request:d.offer;
+  const minutes=direct?null:inspect.effects.find(e=>e.kind==='advance').minutes;
   const name=p.actors[d.actor];
-  const byKey=k=>k===d.exchange?'accept':k===d.inspect?'inspect':null;
+  const byKey=k=>k===actionKey(exchange)?'accept':!direct&&k===d.inspect?'inspect':null;
   function stage(ledger){
     const rows=ledger.intents,latest=rows.at(-1);
     if(status(latest)==='inspect'&&ledger.events.some(e=>e.stateRevision>latest.ticket.revision&&actionKey(e.action)===d.inspect))
@@ -57,10 +70,11 @@ export function createParticipant(definition,rule,knowledge){
     return status(latest);
   }
   function publicView(ledger){
-    const quoted=ledger.events.find(e=>actionKey(e.action)===d.offer);
-    if(!quoted)return null;
-    const phase=stage(ledger),value=ledger.state.stages[w.stage];
-    const state=value===w.open?'active':value===w.closed?'expired':'completed';
+    if(!ledger.events.some(e=>actionKey(e.action)===requestKey))return null;
+    const phase=stage(ledger),values=ledger.state.stages;
+    const state=direct
+      ?values.use==='done'?'completed':values.session==='open'?'active':'ended'
+      :values[w.stage]===w.open?'active':values[w.stage]===w.closed?'expired':'completed';
     const history=ledger.intents.map(x=>({turn:x.ticket.turn,at:clockText(x.ticket.clock),
       phase:status(x),text:labels[status(x)]??messages[status(x)],source:x.ticket.sources.map(s=>s.number)}));
     const potential=state==='active'&&['ready','unasked'].includes(phase);
@@ -74,9 +88,9 @@ export function createParticipant(definition,rule,knowledge){
       }
     }
     const next=state==='active'&&(phase==='accept'?exchange:phase==='inspect'?inspect:null);
-    return {name,subject:d.subject,ask:d.ask,mode:d.mode,phase,state,minutes,
-      until:clockText(w.at),history,
-      text:state==='expired'?'本次条件已经失效。':state==='completed'?'双方已确认并办理。':labels[phase]??messages[phase],
+    return {name,subject:d.subject,ask:d.ask,mode:d.mode,phase,state,history,
+      ...(direct?{kind:'direct'}:{minutes,until:clockText(w.at)}),
+      text:state==='ended'?'本场已经结束。':state==='expired'?'本次条件已经失效。':state==='completed'?'双方已确认并办理。':labels[phase]??messages[phase],
       canAsk:potential&&!reason,reason,next:next?args(next):null};
   }
 
@@ -89,7 +103,7 @@ export function createParticipant(definition,rule,knowledge){
     const observed=knowledge(ledger,turn,revision,d.actor).options.find(item=>item.id===d.actor);
     need(observed,'PARTICIPANT_NO_SOURCE');
     const sources=[],evidence=[];
-    for(const key of again?[d.offer,d.inspect]:[d.offer]){
+    for(const key of again?[d.offer,d.inspect]:[requestKey]){
       const events=ledger.events.filter(e=>actionKey(e.action)===key);
       need(events.length===1,'PARTICIPANT_NO_SOURCE');
       const evt=events[0],index=observed.links.findIndex(l=>l.origin.kind==='direct'&&l.origin.event===eventKey(evt));
@@ -100,27 +114,28 @@ export function createParticipant(definition,rule,knowledge){
     }
     // Check executable preconditions before considering either policy.
     const choices=[];
-    for(const choice of again?['accept','decline']:['accept','inspect','decline']){
+    for(const choice of direct||again?['accept','decline']:['accept','inspect','decline']){
       if(choice!=='decline'){
         try{rule.evaluate(ledger.state,args(choice==='accept'?exchange:inspect));}
         catch(e){if(e.code==='ACTION_PRECONDITION')continue;throw e;}
       }
       choices.push({id:choice,label:labels[choice],...(choice==='inspect'?{minutes}:{})});
     }
-    const fixed=again?d.second:d.first;
+    const fixed=direct?d.answer:again?d.second:d.first;
     const selected=choices.some(c=>c.id===fixed)?fixed:'decline';
-    const input={name,goal:d.goal,subject:d.subject,now:clockText(ledger.state.clock),until:clockText(w.at),evidence,choices};
+    const input=direct?{name,subject:d.subject,scope:d.allow,now:clockText(ledger.state.clock),evidence,choices}:
+      {name,goal:d.goal,subject:d.subject,now:clockText(ledger.state.clock),until:clockText(w.at),evidence,choices};
     const request={messages:[{role:'system',content:participantInstruction},{role:'user',content:JSON.stringify(input)}]};
     bounded(request,{bytes:8192,depth:7});
-    const frame={version:participantVersion,session,turn,operationId,revision,clock:ledger.state.clock,
+    const frame={version:direct?directVersion:participantVersion,session,turn,operationId,revision,clock:ledger.state.clock,
       actor:d.actor,mode:d.mode,sources,inputHash:hash(request),previous:ledger.intents.at(-1)?.key??null};
     const ticket={...frame,stamp:hash([frame,ledger.binding,ledger.state])};
     const dispatch=d.mode==='task'&&choices.length>1;
     const required=evidence.map(x=>x.ref);
     function resolve(answer,unknown=false){
       let result;
-      if(unknown){
-        intact(dispatch);
+      if(unknown||direct&&fixed==='unknown'){
+        intact(dispatch||direct&&fixed==='unknown');
         result={phase:'unknown',answer:null};
       }else if(!dispatch){
         result={phase:'decided',answer:{choice:selected,basis:required}};
@@ -141,7 +156,7 @@ export function createParticipant(definition,rule,knowledge){
 
   function verify(ledger,states,turnCount,sessionId){
     const rows=ledger.intents;
-    intact(Array.isArray(rows)&&rows.length<=2);
+    intact(Array.isArray(rows)&&rows.length<=(direct?1:2));
     for(const [i,row] of rows.entries()){
       const {ticket:t}=row,rev=t?.revision;
       intact(t&&Number.isSafeInteger(t.turn)&&t.turn>1&&t.turn<=turnCount+1&&short(t.operationId)&&

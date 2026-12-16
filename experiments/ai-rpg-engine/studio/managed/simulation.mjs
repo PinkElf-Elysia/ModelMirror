@@ -4,6 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {hash,need} from '../../agent-core/contracts.mjs';
 import {simulatedWire} from '../../agent-core/actions/transport.mjs';
 import {packs} from './packs.mjs';
+import {directCards,fixtureStory,fixtureWitness} from './consent/catalog.mjs';
 import {smallMessages,largeMessages} from '../../plugins/auto-summary-v2.mjs';
 import {isDirectorInstruction} from '../../agent-core/managed/opportunity.mjs';
 import {participantInstruction} from '../../agent-core/managed/participant.mjs';
@@ -28,6 +29,7 @@ function reply(pack,messages,boundary,disclosure,evolution,participant) {
   const system=messages[0].content;
   if(boundary&&system===small)return '离线小总结 · 本轮谈话作为历史资料保留。';
   if(boundary&&system===large)return '离线大总结 · 已合并此前的场景记录。';
+  if(pack.scenes&&system===witnessInstruction)return fixtureWitness(pack,JSON.parse(messages[1].content));
   if(participant&&system===participantInstruction)return participantReply(JSON.parse(messages[1].content));
   if(participant&&system===witnessInstruction){
     const brief=JSON.parse(messages[1].content);
@@ -41,6 +43,7 @@ function reply(pack,messages,boundary,disclosure,evolution,participant) {
   if(system===MEMORY_INSTRUCTION)return '{"operations":[]}';
   const frame=system.split('【宿主已核准的本轮资料】\n')[1]?.split('\n')[0];
   if(!frame)return '离线演示：开局档案与当前输入已送达本地会话。';
+  if(pack.scenes)return fixtureStory(pack,JSON.parse(frame));
   if(evolution){
     const scene=JSON.parse(frame),story=evolutionStory(pack,scene,messages.at(-1).content);
     return pack.describeDecision?.(scene,story)??story;
@@ -49,7 +52,12 @@ function reply(pack,messages,boundary,disclosure,evolution,participant) {
   return pack.story(JSON.parse(frame),messages.at(-1).content,boundary);
 }
 
-export function simulatedControl({limit=100,observe=()=>{},complete=null,dialogue=false,boundary=false,disclosure=false,evolution=false,participant=false}={}) {
+export function simulatedControl({limit=100,observe=()=>{},complete=null,dialogue=false,boundary=false,disclosure=false,evolution=false,participant=false,agreement=false}={}) {
+  if(agreement){
+    need(agreement===true&&!participant&&!evolution&&!disclosure,'CONSENT_OFFLINE_ONLY');
+    boundary=true;
+  }
+  const catalog=agreement?directCards():packs;
   if(participant)evolution=true;
   if(evolution)disclosure=true;
   if(disclosure)boundary=true;
@@ -59,11 +67,12 @@ export function simulatedControl({limit=100,observe=()=>{},complete=null,dialogu
   if(disclosure)story.name=native.name='第五轮 · 离线模拟';
   if(evolution)story.name=native.name='第六轮 · 离线模拟';
   if(participant)story.name=native.name='第七轮 · 离线模拟';
+  if(agreement)story.name=native.name='第八轮 · 离线模拟';
   const serviceToken='fixture-'+randomUUID();
   return {limit,serviceToken,enabled:true,baseURL:'http://127.0.0.1:1/',
-    managedTrial:{channel:'simulation',story,native,dialogue,boundary,...(disclosure?{disclosure:true}:{}),...(evolution?{evolution:true}:{}),...(participant?{participant:true}:{}),sources:packs.map(p=>p.sha)},
+    managedTrial:{channel:'simulation',story,native,dialogue,boundary,...(disclosure?{disclosure:true}:{}),...(evolution?{evolution:true}:{}),...(participant?{participant:true}:{}),...(agreement?{agreement:true}:{}),sources:catalog.map(p=>p.sha)},
     async fetcher(url,options,sourceHash){
-      const original=packs.find(p=>p.sha===sourceHash);
+      const original=catalog.find(p=>p.sha===sourceHash);
       const profilePack=original&&disclosure?disclosurePack(original):original;
       const timed=profilePack&&evolution?evolutionPack(profilePack):profilePack;
       const pack=participant&&timed?participantPack(timed):timed;

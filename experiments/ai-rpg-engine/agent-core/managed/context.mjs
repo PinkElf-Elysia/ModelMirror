@@ -7,7 +7,8 @@ export const boundaryVersion='4';
 export const disclosureAdapterVersion='5';
 export const evolutionAdapterVersion='6';
 export const participantAdapterVersion='7';
-export const usesBoundary=s=>[boundaryVersion,disclosureAdapterVersion,evolutionAdapterVersion,participantAdapterVersion].includes(s?.managed?.binding?.adapterVersion);
+export const directAdapterVersion='8';
+export const usesBoundary=s=>[boundaryVersion,disclosureAdapterVersion,evolutionAdapterVersion,participantAdapterVersion,directAdapterVersion].includes(s?.managed?.binding?.adapterVersion);
 
 export const narrationPolicy=[
   '登记结果以 values、receipts 和可回查的事件为准。历史旁白、总结、记忆和人物说法只能用于叙事衔接。',

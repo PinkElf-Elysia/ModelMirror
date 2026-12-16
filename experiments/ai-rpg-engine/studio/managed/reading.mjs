@@ -1,12 +1,12 @@
 import {need} from '../../agent-core/contracts.mjs';
-import {usesBoundary,spokenHistory,speechForTurn} from '../../agent-core/managed/context.mjs';
+import {directAdapterVersion,usesBoundary,spokenHistory,speechForTurn} from '../../agent-core/managed/context.mjs';
 import {packs} from './packs.mjs';
 import {withoutLedger} from './panels.mjs';
 
 // Derived task inputs only. Never use these values to reconstruct a receipt,
 // to replace stored source text, or to determine the contents of known[].
 export function narrativeCopy(s,text) {
-  if(!usesBoundary(s))return text;
+  if(!usesBoundary(s)||s.managed.binding.adapterVersion===directAdapterVersion)return text;
   const pack=packs.find(p=>p.sha===s.managed.binding.sourceHash);
   need(pack?.ledger,'MANAGED_PROMPT_MISMATCH');
   const cleaned=withoutLedger(text,pack.ledger);

@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {hash} from '../../../agent-core/contracts.mjs';
+import {directCards,findDirectCard,installDirectCard} from './catalog.mjs';
+import {neutral} from '../../../agent-core/managed/direct-fixture.mjs';
+const record=JSON.parse(readFileSync(new URL('./catalog.json',import.meta.url))).at(0);
+test('catalog locks published origin and only activates an exact approved binding',()=>{
+  const pack=directCards()[0];
+  assert.equal(pack.sha,hash(readFileSync(new URL('../../../story-hall/normal/normal-c145.json',import.meta.url),'utf8')));
+  assert.equal(findDirectCard(record.id,record.sha),pack);
+  assert.throws(()=>findDirectCard(record.id,hash('different')),/CONSENT_SOURCE_CHANGED/);
+  assert.throws(()=>findDirectCard('different',record.sha),/CONSENT_SOURCE_CHANGED/);
+  assert.equal(findDirectCard('unknown',hash('unknown')),undefined);
+  assert.equal(pack.presets[0].rules.participant.mode,'fixed');
+  assert.equal(pack.presets[0].rules.window,undefined);
+  assert.ok(pack.presets.every(p=>!p.facts.flat().includes(p.rules.participant.answer)));
+});
+test('catalog accepts a second theme as data and rejects files, unknown keys and ambiguous samples',()=>{
+  const data=structuredClone(record);
+  data.scenes=data.scenes.slice(0,1);
+  assert.equal(installDirectCard(data,()=>neutral).presets[0].rules.id,neutral.id);
+  const original=directCards()[0].presets[0].sceneHash;
+  assert.equal(installDirectCard(data).presets[0].sceneHash,original);
+  data.scenes[0].story.done+='。';
+  assert.notEqual(installDirectCard(data).presets[0].sceneHash,original);
+  assert.throws(()=>installDirectCard({...data,scenes:[{...data.scenes[0],file:'../hidden'}]}),/CONSENT_FILE/);
+  assert.throws(()=>installDirectCard({...data,script:'run'}),/CORE_FIELDS/);
+  const broken=structuredClone(data);
+  broken.scenes.push(broken.scenes[0]);
+  assert.throws(()=>installDirectCard(broken),/CONSENT_REGISTRATION/);
+});

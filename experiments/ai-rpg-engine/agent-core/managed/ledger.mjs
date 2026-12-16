@@ -204,7 +204,7 @@ export function beginParticipant({ledger,rules,sessionId,turnCount,data}) {
     const row=task.resolve(answer,unknown);
     const next={...ledger,intents:[...ledger.intents,row]};
     const view=rules.participant.view(next);
-    const result={status:unknown?'unconfirmed':row.phase==='invalid'?'invalid':'decided',
+    const result={status:row.phase==='unknown'?'unconfirmed':row.phase==='invalid'?'invalid':'decided',
       reason:view.text,phase:view.phase};
     return {ledger:recordOperation(next,op,requestHash,result),result};
   }

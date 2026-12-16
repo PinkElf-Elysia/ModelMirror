@@ -1,0 +1,115 @@
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#192840;--muted:#50627c;--line:#d7e0ef;--wash:#f1f5fb;--blue:#2156c3;--mint:#116456;--warm:#97500f}
+body{margin:0;background:#f8fafd;color:var(--ink);font:15px/1.68 "Microsoft YaHei UI","PingFang SC",sans-serif}
+body,button{font-variant-numeric:tabular-nums}
+a{color:var(--blue);text-underline-offset:4px}
+button{background:none;border:0;font:inherit;color:inherit}
+button,summary{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+header{background:white;border-bottom:1px solid var(--line)}
+header>div,main,footer{max-width:1100px;margin:auto;padding-inline:28px}
+header>div,nav,.row,.casehead,.status,.receipt{display:flex;gap:16px;align-items:center}
+header>div,.casehead,.status{justify-content:space-between}
+header>div{min-height:72px}
+header strong{display:flex;align-items:center;gap:10px;letter-spacing:.04em}
+header strong:before{content:"";width:7px;height:18px;border:2px solid var(--blue);border-width:2px 5px;transform:skew(-20deg)}
+nav a{font-size:14px;text-decoration:none;line-height:44px;font-weight:600}
+nav a:hover{text-decoration:underline}
+nav a:last-child{background:var(--blue);border-radius:6px;color:#fff;padding:0 18px}
+nav a:last-child:hover{background:#153e90}
+main{padding-top:38px}
+h1,h2,h3,p,dl,dd,blockquote{margin:0}
+h1{font-size:clamp(28px,3.5vw,38px);line-height:1.36;letter-spacing:.02em}
+h2{font-size:21px;line-height:1.45}
+h3{font-size:16px}
+h1+p,.sub,small,.label,dt,.note,footer{color:var(--muted)}
+h1+p{margin:10px 0 22px;max-width:52em}
+small,.label,dt,.note,footer{font-size:13px}
+section{margin:32px 0}
+section:first-of-type{margin-top:0}
+.cases{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
+.cases button{min-width:0;text-align:left;background:white;border:1px solid var(--line);border-radius:8px;padding:11px 15px;line-height:1.55}
+.cases button:hover,.steps button:hover{background:#f2f6ff}
+.cases button[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:#edf3ff}
+.cases .status{gap:4px;font-size:13px;margin-bottom:3px;color:var(--muted)}
+.cases button[aria-pressed=true] .status{color:var(--blue)}
+.yes,.no{font-weight:650}
+.yes{color:var(--mint)}
+.no{color:var(--warm)}
+[hidden]{display:none!important}
+.sheet{background:white;border:1px solid var(--line);border-radius:12px;margin-top:16px}
+.casehead{padding:20px 24px;border-bottom:1px solid var(--line);gap:10px;align-items:baseline;flex-wrap:wrap}
+.casehead p{font-size:14px;color:var(--muted)}
+.casehead b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(215px,32%) minmax(0,1fr)}
+aside{padding:20px 14px;background:#fbfcff;border-radius:0 0 0 12px;border-right:1px solid var(--line)}
+aside>.label{padding:0 12px 8px}
+.steps{display:grid;gap:4px}
+.steps button{font-size:14px;text-align:left;display:flex;align-items:center;padding:10px 12px;border-radius:6px;gap:10px;min-height:44px}
+.steps button span{color:var(--muted);font-size:12px}
+.steps button[aria-pressed=true]{background:var(--blue);font-weight:600;color:white}
+.steps button[aria-pressed=true] span{color:white}
+.snapshot{padding:22px 26px;min-height:438px;overflow-wrap:anywhere}
+.snapshot .status{gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.snapshot h3 .label{font-weight:400;margin-left:10px}
+.snapshot blockquote{text-wrap:balance;font-size:19px;line-height:1.6;font-weight:650}
+.snapshot .note{margin:6px 0 16px}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-block:1px solid var(--line);padding:15px 0;margin-bottom:16px}
+dd{font-weight:650}
+.receipt{font-size:14px;padding:7px 0;gap:12px;border-bottom:1px solid #ecf0f8;flex-wrap:wrap;row-gap:2px}
+.receipt small:last-child{margin-left:auto}
+ul{padding-left:21px;margin:6px 0 0}
+li{margin:2px 0;font-size:14px}
+.record{margin-top:17px}
+.record p,.record li{font-size:14px}
+.record strong{font-weight:600}
+.chapters{border-block:1px solid var(--line);margin-top:12px}
+.chapters>details+details{border-top:1px solid var(--line)}
+summary{font-weight:600;padding:14px 0}
+summary::marker{color:var(--blue)}
+details[open]>summary{color:var(--blue)}
+.chapters>details>div{padding-bottom:17px}
+details p+p,.transcript{margin-top:10px}
+.transcript{background:white;padding:16px;border-left:3px solid var(--line);margin-bottom:14px}
+.transcript .line{margin:12px 0;font-weight:600}
+.transcript summary{font-size:14px;padding:9px 0}
+pre{padding:15px;background:var(--wash);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0 16px;table-layout:fixed}
+th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:10px;overflow-wrap:anywhere}
+th{background:var(--wash);font-weight:600}
+td:first-child,th:first-child{padding-left:6px}
+.numeric td:not(:first-child),.numeric th:not(:first-child){text-align:right}
+.report details{border-top:1px solid var(--line)}
+.report summary{font-size:14px}
+.sub{margin-top:6px;font-size:14px}
+footer{padding-bottom:38px;overflow-wrap:anywhere}
+@media(max-width:730px){
+ header>div,main,footer{padding-inline:16px}
+ header>div{min-height:62px}
+ nav{gap:10px}
+ nav a{font-size:13px}
+ nav a:last-child{padding-inline:12px}
+ header strong{font-size:14px;gap:8px}
+ main{padding-top:26px}
+ .cases{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cases button{padding:9px 10px;font-size:14px}
+ .cases .status{font-size:12px}
+ .casehead{padding:16px;gap:5px}
+ .grid{grid-template-columns:minmax(0,1fr)}
+ aside{border-right:0;border-bottom:1px solid var(--line);padding:10px}
+ aside>.label{padding:0 3px 5px}
+ .steps{grid-template-columns:repeat(3,1fr);gap:5px}
+ .steps:has(button:nth-child(7)){grid-template-columns:repeat(4,1fr)}
+ .steps button{font-size:13px;min-height:42px;padding:6px 1px;background:var(--wash);gap:4px;justify-content:center}
+ .steps button span{display:none}
+ .snapshot{padding:15px 16px;min-height:0}
+ .snapshot blockquote{font-size:17px}
+ .snapshot .status{gap:3px}
+ .receipt{gap:4px 10px}
+ .receipt small:last-child{margin-left:0;flex-basis:100%}
+ th,td{padding:7px 4px;font-size:13px}
+ .numeric :is(th,td):first-child{width:26%}
+ .transcript{padding:12px}
+ .status>small{overflow-wrap:anywhere}
+}
+@media(max-width:385px){header strong:before{display:none}header>div,main,footer{padding-inline:11px}nav{gap:7px}header>div{gap:6px}nav a:last-child{padding-inline:9px}}

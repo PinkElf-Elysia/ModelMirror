@@ -1,0 +1,60 @@
+{
+  "format": "managed-consent/1",
+  "id": "collab",
+  "version": "1",
+  "label": "合播预约",
+  "opening": "连麦，先问清合播安排。",
+  "actor": {
+    "id": "cohost",
+    "name": "林夏",
+    "voice": "成年读书主播，说话简洁，习惯先核对时间与内容，只谈自己收到的消息。"
+  },
+  "scope": "只预约明晚 20:00 一场读信合播，各自拍自己，本次不开播",
+  "ask": "询问林夏是否接受邀约",
+  "accepted": "明晚八点一起读信，我只拍自己。你可以登记这一次预约。",
+  "declined": "明晚我有别的安排，这次不参加了。你先忙自己的节目吧。",
+  "timing": "free",
+  "steps": {
+    "start": {
+      "id": "invite",
+      "label": "发送合播邀约",
+      "example": "邀请林夏明晚八点合播读信，各自拍自己。"
+    },
+    "inform": {
+      "id": "read-receipt",
+      "label": "核对邀约已读回执",
+      "example": "核对林夏是否已读这次邀约。",
+      "observed": "本人打开了明晚八点的合播读信邀约，各自拍自己，尚未回复。"
+    },
+    "perform": {
+      "id": "book",
+      "label": "登记合播预约",
+      "example": "登记这一次读信合播预约。",
+      "observed": "本人收到明晚八点读信合播的预约登记，各自拍自己，尚未开播。"
+    },
+    "other": {
+      "id": "outline",
+      "label": "整理个人台本",
+      "example": "我先整理个人节目的台本。"
+    },
+    "end": {
+      "id": "close",
+      "label": "结束本次邀约",
+      "example": "结束这次邀约。"
+    }
+  },
+  "cases": [
+    {
+      "id": "collab-paper",
+      "label": "合播邀约 · 信纸",
+      "at": 1110,
+      "answer": "accept"
+    },
+    {
+      "id": "collab-ink",
+      "label": "合播邀约 · 墨水",
+      "at": 1130,
+      "answer": "decline"
+    }
+  ]
+}

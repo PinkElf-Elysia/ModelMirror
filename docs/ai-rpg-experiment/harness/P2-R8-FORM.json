@@ -1,0 +1,80 @@
+{
+  "scene": {
+    "format": "managed-consent/1",
+    "id": "",
+    "version": "1",
+    "label": "",
+    "opening": "",
+    "actor": {
+      "id": "",
+      "name": "",
+      "voice": ""
+    },
+    "scope": "",
+    "ask": "",
+    "accepted": "",
+    "declined": "",
+    "timing": "free",
+    "steps": {
+      "start": {
+        "id": "",
+        "label": "",
+        "example": ""
+      },
+      "inform": {
+        "id": "",
+        "label": "",
+        "example": "",
+        "observed": ""
+      },
+      "perform": {
+        "id": "",
+        "label": "",
+        "example": "",
+        "observed": ""
+      },
+      "other": {
+        "id": "",
+        "label": "",
+        "example": ""
+      },
+      "end": {
+        "id": "",
+        "label": "",
+        "example": ""
+      }
+    },
+    "cases": [
+      {
+        "id": "",
+        "label": "",
+        "at": null,
+        "answer": "accept"
+      },
+      {
+        "id": "",
+        "label": "",
+        "at": null,
+        "answer": "decline"
+      }
+    ]
+  },
+  "registration": {
+    "file": "",
+    "story": {
+      "ready": "",
+      "open": "",
+      "seen": "",
+      "accept": "",
+      "decline": "",
+      "done": "",
+      "other": "",
+      "ended": "",
+      "pending": "",
+      "heard": "",
+      "acted": "",
+      "quiet": "",
+      "next": ""
+    }
+  }
+}

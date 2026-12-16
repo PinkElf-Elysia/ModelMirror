@@ -18,7 +18,7 @@ export async function openFixture(directory,n=51,enabled=true,installed=catalog,
   await mkdir(directory,{recursive:true});
   const publishedCatalog=join(directory,'local-catalog.json');
   await writeFile(publishedCatalog,JSON.stringify(installed));
-  const reference=catalog.entries[manifest.entries.findIndex(row=>row.id==='normal-c0'+n)];
+  const reference=catalog.entries[manifest.entries.findIndex(row=>row.id==='normal-c'+String(n).padStart(3,'0'))];
   const item=installed.entries.find(entry=>entry.id===reference.id);
   if(!item)throw Error('Fixture work not installed');
   const root='/rpg-app/hall/'+item.id+'/'+item.versionId+'/chat/api/';
