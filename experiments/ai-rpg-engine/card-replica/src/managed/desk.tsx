@@ -1,5 +1,7 @@
 import {useRef,useState} from 'react';
 import {DisclosurePreview,DeliveryHistory} from './delivery';
+import {EvolutionNotice,OpportunityReview} from './evolution';
+import {ParticipantNotice,VisitSetup} from './participant';
 import {ReadingBasis} from './basis';
 import {Modal} from '../modal';
 import type {Change,ManagedCommand,ManagedResult,ManagedView,Perspective,Speech} from './types';
@@ -66,6 +68,10 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
   const [message,setMessage]=useState('');
   const top=useRef<HTMLDivElement>(null);
   const review=v.active?v.review:null;
+  const participant=v.active?v.participant:null;
+  const asked=(participant?.history.at(-1)?.turn??0)>turns;
+  const offer=v.active?v.evolution?.opportunity:null;
+  const proposed=offer?.phase==='review';
   const dialogue=v.active?v.dialogue:undefined;
   const line=dialogue?.pending;
   const choice=v.active?null:v.options[preset];
@@ -86,6 +92,8 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
       if(r.status==='speech-ready'||r.status==='speech-adopted'||r.status==='speech-discarded'){
         if(r.status==='speech-discarded')setMessage('发言已撤下。不会写入剧情，行动记录仍保留。');
         show('actions');
+      }else if(kind==='ask-participant'){
+        setMessage('');show('actions');
       }else if(r.status==='review')show('records');
       else {
         setMessage(r.receipt?'已完成「'+r.receipt.label+'」，尚未续写。':
@@ -97,9 +105,9 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
   const available=!!turns&&!blocked&&!pending&&!review;
   const actionable=available&&!line;
   const canContinue=available&&(!line||line.accepted)&&!storyBlocked&&!draft.trim();
-  const proceedButton=v.active&&!!v.unread&&!review&&<button type="button" className="managed-next"
+  const proceedButton=v.active&&(!!v.unread||asked)&&!review&&<button type="button" className="managed-next"
     disabled={!canContinue} title={draft.trim()?'保留草稿时，请正常发送来续写':'一次续写全部待叙述行动'}
-    onClick={()=>{setOpen(false);proceed();}}>{line?.accepted?'带原话续写':'继续剧情'} · {v.unread}</button>;
+    onClick={()=>{setOpen(false);proceed();}}>{line?.accepted?'带原话续写':'继续剧情'}{v.unread?' · '+v.unread:''}</button>;
   const check=pending&&<button type="button" className="managed-next" disabled={busy} onClick={()=>void submit('check')}>核对本次操作</button>;
   function toggle(where:Section) {
     return (event:React.MouseEvent)=>{event.preventDefault();setSection(section===where?null:where);};
@@ -109,7 +117,7 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
       <button type="button" className="managed-entry" aria-haspopup="dialog" onClick={()=>{
         setMessage('');show(review?'records':v.active&&turns?'actions':'status');
       }}>
-        {v.active?<><strong>{review?'待确认行动':line?(line.accepted?'已采用发言':'核对发言'):dialogue?.options.length?'状态与行动 · 可听发言':'状态与行动'}</strong><span>{rows.find(row=>row.section==='schedule')?.value} · {rows.find(row=>row.section==='assets')?.value}</span></>:
+        {v.active?<><strong>{review?'待确认行动':line?(line.accepted?'已采用发言':'核对发言'):participant?.canAsk?'状态与行动 · '+participant.ask:dialogue?.options.length?'状态与行动 · 可听发言':'状态与行动'}</strong><span>{rows.find(row=>row.section==='schedule')?.value} · {rows.find(row=>row.section==='assets')?.value}</span></>:
           <><strong>托管状态 · {v.channel==='simulation'?'离线模拟':v.channel==='controlled'?'受控调用':'试验版'}</strong><span>{v.name}　查看条件</span></>}
       </button>
       {check||proceedButton}
@@ -122,6 +130,9 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
       <div ref={top} className="managed-content">
         <p className="managed-lead">{!v.active?v.note:v.channel==='simulation'?'离线模拟 · 仅识别样例表达':v.channel==='controlled'?'受控调用 · 本地结算':'本地结算 · 离线样例'}</p>
         {v.channel==='controlled'&&<p className="managed-help">文字提议最多请求模型两次，发送和续写也可能计费。按钮预览和确认在本地完成。</p>}
+        {v.active&&participant?<ParticipantNotice view={v} item={participant} disabled={!actionable||busy}
+          ask={()=>void submit('ask-participant')} preview={action=>void submit('propose',{action})}/>:
+          v.active&&v.evolution&&<EvolutionNotice view={v} disabled={!actionable} busy={busy} ask={goal=>void submit('explore',{goal})}/>}
         {message&&<p role="status" className="managed-status">{message}</p>}
         {pending&&<div className="managed-buttons">{check}<span>仅查询原操作，不会重发。</span></div>}
         {v.active&&!!v.disclosure?.blocked.length&&<p role="status" className="managed-help">
@@ -140,7 +151,7 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
               onClick={()=>void submit('discard-speech',{key:line.key})}>{line.accepted?'撤回采用':'放弃这句'}</button>
           </div>
           {line.accepted&&draft.trim()&&<p className="managed-help">输入框里有草稿。关闭面板，发送草稿即可带上原话。</p>}
-        </section>:!!dialogue?.options.length&&<section className="managed-invite" aria-label="在场人物">
+        </section>:(!v.active||!v.evolution||!review)&&!!dialogue?.options.length&&<section className="managed-invite" aria-label="在场人物">
           <h3>听听在场的人怎么说</h3>
           <p className="managed-help">{v.active&&v.disclosure?'人物只按自己已获知的内容发言。':'只交给对方亲见、亲闻的事。'}你可以先核对台词，也可以直接续写。</p>
           <div className="managed-buttons">{dialogue.options.map(o=>
@@ -148,20 +159,25 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
               onClick={()=>void submit('speak',{speaker:o.id})}>让{o.name}先开口</button>)}</div>
         </section>}
         {!v.active&&<fieldset disabled={blocked||pending}>
-          <legend>选择本局初值</legend>
+          {choice?.visit?<VisitSetup view={v} index={preset} change={setPreset}/>:<>
+          <legend>{choice?.description?'选择本局时间规则，开局后固定':'选择本局初值'}</legend>
           {v.options.map((p,i)=><label key={p.id}><input type="radio" name="managed-preset"
             checked={preset===i} onChange={()=>setPreset(i)}/>{p.label}</label>)}
+          {choice?.description&&<small>{choice.description}</small>}
+          </>}
         </fieldset>}
         {review&&<section className="managed-review" aria-label="待确认提案">
           <h3>待确认 · {review.label}</h3>
+          {proposed&&<OpportunityReview item={offer}/>}
+          {review.changes.some(c=>c.expiry)&&<p className="evo-deadline">这一步将跨过截止时间，以下变化会一起生效。</p>}
           {review.input&&<blockquote>{review.input}</blockquote>}
           {review.disclosure&&<DisclosurePreview item={review.disclosure}/>}
           <Changes items={review.changes}/>
           <div className="managed-buttons">
             <button type="button" className="chat-primary" disabled={blocked||pending}
-              onClick={()=>void submit('confirm',{proposalId:review.proposalId,proposalHash:review.proposalHash})}>确认执行</button>
+              onClick={()=>void submit('confirm',{proposalId:review.proposalId,proposalHash:review.proposalHash})}>{proposed?'采纳机会':'确认执行'}</button>
             <button type="button" className="secondary" disabled={blocked||pending}
-              onClick={()=>void submit('cancel',{proposalId:review.proposalId,proposalHash:review.proposalHash})}>取消提案</button>
+              onClick={()=>void submit('cancel',{proposalId:review.proposalId,proposalHash:review.proposalHash})}>{proposed?'婉拒机会':'取消提案'}</button>
           </div>
         </section>}
         <details open={section==='status'||!v.active}>
@@ -197,11 +213,12 @@ export function ManagedDesk({view:v,turns,draft,busy,blocked,storyBlocked,pendin
           {!v.events.length&&<p>暂无结算记录。</p>}
           {[...v.events].reverse().map(e=><section key={e.number} className="managed-log">
             <h3>{e.at}　{e.action}<small>{e.forTurn>turns?'待续写':'第 '+e.forTurn+' 回合'}</small></h3>
+            {e.decision&&participant&&<small>第 {e.decision} 次询问 · {participant.history[e.decision-1].text} · 你已确认本次行动</small>}
             <Changes items={e.changes.map(([label,from,to])=>({label,from,to}))}/>
           </section>)}
         </details>
         {!review&&!line&&turns>0&&<div className="managed-buttons">{proceedButton}
-          <span>{draft.trim()&&v.unread?'草稿已保留，正常发送可带上本轮回执。':'可连续操作，再一次续写。'}</span>
+          <span>{draft.trim()&&(v.unread||asked)?'草稿已保留，正常发送可带上本轮回执。':'可连续操作，再一次续写。'}</span>
         </div>}
         <p className="managed-help">本局保留回合顺序，可从已完成回合创建分支。暂不支持重新生成、改删回合、恢复旧版本和转录。</p>
         </>:<>

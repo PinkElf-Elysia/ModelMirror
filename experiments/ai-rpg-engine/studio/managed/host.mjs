@@ -1,4 +1,5 @@
 import {join} from 'node:path';
+import {chooseOpportunity,chooseParticipant} from './director-port.mjs';
 import {bindInterpretation} from './interpret.mjs';
 import {changeSpeech,speechCommands,speechPending} from './voice-port.mjs';
 import {canonical,fail,sha} from '../../plugins/catalog.mjs';
@@ -67,7 +68,7 @@ export function withManagedStore(Base,profile,adapter) {
 
 function validate(kind,d) {
   const common=['operationId','expectedSessionRevision','expectedStateRevision'];
-  const keys=kind==='speak'?['speaker']:speechCommands.includes(kind)?['key']:kind==='enable'?['preset','bindingHash']:kind==='propose'?
+  const keys=kind==='ask-participant'?[]:kind==='explore'?['goal']:kind==='speak'?['speaker']:speechCommands.includes(kind)?['key']:kind==='enable'?['preset','bindingHash']:kind==='propose'?
     [Object.hasOwn(d??{},'input')?'input':'action']:['proposalId','proposalHash'];
   if(!exact(d,[...common,...keys])||!operationId(d.operationId)||!revision(d.expectedSessionRevision)||
      !revision(d.expectedStateRevision))throw fail('MANAGED_INPUT_INVALID',400);
@@ -108,8 +109,10 @@ async function change({store,managed,actionPort},id,kind,data) {
       const {rules}=managed.resolve(s.managed.preset);
       const model=actionPort&&kind==='propose'&&Object.hasOwn(data,'input')?
         await store.interpreter(s,data,actionPort):managed.model;
-      const out=await transition({ledger:s.managed,rules,sessionId:s.id,turnCount:s.turns.length,
-        kind,data,model});
+      const out=kind==='ask-participant'?await chooseParticipant(store,managed,s,data):
+        kind==='explore'?await chooseOpportunity(store,managed,s,data):
+        await transition({ledger:s.managed,rules,sessionId:s.id,turnCount:s.turns.length,kind,data,model});
+      if(out.persisted)return {...out.result,replayed:false};
       s.managed=out.ledger;
       result=out.result;
     }
@@ -132,9 +135,11 @@ export async function managedHttp({route,method,host,data,query,send}) {
     if((await host.store.read(id)).managed)throw fail('MANAGED_HISTORY_LOCKED');
     return false;
   }
-  const action=path.match(/^managed(?:\/(enable|propose|confirm|cancel|speak|adopt-speech|discard-speech))?$/);
+  const action=path.match(/^managed(?:\/(enable|propose|confirm|cancel|speak|adopt-speech|discard-speech|explore|ask-participant))?$/);
   if(!action)return false;
   if(!host.managed)throw fail('MANAGED_DISABLED',404);
+  if(action[1]==='ask-participant'&&!host.managed.participant)throw fail('MANAGED_DISABLED',404);
+  if(action[1]==='explore'&&(!host.managed.evolution||host.managed.participant))throw fail('MANAGED_DISABLED',404);
   if(action[1]&&method==='POST'&&!query.size) {
     send(200,await change(host,id,action[1],data));
     return true;

@@ -60,6 +60,10 @@ export function trialTransport(control,adapter,cardId) {
     const p=pins[profile];
     need(wire.selectionId===p.selectionId&&wire.selectionRevision===p.selectionRevision&&
       same(wire.parameters,p.parameters),'MANAGED_SELECTION_CHANGED');
+    if(stageId==='managed-participant')need(simulation&&adapter.participant===true&&trial.participant===true&&
+      profile===story&&purpose==='story','MANAGED_APPROVAL_REQUIRED');
+    if(stageId==='managed-director')need(simulation&&!adapter.participant&&adapter.evolution===true&&trial.evolution===true&&
+      profile===story&&purpose==='story','MANAGED_APPROVAL_REQUIRED');
     if(simulation)return;
     const scope=Object.freeze({profile,purpose,stageId,cardId,requestId:wire.requestId,sessionId:wire.sessionId,
       model:p.model,bytes:Buffer.byteLength(JSON.stringify(wire)),outputLimit:p.parameters.max_tokens,

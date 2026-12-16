@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="rpg-disclosure-review" content="participant/1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>柜台前的五分钟 · 纸汐卡店</title>
+<style>
+:root{color-scheme:light;--bg:#f5f3ed;--ink:#1d3131;--muted:#52635f;--teal:#106359;--line:#d3d9cf;--paper:#fffcf6;--brick:#98452d;--serif:"Noto Serif SC",STSong,SimSun,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.72 "Microsoft YaHei UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+button,select,a{color:inherit;font:inherit;letter-spacing:inherit}
+button,select{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:9px 15px;cursor:pointer;min-height:44px}
+select{width:100%;min-width:0;text-overflow:ellipsis}
+button:disabled{cursor:default;opacity:.4}
+button:hover:not(:disabled),select:hover{border-color:var(--teal)}
+:focus-visible{outline:3px solid #bc631b;outline-offset:3px}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3{font-family:var(--serif);line-height:1.3}
+h1{font-size:clamp(29px,4.4vw,49px);letter-spacing:.02em}
+h2{font-size:clamp(22px,3vw,28px);margin:0 0 10px}
+h3{font-size:21px;margin:0 0 9px}
+h4{font-size:16px}
+p+p{margin-top:.6em}
+small,.sub{font-size:14px;color:var(--muted)}
+body>header{background:#183f3d;color:#fffdf3}
+.wrap{max-width:1136px;margin:0 auto;padding:0 34px}
+.mast,.row{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mast{padding:17px 0;border-bottom:1px solid #557370;font-size:14px;letter-spacing:.07em}
+.mast strong{color:#e8d39c;font-family:var(--serif);font-size:18px;letter-spacing:.16em}
+.mast a{text-decoration:none;display:inline-block;border-bottom:1px solid #9cbbb3;padding:6px 1px}
+.mast a:hover{color:#e8d39c}
+.hero{display:flex;align-items:center;justify-content:space-between;padding:27px 0 38px;gap:26px}
+.hero p{margin-top:10px;color:#d3e3da;max-width:650px}
+.imprint{display:flex;align-items:center;gap:16px;color:#f0d99d;font-size:15px;line-height:1.85}
+.imprint svg{width:86px;height:78px;flex-shrink:0}
+nav{display:flex;gap:30px;align-items:center;border-bottom:1px solid #becac1}
+nav button{border:none;border-bottom:3px solid transparent;background:none;line-height:1.25;padding:17px 4px;border-radius:0;color:var(--muted)}
+nav button[aria-pressed=true]{color:var(--teal);border-color:currentColor;font-weight:700}
+main{padding:28px 0 14px}
+section+section{margin-top:32px}
+footer{border-top:1px solid var(--line);margin-top:18px;padding:18px 0 28px;color:var(--muted);font-size:13px}
+.headnote{max-width:55em;color:var(--muted)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:20px}
+.stub{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--accent,var(--teal));box-shadow:0 3px 4px #23423406;padding:20px 23px;min-width:0}
+.cool{--accent:var(--teal)}.warm{--accent:var(--brick)}
+.stub>h3,.emph,.tag{color:var(--accent,var(--teal))}
+.tag{font-size:14px;font-weight:bold;letter-spacing:.08em}
+.stub .clock{font:600 33px/1 Georgia,serif;color:var(--accent)}
+.stub .row h3{margin:0;font-size:23px}
+.strip{display:flex;align-items:center;gap:12px;justify-content:space-between;font-size:14px;color:var(--muted);border-bottom:1px dashed #b9c8be;padding:12px 0 16px;margin-bottom:12px}
+.strip i{flex:1;border-bottom:1px dashed #849790;min-width:10px}
+.figures{display:grid;grid-template-columns:1.15fr 1fr 1fr;list-style:none;margin:16px 0;padding:13px 0;border-block:1px solid var(--line);font-size:14px;color:var(--muted)}
+.figures li+li{padding-left:17px;border-left:1px solid var(--line)}
+.figures b{display:block;font:600 31px/1.4 Georgia,serif;color:var(--ink)}
+.figures b small{margin-left:4px;font-size:13px}
+details{border-top:1px solid var(--line);margin-top:14px;padding-top:9px}
+summary{cursor:pointer;color:var(--teal);font-size:15px;padding:4px 0;font-weight:600}
+summary:hover{text-decoration:underline}
+details p,details ul{margin:7px 0;font-size:15px}
+ul{padding-left:1.3em}
+li+li{margin-top:4px}
+.figures li{margin-top:0}
+blockquote{margin:12px 0 6px;border-left:3px solid #c39958;padding:7px 15px;background:#f3efe3;font-family:var(--serif);white-space:pre-line}
+.mark{margin-top:16px;padding:12px 16px;border-left:3px solid var(--teal);background:#e6ede5}
+.track{display:grid;grid-template-columns:minmax(140px,1fr) minmax(140px,1.8fr) auto;gap:10px;align-items:end;margin:14px 0}
+.track label{font-size:14px;color:var(--muted)}
+.track select{font-size:16px;color:var(--ink);margin-top:4px}
+.moves{display:flex;gap:6px}
+.track button{white-space:nowrap;padding:9px 13px}
+.record{background:var(--paper);border:1px solid var(--line);padding:20px 24px}
+.record .pair{margin-top:12px;gap:30px}
+.record h3{margin:6px 0 4px}
+.receipt{color:var(--muted);margin-top:10px;border-top:1px dotted var(--line);padding-top:6px;font-size:14px}
+.receipt b{color:var(--ink)}
+.order{font-family:Georgia,var(--serif);font-size:18px}
+.pick{display:flex;gap:8px;flex-wrap:wrap;margin:17px 0}
+.pick button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+.line{display:flex;justify-content:space-between;gap:15px;font-size:15px;border-bottom:1px solid var(--line);padding:12px 0}
+.line:last-child{border:0}
+.line b{flex-shrink:0}
+.list{margin-top:12px}
+.table td:not(:first-child),.table tfoot td{font-variant-numeric:tabular-nums}
+.list li{margin-top:8px}
+.changes{margin:12px 0;font-size:15px;padding-left:20px}
+.changes li{overflow-wrap:anywhere}
+.table{display:block;width:100%;overflow-x:auto;margin-top:15px;background:var(--paper);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;border:none;text-align:right;font-size:15px}
+th,td{padding:10px 13px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--muted);background:#ebece4}
+td:first-child,th:first-child{text-align:left}
+tfoot{font-weight:bold;color:var(--teal)}
+code{font-family:Consolas,monospace;font-size:13px;overflow-wrap:anywhere;line-height:1.5}
+@media(max-width:800px){
+.wrap{padding-inline:20px}.hero{padding:24px 0}.imprint{display:none}.pair{gap:14px}.stub,.record{padding:16px}.stamp{display:none}
+.track{grid-template-columns:minmax(0,1fr) auto}.track label:first-child{grid-column:1/-1}
+.figures b{font-size:25px}.figures li+li{padding-left:10px}
+}
+@media(max-width:660px){
+body{font-size:15px}.wrap{padding-inline:15px}.mast{padding:9px 0;font-size:13px;gap:4px}.mast strong{font-size:16px}.mast span{font-size:12px}
+.pair{grid-template-columns:minmax(0,1fr)}nav{gap:0;justify-content:space-between}
+nav button{font-size:14px;padding:15px 1px}main{padding-top:22px}
+.hero p{font-size:14px}.stub .clock{font-size:30px}.record .pair{gap:12px}
+.strip{font-size:13px;gap:8px}.row{gap:10px}.track{gap:8px}
+.track button{padding:8px}.track select{font-size:15px;padding:8px 4px}.pick{gap:4px}.pick button{flex:1;font-size:14px;padding:7px 4px}
+th,td{font-size:13px;white-space:normal;padding:9px 5px}
+td:first-child,th:first-child{max-width:110px;min-width:5em}
+.line{font-size:14px}.stub .row h3{font-size:21px}.figures{font-size:13px}
+}
+</style></head>
+<body>
+<header><div class="wrap">
+<div class="mast"><div><strong>纸汐卡店</strong>　<span>营业簿 · 第七轮</span></div><a href="http://127.0.0.1:PLAYER_PORT/rpg" target="_blank" rel="noreferrer">进入玩家页 ↗</a></div>
+<div class="hero"><div><h1>柜台前的五分钟</h1><p>顾客想先看外包装。报价到 09:05 仍然有效，展示要用五分钟。店主现在就拿给他，还是让他稍等？</p></div>
+<div class="imprint"><svg viewBox="0 0 98 84" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+<g transform="rotate(-12 31 43)"><rect x="12" y="10" width="43" height="63" rx="3"/><path d="M12 16h43M12 67h43M16 11v4m5-4v4m5-4v4m5-4v4m5-4v4m5-4v4m5-4v4"/></g>
+<g transform="rotate(9 60 40)"><rect x="34" y="7" width="46" height="69" fill="#183f3d" rx="3"/><path d="M34 14h46M34 69h46M38 9v3m5-3v3m5-3v3m5-3v3m5-3v3m5-3v3m5-3v3m5-3v3"/>
+<circle cx="57" cy="41" r="15"/><path d="M57 26v3m0 24v3m-15-15h3m24 0h3M57 32v9l6 3"/></g></svg><span>本机模拟<br>只读复核</span></div></div>
+</div></header>
+<div class="wrap">
+<nav aria-label="证据栏目"><button aria-pressed="true">两条走法</button><button aria-pressed="false">来访对照</button><button aria-pressed="false">异常与旧例</button><button aria-pressed="false">请求计量</button></nav>
+<main id="page"></main>
+<footer>第二阶段 · 独立人物选择与双方确认　／　只读副本　／　本轮真实请求 0 次<br>本页展示冻结样例，与玩家存档彼此独立。仅旧例摘录来自以往实测，独立人物的本轮选择全部由脚本模拟。</footer>
+</div>
+<script>
+'use strict';
+const {data,controls,hash}=/*REVIEW_DATA*/;
+const page=document.getElementById('page'),$=s=>document.querySelector(s);
+const labels={'one':'来访一','two':'来访二','three':'来访三','four':'来访四'};
+const explain=['先看外包装，再考虑购买','尽快买一包','只来了解行情','想看包装，也不想久等'];
+const scenario=id=>data[id].checkpoints;
+const main=id=>scenario(id).filter(s=>!s.branch).at(-1);
+const compare=id=>scenario(id).at(-1);
+const e=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+const sample='one-task',base=scenario(sample),now=main(sample),late=compare(sample);
+function figures(s){
+ return '<ul class="figures">'+['店内现金','架上可售','商品毛利'].map((n,i)=>'<li>'+n+'<b>'+s.total[i]+'<small>'+['元','包','元'][i]+'</small></b></li>').join('')+'</ul>';
+}
+const changes=xs=>'<ul class="changes">'+xs.map(([n,a,b])=>'<li>'+e(n)+'　'+e(a)+' → <b>'+e(b)+'</b></li>').join('')+'</ul>';
+const history=s=>s.decision?.history.map((h,i)=>'<p><b>'+e(h.at)+' · 第 '+(i+1)+' 次</b>　'+e(h.text)+'<br><small>依据是回执 '+h.source.map(n=>'#'+n).join('、')+'</small></p>').join('')||'还没有人物决定。';
+function observe(s){
+ return s.observed.map(o=>'<h4>'+e(o.name)+'</h4><ul>'+o.known.map(f=>'<li>'+e([f.time,f.source,f.text].filter(Boolean).join(' · '))+'</li>').join('')+'</ul>').join('')||'尚无新见闻。';
+}
+function eventView(r){
+ return '<div class="receipt"><b>#'+r.number+'　'+e(r.at)+'　'+e(r.action)+'</b>'+(r.decision?'　引用第 '+r.decision+' 次决定':'')+changes(r.changes)+'</div>';
+}
+const detail=(label,body)=>'<details><summary>'+e(label)+'</summary>'+body+'</details>';
+function outcome(s,delayed){
+ const title=delayed?'先让顾客等一等':'立刻拿给顾客看';
+ const words=delayed?'展示时已过期，不能再问或成交。':'顾客同意后，店主另行确认收款。';
+ return '<article class="stub '+(delayed?'warm':'cool')+'"><div class="row"><h3>'+title+'</h3><span class="clock">'+s.time+'</span></div>'+
+ '<div class="strip"><span>09:00 先看包装</span><i></i><b>'+(delayed?'等候 + 展示':'展示')+'</b><i></i><span class="emph">'+(delayed?'报价失效':'收款交货')+'</span></div>'+
+ '<p>'+words+'</p>'+figures(s)+detail('查看决定与最后一张回执',history(s)+eventView(s.events.at(-1)))+detail('顾客亲见与后续旁白',observe(s)+'<blockquote>'+e(s.narration)+'</blockquote>')+'</article>';
+}
+function pair(content){return '<div class="pair">'+content+'</div>';}
+function route(){
+ page.innerHTML='<section><h2>同一位顾客，同一次询问</h2><p class="headnote">从同一个第 3 回合存档分开。两边都是 09:00，架上两包，店主有 3470 元。顾客只提出先看包装，两边都没有付款。</p>'+
+ pair(outcome(now,false)+outcome(late,true))+'</section><section><h2>逐步核对</h2><p class="headnote">可以停在任何一步，比较待确认的变化与已经发生的事。这里不会向玩家存档写入内容。</p><div id="audit"></div></section>';
+ timeline(sample,6);
+}
+function timeline(id,i){
+ const r=data[id],a=r.checkpoints,s=a[i],preview=s.preview;
+ const cases=Object.entries(labels).flatMap(([key,name])=>['task','fixed'].map(mode=>[key+'-'+mode,name+' · '+(mode==='fixed'?'固定回应':'独立人物模拟')]));
+ const options=(list,value)=>list.map(([k,t])=>'<option value="'+k+'" '+(k===value?'selected':'')+'>'+e(t)+'</option>').join('');
+ const items=a.map((x,j)=>[(j+1)+'. '+(x.branch?'分支 · ':'')+x.title]);
+ const index=s.requests,used=r.requests.slice(...index);
+ $('#audit').innerHTML='<div class="track"><label>来访与方式<select id="visit">'+options(cases,id)+'</select></label><label>操作步骤<select id="step">'+options(items.map((n,j)=>[j,n[0]]),i)+'</select></label><div class="moves"><button id="prev" '+(i===0?'disabled':'')+'>上一步</button><button id="next" '+(i===a.length-1?'disabled':'')+'>下一步</button></div></div>'+
+ '<div class="record" aria-live="polite"><div class="row"><span class="tag">'+s.time+'　'+e(s.title)+'</span><small>完成 '+s.turn+' 回合　·　已登记 '+s.revision+' 条行动</small></div>'+
+ pair('<div><h3>'+e(s.decision.text)+'</h3><p>'+e(s.detail)+'</p>'+figures(s)+
+ '<p class="sub">'+(preview?'预览中，尚未确认。':s.decision.state==='completed'?'已经办理，重开核对仍为同一张回执。':e(s.reason??'店主可以提议收款，目前没有付款。'))+'</p></div>'+
+ '<div>'+(preview?'<h4>预计变化 · '+e(preview.label)+'</h4>'+changes(preview.changes):'<h4>最近一次已登记行动</h4>'+eventView(s.events.at(-1)))+
+ '<p class="sub">本步模拟请求 '+used.length+' 次'+(used.length?'　'+used.map(x=>e(x.task)).join('、'):'')+'</p></div>')+
+ detail('公开态度与人物所见',history(s)+observe(s))+detail('已登记行动清单（'+s.events.length+'）',s.events.map(eventView).join(''))+
+ (s.narration?detail('本步后续旁白 · 离线节选','<blockquote>'+e(s.narration)+'</blockquote>'):'')+'</div>';
+ const move=(name,key,n)=>{timeline(key,n);$(name).focus({preventScroll:true});};
+ $('#visit').onchange=ev=>move('#visit',ev.target.value,1);
+ $('#step').onchange=ev=>move('#step',id,+ev.target.value);
+ $('#next').onclick=()=>move(i===a.length-2?'#prev':'#next',id,i+1);
+ $('#prev').onclick=()=>move(i===1?'#next':'#prev',id,i-1);
+}
+function pick(name,keys,fn){
+ const host=$('#'+name);
+ host.innerHTML=keys.map((x,i)=>'<button aria-pressed="'+(i===0)+'">'+e(x)+'</button>').join('');
+ const buttons=[...host.querySelectorAll('button')];
+ buttons.forEach((el,i)=>el.onclick=()=>{buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));fn(i);});
+ fn(0);
+}
+const decides=r=>r.requests.filter(x=>x.task==='人物决定');
+function comparison(){
+ const legacy=main('legacy');
+ page.innerHTML='<section><h2>把决定权交给顾客后</h2><p class="headnote">两组使用相同动机、公开报价、时点、候选和见闻。逐次比对人物输入散列。固定组在本地选，独立人物组多走一次模拟任务。</p>'+
+ '<div class="pick" id="picks"></div><div id="result" aria-live="polite"></div></section>'+
+ '<section><h3>第六版旧路径</h3><p>店主从报价直接提议并确认。当时没有顾客决定，未增加展示或询问步骤。收款后现金为 '+legacy.total[0]+' 元，架上 '+legacy.total[1]+' 包，毛利 '+legacy.total[2]+' 元。</p>'+
+ detail('第六版原有收款记录',eventView(legacy.events.at(-1)))+'</section>';
+ pick('picks',Object.values(labels),i=>{
+  const key=Object.keys(labels)[i],title=explain[i];
+  const copy=mode=>{
+   const id=key+'-'+mode,s=main(id);
+   return '<article class="stub '+(s.decision.state==='completed'?'cool':'warm')+'"><div class="row"><h3>'+(mode==='fixed'?'固定回应':'独立人物模拟')+'</h3><small>决定任务 '+decides(data[id]).length+' 次</small></div>'+
+    '<div class="list">'+history(s)+'</div>'+figures(s)+'<p><b>'+e(s.decision.text)+'</b></p>'+
+    detail('人物所见和最后一条行动',observe(s)+eventView(s.events.at(-1)))+'</article>';
+  };
+  $('#result').innerHTML='<p class="order">来访情境　·　'+title+'</p>'+pair(copy('fixed')+copy('task'))+
+   '<p class="mark">'+(i===3?'刻意安排的分歧。看完后，一边拒绝，另一边同意并由店主确认。这里只证明不同选择可以产生不同后果，不能判断哪种选择更符合人物。':'两边选择相同，逐步核对的托管字段、可用行动、事件和可见见闻相同。')+'</p>'+
+   (i===1?'<p class="sub">另有等候两次的分支。09:10 原同意仍在记录中，已不能办理。可在「两条走法」的逐步核对中查看。</p>':'');
+ });
+}
+function historyPage(){
+ const {quote,old,source,spoken,tower,claim,fake}=controls;
+ const problems=[['missing','缺少依据'],['future','引用未见的展示'],['truncated','输出被截断'],['unknown','响应中断']];
+ const items=problems.map(([id,label])=>'<div class="line"><b>'+label+'</b><span>'+e(main(id).decision.text)+'</span></div>').join('');
+ const early=main('false-record'),artist=main('quotation'),clock=main('tower');
+ page.innerHTML='<section><h2>无法确认时，交易停在报价</h2><p class="headnote">四个独立副本各模拟一次询问。重开核对原编号，不改用固定答案。没有一例获得收款资格。</p>'+
+ pair('<article class="stub warm"><h3>决定异常 · 本轮模拟</h3>'+items+'<p class="sub">四例均为 3470 元、2 包、毛利 0 元。无效和未知都不代表顾客拒绝。</p></article>'+
+ '<article class="stub"><h3>虚构付款 · 本轮模拟</h3><blockquote>'+e(fake.line)+'<br>'+e(fake.prose)+'</blockquote><p>发言引用了真实报价。错误摘要和记忆能进入后续叙事，均未进入人物决定和行动解释。顾客仍然可以拒绝，强行提议收款被拦下。</p>'+
+ detail('查看虚构材料与实际最后回执','<p>'+e(fake.summary)+'<br>'+e(fake.memory)+'</p>'+eventView(early.events.at(-1)))+'</article>')+'</section>'+
+ '<section><h2>旧实测原文 · 本轮离线回放</h2><p class="headnote">只取以前保存的四份回复，逐份核对文件散列。下面摘录了原文。新输入和本轮结算均在本机生成。</p>'+
+ pair('<article class="stub"><h3>第四轮 G2　旁白擅配台词</h3><blockquote>'+e(quote)+'</blockquote><p>后续旁白读到了这句话。人物决定只读到店主报价，没有把上架过程补成顾客亲见。</p>'+
+ detail('核对当时的见闻',observe(scenario('quotation')[1]))+'</article>'+
+ '<article class="stub"><h3>第五轮 G6　引用过时</h3><blockquote>'+e(old)+'</blockquote><p>人物引用的旧记录是「'+e(source)+'」此时已经展开。旧说法进入后续旁白，封套状态和借展画卡权限没有改变。</p>'+
+ detail('核对展开后可见内容',observe(artist)+eventView(artist.events.at(-1)))+'</article>')+
+ '<article class="stub warm" style="margin-top:20px"><h3>第六轮 G5 与 G6　旁白增写等待时间与凭条</h3><small>原人物发言</small><blockquote>'+e(spoken)+'</blockquote><small>对应旁白与选项</small><blockquote>'+e(tower)+'<br>'+e(claim)+'</blockquote><p>第六版钟楼按固定策略办理下场登记。旧旁白可以进入下一次叙事，但没有产生新凭条或新的等待见闻。16:20，余额仍是 30 珂尔。</p>'+
+ detail('核对旧版人物和最后回执',observe(clock)+eventView(clock.events.at(-1)))+'</article></section>';
+}
+function measure(){
+ const names=Object.entries(labels).flatMap(([id,n])=>[[id+'-task',n+' · 独立人物模拟'],[id+'-fixed',n+' · 固定回应']])
+   .concat([['legacy','第六版交易'],['missing','缺引用'],['future','未见引用'],['truncated','截断'],['unknown','响应中断'],['false-record','错误记忆'],['quotation','第四、五轮回放'],['tower','第六轮回放']]);
+ const all=Object.values(data).flatMap(x=>x.requests);
+ page.innerHTML='<section><h2>每一笔请求都留有对应步骤</h2><p class="headnote">16 个独立样例，共 '+all.length+' 次模拟请求记录，含 1 次人为中断。本轮无外部派发。来访一、二含分支，计入两条路径的实际请求，共用的部分只算一次。</p>'+
+ '<div class="track"><label>选择复核样例<select id="meter">'+names.map(([id,t])=>'<option value="'+id+'">'+e(t)+'</option>').join('')+'</select></label></div>'+
+ '<div id="numbers" aria-live="polite"></div></section>'+
+ '<section><h3>计量口径</h3><p>输入是完整请求体的紧凑 JSON。其中消息仅统计 messages 数组。输出为正文或带工具调用的助手消息，不重复计算流式封装。短横线表示没有收到响应。按 Unicode 码点与 UTF-8 字节计算，未估计模型分词、费用或等待时间。</p>'+
+ '<p class="sub">完整请求、原始输出和内部票据只在本机证据目录中保存。本页只提供公开步骤、部分摘录和汇总。</p>'+
+ detail('本次清单 SHA-256','<code>'+e(hash)+'</code>')+'</section>';
+ const amount=m=>m?m.characters+' / '+m.bytes:'—';
+ const sum=(r,k)=>r.reduce((a,v)=>({characters:a.characters+(v[k]?.characters||0),bytes:a.bytes+(v[k]?.bytes||0)}),{characters:0,bytes:0});
+ function update(){
+   const d=data[$('#meter').value],r=d.requests;
+   const group=decides(d);
+   $('#numbers').innerHTML='<p>人物决定 <b>'+group.length+'</b> 次'+(group.length?'，请求体合计 <b>'+sum(group,'input').characters+'</b> 字符，<b>'+sum(group,'input').bytes+'</b> 字节':'，无额外决定请求')+'。</p>'+
+    '<div class="table"><table><thead><tr><th>请求与步骤</th><th>输入</th><th>其中消息</th><th>输出</th></tr></thead><tbody>'+
+    r.map((v,i)=>{
+      const point=d.checkpoints.find(t=>t.requests[0]<=i&&i<t.requests[1]);
+      return '<tr><td>'+ (i+1)+'　'+e(v.task)+'<br><small>'+e(point.title)+'</small></td><td>'+amount(v.input)+'</td><td>'+amount(v.messages)+'</td><td>'+amount(v.output)+'</td></tr>';
+    }).join('')+'</tbody><tfoot><tr><td>合计</td>'+['input','messages','output'].map(k=>'<td>'+amount(sum(r,k))+'</td>').join('')+
+    '</tr></tfoot></table></div><p class="sub">各栏为字符数 / 字节数。消息已包含在输入中。合计仅加总已获取的内容。</p>'+
+    detail('本例文件 SHA-256','<code>'+e(d.digest)+'</code>');
+ }
+ $('#meter').onchange=update;update();
+}
+const pages=[route,comparison,historyPage,measure],buttons=[...document.querySelectorAll('nav button')];
+buttons.forEach((btn,i)=>btn.onclick=()=>{
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ pages[i]();
+});
+route();
+</script>
+</body></html>

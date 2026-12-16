@@ -31,11 +31,13 @@ export function createPerspective(rules,definition,profile) {
   }
   // Re-evaluate the original route without a declared discretionary delay.
   // If another action becomes illegal the comparison is indeterminate.
-  function alternative(events,id) {
-    if(!events.some(e=>p.delays.includes(key(e.action))))return null;
+  function alternative(events,id,tail) {
     let state=rules.initial();
     try {
       for(const e of events)if(!p.delays.includes(key(e.action)))state=rules.rule.evaluate(state,e.action).state;
+      // Keep all later actions, including later waits. A different arrival
+      // can invalidate an opportunity that only exists after closure.
+      for(const e of tail)state=rules.rule.evaluate(state,e.action).state;
     } catch(error) {
       if(error.code!=='ACTION_PRECONDITION')throw error;
       return null;
@@ -55,9 +57,12 @@ export function createPerspective(rules,definition,profile) {
       if(end<0)continue;
       const route=events.slice(0,end+1), arrival=events[end].changes.find(c=>c.group==='arrivals'&&c.key===id);
       const row={topic:d.label,result:arrival.to,via:[ref(events[end])]};
-      const at=alternative(route,id);
-      if(at!==null && at<arrival.after) {
-        const delays=route.filter(e=>p.delays.includes(key(e.action)));
+      const delays=route.filter(e=>p.delays.includes(key(e.action)));
+      const at=delays.length?alternative(route,id,definition.window?events.slice(end+1):[]):null;
+      if(definition.window&&delays.length&&at===null){
+        row.via=[...delays.slice(-2).map(ref),...row.via];
+        row.comparison='不可比较。省去等候后，后续行动将不再满足原有条件。';
+      }else if(at!==null && at<arrival.after) {
         const names=[...new Set(delays.map(e=>e.label))].join('、');
         row.via=[...delays.slice(-2).map(ref),...row.via];
         row.comparison='若省去「'+names+'」共 '+(arrival.after-at)+' 分钟，其余行动不变，抵达时间为 '+clockText(at)+'。';
@@ -73,7 +78,7 @@ export function createPerspective(rules,definition,profile) {
       const known=[];
       for(const f of o.facts) {
         const observed=events.findLast(e=>key(e.action)===f.after);
-        if(!observed)continue;
+        if(!observed||f.expiry&&!observed.changes.some(c=>c.expiry))continue;
         if(f.held) {
           const change=events.slice(0,observed.stateRevision).flatMap(e=>e.changes)
             .findLast(c=>c.group==='holders'&&c.key===f.held);

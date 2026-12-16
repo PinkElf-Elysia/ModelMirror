@@ -1,5 +1,6 @@
 import {bounded, clone, hash, id, keys, need} from '../contracts.mjs';
 import {finalText} from '../actors/context.mjs';
+import {readStructuredObject} from './structured-output.mjs';
 
 export const speechVersion='managed-speech/1';
 export const speakerInstruction=[
@@ -52,7 +53,7 @@ export function readSpeech(brief,raw){
   check(typeof raw==='string'&&raw.length<=1024);
   const text=finalText({kind:'final',receipt:{text:raw}});
   let value;
-  try {value=JSON.parse(text);} catch {check(false);}
+  try {value=readStructuredObject(text);} catch {check(false);}
   return utterance(brief,value);
 }
 

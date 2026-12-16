@@ -1,0 +1,30 @@
+.managed-content .evo-notice {
+  margin:10px 0 16px;
+  padding:12px 14px;
+  border-radius:8px;
+  background:var(--chat-bg);
+  color:var(--chat-ink);
+}
+.evo-time {display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 12px}
+.evo-time strong {font-size:20px;line-height:1.35;font-variant-numeric:tabular-nums}
+.evo-time span {font-size:13px;color:var(--chat-blue);font-weight:600}
+.managed-content .evo-notice p,.managed-content .evo-summary p {margin:5px 0 0}
+.evo-notice .evo-question {margin-top:12px;border-top:1px solid var(--chat-line);padding-top:12px}
+.evo-notice .evo-question label {flex-wrap:wrap;cursor:default;padding:2px 0 6px;gap:6px 12px}
+.evo-notice .evo-question select {
+  flex:1 1 200px;min-width:0;max-width:100%;padding:7px 8px;
+  color:var(--chat-ink);background:var(--chat-surface);font:inherit;
+  border-radius:6px;border:1px solid var(--chat-line);min-height:40px;cursor:pointer;
+}
+.evo-question select:focus-visible {outline:2px solid var(--chat-blue);outline-offset:2px}
+.evo-question select:disabled {opacity:.65;cursor:default}
+.managed-content .evo-question button {margin-top:10px;min-height:42px;font-weight:600}
+.managed-content .evo-question button:enabled:hover {border-color:var(--chat-blue)}
+.managed-content .evo-question button:enabled:active {background:var(--chat-bg)}
+.managed-content .evo-deadline {color:var(--chat-ink);font-weight:600}
+.managed-content .evo-summary {margin-bottom:12px}
+@media(max-width:520px){
+  .evo-notice .evo-question label {display:grid;grid-template-columns:minmax(0,1fr)}
+  .evo-notice .evo-question select {width:100%;font-size:16px;min-height:44px}
+  .managed-content .evo-question button {width:100%;min-height:44px}
+}
