@@ -172,6 +172,13 @@ def test_fixture_secondary_identity_is_saved_only_after_verification(
     state = tmp_path / "secondary.json"
     pending = {"runId": row["runId"]}
     script.write_state(state, pending)
+    if mode == "outbox_recovery":
+        monkeypatch.setattr(
+            script, "wait_terminal_without_sync",
+            lambda _: {**row, "evidenceState": "pending", "mlflowRunId": None},
+        )
+        script.outbox_terminal(state)
+        pending = json.loads(state.read_bytes())
     monkeypatch.setattr(script, "wait_ready", lambda: None)
     monkeypatch.setattr(script, "request", lambda *_: (200, {"status": "degraded"}))
     monkeypatch.setattr(script, "create", lambda *_: (201, pending))
@@ -191,6 +198,36 @@ def test_fixture_secondary_identity_is_saved_only_after_verification(
     assert result["status"] == "passed"
     assert result["runId"] == row["runId"]
     assert result["mlflowRunId"] == row["mlflowRunId"]
+    if mode == "outbox_recovery":
+        assert result["offline"] == {"runId": row["runId"], "evidenceState": "pending"}
+
+
+@pytest.mark.parametrize("attack", ["missing", "another-run", "synced", "early-id", "invalid-id"])
+def test_fixture_outbox_recovery_needs_offline_observation(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, attack: str
+) -> None:
+    script = fixture_acceptance
+    row = _fixture_run(0)
+    state = tmp_path / "outbox.json"
+    pending = {"runId": row["runId"]}
+    if attack in {"another-run", "synced"}:
+        pending["offline"] = {
+            "runId": _fixture_run(1)["runId"] if attack == "another-run" else row["runId"],
+            "evidenceState": "synced" if attack == "synced" else "failed",
+        }
+    elif attack == "invalid-id":
+        pending["runId"] = "../runs"
+    script.write_state(state, pending)
+    monkeypatch.setattr(script, "wait_ready", lambda: pytest.fail("unexpected probe"))
+    with pytest.raises(script.AcceptanceFailure):
+        if attack == "early-id":
+            monkeypatch.setattr(
+                script, "wait_terminal_without_sync", lambda _: {**row, "evidenceState": "failed"}
+            )
+            script.outbox_terminal(state)
+        else:
+            script.outbox_recovery(state)
+    assert json.loads(state.read_bytes()) == pending
 
 
 @pytest.mark.parametrize("change", ["tracking-id", "control-tag", None])

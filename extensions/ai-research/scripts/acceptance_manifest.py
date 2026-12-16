@@ -155,6 +155,13 @@ def validate_gate_binding(
         or set(checks) != SECURITY_CHECKS
     ):
         raise ManifestFailure("security attack evidence is incomplete")
+    outbox = embedded["outbox-state.json"]
+    offline = outbox.get("offline")
+    if (
+        not isinstance(offline, dict) or offline.get("runId") != outbox.get("runId")
+        or offline.get("evidenceState") not in ("pending", "failed")
+    ):
+        raise ManifestFailure("outbox recovery lacks a matching offline observation")
     initial = embedded["acceptance-state.json"]
     if not isinstance(initial, dict):
         raise ManifestFailure("initial fixture state is malformed")

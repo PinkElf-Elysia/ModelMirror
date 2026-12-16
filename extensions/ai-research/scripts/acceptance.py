@@ -116,7 +116,10 @@ def create(case_id: str, key: str) -> tuple[int, dict[str, Any]]:
     )
     if status not in {200, 201} or not isinstance(body, dict):
         raise AcceptanceFailure(f"create {case_id} failed: {status} {body}")
-    if body.get("caseId") != case_id or body.get("fixtureId") != "inspect-smoke-v1":
+    if (
+        body.get("caseId") != case_id or body.get("fixtureId") != "inspect-smoke-v1"
+        or not isinstance(body.get("runId"), str) or not re.fullmatch(r"ar0_[0-9a-f]{32}", body["runId"])
+    ):
         raise AcceptanceFailure("created fixture identity differs from the requested case")
     return status, body
 
@@ -140,6 +143,8 @@ def wait_running(run_id: str, timeout: float = 60.0) -> dict[str, Any]:
     while time.monotonic() < deadline:
         status, body = request("GET", f"{CONTROL}/api/v1/runs/{run_id}")
         if status == 200 and body.get("phase") == "running":
+            if body.get("runId") != run_id:
+                raise AcceptanceFailure("running fixture returned a different run")
             return body
         time.sleep(0.25)
     raise AcceptanceFailure("cancellation fixture never entered running phase")
@@ -246,11 +251,16 @@ def initial_bindings(state: dict[str, Any]) -> list[tuple[str, str]]:
     return list(zip(runs, tracking, strict=True))
 
 
-def write_verified_run(path: Path, run: dict[str, Any]) -> None:
-    write_state(path, {
+def write_verified_run(
+    path: Path, run: dict[str, Any], *, offline: dict[str, str] | None = None
+) -> None:
+    state = {
         "schemaVersion": 1, "status": "passed",
         "runId": run["runId"], "mlflowRunId": run["mlflowRunId"],
-    })
+    }
+    if offline is not None:
+        state["offline"] = offline
+    write_state(path, state)
 
 
 def initial(state_path: Path) -> None:
@@ -508,26 +518,45 @@ def outbox_create(state_path: Path) -> None:
     print("outbox fixture is running")
 
 
+def read_probe_state(path: Path) -> dict[str, Any]:
+    state = json.loads(path.read_text(encoding="utf-8"))
+    if (
+        not isinstance(state, dict) or not isinstance(state.get("runId"), str)
+        or not re.fullmatch(r"ar0_[0-9a-f]{32}", state["runId"])
+    ):
+        raise AcceptanceFailure("invalid probe run identity")
+    return state
+
+
 def outbox_terminal(state_path: Path) -> None:
-    run_id = json.loads(state_path.read_text(encoding="utf-8"))["runId"]
+    run_id = read_probe_state(state_path)["runId"]
     run = wait_terminal_without_sync(run_id)
     if (
         run.get("runId") != run_id or run.get("outcome") != "success"
-        or run.get("evidenceState") not in {"pending", "failed"}
+        or run.get("evidenceState") not in ("pending", "failed")
     ):
         raise AcceptanceFailure(f"offline terminal/outbox state was not preserved: {run}")
-    if run.get("mlflowRunId") is not None:
+    if "mlflowRunId" not in run or run["mlflowRunId"] is not None:
         raise AcceptanceFailure("offline run acquired a false MLflow identity")
+    write_state(state_path, {
+        "runId": run_id, "offline": {"runId": run_id, "evidenceState": run["evidenceState"]},
+    })
     print("offline terminal remained in the durable outbox")
 
 
 def outbox_recovery(state_path: Path) -> None:
+    state = read_probe_state(state_path)
+    run_id, offline = state["runId"], state.get("offline")
+    if (
+        not isinstance(offline, dict) or offline.get("runId") != run_id
+        or offline.get("evidenceState") not in ("pending", "failed")
+    ):
+        raise AcceptanceFailure("missing offline observation for this outbox run")
     wait_ready()
-    run_id = json.loads(state_path.read_text(encoding="utf-8"))["runId"]
     run = wait_run(run_id)
     verify_run(run, "success")
     verify_mlflow_run(run)
-    write_verified_run(state_path, run)
+    write_verified_run(state_path, run, offline=offline)
     print("outbox synchronized after MLflow recovery")
 
 
@@ -541,7 +570,7 @@ def worker_restart_create(state_path: Path) -> None:
 
 def worker_restart_recovery(state_path: Path) -> None:
     wait_ready()
-    run_id = json.loads(state_path.read_text(encoding="utf-8"))["runId"]
+    run_id = read_probe_state(state_path)["runId"]
     run = wait_run(run_id)
     if (
         run.get("fixtureId") != "inspect-smoke-v1"

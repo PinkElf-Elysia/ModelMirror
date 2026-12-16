@@ -1262,7 +1262,10 @@ def _manifest_case(
             "mlflowRuns": [row["mlflowRunId"] for row in pairs[:3]],
         },
         "view-degraded-state.json": {"schemaVersion": 1, "status": "passed", **pairs[3]},
-        "outbox-state.json": {"status": "passed", **pairs[4]},
+        "outbox-state.json": {
+            "status": "passed", **pairs[4],
+            "offline": {"runId": pairs[4]["runId"], "evidenceState": "failed"},
+        },
         "worker-restart-state.json": {"status": "passed", **pairs[5]},
         # Runtime audit order is not evidence of a role or of an MLflow pairing.
         "runtime-audit.json": {
@@ -1409,6 +1412,7 @@ def test_acceptance_manifest_rejects_unbound_or_incomplete_evidence(
     "shared-mlflow", "duplicate-run", "duplicate-audit", "missing-audit-id",
     "invalid-pair", "view", "outbox", "worker-restart", "pending-outbox",
     "exchanged-probes", "repeated-role", "unknown-role", "missing-role",
+    "missing-offline", "mismatched-offline", "already-synced",
 ])
 def test_acceptance_manifest_refuses_incomplete_fixture_bindings(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, attack: str
@@ -1448,7 +1452,15 @@ def test_acceptance_manifest_refuses_incomplete_fixture_bindings(
         initial["mlflowRuns"][0] = audited[-1]["mlflowRunId"] = None
     elif attack == "exchanged-probes":
         a, b = "view-degraded-state.json", "outbox-state.json"
-        files[a], files[b] = files[b], files[a]
+        for field in ("runId", "mlflowRunId"):
+            files[a][field], files[b][field] = files[b][field], files[a][field]
+        files[b]["offline"]["runId"] = files[b]["runId"]
+    elif attack == "missing-offline":
+        del files["outbox-state.json"]["offline"]
+    elif attack == "mismatched-offline":
+        files["outbox-state.json"]["offline"]["runId"] = initial["runs"][0]
+    elif attack == "already-synced":
+        files["outbox-state.json"]["offline"]["evidenceState"] = "synced"
     elif attack == "repeated-role":
         audited[0]["fixtureRole"] = audited[1]["fixtureRole"]
     elif attack == "unknown-role":
