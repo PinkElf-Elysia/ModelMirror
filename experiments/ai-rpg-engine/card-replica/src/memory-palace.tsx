@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
-import {createStatusRead} from './status-read';
+import {createStatusRead,statusReadKey} from './status-read';
 import {cardStoragePrefix} from './session-client';
 import {Modal} from './modal';
 import {ModelPicker} from './model-picker';
@@ -20,7 +20,7 @@ export function useMemoryPalace(s:Session|null,accept:(s:Session)=>void){
  const [status,setStatus]=useState<MemoryStatus|null>(null),[error,setError]=useState(''),[statusError,setStatusError]=useState(''),[working,setWorking]=useState(false),[pending,setPending]=useState<string|null>(null),[broken,setBroken]=useState(false);
  const reads=useRef(createStatusRead<MemoryStatus|null>());
  const current=useRef(s),handler=useRef(accept),live=useRef(false),sequence=useRef(0),lock=useRef(false);current.current=s;handler.current=accept;
- async function refresh(){const id=current.current?.id;if(!id||!current.current?.memoryPalace)return null;return reads.current.run(id,async()=>{const n=++sequence.current;try{const h:MemoryStatus=await api('sessions/'+id+'/memory-palace');if(live.current&&n===sequence.current&&current.current?.id===id){setStatus(h);setStatusError('');if(h.sessionRevision!==current.current.revision){const next=await api('sessions/'+id);if(live.current&&n===sequence.current&&current.current?.id===id)handler.current(next);}}return h;}catch{if(live.current&&n===sequence.current){setStatus(null);setStatusError('记忆状态暂不可用，请恢复记录核对。');}return null;}});}
+ async function refresh(){const id=current.current?.id;if(!id||!current.current?.memoryPalace)return null;return reads.current.run(statusReadKey(current.current),async()=>{const n=++sequence.current;try{const h:MemoryStatus=await api('sessions/'+id+'/memory-palace');if(live.current&&n===sequence.current&&current.current?.id===id){setStatus(h);setStatusError('');if(h.sessionRevision!==current.current.revision){const next=await api('sessions/'+id);if(live.current&&n===sequence.current&&current.current?.id===id)handler.current(next);}}return h;}catch{if(live.current&&n===sequence.current){setStatus(null);setStatusError('记忆状态暂不可用，请恢复记录核对。');}return null;}});}
  useEffect(()=>{live.current=true;setStatus(null);setPending(null);setBroken(false);setError('');if(s?.memoryPalace){try{const p=localStorage.getItem(storageKey(s.id));if(p&&!/^[a-zA-Z0-9-]{1,80}$/.test(p))throw Error();setPending(p);}catch{setBroken(true);setError('无法读取记忆操作记录，请保留浏览器数据。');}void refresh();}return()=>{live.current=false;sequence.current++;reads.current.clear();};},[s?.id,!!s?.memoryPalace]);
  const polling=!!(working||status?.busy||status?.pendingOperationId);
  useEffect(()=>{

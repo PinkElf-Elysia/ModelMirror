@@ -44,10 +44,10 @@ export async function plugins(f,s,list){
   }
   return s;
 }
-export async function trial(t,n=51,{directory,complete,boundary=true,limit=100}={}){
+export async function trial(t,n=51,{directory,complete,boundary=true,disclosure=false,limit=100}={}){
   const root=directory??await mkdtemp(join(tmpdir(),'boundary-'));
   const calls=[];
-  const open=()=>openFixture(root,n,false,undefined,simulatedControl({observe:c=>calls.push(c),complete,boundary,dialogue:true,limit}));
+  const open=()=>openFixture(root,n,false,undefined,simulatedControl({observe:c=>calls.push(c),complete,boundary,disclosure,dialogue:true,limit}));
   let f=await open();
   t.after(async()=>{
     await f.close();

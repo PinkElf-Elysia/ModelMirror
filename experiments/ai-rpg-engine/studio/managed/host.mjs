@@ -3,7 +3,7 @@ import {bindInterpretation} from './interpret.mjs';
 import {changeSpeech,speechCommands,speechPending} from './voice-port.mjs';
 import {canonical,fail,sha} from '../../plugins/catalog.mjs';
 import {hash} from '../../agent-core/contracts.mjs';
-import {forkLedger,initialize,recordOperation,transition} from '../../agent-core/managed/ledger.mjs';
+import {forkLedger,initialize,queryScope,recordOperation,transition} from '../../agent-core/managed/ledger.mjs';
 import {exact,operationId,revision} from '../history-state.mjs';
 import {MemoryBranchArchive} from '../memory-branch-archive.mjs';
 
@@ -160,7 +160,7 @@ export async function managedHttp({route,method,host,data,query,send}) {
       if(!ledger)throw fail('MANAGED_DISABLED');
       const {rules}=host.managed.resolve(ledger.preset);
       const {output}=rules.registry.execute('query_local_state',{section:query.get('section')},
-        {id,state:ledger.state,stateRevision:ledger.stateRevision},{allowed:['query_local_state']});
+        queryScope(rules,ledger,s.turns.length+1,id),{allowed:['query_local_state']});
       send(200,output);
       return true;
     }

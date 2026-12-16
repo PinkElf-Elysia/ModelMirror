@@ -192,7 +192,7 @@ export function createRules(definition) {
     entry('query_local_state','read','仅查询当前玩家可见的已登记资料，不推断未知项。',{section:{type:'string',enum:sections}},
       a=>need(exact(a,['section'])&&sections.includes(a.section),'ACTION_ARGUMENTS'),
       (r,a)=>({stateRevision:r.stateRevision,section:a.section,coverage:'registered-only',
-        rows:a.section==='actions'?actions(r.state):rows(r.state).filter(row=>row.section===a.section)})),
+        rows:a.section==='actions'?(r.registeredActions??actions(r.state)):rows(r.state).filter(row=>row.section===a.section)})),
     entry('prepare_action','proposal','只预演一项明确要求的行动。不得用询价、否定、未授权或不明确的目标代替玩家选择。',{
       actionId:{type:'string',enum:[...new Set(p.actions.map(a=>a.actionId))]},
       targetId:{type:'string',enum:[...new Set(p.actions.map(a=>a.targetId))]}

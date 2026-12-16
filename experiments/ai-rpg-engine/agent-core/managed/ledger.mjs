@@ -1,5 +1,5 @@
 import {bounded, clone, hash, need, validateBinding} from '../contracts.mjs';
-import {verifyProposal} from '../actions/rules.mjs';
+import {prepare,verifyProposal} from '../actions/rules.mjs';
 import {continuation, parseResult} from '../actions/protocol.mjs';
 
 const format = 'rpg-managed-session/1';
@@ -32,7 +32,14 @@ export function atTurn(ledger,rules,turn) {
   return {state,revision,current};
 }
 
-export function verifyLedger(ledger,rules,binding,turnCount) {
+// For communication, pin both the normal rule estimate and the exact
+// provenance available before the event. A receipt never grants by itself.
+function checkedProposal(r,rules,action,after,ledger,turn) {
+  const p=prepare(r,rules.rule,action);
+  return rules.disclosures.bind(p,after,ledger.events.slice(0,r.stateRevision),ledger.voices.lines,turn);
+}
+
+export function verifyLedger(ledger,rules,binding,turnCount,sessionId=null) {
   need(ledger?.format===format && ledger.digest===digest(ledger) &&
     hash(ledger.binding)===hash(binding),'MANAGED_BINDING');
   need(Array.isArray(ledger.events) && ledger.stateRevision===ledger.events.length,'MANAGED_HISTORY');
@@ -44,10 +51,23 @@ export function verifyLedger(ledger,rules,binding,turnCount) {
     need(e.ruleVersion===rules.rule.version && e.start===state.clock && e.end===out.state.clock &&
       hash(out.changes)===hash(e.changes) && out.result.label===e.label &&
       hash(out.state)===e.afterHash,'MANAGED_HISTORY');
+    if(rules.disclosures){
+      const r={id:e.sessionId,binding,state,stateRevision:index};
+      const p=checkedProposal(r,rules,e.action,out.state,ledger,e.forTurn);
+      need(e.proposalHash===p.hash&&hash(e.disclosure??null)===hash(p.disclosure??null),'DISCLOSURE_HISTORY');
+    }
     state=out.state;previous=e.forTurn;
   }
   need(hash(state)===hash(ledger.state),'MANAGED_STATE');
-  if(ledger.review) need(ledger.review.proposal.stateRevision===ledger.stateRevision,'ACTION_STALE');
+  if(ledger.review){
+    const p=ledger.review.proposal;
+    need(p.stateRevision===ledger.stateRevision,'ACTION_STALE');
+    if(rules.disclosures){
+      const r={id:sessionId,binding,state,stateRevision:ledger.stateRevision};
+      const out=verifyProposal(r,rules.rule,p);
+      need(hash(p)===hash(checkedProposal(r,rules,p.action,out.state,ledger,turnCount+1)),'DISCLOSURE_STALE');
+    }
+  }
 }
 
 // Keep provenance of adopted events but never inherit executable operations,
@@ -57,6 +77,15 @@ export function forkLedger(ledger,rules,turn) {
   return seal({...ledger,state,stateRevision:revision,events:clone(ledger.events.slice(0,revision)),
     review:null,operations:{},...(ledger.voices?{voices:{draft:null,
       lines:clone(ledger.voices.lines.filter(line=>line.turn<=turn))}}:{})});
+}
+
+// Eligibility has to match the local desk, including required sources.
+// Never send preview excerpts, message bodies or citation links to a tool.
+export function queryScope(rules,ledger,turn,sessionId) {
+  const r={id:sessionId,binding:ledger.binding,state:ledger.state,stateRevision:ledger.stateRevision};
+  if(rules.disclosures)r.registeredActions=rules.disclosures.available(rules,ledger,turn)
+    .map(({preview,...choice})=>choice);
+  return r;
 }
 
 function toolRun(registry,r,name,args,counts) {
@@ -113,7 +142,7 @@ export async function transition({ledger,rules,sessionId,turnCount,kind,data,mod
   let next={...ledger},result;
   if(kind==='propose') {
     need(!ledger.review,'ACTION_REVIEW_PENDING');
-    if(Object.hasOwn(data,'input')) result=await interpret(r,rules,data.input,model);
+    if(Object.hasOwn(data,'input')) result=await interpret(queryScope(rules,ledger,turnCount+1,sessionId),rules,data.input,model);
     else {
       try {
         result={status:'review',proposal:toolRun(rules.registry,r,'prepare_action',data.action,{}),trace:[]};
@@ -121,6 +150,16 @@ export async function transition({ledger,rules,sessionId,turnCount,kind,data,mod
         const reason=refusal(error);
         if(!reason) throw error;
         result={status:'blocked',reason,trace:[]};
+      }
+    }
+    if(result.status==='review'&&rules.disclosures) {
+      try {
+        const p=result.proposal;
+        const out=verifyProposal(r,rules.rule,p);
+        result.proposal=rules.disclosures.bind(p,out.state,ledger.events,ledger.voices.lines,turnCount+1);
+      } catch(error) {
+        if(error.code!=='DISCLOSURE_SOURCE')throw error;
+        result={status:'blocked',reason:error.reason,trace:result.trace};
       }
     }
     if(result.status==='review') {
@@ -136,7 +175,9 @@ export async function transition({ledger,rules,sessionId,turnCount,kind,data,mod
     else {
       need(kind==='confirm','ACTION_UNSUPPORTED');
       const out=verifyProposal(r,rules.rule,p);
+      if(rules.disclosures)need(hash(p)===hash(checkedProposal(r,rules,p.action,out.state,ledger,turnCount+1)),'DISCLOSURE_STALE');
       const event={operationId:op,sessionId,proposalId:review.proposalId,proposalHash:p.hash,
+        ...(p.disclosure?{disclosure:p.disclosure}:{}),
         action:p.action,label:out.result.label,ruleVersion:p.ruleVersion,forTurn:turnCount+1,
         start:r.state.clock,end:out.state.clock,
         beforeHash:p.stateHash,afterHash:hash(out.state),stateRevision:r.stateRevision+1,changes:out.changes};

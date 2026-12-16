@@ -8,9 +8,9 @@ const policy=[
 
 // The owner recomputes a participant's projection at the requested boundary.
 // No prompt marker, model-chosen identity or browser-supplied grant is read.
-export function bindVoices(styles,perspective,frame){
+export function bindVoices(styles,perspective,frame,knowledge=null){
   const options=(s,turn)=>turn<2||!frame(s,turn).events.length?[]:
-    speechOptions(styles,perspective(s,turn-1).observers,perspective(s,turn).observers);
+    knowledge?knowledge(s,turn).options:speechOptions(styles,perspective(s,turn-1).observers,perspective(s,turn).observers);
   const option=(s,turn,id)=>options(s,turn).find(o=>o.id===id);
   const next=s=>s.turns.length+1;
   const at=(s,turn)=>s.managed.voices.lines.find(r=>r.turn===turn);

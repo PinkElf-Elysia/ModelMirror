@@ -5,7 +5,9 @@ import {hash,need} from '../../agent-core/contracts.mjs';
 import {simulatedWire} from '../../agent-core/actions/transport.mjs';
 import {packs} from './packs.mjs';
 import {smallMessages,largeMessages} from '../../plugins/auto-summary-v2.mjs';
-import {speakerInstruction} from '../../agent-core/managed/speech.mjs';
+import {disclosurePack} from './disclosure-packs.mjs';
+import {witnessReply,disclosureStory} from './disclosure-fixture.mjs';
+import {speakerInstruction,witnessInstruction} from '../../agent-core/managed/speech.mjs';
 import {simulatedSpeech} from './voice-fixture.mjs';
 import {offlineAction} from './offline.mjs';
 import {SUMMARY_INSTRUCTION} from '../summary-state.mjs';
@@ -17,27 +19,32 @@ const pin=(id,max_tokens,dialogue)=>({model:'google/gemini-3.8-flash',name:dialo
   parameters:{temperature:0.7,top_p:0.8,max_tokens}});
 
 const small=smallMessages({})[0].content,large=largeMessages('',[])[0].content;
-function reply(pack,messages,boundary) {
+function reply(pack,messages,boundary,disclosure) {
   const system=messages[0].content;
   if(boundary&&system===small)return '离线小总结 · 本轮谈话作为历史资料保留。';
   if(boundary&&system===large)return '离线大总结 · 已合并此前的场景记录。';
+  if(disclosure&&system===witnessInstruction)return witnessReply(JSON.parse(messages[1].content));
   if(system===speakerInstruction)return simulatedSpeech(JSON.parse(messages[1].content));
   if(system===SUMMARY_INSTRUCTION||system===COMPRESSION_INSTRUCTION)return '离线摘要样例。';
   if(system===MEMORY_INSTRUCTION)return '{"operations":[]}';
   const frame=system.split('【宿主已核准的本轮资料】\n')[1]?.split('\n')[0];
   if(!frame)return '离线演示：开局档案与当前输入已送达本地会话。';
+  if(disclosure)return disclosureStory(pack,JSON.parse(frame),messages.at(-1).content);
   return pack.story(JSON.parse(frame),messages.at(-1).content,boundary);
 }
 
-export function simulatedControl({limit=100,observe=()=>{},complete=null,dialogue=false,boundary=false}={}) {
+export function simulatedControl({limit=100,observe=()=>{},complete=null,dialogue=false,boundary=false,disclosure=false}={}) {
+  if(disclosure)boundary=true;
   if(boundary)dialogue=true;
   const story=pin('story',16384,dialogue),native=pin('native',8192,dialogue);
   if(boundary)story.name=native.name='第四轮 · 离线模拟';
+  if(disclosure)story.name=native.name='第五轮 · 离线模拟';
   const serviceToken='fixture-'+randomUUID();
   return {limit,serviceToken,enabled:true,baseURL:'http://127.0.0.1:1/',
-    managedTrial:{channel:'simulation',story,native,dialogue,boundary,sources:packs.map(p=>p.sha)},
+    managedTrial:{channel:'simulation',story,native,dialogue,boundary,...(disclosure?{disclosure:true}:{}),sources:packs.map(p=>p.sha)},
     async fetcher(url,options,sourceHash){
-      const pack=packs.find(p=>p.sha===sourceHash);
+      const original=packs.find(p=>p.sha===sourceHash);
+      const pack=original&&disclosure?disclosurePack(original):original;
       const profile=url.searchParams.get('profile'), tools=profile==='core-query-r3';
       const selected=tools?native:story;
       need(pack&&url.origin==='http://127.0.0.1:1'&&options.redirect==='error'&&
@@ -59,7 +66,7 @@ export function simulatedControl({limit=100,observe=()=>{},complete=null,dialogu
         const tool=result.message.tool_calls?.[0];
         if(tool)tool.extra_content={google:{thought_signature:'simulated-opaque-signature'}};
       }
-      result??={status:'completed',finishReason:'stop',message:{role:'assistant',content:reply(pack,b.messages,boundary)}};
+      result??={status:'completed',finishReason:'stop',message:{role:'assistant',content:reply(pack,b.messages,boundary,disclosure)}};
       const {message,finishReason}=result;
       // A local verifier may supply an already checked, archived SSE response.
       // The receipt always belongs to this simulated request, never the archive.
