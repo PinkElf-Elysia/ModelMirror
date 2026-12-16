@@ -315,6 +315,179 @@ def test_audit_accepts_only_the_three_frozen_routes(tmp_path: Path, kind: str) -
         assert result["full"] == "not_applicable_trust_only"
 
 
+FIXTURE_LOCKED = ("scripts/acceptance.py", "scripts/acceptance_manifest.py", CONTROL_TEST)
+FIXTURE_EXTRA = (
+    "control/ai_research_control/audit_runtime.py",
+    "tests/control/test_evidence.py",
+    "tests/control/test_literature_acceptance.py",
+)
+
+
+def _tree_commit(repo: Path, *parents: str) -> str:
+    tree = git(repo, "write-tree")
+    args = [arg for parent in parents for arg in ("-p", parent)]
+    return git(repo, "commit-tree", tree, *args, "-m", "isolated review test")
+
+
+def _save_lock(module: Path, lock: dict[str, object]) -> None:
+    raw = json.dumps(lock, indent=2, ensure_ascii=False) + "\n"
+    (module / "source-lock.json").write_bytes(raw.encode("utf-8"))
+
+
+def _fixture_transition(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> RepoFixture:
+    case = make_repo(tmp_path)
+    repo, module = case.repo, case.repo / MODULE
+    for name in FIXTURE_LOCKED + FIXTURE_EXTRA:
+        path = module / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"original\n")
+    lock = json.loads((module / "source-lock.json").read_bytes())
+    governance = (REVIEWER, "tests/control/test_trust_review.py", "TRUST_PROMOTION.md")
+    (module / REVIEWER).write_bytes(b"previous reviewer\n")
+    for name in (*FIXTURE_LOCKED, *governance):
+        lock["lockedFiles"][name] = descriptor(module / name)
+    _save_lock(module, lock)
+    anchor = commit(repo, "before independent governance")
+    # Keep the reviewed branch and the governance branch separate.
+    for name in FIXTURE_LOCKED + FIXTURE_EXTRA:
+        (module / name).write_bytes(f"reviewed {name}\n".encode())
+    for name in FIXTURE_LOCKED:
+        lock["lockedFiles"][name] = descriptor(module / name)
+    _save_lock(module, lock)
+    reviewed = commit(repo, "fixed reviewed content")
+    monkeypatch.setattr(trust_review, "FIXTURE_ANCHOR", anchor)
+    monkeypatch.setattr(trust_review, "FIXTURE_HEAD", reviewed)
+    git(repo, "switch", "--detach", anchor)
+    (repo / ".github/workflows/ai-research.yml").write_bytes(b"name: independent governance\n")
+    for name in governance:
+        path = module / name
+        path.write_bytes(SCRIPT.read_bytes() if name == REVIEWER else b"new governance\n")
+    base_lock = json.loads((module / "source-lock.json").read_bytes())
+    for name in governance:
+        base_lock["lockedFiles"][name] = descriptor(module / name)
+    _save_lock(module, base_lock)
+    case.base = commit(repo, "governance")
+    git(repo, "restore", "--source", reviewed, "--", *(
+        (MODULE / n).as_posix() for n in FIXTURE_LOCKED + FIXTURE_EXTRA
+    ))
+    for name in FIXTURE_LOCKED:
+        base_lock["lockedFiles"][name] = descriptor(module / name)
+    _save_lock(module, base_lock)
+    git(repo, "add", "--all")
+    case.candidate = _tree_commit(repo, reviewed, case.base)
+    case.kind = "fixture_binding"
+    return case
+
+
+@requires_git
+def test_fixture_binding_limits_review_to_exact_sync_and_preserves_both_parents(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    case = _fixture_transition(tmp_path, monkeypatch)
+    result = audit(case)
+    assert result["kind"] == "fixture_binding"
+    assert result["promotion"] == "manual_required"
+    assert result["qualification"] == "not_run"
+    assert result["full"] == "not_applicable_trust_only"
+    assert result["fixtureBinding"]["syncCommit"] == case.candidate
+    assert result["fixtureBinding"]["reviewedHead"] == trust_review.FIXTURE_HEAD
+    assert set(result["fixtureBinding"]["files"]) == set(FIXTURE_LOCKED + FIXTURE_EXTRA)
+    assert len(result["changedLockPointers"]) == 6
+    proof = trust_review.source_proof(
+        case.repo, case.base, case.candidate, case.source_dist, tmp_path / "source.json",
+    )
+    assert proof["scope"] == result
+    pushed = _tree_commit(case.repo, case.base, case.candidate)
+    with pytest.raises(trust_review.ReviewFailure):
+        trust_review.audit(case.repo, case.base, pushed)
+    pushed_scope = trust_review.audit(case.repo, case.base, pushed, allow_push_merge=True)
+    assert pushed_scope["fixtureBinding"]["syncCommit"] == case.candidate
+    assert pushed_scope["fixtureBinding"]["postMerge"] is True
+    with pytest.raises(trust_review.ReviewFailure, match="post-merge"):
+        trust_review._source_proof_payload(case.repo, pushed_scope, case.source_dist)
+    with pytest.raises(trust_review.ReviewFailure):
+        trust_review.source_proof(case.repo, case.base, pushed, case.source_dist, tmp_path / "invalid.json")
+
+
+@requires_git
+def test_fixture_binding_rejects_same_tree_with_other_parents(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    case = _fixture_transition(tmp_path, monkeypatch)
+    repo, base, head = case.repo, case.base, trust_review.FIXTURE_HEAD
+    substituted = git(repo, "commit-tree", f"{head}^{{tree}}", "-p", trust_review.FIXTURE_ANCHOR, "-m", "squash")
+    for parents in ((base,), (base, head), (substituted, base), (head, base, case.candidate)):
+        with pytest.raises(trust_review.ReviewFailure):
+            trust_review.audit(repo, base, _tree_commit(repo, *parents))
+
+    git(repo, "restore", "--staged", "--source", base, "--", ".")
+    wrapper = _tree_commit(repo, trust_review.FIXTURE_ANCHOR, base)
+    stale = _tree_commit(repo, base)
+    git(repo, "restore", "--staged", "--source", case.candidate, "--", ".")
+    wrapped = _tree_commit(repo, head, wrapper)
+    assert trust_review.audit(repo, wrapper, wrapped)["kind"] == "fixture_binding"
+    with pytest.raises(trust_review.ReviewFailure, match="one governance commit"):
+        trust_review.audit(repo, stale, _tree_commit(repo, head, stale))
+
+
+@requires_git
+def test_fixture_binding_rejects_edited_resolution_and_old_lock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    case = _fixture_transition(tmp_path, monkeypatch)
+    repo, module = case.repo, case.repo / MODULE
+    lock = module / "source-lock.json"
+    before = lock.read_bytes()
+    for relative in (*FIXTURE_EXTRA, FIXTURE_LOCKED[0], "source-lock.json", "extra.py"):
+        path = module / relative
+        path.write_bytes((path.read_bytes() if path.exists() else b"") + b" ")
+        if relative in FIXTURE_LOCKED:
+            changed = json.loads(before)
+            changed["lockedFiles"][relative] = descriptor(path)
+            _save_lock(module, changed)
+        git(repo, "add", "--all")
+        with pytest.raises(trust_review.ReviewFailure):
+            trust_review.audit(repo, case.base, _tree_commit(repo, trust_review.FIXTURE_HEAD, case.base))
+        git(repo, "restore", "--source", case.candidate, "--staged", "--worktree", "--", ".")
+    git(repo, "restore", "--source", trust_review.FIXTURE_HEAD, "--staged", "--", (MODULE / "source-lock.json").as_posix())
+    with pytest.raises(trust_review.ReviewFailure):
+        trust_review.audit(repo, case.base, _tree_commit(repo, trust_review.FIXTURE_HEAD, case.base))
+
+    # Restoring every locked file cannot turn the reviewed history into a
+    # functional candidate with only the unlocked runtime audit remaining.
+    git(repo, "restore", "--source", case.base, "--staged", "--", ".")
+    git(repo, "restore", "--source", case.candidate, "--staged", "--", (MODULE / FIXTURE_EXTRA[0]).as_posix())
+    partial = _tree_commit(repo, trust_review.FIXTURE_HEAD, case.base)
+    with pytest.raises(trust_review.ReviewFailure, match="partial or mixed"):
+        trust_review.audit(repo, case.base, partial)
+    with pytest.raises(trust_review.ReviewFailure, match="partial or mixed"):
+        trust_review.audit(repo, case.base, _tree_commit(repo, partial))
+
+
+def test_fixture_binding_requires_exact_observation_ids(monkeypatch: pytest.MonkeyPatch) -> None:
+    host = "tests.control.test_zero_footprint_base"
+    control = "tests.control.test_evidence"
+    ids = [(host, name) for name in DIAGNOSTICS_TESTS]
+    manifest = "test_acceptance_manifest_refuses_incomplete_fixture_bindings[missing-offline]"
+    audit_name = "test_runtime_audit_checks_the_returned_identity_and_saved_receipt[manual]"
+    ids.extend([(host, manifest), (control, audit_name)])
+
+    def xml(rows: list[tuple[str, str]]) -> bytes:
+        items = "".join(f'<testcase classname="{c}" name="{n}"/>' for c, n in rows)
+        return f'<testsuite tests="{len(rows)}" failures="0" errors="0" skipped="0">{items}</testsuite>'.encode()
+
+    digest = sha256(json.dumps(sorted(ids), separators=(",", ":")).encode())
+    monkeypatch.setattr(trust_review, "FIXTURE_CASES", {"linux": (len(ids), digest)})
+    assert trust_review._junit_summary(xml(ids[::-1]), "linux", "fixture_binding")["passed"] == len(ids)
+    for rows in (
+        ids[:-1], ids[:-2] + ids[-1:], ids[:-1] + [(host, audit_name)],
+        ids[:-1] + [(control, audit_name.replace("manual", "other"))],
+        ids[:-2] + [(host, manifest.replace("missing-offline", "other"))] + ids[-1:],
+    ):
+        with pytest.raises(trust_review.ReviewFailure, match="identity set"):
+            trust_review._junit_summary(xml(rows), "linux", "fixture_binding")
+
+
 @requires_git
 def test_path_order_accepts_equal_size_code_changes_without_requiring_size_leaf_changes(
     tmp_path: Path,
@@ -1019,3 +1192,21 @@ def test_workflow_keeps_candidate_execution_out_of_pull_request_target() -> None
     assert "record-tests" in observation_job
     assert "tests/control/test_boundary_base.py" in observation_job
     assert "tests/control/test_boundary.py" not in observation_job
+    # The new route adds a base source proof, never candidate execution on target.
+    classify = _workflow_job(raw, "classify")
+    assert "fixture_binding" not in ordinary_job
+    assert "steps.scope.outputs.kind == 'fixture_binding'" in base_job
+    assert "--push-merge" not in base_job
+    assert 'if [[ "$GITHUB_EVENT_NAME" == push ]] && git --no-replace-objects diff --quiet' in classify
+    assert '"$BASE_SHA" "$CANDIDATE_SHA" -- extensions/ai-research/scripts/trust_review.py; then' in classify
+    assert 'flags+=(--push-merge)' in classify
+    assert '"${flags[@]}" --output "$RUNNER_TEMP/scope.json"' in classify
+    assert "needs.classify.outputs.kind == 'fixture_binding'" in observation_job.split("strategy:")[0]
+    assert "if: runner.os == 'Linux' && needs.classify.outputs.kind == 'fixture_binding'" in observation_job
+    assert 'os.environ["BASE_SHA"]+":extensions/ai-research/control/requirements.lock"' in observation_job
+    assert "--require-hashes -r (Join-Path $env:RUNNER_TEMP 'base-control.lock')" in observation_job
+    assert "$IsLinux -and $env:CANDIDATE_KIND -eq 'fixture_binding'" in observation_job
+    assert "'pythonpath=control', 'tests/control/test_evidence.py', 'tests/control/test_literature_acceptance.py'" in observation_job
+    assert "tests/control/test_trust_review.py @fixtureArgs" in observation_job
+    assert "if ($env:GITHUB_EVENT_NAME -eq 'push') { $flags += '--push-merge' }" in observation_job
+    assert "record-tests @flags --repo" in observation_job

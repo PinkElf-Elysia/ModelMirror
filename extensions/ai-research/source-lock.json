@@ -333,16 +333,16 @@
   ],
   "lockedFiles": {
     "scripts/trust_review.py": {
-      "sizeBytes": 54992,
-      "sha256": "bbe4f86cdafcf48d4cbbc28a8be5c0d264ddd24084c63308dd3ef69e099e294f"
+      "sizeBytes": 62513,
+      "sha256": "5bad686f68e5d21f0730b402c16b1677ba7a8cf03ab040d6afb48e411f6a509e"
     },
     "tests/control/test_trust_review.py": {
-      "sizeBytes": 37769,
-      "sha256": "40d07fa410be4ba58e8db87bb846f8e321aea3f7a990f9f431278b8545711bf6"
+      "sizeBytes": 48289,
+      "sha256": "d982392a485a832b587f250f8577f612cb4c9a612913342f1e0a26cf91f3e461"
     },
     "TRUST_PROMOTION.md": {
-      "sizeBytes": 11090,
-      "sha256": "5f764198e792a6e592457f98d885c169568673ab1da056ab3680aab0c4f389d7"
+      "sizeBytes": 14761,
+      "sha256": "01ee04d222b2cb711cf0e785fe817f4fcb14c73c7497af1890a8e16468d502db"
     },
     "control/requirements.lock": {
       "sizeBytes": 185467,

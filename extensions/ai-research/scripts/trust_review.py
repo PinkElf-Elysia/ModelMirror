@@ -58,6 +58,26 @@ DIAGNOSTICS_PATHS = frozenset(
         MODULE_PREFIX + "scripts/verify.sh",
     }
 )
+# One reviewed repair. The pinned head commits to all four original layers,
+# including the three files that are not in lockedFiles. Never read a ref,
+# approval flag, or the names/digests of permitted changes from the candidate.
+FIXTURE_ANCHOR = "38d00cd68e6a06ce9a07a72af67f38bb20df2741"
+FIXTURE_HEAD = "529cc08d00a097a1f6e2ba0b618486feabd02fd6"
+FIXTURE_LOCKED = (
+    "scripts/acceptance.py",
+    "scripts/acceptance_manifest.py",
+    "tests/control/test_zero_footprint_base.py",
+)
+FIXTURE_FILES = (
+    *FIXTURE_LOCKED,
+    "control/ai_research_control/audit_runtime.py",
+    "tests/control/test_evidence.py",
+    "tests/control/test_literature_acceptance.py",
+)
+FIXTURE_PATHS = frozenset({SOURCE_LOCK_PATH, *(MODULE_PREFIX + name for name in FIXTURE_FILES)})
+GOVERNANCE_FILES = (REVIEWER_PATH, REVIEWER_TEST_PATH, PROMOTION_DOC_PATH)
+TRUST_KINDS = frozenset({"path_order", "diagnostics", "fixture_binding"})
+
 IMMUTABLE_REVIEW_PATHS = (
     BOUNDARY_PATH,
     CI_PATH,
@@ -109,6 +129,13 @@ DIAGNOSTICS_REQUIRED_TESTS = PATH_ORDER_REQUIRED_TESTS | frozenset(
         "test_failed_atomic_publication_leaves_no_partial_diagnostic",
     }
 )
+# SHA-256 of canonical sorted [JUnit classname, full parametrized name] pairs.
+# Both hosts run all four governance files. Linux also runs the two Control files.
+FIXTURE_CASES = {
+    "windows": (259, "ed4069f972c30c3a7ecc8cac1bb573e0a25d5c1cd7f113f7efee19606019593b"),
+    "linux": (301, "09e743d2e2af62ddd36e377d86a54b25322c9d020c9a38a608cd0767e5af4652"),
+}
+
 WINDOWS_ALLOWED_SKIPS = frozenset(
     {
         "test_bash_verifier_keeps_committed_trust_violation_when_workspace_restores_base",
@@ -269,6 +296,7 @@ def _changed_paths(repo: Path, base: str, candidate: str) -> list[str]:
         "--name-only",
         "-z",
         "--no-renames",
+        "--ignore-submodules=none",
         "--diff-filter=ACDMRTUXB",
         base,
         candidate,
@@ -674,12 +702,114 @@ def _validate_trust_diff(
     return sorted(changes, key=lambda item: item.encode("utf-8"))
 
 
+def _parents(repo: Path, commit: str) -> list[str]:
+    _code, raw = _git_bytes(repo, "rev-list", "--parents", "-1", commit)
+    words = raw.decode("ascii").split()
+    if not words or words[0] != commit or any(not COMMIT_RE.fullmatch(item) for item in words):
+        raise ReviewFailure("invalid commit ancestry")
+    return words[1:]
+
+
+def _refreshed_lock(original: bytes, updates: dict[str, dict[str, object]]) -> bytes:
+    # Produce the only permitted serialization. In particular the fixture
+    # branch's pre-governance lock must never displace the new reviewer pins.
+    lock = _load_json(original, "transition source-lock")
+    for name, fact in updates.items():
+        if name not in lock["lockedFiles"]:
+            raise ReviewFailure("transition descriptor was not previously locked")
+        lock["lockedFiles"][name] = {"sizeBytes": fact["sizeBytes"], "sha256": fact["sha256"]}
+    return (json.dumps(lock, indent=2, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
+
+
+def _introduces_fixture(repo: Path, base: str, candidate: str) -> bool:
+    # Unrelated checkouts may not have fetched the reviewed branch. Bound
+    # output independently of the number of commits in an ordinary PR.
+    code, raw = _git_bytes(
+        repo, "rev-parse", "--verify", "--quiet", f"{FIXTURE_HEAD}^{{commit}}", allow_failure=True,
+    )
+    if code == 1 and not raw:
+        return False
+    if code or raw.strip() != FIXTURE_HEAD.encode("ascii"):
+        raise ReviewFailure("cannot resolve reviewed fixture history")
+
+    def contains(commit: str) -> bool:
+        code, _ = _git_bytes(
+            repo, "merge-base", "--is-ancestor", FIXTURE_HEAD, commit, allow_failure=True,
+        )
+        if code not in (0, 1):
+            raise ReviewFailure("cannot inspect fixture ancestry")
+        return code == 0
+
+    return not contains(base) and contains(candidate)
+
+
+def _fixture_transition(
+    repo: Path, base: str, candidate: str, base_raw: bytes, candidate_raw: bytes,
+    *, allow_push_merge: bool,
+) -> dict[str, Any]:
+    # Only the isolated governance installation may separate the originally
+    # reviewed baseline from this event's base. No refresh across unrelated work.
+    base_parents = _parents(repo, base)
+    if base_parents != [FIXTURE_ANCHOR] and not (
+        len(base_parents) == 2
+        and base_parents[0] == FIXTURE_ANCHOR
+        and _parents(repo, base_parents[1]) == [FIXTURE_ANCHOR]
+        and _resolve_tree(repo, base) == _resolve_tree(repo, base_parents[1])
+    ):
+        raise ReviewFailure("expected one governance commit on the fixture anchor")
+    governance = {SOURCE_LOCK_PATH, CI_PATH, *GOVERNANCE_FILES}
+    if set(_changed_paths(repo, FIXTURE_ANCHOR, base)) != governance:
+        raise ReviewFailure("fixture governance base changed")
+    _changed_lock_mode(repo, FIXTURE_ANCHOR, base, governance)
+    anchor_raw, _ = _blob_at(repo, FIXTURE_ANCHOR, SOURCE_LOCK_PATH)
+    expected_base = _refreshed_lock(anchor_raw, {
+        path.removeprefix(MODULE_PREFIX): _blob_at(repo, base, path)[1]
+        for path in GOVERNANCE_FILES
+    })
+    if base_raw != expected_base:
+        raise ReviewFailure("unexpected fixture governance lock")
+
+    # PR: sync(F3, accepted base). Push may add exactly one tree-identical
+    # wrapper merge(base, sync). A push cannot yield a pre-merge source proof.
+    parents = _parents(repo, candidate)
+    post_merge = allow_push_merge and len(parents) == 2 and parents[0] == base
+    sync = parents[1] if post_merge else candidate
+    if post_merge and _resolve_tree(repo, sync) != _resolve_tree(repo, candidate):
+        raise ReviewFailure("post-merge fixture tree changed")
+    sync_parents = _parents(repo, sync) if post_merge else parents
+    if sync_parents != [FIXTURE_HEAD, base]:
+        raise ReviewFailure("expected exact reviewed fixture and governance parents")
+    _require_ancestor(repo, FIXTURE_ANCHOR, FIXTURE_HEAD, "reviewed fixture ancestry missing")
+    if set(_changed_paths(repo, FIXTURE_ANCHOR, FIXTURE_HEAD)) != FIXTURE_PATHS:
+        raise ReviewFailure("unexpected reviewed fixture paths")
+
+    files = {}
+    for name in FIXTURE_FILES:
+        path = MODULE_PREFIX + name
+        _raw, reference = _blob_at(repo, FIXTURE_HEAD, path)
+        if reference["mode"] != "100644" or _blob_at(repo, candidate, path)[1] != reference:
+            raise ReviewFailure("fixture content differs from the reviewed blob")
+        files[name] = reference
+    updates = {name: files[name] for name in FIXTURE_LOCKED}
+    if candidate_raw != _refreshed_lock(base_raw, updates):
+        raise ReviewFailure("fixture lock is not the exact composed lock")
+    return {
+        "anchor": FIXTURE_ANCHOR,
+        "reviewedHead": FIXTURE_HEAD,
+        "reviewedTree": _resolve_tree(repo, FIXTURE_HEAD),
+        "syncCommit": sync,
+        "postMerge": post_merge,
+        "files": files,
+    }
+
+
 def audit(
     repo: Path,
     base: str,
     candidate: str,
     *,
     reviewer_file: Path | None = None,
+    allow_push_merge: bool = False,
 ) -> dict[str, Any]:
     repo = repo.resolve()
     base_commit = _resolve_commit(repo, base, "base")
@@ -722,6 +852,10 @@ def audit(
         raise ReviewFailure("locked source commit changed")
     changed = _changed_paths(repo, base_commit, candidate_commit)
     changed_set = set(changed)
+    binding = None
+
+    if changed_set != FIXTURE_PATHS and _introduces_fixture(repo, base_commit, candidate_commit):
+        raise ReviewFailure("partial or mixed fixture history")
 
     if changed_set == PATH_ORDER_PATHS:
         kind = "path_order"
@@ -731,6 +865,14 @@ def audit(
         kind = "diagnostics"
         changed_pointers = _validate_trust_diff(kind, base_lock, candidate_lock)
         _changed_lock_mode(repo, base_commit, candidate_commit, changed_set)
+    elif changed_set == FIXTURE_PATHS:
+        kind = "fixture_binding"
+        _changed_lock_mode(repo, base_commit, candidate_commit, changed_set)
+        binding = _fixture_transition(
+            repo, base_commit, candidate_commit, base_lock_raw, candidate_lock_raw,
+            allow_push_merge=allow_push_merge,
+        )
+        changed_pointers = sorted(_json_changes(base_lock, candidate_lock))
     elif candidate_lock_raw == base_lock_raw:
         kind = "functional"
         changed_pointers = []
@@ -784,6 +926,7 @@ def audit(
         "baseWorkflow": base_workflow,
         "baseClientProofDockerfile": base_dockerfile,
         "historicalClientTree": historical_client_tree,
+        **({"fixtureBinding": binding} if binding else {}),
         "changedPaths": changed,
         "changedLockPointers": changed_pointers,
         "lockedFiles": candidate_facts,
@@ -917,8 +1060,10 @@ def _source_proof_payload(
     scope: dict[str, Any],
     source_dist: Path,
 ) -> dict[str, Any]:
-    if scope["kind"] not in {"path_order", "diagnostics"}:
+    if scope["kind"] not in TRUST_KINDS:
         raise ReviewFailure("only trust candidates use trust source proof")
+    if scope.get("fixtureBinding", {}).get("postMerge"):
+        raise ReviewFailure("post-merge observation cannot issue a pre-merge proof")
     proof = client_proof(source_dist)
     base_reference = _reference_from_commit(repo, scope["baseCommit"])
     candidate_reference = _reference_from_commit(repo, scope["candidateCommit"])
@@ -929,8 +1074,8 @@ def _source_proof_payload(
         raise ReviewFailure("source client proof shape differs from base")
     if proof["aggregateSha256"] != candidate_reference.get("aggregateSha256"):
         raise ReviewFailure("source client proof aggregate differs from candidate")
-    if scope["kind"] == "diagnostics" and not _json_equal(base_reference, candidate_reference):
-        raise ReviewFailure("diagnostics candidate changed the client proof reference")
+    if scope["kind"] != "path_order" and not _json_equal(base_reference, candidate_reference):
+        raise ReviewFailure("trust candidate changed the client proof reference")
     return {
         "schemaVersion": 1,
         "status": "source_proof_validated",
@@ -1116,6 +1261,10 @@ def _junit_summary(raw: bytes, platform: str, kind: str) -> dict[str, int]:
     skipped_names = {name for name, _failure, _error, skipped in observed if skipped}
     if not skipped_names <= allowed_skips:
         raise ReviewFailure("JUnit contains an unknown skipped test")
+    if kind == "fixture_binding":
+        actual = (len(case_ids), _sha256(_canonical(sorted(case_ids))))
+        if actual != FIXTURE_CASES.get(platform):
+            raise ReviewFailure("fixture JUnit identity set differs from the reviewed suite")
     required = PATH_ORDER_REQUIRED_TESTS if kind == "path_order" else DIAGNOSTICS_REQUIRED_TESTS
     for required_name in required:
         matching = [item for item in observed if item[0].split("[", 1)[0] == required_name]
@@ -1144,6 +1293,7 @@ def record_tests(
     output: Path,
     *,
     reviewer_file: Path | None = None,
+    allow_push_merge: bool = False,
 ) -> dict[str, Any]:
     if platform not in {"windows", "linux"}:
         raise ReviewFailure("invalid test platform")
@@ -1152,8 +1302,8 @@ def record_tests(
     running_platform = "windows" if sys.platform == "win32" else "linux" if sys.platform.startswith("linux") else None
     if platform != running_platform:
         raise ReviewFailure("test record platform does not match the running host")
-    scope = audit(repo, base, candidate, reviewer_file=reviewer_file)
-    if scope["kind"] not in {"path_order", "diagnostics"}:
+    scope = audit(repo, base, candidate, reviewer_file=reviewer_file, allow_push_merge=allow_push_merge)
+    if scope["kind"] not in TRUST_KINDS:
         raise ReviewFailure("functional candidates do not use trust test records")
     raw, _summary = _read_junit(junit, platform, scope["kind"])
     metadata = {
@@ -1259,6 +1409,7 @@ def _parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     subparsers = parser.add_subparsers(dest="command", required=True)
     scope_parser = subparsers.add_parser("scope", parents=[common], add_help=False)
     scope_parser.add_argument("--output", type=Path)
+    scope_parser.add_argument("--push-merge", action="store_true")
     source_parser = subparsers.add_parser("source-proof", parents=[common], add_help=False)
     source_parser.add_argument("--source-client-dist", type=Path, required=True)
     source_parser.add_argument("--output", type=Path, required=True)
@@ -1270,6 +1421,7 @@ def _parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     record_parser.add_argument("--platform", choices=("windows", "linux"), required=True)
     record_parser.add_argument("--junit", type=Path, required=True)
     record_parser.add_argument("--output", type=Path, required=True)
+    record_parser.add_argument("--push-merge", action="store_true")
     return parser.parse_args(argv)
 
 
@@ -1310,7 +1462,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         args = _parse_args(effective_argv)
         if args.command == "scope":
-            result = audit(args.repo, args.base, args.candidate)
+            result = audit(args.repo, args.base, args.candidate, allow_push_merge=args.push_merge)
             if args.output is not None:
                 _publish_json(args.output, result)
         elif args.command == "source-proof":
@@ -1338,6 +1490,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 args.platform,
                 args.junit,
                 args.output,
+                allow_push_merge=args.push_merge,
             )
         _print_summary(result)
         return 0

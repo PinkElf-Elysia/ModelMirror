@@ -81,7 +81,13 @@ jobs:
             echo "bootstrap_required: base_reviewer_missing; maintainer governance review required" >&2
             exit 1
           fi
-          python3 -I -S -B "$reviewer" scope --repo "$GITHUB_WORKSPACE" --base "$BASE_SHA" --candidate "$CANDIDATE_SHA" --output "$RUNNER_TEMP/scope.json"
+          flags=()
+          # The governance installation still runs the previous CLI. A changed
+          # reviewer must be rejected by that base, before any new option is used.
+          if [[ "$GITHUB_EVENT_NAME" == push ]] && git --no-replace-objects diff --quiet --no-ext-diff --no-textconv "$BASE_SHA" "$CANDIDATE_SHA" -- extensions/ai-research/scripts/trust_review.py; then
+            flags+=(--push-merge)
+          fi
+          python3 -I -S -B "$reviewer" scope --repo "$GITHUB_WORKSPACE" --base "$BASE_SHA" --candidate "$CANDIDATE_SHA" "${flags[@]}" --output "$RUNNER_TEMP/scope.json"
           python3 -I -S -c 'import json,sys; print("kind=" + json.load(open(sys.argv[1]))["kind"])' "$RUNNER_TEMP/scope.json" >> "$GITHUB_OUTPUT"
           echo "base=$BASE_SHA" >> "$GITHUB_OUTPUT"
           echo "candidate=$CANDIDATE_SHA" >> "$GITHUB_OUTPUT"
@@ -281,7 +287,7 @@ jobs:
   trust-tests:
     name: Trust candidate tests (${{ matrix.platform }}, not promotion)
     needs: classify
-    if: github.event_name != 'pull_request_target' && (needs.classify.outputs.kind == 'path_order' || needs.classify.outputs.kind == 'diagnostics')
+    if: github.event_name != 'pull_request_target' && (needs.classify.outputs.kind == 'path_order' || needs.classify.outputs.kind == 'diagnostics' || needs.classify.outputs.kind == 'fixture_binding')
     strategy:
       fail-fast: false
       matrix:
@@ -342,6 +348,17 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -I -m pip install --require-hashes -r (Join-Path $env:RUNNER_TEMP 'base-test.lock')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install base-locked Control dependencies for Linux fixture regressions
+        if: runner.os == 'Linux' && needs.classify.outputs.kind == 'fixture_binding'
+        env:
+          BASE_SHA: ${{ needs.classify.outputs.base }}
+        run: |
+          python -I -S -B -c 'import os,pathlib,subprocess; path=pathlib.Path(os.environ["RUNNER_TEMP"],"base-control.lock"); path.write_bytes(subprocess.run(["git","--no-replace-objects","show",os.environ["BASE_SHA"]+":extensions/ai-research/control/requirements.lock"],check=True,capture_output=True).stdout)'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -m pip install --require-hashes -r (Join-Path $env:RUNNER_TEMP 'base-control.lock')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Run narrow tests and bind their untrusted observation
         id: tests
         working-directory: extensions/ai-research
@@ -349,6 +366,7 @@ jobs:
           BASE_SHA: ${{ needs.classify.outputs.base }}
           CANDIDATE_SHA: ${{ needs.classify.outputs.candidate }}
           TEST_PLATFORM: ${{ matrix.platform }}
+          CANDIDATE_KIND: ${{ needs.classify.outputs.kind }}
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
         run: |
           $evidence = Join-Path $env:RUNNER_TEMP 'trust-tests'
@@ -356,9 +374,15 @@ jobs:
           $junit = Join-Path $evidence 'result.xml'
           $shortRoot = if ($IsWindows) { 'C:\' } else { $env:RUNNER_TEMP }
           $testRoot = Join-Path $shortRoot ("atr-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
-          python -I -B -m pytest tests/control/test_zero_footprint_base.py tests/control/test_trusted_full_bootstrap.py tests/control/test_boundary_base.py tests/control/test_trust_review.py -q -rs -p no:cacheprovider --basetemp $testRoot --junitxml $junit 2>&1 | Tee-Object -FilePath (Join-Path $evidence 'pytest.log')
+          $fixtureArgs = @()
+          if ($IsLinux -and $env:CANDIDATE_KIND -eq 'fixture_binding') {
+            $fixtureArgs = @('--rootdir=.', '-o', 'pythonpath=control', 'tests/control/test_evidence.py', 'tests/control/test_literature_acceptance.py')
+          }
+          python -I -B -m pytest tests/control/test_zero_footprint_base.py tests/control/test_trusted_full_bootstrap.py tests/control/test_boundary_base.py tests/control/test_trust_review.py @fixtureArgs -q -rs -p no:cacheprovider --basetemp $testRoot --junitxml $junit 2>&1 | Tee-Object -FilePath (Join-Path $evidence 'pytest.log')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -I -S -B (Join-Path $env:RUNNER_TEMP 'base-trust-review.py') record-tests --repo $env:GITHUB_WORKSPACE --base $env:BASE_SHA --candidate $env:CANDIDATE_SHA --platform $env:TEST_PLATFORM --junit $junit --output (Join-Path $evidence 'metadata.json')
+          $flags = @()
+          if ($env:GITHUB_EVENT_NAME -eq 'push') { $flags += '--push-merge' }
+          python -I -S -B (Join-Path $env:RUNNER_TEMP 'base-trust-review.py') record-tests @flags --repo $env:GITHUB_WORKSPACE --base $env:BASE_SHA --candidate $env:CANDIDATE_SHA --platform $env:TEST_PLATFORM --junit $junit --output (Join-Path $evidence 'metadata.json')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve candidate test observations (never consumed by trusted event)
         if: always() && (steps.tests.outcome == 'success' || steps.tests.outcome == 'failure')
@@ -411,7 +435,7 @@ jobs:
           python3 -I -S -B "$reviewer" scope --repo "$GITHUB_WORKSPACE" --base "$BASE_SHA" --candidate "$CANDIDATE_SHA" --output "$RUNNER_TEMP/trusted-evidence/scope.json"
           python3 -I -S -c 'import json,sys; r=json.load(open(sys.argv[1])); print("kind="+r["kind"]); print("source="+r["lockedSourceCommit"])' "$RUNNER_TEMP/trusted-evidence/scope.json" >> "$GITHUB_OUTPUT"
       - name: Build only the base-locked historical source, never candidate code
-        if: steps.scope.outputs.kind == 'path_order' || steps.scope.outputs.kind == 'diagnostics'
+        if: steps.scope.outputs.kind == 'path_order' || steps.scope.outputs.kind == 'diagnostics' || steps.scope.outputs.kind == 'fixture_binding'
         env:
           LOCKED_SOURCE: ${{ steps.scope.outputs.source }}
         run: |
