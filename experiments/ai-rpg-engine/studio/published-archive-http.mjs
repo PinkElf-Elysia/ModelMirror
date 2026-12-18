@@ -1,6 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {REVIEWED_PLUGIN_IDS, SPEECH_ID, VOICE_LIBRARY_ID} from '../plugins/catalog.mjs';
+import {managedHttp} from './managed/host.mjs';
 import {archivePluginHttp} from './archive-plugin-http.mjs';
 import {attachSessionLifecycle} from './session-lifecycle.mjs';
 import {transcriptHttp} from './transcript.mjs';
@@ -12,14 +13,25 @@ const escapeHtml = text => text.replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt
 export async function openPublishedArchiveHttp({catalogDirectory, publishedCatalog, directory, cardDist, openArchive, control, autoSummaryV2, features, illustrations, speechHandler, voiceHandler}) {
   const library = await loadPublishedArchiveLibrary(catalogDirectory,publishedCatalog);
   const opened = new Map();
+  const managedOffline = !control && process.env.RPG_HALL_MANAGED_OFFLINE === '1';
   const settings = control && {...control, publishedDispatchDirectory: join(directory, 'published-archive', 'dispatches')};
   function host(record) {
     if (!opened.has(record.workId)) {
       const pending = (async () => {
         const card = await library.card(record);
         const {createPublishedArchiveHost} = await import('./published-archive-host.mjs');
-        const location = join(directory, 'published-archive', record.workId, record.versionId, settings ? 'real' : 'offline');
-        return openArchive(location, path => createPublishedArchiveHost(path, settings, {card, autoSummaryV2, pluginFeatures: features}));
+        const channel = settings?.managedTrial?.channel ?? null;
+        const dialogue = settings?.managedTrial?.dialogue===true;
+        const managed = managedOffline || channel ?
+          (await import('./managed/adapter.mjs')).managedAdapter(card, record.item.configSha256, channel, dialogue,
+            settings?.managedTrial?.authorizeSpeech) : null;
+        // The isolated simulation hall still opens non-participating cards in
+        // their normal offline mode. A controlled request must never fall back.
+        const selected = channel==='simulation' && !managed ? null : settings;
+        const voiceStore = channel==='controlled' ? 'managed-dialogue-controlled' : 'managed-dialogue';
+        const location = join(directory, 'published-archive', record.workId, record.versionId,
+          managed?.voices ? voiceStore : managed?.channel ? 'managed-'+managed.channel : selected ? 'real' : 'offline');
+        return openArchive(location, path => createPublishedArchiveHost(path, selected, {card, autoSummaryV2, pluginFeatures: features, managed}));
       })().catch(error => { opened.delete(record.workId); throw error; });
       opened.set(record.workId, pending);
     }
@@ -41,8 +53,9 @@ export async function openPublishedArchiveHttp({catalogDirectory, publishedCatal
       }
       const card = await host(record);
       const query = new URL(req.url, 'http://rpg').searchParams;
+      attachSessionLifecycle(card.store);
+      if (await managedHttp({route,method:req.method,host:card,data,query,send})) return;
       if (transfer && features.transcript) {
-        attachSessionLifecycle(card.store);
         return transcriptHttp({req, res, send, match:[record.cardId, ...transfer.slice(1)], ...card});
       }
       const media = route.match(/^api\/sessions\/([a-zA-Z0-9-]{1,80})\/(speech|voice-library)\/([a-zA-Z0-9-]+)$/);
@@ -55,7 +68,10 @@ export async function openPublishedArchiveHttp({catalogDirectory, publishedCatal
       if (install && req.method === 'POST' && installable.has(install[1]) && data?.pluginId === install[1]) {
         return send(200, await card.plugins.change(install[2], data));
       }
-      if (await archivePluginHttp({route, req, res, data, send, cardId:record.cardId, host:card, control:settings, features, illustrations})) return;
+      // Trial pins cover completed story replies and action tools only. Never
+      // poll a third gateway route with an unscoped service credential.
+      const progressControl=settings?.managedTrial?null:settings;
+      if (await archivePluginHttp({route, req, res, data, send, cardId:record.cardId, host:card, control:progressControl, features, illustrations})) return;
       return card.handle({route, method:req.method, data, plugins:card.plugins, send, query});
     },
   };

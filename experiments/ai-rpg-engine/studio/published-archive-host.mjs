@@ -6,6 +6,9 @@ import {createCardContext} from './card-context.mjs';
 import {createCardState} from './card-state.mjs';
 import {createModelPolicy} from './card-model-policy.mjs';
 import {createMemoryTransport} from './published-memory-transport.mjs';
+import {withManagedStore} from './managed/host.mjs';
+import {trialTransport} from './managed/trial-transport.mjs';
+import {publishedDescriptorMatches} from './managed/compat.mjs';
 import {createMemoryStoreClass} from './memory-session-store.mjs';
 import {setupHash} from './runtime-binding.mjs';
 import {createCardHttp} from '../god-card/lib/http.mjs';
@@ -29,21 +32,24 @@ function offlineReply(instruction) {
   if (instruction === COMPRESSION_INSTRUCTION) return '离线压缩样例。';
   return '离线演示：开局档案与当前输入已送达本地会话。';
 }
-function localControl(directory, models) {
+function localControl(directory, models, managedReply) {
   return {publishedDispatchDirectory:join(directory,'offline-plugin-dispatches'), baseURL:'http://127.0.0.1:1/', enabled:true,limit:100,
     serviceToken:'offline-fixture-not-a-credential-published-archive',
     async fetcher(_url, options) {
       if(options.method==='GET')return Response.json({models});
       const body=JSON.parse(options.body), model=models.find(m=>m.selectionId===body.selectionId)?.model;
       if(!model)throw fail('MODEL_SELECTION_UNAVAILABLE');
-      const raw=offlineReply(body.messages[0].content);
+      const raw=await managedReply?.(body)??offlineReply(body.messages[0].content);
       const sse='data: '+JSON.stringify({choices:[{delta:{content:raw},finish_reason:'stop'}]})+'\n\ndata: [DONE]\n\n';
       return Response.json({raw,sse,receipt:{gateway:'rpg_scoped',sessionId:body.sessionId,requestId:body.requestId,selectionId:body.selectionId,selectionRevision:body.selectionRevision,requestedModel:model,actualModel:model,parameters:body.parameters,status:'complete',error:null,dispatched:true,retries:0,requestHash:sha(canonical(body)),rawHash:sha(raw),sseHash:sha(sse)}});
     }
   };
 }
 
-export async function createPublishedArchiveHost(directory, control, {card, autoSummaryV2=false, pluginFeatures={}}) {
+export async function createPublishedArchiveHost(directory, control, {card, autoSummaryV2=false, pluginFeatures={}, managed=null}) {
+  if(managed && control && !managed.channel)throw fail('MANAGED_OFFLINE_ONLY');
+  const trial=managed?.channel||control?.managedTrial?trialTransport(control,managed,card.cardId):null;
+  if(trial)control=trial.control;
   const {cardId,name,workId,versionId,configurationHash}=card;
   if(cardId!=='hall-'+sha(workId+'/'+versionId).slice(0,48))throw fail('PUBLISHED_ARCHIVE_REFERENCE_INVALID');
   const mode=control?'real':'offline';
@@ -51,13 +57,18 @@ export async function createPublishedArchiveHost(directory, control, {card, auto
     model,name:control?model:'离线演示 '+(i+1),available:true,parameters:storyParameters(model,parameters),selectionId:'offline-'+i,selectionRevision:'v1'
   }));
   const modelPolicy=createModelPolicy({cardId,parametersFor:model=>models.find(m=>m.model===model)?.parameters});
-  const options=control||localControl(directory,models);
-  const transport=await createMemoryTransport({...options,directory:dispatchDirectory(options),cardId,parameterProfile:'published-hall-v1',modelPolicy,catalogModels:models.map(m=>m.model)});
+  const options=control||localControl(directory,models,managed&&asyncManagedReply);
+  async function asyncManagedReply(body) {
+    const s=await store.read(body.sessionId);
+    return s.managed?managed.reply(body.messages):null;
+  }
+  const baseTransport=await createMemoryTransport({...options,directory:dispatchDirectory(options),cardId,parameterProfile:'published-hall-v1',modelPolicy,catalogModels:models.map(m=>m.model)});
+  const transport=trial?trial.stories(baseTransport):baseTransport;
   if(!control)transport.supportsOffline=true;
   const selected=preferredStoryModel(await transport.catalog(),models);
   if(!selected)throw fail('CARD_MODEL_UNAVAILABLE');
   const initial=modelPolicy.controlledChoice(selected),state=createCardState(modelPolicy);
-  const context=createCardContext({cardId,state,assemble:card.assemble});
+  const context=createCardContext({cardId,state,assemble:managed?.assemble??card.assemble});
   const artifacts=['published-archive-host.mjs','published-archive-card.mjs','published-archive-worldbook.mjs','published-controlled-provider.mjs','published-memory-transport.mjs','published-memory-budget.mjs'];
   async function adapterHash(){return sha(canonical(await Promise.all(artifacts.map(async file=>sha(await readFile(new URL(file,import.meta.url)))))));}
   const descriptor={format:5,cardId,mode,workId,versionId,configurationHash,systemHash:sha(card.system),adapterHash:await adapterHash()};
@@ -66,8 +77,18 @@ export async function createPublishedArchiveHost(directory, control, {card, auto
     create(data){if(typeof data?.opening!=='string'||data.opening.length>20000)throw fail('OPENING_INVALID',400);
       return {cardId,mode,name,characterText:data.opening,world:null,params:{}};},
     bind:s=>({format:5,descriptor,hash:runtime.hash,setupHash:setupHash(s)}),
-    status:s=>({compatible:s.cardId===cardId&&s.mode===mode&&s.runtime?.hash===runtime.hash&&sha(canonical(s.runtime.descriptor))===runtime.hash&&s.runtime.setupHash===setupHash(s)})};
-  const Store=createMemoryStoreClass(profile);
+    project(s) {
+      if(!managed)return {};
+      const view=managed.view(s);
+      return view?{managed:view}:{};
+    },
+    status(s) {
+      const compatible=s.cardId===cardId&&s.mode===mode&&(!s.managed||!!managed)&&
+        publishedDescriptorMatches(s,runtime)&&s.runtime.setupHash===setupHash(s);
+      return compatible?{compatible}:{compatible,code:'PUBLISHED_RUNTIME_INCOMPATIBLE'};
+    }};
+  const Base=createMemoryStoreClass(profile);
+  const Store=managed?withManagedStore(Base,profile,managed):Base;
   const store=new Store(directory,()=>{throw fail('NO_OFFLINE_FALLBACK');});
   await store.init();store.autoSummaryV2=autoSummaryV2;
   const plugins=await createPluginService({directory:join(directory,'plugins'),lookupSession:id=>store.pluginSession(id),loadCatalog:async()=>{
@@ -79,6 +100,7 @@ export async function createPublishedArchiveHost(directory, control, {card, auto
   store.connectMemory(plugins,transport);
   const http=createCardHttp({store,integrated:{store,transport,profile},features:true,branches:true,realControl:control,cardId,name,render:safeHtml});
   async function handle(request) {
+    if(managed)request={...request,send:managed.present(request.send)};
     const match = request.method === 'POST' && /^api\/sessions\/([a-zA-Z0-9-]+)\/send$/.exec(request.route);
     if (match && typeof request.data?.input === 'string') {
       const session = await store.read(match[1]), {operationId, input} = request.data;
@@ -111,7 +133,7 @@ export async function createPublishedArchiveHost(directory, control, {card, auto
     }
     return http.handle(request);
   }
-  return {plugins,store,handle};
+  return {plugins,store,handle,managed,actionPort:trial?.actions(transport.budget)};
 }
 
 // A rewrite needs both an illustration allowance and a slot from the same

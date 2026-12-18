@@ -1,0 +1,134 @@
+/* Belongs to the ordinary chat host, outside the story HTML. */
+.rpg-chat-workspace .managed-strip {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  max-width:1000px;
+  margin:0 auto 8px;
+  font-size:13px;
+  font-variant-numeric:tabular-nums;
+}
+.rpg-chat-workspace .managed-strip button {
+  border:0;
+  color:var(--chat-blue);
+  background:transparent;
+  min-height:38px;
+  padding:6px 0;
+  font-size:inherit;
+  line-height:1.35;
+  cursor:pointer;
+}
+.rpg-chat-workspace .managed-strip .managed-entry {
+  min-width:0;
+  flex:1;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:2px 12px;
+  text-align:left;
+}
+.managed-entry span {color:var(--chat-muted);font-size:12px}
+.managed-entry strong {font-weight:600}
+.rpg-chat-workspace .managed-strip .managed-intent {
+  border:1px solid var(--chat-line);
+  padding:6px 12px;
+  border-radius:7px;
+  background:var(--chat-surface);
+  flex-shrink:0;
+}
+.rpg-chat-workspace .managed-strip .managed-next,
+.rpg-chat-workspace .managed-dialog .managed-next {
+  border:0;
+  background:#2858a2;
+  border-radius:7px;
+  color:#fff;
+  padding:8px 12px;
+  flex-shrink:0;
+}
+.rpg-chat-workspace :is(.managed-strip,.managed-dialog) button:disabled {cursor:default;opacity:.54}
+.rpg-chat-workspace :is(.managed-strip,.managed-dialog) :is(summary,button):focus-visible {
+  outline:2px solid var(--chat-blue);outline-offset:3px;
+}
+.rpg-chat-workspace .managed-strip .managed-entry:hover strong {text-decoration:underline;text-underline-offset:4px}
+.rpg-chat-workspace dialog.chat-dialog.managed-dialog {
+  width:min(560px,calc(100vw - 24px));
+  max-height:calc(100dvh - 32px);
+  overscroll-behavior:contain;
+  overflow-y:auto;
+  background:var(--chat-surface);
+  color:var(--chat-ink);
+  border:1px solid var(--chat-line);
+  line-height:1.6;
+  font-size:14px;
+  font-variant-numeric:tabular-nums;
+  color-scheme:inherit;
+}
+.rpg-chat-workspace .managed-dialog>header {background:var(--chat-surface);border-color:var(--chat-line)}
+.rpg-chat-workspace .managed-dialog :is(h2,h3) {color:var(--chat-ink);letter-spacing:normal}
+.rpg-chat-workspace .managed-dialog h2 {font-size:19px;margin:0}
+.rpg-chat-workspace .managed-dialog h3 {font-size:15px;font-weight:600;margin:0 0 8px}
+.rpg-chat-workspace .managed-dialog .secondary {background:var(--chat-surface);color:var(--chat-blue);padding:6px 12px}
+.managed-content {overflow-wrap:anywhere}
+.managed-content :is(fieldset,blockquote,ul,dl) {margin:0;padding:0;border:0}
+.managed-content fieldset {display:grid;gap:4px;margin-bottom:16px}
+.managed-content legend {color:var(--chat-muted);font-size:13px;padding:0 0 4px}
+.managed-content label {display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer}
+.managed-content input[type=radio] {width:18px;height:18px;margin:0;accent-color:#2858a2}
+.managed-content small,.managed-help,.managed-buttons span {
+  display:block;color:var(--chat-muted);font-size:13px;font-weight:400;line-height:1.55
+}
+.managed-content details {border-top:1px solid var(--chat-line)}
+.managed-content summary {padding:12px 0;font-size:15px;font-weight:600;cursor:pointer}
+.managed-content details[open] {padding-bottom:12px}
+.managed-content :is(p,blockquote) {margin:12px 0}
+.managed-content .managed-status,.managed-content .managed-review {
+  padding:12px 16px;margin:12px 0;background:var(--chat-bg);border-inline-start:3px solid var(--chat-blue)
+}
+.managed-content .managed-status {font-weight:500}
+.managed-list li,.managed-values>div {
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 0;gap:8px 16px;border-bottom:1px solid var(--chat-line)
+}
+.managed-list li:last-child,.managed-values>div:last-child {border:0}
+.managed-values>div {display:grid;align-items:start;grid-template-columns:minmax(84px,1fr) 2.2fr;padding:6px 0}
+.managed-values dt {color:var(--chat-muted)}
+.managed-values dd {margin:0}
+.managed-list li button {flex-shrink:0}
+.managed-log {margin:4px 0 16px}
+.managed-evidence {display:grid;gap:16px}
+.managed-evidence section>div+div {margin-top:12px;padding-top:10px;border-top:1px dashed var(--chat-line)}
+.managed-evidence section p {margin:4px 0}
+.managed-evidence small {font-variant-numeric:tabular-nums}
+.managed-evidence .managed-alternative {margin-top:10px;padding:8px 12px;background:var(--chat-bg);border-radius:6px}
+.managed-evidence .managed-alternative strong {color:var(--chat-blue)}
+.managed-evidence .managed-observers {padding:12px 16px;border-inline-start:3px solid var(--chat-blue);background:var(--chat-bg)}
+.managed-evidence .managed-observers small {margin-top:8px}
+.managed-log h3 small {float:right}
+.managed-buttons {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 6px}
+.managed-buttons .chat-primary {padding:8px 16px}
+.managed-invite {margin:12px 0 18px;padding:14px 16px;border:1px solid var(--chat-line);border-radius:10px}
+.managed-invite .managed-help {margin:4px 0}
+.managed-invite .managed-buttons {margin:10px 0 0}
+.rpg-chat-workspace .managed-spoken {
+  padding:12px 16px;margin:8px 0 20px;overflow-wrap:anywhere;line-height:1.65;
+  border-inline-start:3px solid var(--chat-blue);background:var(--chat-bg);color:var(--chat-ink);
+}
+.rpg-chat-workspace .managed-spoken strong {font-size:14px;color:var(--chat-blue)}
+.rpg-chat-workspace :is(.managed-spoken,.managed-speaker) blockquote {
+  margin:6px 0 10px;padding:0;border:0;color:var(--chat-ink);font-size:16px;line-height:1.7
+}
+.rpg-chat-workspace .managed-spoken summary {cursor:pointer;font-size:13px;color:var(--chat-muted)}
+.rpg-chat-workspace .managed-citations {list-style:none;padding:0;margin:0;text-align:left}
+.rpg-chat-workspace .managed-citations li {
+  margin-top:8px;padding-top:8px;border-top:1px solid var(--chat-line);font-size:14px;line-height:1.6
+}
+.rpg-chat-workspace .managed-citations span {display:block;color:var(--chat-muted);font-size:13px}
+@media(max-width:520px) {
+  .rpg-chat-workspace .managed-strip {gap:6px;margin-bottom:6px}
+  .rpg-chat-workspace .managed-strip .managed-entry {flex-direction:column;align-items:start}
+  .rpg-chat-workspace .managed-strip :is(.managed-intent,.managed-next) {padding:8px;font-size:12px}
+  .rpg-chat-workspace dialog.chat-dialog.managed-dialog {padding:16px}
+  .rpg-chat-workspace dialog.managed-dialog>header {top:-16px}
+  .managed-content .managed-review {padding:12px}
+  .managed-buttons {gap:8px}
+}
