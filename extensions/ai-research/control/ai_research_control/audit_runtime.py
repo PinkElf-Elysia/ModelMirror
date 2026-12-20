@@ -8,7 +8,7 @@ from typing import Any
 from mlflow import MlflowClient
 
 from .config import Settings
-from .evidence import verify_receipt
+from .evidence import verify_persisted_receipt
 from .store import RunStore
 
 
@@ -39,7 +39,7 @@ def audit_run(
         raise RuntimeError(f"{run_id}: evidence is not synced")
     evidence_dir = (settings.evidence_root / run_id).resolve()
     evidence_dir.relative_to(settings.evidence_root.resolve())
-    verify_receipt(evidence_dir, receipt)
+    verify_persisted_receipt(evidence_dir, receipt)
     for path in evidence_dir.iterdir():
         if not path.is_file() or path.is_symlink():
             continue
@@ -50,6 +50,9 @@ def audit_run(
             raise RuntimeError(f"{run_id}: credential material detected in evidence")
 
     expected = {
+        "runId": run_id,
+        "fixtureId": run["fixture_id"],
+        "caseId": run["case_id"],
         "outcome": run["outcome"],
         "inspectStatus": run["inspect_status"],
         "cancelRequested": run["cancel_requested"],
@@ -76,6 +79,12 @@ def audit_run(
     if mlflow_ids.get("runId") != run.get("mlflow_run_id"):
         raise RuntimeError(f"{run_id}: MLflow run identity disagrees with ledger")
     mlflow_run = client.get_run(str(mlflow_ids["runId"]))
+    if (
+        mlflow_run.info.run_id != mlflow_ids["runId"]
+        or mlflow_run.info.experiment_id != str(mlflow_ids["experimentId"])
+        or mlflow_run.data.tags.get("modelmirror.run_id") != run_id
+    ):
+        raise RuntimeError(f"{run_id}: MLflow response identity disagrees with receipt")
     if set(mlflow_run.data.metrics) - ALLOWED_METRICS:
         raise RuntimeError(f"{run_id}: scientific or unknown metric detected")
     if (
@@ -93,18 +102,29 @@ def audit_run(
     trace = client.get_trace(str(mlflow_ids["traceId"]), display=False)
     trace_experiment = trace.info.trace_location.mlflow_experiment
     if (
-        trace.info.tags.get("modelmirror.run_id") != run_id
+        trace.info.trace_id != mlflow_ids["traceId"]
+        or trace.info.tags.get("modelmirror.run_id") != run_id
         or trace_experiment is None
         or trace_experiment.experiment_id != str(mlflow_ids["experimentId"])
         or not trace.data.spans
     ):
         raise RuntimeError(f"{run_id}: MLflow trace identity or content is inconsistent")
-    return {
+    result = {
         "runId": run_id,
         "mlflowRunId": mlflow_ids["runId"],
         "traceId": mlflow_ids["traceId"],
         "artifactCount": len(artifact_names),
     }
+    # Full must distinguish the three success probes. Ordinary single-run
+    # audits have no role, and the ledger key never leaves this process.
+    match = re.fullmatch(
+        r"(?:ar0:[0-9a-f]{32}:(success|error|cancel|outbox|worker-restart)"
+        r"|ar1:[0-9a-f]{32}:(view-degraded))",
+        run["idempotency_key"],
+    )
+    if match:
+        result["fixtureRole"] = match[1] or match[2]
+    return result
 
 
 def main() -> int:

@@ -1252,19 +1252,31 @@ def _manifest_case(
     runtime = module_root / "runtime"
     diagnostics = runtime / "diagnostics" / "verify-test"
     diagnostics.mkdir(parents=True)
+    pairs = [
+        {"runId": f"ar0_{i:032x}", "mlflowRunId": f"{i + 10:032x}"}
+        for i in range(6)
+    ]
     values = {
-        "acceptance-state.json": {"runs": ["run-1", "run-2", "run-3"]},
-        "view-degraded-state.json": {
-            "schemaVersion": 1, "status": "passed", "runId": "run-view"
+        "acceptance-state.json": {
+            "runs": [row["runId"] for row in pairs[:3]],
+            "mlflowRuns": [row["mlflowRunId"] for row in pairs[:3]],
         },
-        "outbox-state.json": {"runId": "run-4"},
-        "worker-restart-state.json": {"runId": "run-5"},
+        "view-degraded-state.json": {"schemaVersion": 1, "status": "passed", **pairs[3]},
+        "outbox-state.json": {
+            "status": "passed", **pairs[4],
+            "offline": {"runId": pairs[4]["runId"], "evidenceState": "failed"},
+        },
+        "worker-restart-state.json": {"status": "passed", **pairs[5]},
+        # Runtime audit order is not evidence of a role or of an MLflow pairing.
         "runtime-audit.json": {
             "status": "passed",
             "runs": [
-                *[{"runId": f"run-{i}"} for i in range(1, 6)],
-                {"runId": "run-view"},
-            ],
+                {**entry, "fixtureRole": role}
+                for entry, role in zip(
+                    pairs, ("success", "error", "cancel", "view-degraded", "outbox", "worker-restart"),
+                    strict=True,
+                )
+            ][::-1],
         },
         "security-attacks.json": {
             "status": "passed", "checks": sorted(acceptance_manifest.SECURITY_CHECKS)
@@ -1390,6 +1402,78 @@ def test_acceptance_manifest_rejects_unbound_or_incomplete_evidence(
         else:
             value["runs"][0]["runId"] = "different-run"
         path.write_text(json.dumps(value), encoding="utf-8")
+    with pytest.raises(acceptance_manifest.ManifestFailure):
+        acceptance_manifest.main(argv)
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("attack", [
+    "empty", "missing", "extra", "non-list", "short-mlflow", "swapped-mlflow",
+    "shared-mlflow", "duplicate-run", "duplicate-audit", "missing-audit-id",
+    "invalid-pair", "view", "outbox", "worker-restart", "pending-outbox",
+    "exchanged-probes", "repeated-role", "unknown-role", "missing-role",
+    "missing-offline", "mismatched-offline", "already-synced",
+])
+def test_acceptance_manifest_refuses_incomplete_fixture_bindings(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, attack: str
+) -> None:
+    argv, output, _, _ = _manifest_case(monkeypatch, tmp_path)
+    files = {p.name: json.loads(p.read_bytes()) for p in output.parent.glob("*.json")}
+    initial = files["acceptance-state.json"]
+    audited = files["runtime-audit.json"]["runs"]
+    if attack in {"empty", "missing", "extra"}:
+        replacement = audited[-3:][::-1]
+        if attack == "extra":
+            replacement.append({"runId": "ar0_" + "a" * 32, "mlflowRunId": "f" * 32})
+        else:
+            replacement = replacement[:0 if attack == "empty" else 2]
+        initial["runs"] = [item["runId"] for item in replacement]
+        initial["mlflowRuns"] = [item["mlflowRunId"] for item in replacement]
+        audited[-3:] = replacement
+    elif attack == "non-list":
+        initial["runs"] = dict.fromkeys(initial["runs"])
+    elif attack == "short-mlflow":
+        initial["mlflowRuns"].pop()
+    elif attack == "swapped-mlflow":
+        audited[0]["mlflowRunId"], audited[-1]["mlflowRunId"] = (
+            audited[-1]["mlflowRunId"], audited[0]["mlflowRunId"]
+        )
+    elif attack == "shared-mlflow":
+        audited[0]["mlflowRunId"] = files["worker-restart-state.json"]["mlflowRunId"] = (
+            initial["mlflowRuns"][0]
+        )
+    elif attack == "duplicate-run":
+        initial["runs"][0] = audited[-1]["runId"] = initial["runs"][1]
+    elif attack == "duplicate-audit":
+        audited.append(audited[-1])
+    elif attack == "missing-audit-id":
+        del audited[0]["mlflowRunId"]
+    elif attack == "invalid-pair":
+        initial["mlflowRuns"][0] = audited[-1]["mlflowRunId"] = None
+    elif attack == "exchanged-probes":
+        a, b = "view-degraded-state.json", "outbox-state.json"
+        for field in ("runId", "mlflowRunId"):
+            files[a][field], files[b][field] = files[b][field], files[a][field]
+        files[b]["offline"]["runId"] = files[b]["runId"]
+    elif attack == "missing-offline":
+        del files["outbox-state.json"]["offline"]
+    elif attack == "mismatched-offline":
+        files["outbox-state.json"]["offline"]["runId"] = initial["runs"][0]
+    elif attack == "already-synced":
+        files["outbox-state.json"]["offline"]["evidenceState"] = "synced"
+    elif attack == "repeated-role":
+        audited[0]["fixtureRole"] = audited[1]["fixtureRole"]
+    elif attack == "unknown-role":
+        audited[0]["fixtureRole"] = "unknown"
+    elif attack == "missing-role":
+        del audited[0]["fixtureRole"]
+    elif attack == "pending-outbox":
+        del files["outbox-state.json"]["status"]
+    else:
+        name = "view-degraded" if attack == "view" else attack
+        del files[f"{name}-state.json"]["mlflowRunId"]
+    for name, value in files.items():
+        (output.parent / name).write_text(json.dumps(value), encoding="utf-8")
     with pytest.raises(acceptance_manifest.ManifestFailure):
         acceptance_manifest.main(argv)
     assert not output.exists()

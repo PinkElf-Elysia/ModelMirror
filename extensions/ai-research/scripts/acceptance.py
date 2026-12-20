@@ -4,6 +4,7 @@ import argparse
 import concurrent.futures
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -40,6 +41,14 @@ TRACKING = loopback_url("AI_RESEARCH_ACCEPTANCE_TRACKING_URL", "AI_RESEARCH_MLFL
 INSPECT_VIEW = loopback_url(
     "AI_RESEARCH_ACCEPTANCE_INSPECT_VIEW_URL", "AI_RESEARCH_INSPECT_VIEW_PORT", 8793
 )
+
+
+# The two initial state arrays use this case order.
+INITIAL_CASES = {
+    "success": ("success", "success"),
+    "task_error": ("task_error", "error"),
+    "long_running_cancel": ("cancelled", "error"),
+}
 
 
 class AcceptanceFailure(RuntimeError):
@@ -107,6 +116,11 @@ def create(case_id: str, key: str) -> tuple[int, dict[str, Any]]:
     )
     if status not in {200, 201} or not isinstance(body, dict):
         raise AcceptanceFailure(f"create {case_id} failed: {status} {body}")
+    if (
+        body.get("caseId") != case_id or body.get("fixtureId") != "inspect-smoke-v1"
+        or not isinstance(body.get("runId"), str) or not re.fullmatch(r"ar0_[0-9a-f]{32}", body["runId"])
+    ):
+        raise AcceptanceFailure("created fixture identity differs from the requested case")
     return status, body
 
 
@@ -117,6 +131,8 @@ def wait_run(run_id: str, timeout: float = 240.0) -> dict[str, Any]:
         status, body = request("GET", f"{CONTROL}/api/v1/runs/{run_id}")
         last = (status, body)
         if status == 200 and body.get("phase") == "terminal" and body.get("evidenceState") == "synced":
+            if body.get("runId") != run_id:
+                raise AcceptanceFailure("synced fixture returned a different run")
             return body
         time.sleep(0.5)
     raise AcceptanceFailure(f"run did not become terminal and synced: {last}")
@@ -127,16 +143,23 @@ def wait_running(run_id: str, timeout: float = 60.0) -> dict[str, Any]:
     while time.monotonic() < deadline:
         status, body = request("GET", f"{CONTROL}/api/v1/runs/{run_id}")
         if status == 200 and body.get("phase") == "running":
+            if body.get("runId") != run_id:
+                raise AcceptanceFailure("running fixture returned a different run")
             return body
         time.sleep(0.25)
     raise AcceptanceFailure("cancellation fixture never entered running phase")
 
 
-def verify_run(run: dict[str, Any], outcome: str, inspect_status: str) -> None:
-    if run.get("outcome") != outcome or run.get("inspectStatus") != inspect_status:
-        raise AcceptanceFailure(f"unexpected terminal mapping: {run}")
-    if not run.get("mlflowRunId"):
-        raise AcceptanceFailure("synced run is missing MLflow identity")
+def verify_run(run: dict[str, Any], case_id: str) -> None:
+    if (
+        run.get("fixtureId") != "inspect-smoke-v1" or run.get("caseId") != case_id
+        or (run.get("outcome"), run.get("inspectStatus")) != INITIAL_CASES[case_id]
+    ):
+        raise AcceptanceFailure("unexpected fixture or terminal mapping")
+    if case_id == "long_running_cancel" and (
+        run.get("cancelRequested") is not True or run.get("cancelApplied") is not True
+    ):
+        raise AcceptanceFailure("cancel request/applied facts were not preserved")
 
 
 def verify_console_evidence(run: dict[str, Any]) -> None:
@@ -168,13 +191,20 @@ def verify_console_evidence(run: dict[str, Any]) -> None:
 
 
 def verify_mlflow_run(run: dict[str, Any]) -> None:
-    run_id = urllib.parse.quote(str(run["mlflowRunId"]), safe="")
+    tracking_id = run.get("mlflowRunId")
+    if not isinstance(tracking_id, str) or not re.fullmatch(r"[0-9a-f]{32}", tracking_id):
+        raise AcceptanceFailure("synced run is missing a valid MLflow identity")
+    run_id = urllib.parse.quote(tracking_id, safe="")
     status, payload = request(
         "GET", f"{TRACKING}/api/2.0/mlflow/runs/get?run_id={run_id}"
     )
     if status != 200 or not isinstance(payload, dict):
         raise AcceptanceFailure(f"MLflow run was not readable: {status} {payload}")
-    data = ((payload.get("run") or {}).get("data") or {})
+    tracked = payload.get("run") or {}
+    data = tracked.get("data") or {}
+    owners = [t.get("value") for t in data.get("tags", []) if t.get("key") == "modelmirror.run_id"]
+    if (tracked.get("info") or {}).get("run_id") != tracking_id or owners != [run["runId"]]:
+        raise AcceptanceFailure("MLflow run does not belong to the verified fixture")
     metric_keys = {item.get("key") for item in data.get("metrics", [])}
     if not metric_keys.issubset({"duration_seconds", "artifact_count"}):
         raise AcceptanceFailure(f"unexpected or scientific MLflow metrics: {metric_keys}")
@@ -205,6 +235,32 @@ def wait_terminal_without_sync(run_id: str, timeout: float = 240.0) -> dict[str,
 def write_state(path: Path, value: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def initial_bindings(state: dict[str, Any]) -> list[tuple[str, str]]:
+    if not isinstance(state, dict):
+        raise AcceptanceFailure("invalid initial fixture state")
+    runs, tracking = state.get("runs"), state.get("mlflowRuns")
+    for ids, pattern in ((runs, r"ar0_[0-9a-f]{32}"), (tracking, r"[0-9a-f]{32}")):
+        if (
+            not isinstance(ids, list) or len(ids) != len(INITIAL_CASES)
+            or any(not isinstance(value, str) or not re.fullmatch(pattern, value) for value in ids)
+            or len(set(ids)) != len(ids)
+        ):
+            raise AcceptanceFailure("expected one distinct identity per initial fixture")
+    return list(zip(runs, tracking, strict=True))
+
+
+def write_verified_run(
+    path: Path, run: dict[str, Any], *, offline: dict[str, str] | None = None
+) -> None:
+    state = {
+        "schemaVersion": 1, "status": "passed",
+        "runId": run["runId"], "mlflowRunId": run["mlflowRunId"],
+    }
+    if offline is not None:
+        state["offline"] = offline
+    write_state(path, state)
 
 
 def initial(state_path: Path) -> None:
@@ -253,7 +309,7 @@ def initial(state_path: Path) -> None:
     success_key = f"ar0:{suffix}:success"
     created_status, created = create("success", success_key)
     success = wait_run(created["runId"])
-    verify_run(success, "success", "success")
+    verify_run(success, "success")
     verify_mlflow_run(success)
     verify_console_evidence(success)
     if success.get("replayVerified") is not True:
@@ -275,7 +331,7 @@ def initial(state_path: Path) -> None:
 
     _, error_created = create("task_error", f"ar0:{suffix}:error")
     task_error = wait_run(error_created["runId"])
-    verify_run(task_error, "task_error", "error")
+    verify_run(task_error, "task_error")
     verify_mlflow_run(task_error)
     verify_console_evidence(task_error)
 
@@ -293,11 +349,9 @@ def initial(state_path: Path) -> None:
     if any(status != 200 for status, _ in cancel_results):
         raise AcceptanceFailure(f"concurrent cancel request failed: {cancel_results}")
     cancelled = wait_run(cancel_created["runId"])
-    verify_run(cancelled, "cancelled", "error")
+    verify_run(cancelled, "long_running_cancel")
     verify_mlflow_run(cancelled)
     verify_console_evidence(cancelled)
-    if cancelled.get("cancelRequested") is not True or cancelled.get("cancelApplied") is not True:
-        raise AcceptanceFailure("cancel request/applied facts were not preserved")
     terminal_facts = {
         key: cancelled.get(key)
         for key in (
@@ -382,17 +436,13 @@ def initial(state_path: Path) -> None:
     if wrong_trace < 400:
         raise AcceptanceFailure("MLflow accepted an OTLP trace for an unknown experiment")
 
-    write_state(
-        state_path,
-        {
-            "runs": [success["runId"], task_error["runId"], cancelled["runId"]],
-            "mlflowRuns": [
-                success["mlflowRunId"],
-                task_error["mlflowRunId"],
-                cancelled["mlflowRunId"],
-            ],
-        },
-    )
+    initial_runs = [success, task_error, cancelled]
+    state = {
+        "runs": [run["runId"] for run in initial_runs],
+        "mlflowRuns": [run["mlflowRunId"] for run in initial_runs],
+    }
+    initial_bindings(state)
+    write_state(state_path, state)
     print("initial fixture acceptance passed")
 
 
@@ -415,13 +465,10 @@ def view_degraded(state_path: Path) -> None:
     if status != 200 or system.get("status") != "degraded" or ready_status != 200 or created_status != 201:
         raise AcceptanceFailure(f"optional View incorrectly changed readiness: {system} {ready}")
     completed = wait_run(created["runId"])
-    verify_run(completed, "success", "success")
+    verify_run(completed, "success")
     verify_mlflow_run(completed)
     verify_console_evidence(completed)
-    write_state(
-        state_path,
-        {"schemaVersion": 1, "status": "passed", "runId": completed["runId"]},
-    )
+    write_verified_run(state_path, completed)
     print("optional Inspect View degraded acceptance passed")
 
 
@@ -449,17 +496,17 @@ def required_not_ready(_: Path) -> None:
 
 
 def recovery(state_path: Path) -> None:
+    bindings = initial_bindings(json.loads(state_path.read_text(encoding="utf-8")))
     wait_ready()
-    state = json.loads(state_path.read_text(encoding="utf-8"))
-    for index, run_id in enumerate(state["runs"]):
+    for case_id, (run_id, tracking_id) in zip(INITIAL_CASES, bindings, strict=True):
         status, run = request("GET", f"{CONTROL}/api/v1/runs/{run_id}")
         if (
-            status != 200
-            or run.get("phase") != "terminal"
-            or run.get("evidenceState") != "synced"
-            or run.get("mlflowRunId") != state["mlflowRuns"][index]
+            status != 200 or not isinstance(run, dict) or run.get("runId") != run_id
+            or run.get("phase") != "terminal" or run.get("evidenceState") != "synced"
+            or run.get("mlflowRunId") != tracking_id
         ):
-            raise AcceptanceFailure(f"run did not survive restart: {run_id} {run}")
+            raise AcceptanceFailure(f"run did not survive restart: {run_id}")
+        verify_run(run, case_id)
     print("restart recovery acceptance passed")
 
 
@@ -471,22 +518,43 @@ def outbox_create(state_path: Path) -> None:
     print("outbox fixture is running")
 
 
+def read_probe_state(path: Path) -> dict[str, Any]:
+    state = json.loads(path.read_text(encoding="utf-8"))
+    if (
+        not isinstance(state, dict) or not isinstance(state.get("runId"), str)
+        or not re.fullmatch(r"ar0_[0-9a-f]{32}", state["runId"])
+    ):
+        raise AcceptanceFailure("invalid probe run identity")
+    return state
+
+
 def outbox_terminal(state_path: Path) -> None:
-    run_id = json.loads(state_path.read_text(encoding="utf-8"))["runId"]
+    run_id = read_probe_state(state_path)["runId"]
     run = wait_terminal_without_sync(run_id)
-    if run.get("outcome") != "success" or run.get("evidenceState") not in {"pending", "failed"}:
+    verify_run(run, "success")
+    if run.get("runId") != run_id or run.get("evidenceState") not in ("pending", "failed"):
         raise AcceptanceFailure(f"offline terminal/outbox state was not preserved: {run}")
-    if run.get("mlflowRunId") is not None:
+    if "mlflowRunId" not in run or run["mlflowRunId"] is not None:
         raise AcceptanceFailure("offline run acquired a false MLflow identity")
+    write_state(state_path, {
+        "runId": run_id, "offline": {"runId": run_id, "evidenceState": run["evidenceState"]},
+    })
     print("offline terminal remained in the durable outbox")
 
 
 def outbox_recovery(state_path: Path) -> None:
+    state = read_probe_state(state_path)
+    run_id, offline = state["runId"], state.get("offline")
+    if (
+        not isinstance(offline, dict) or offline.get("runId") != run_id
+        or offline.get("evidenceState") not in ("pending", "failed")
+    ):
+        raise AcceptanceFailure("missing offline observation for this outbox run")
     wait_ready()
-    run_id = json.loads(state_path.read_text(encoding="utf-8"))["runId"]
     run = wait_run(run_id)
-    verify_run(run, "success", "success")
+    verify_run(run, "success")
     verify_mlflow_run(run)
+    write_verified_run(state_path, run, offline=offline)
     print("outbox synchronized after MLflow recovery")
 
 
@@ -500,15 +568,18 @@ def worker_restart_create(state_path: Path) -> None:
 
 def worker_restart_recovery(state_path: Path) -> None:
     wait_ready()
-    run_id = json.loads(state_path.read_text(encoding="utf-8"))["runId"]
+    run_id = read_probe_state(state_path)["runId"]
     run = wait_run(run_id)
     if (
-        run.get("outcome") != "infrastructure_error"
+        run.get("fixtureId") != "inspect-smoke-v1"
+        or run.get("caseId") != "long_running_cancel"
+        or run.get("outcome") != "infrastructure_error"
         or run.get("inspectStatus") != "started"
         or run.get("errorType") != "WorkerRestarted"
     ):
         raise AcceptanceFailure(f"worker restart was misclassified: {run}")
     verify_mlflow_run(run)
+    write_verified_run(state_path, run)
     print("worker restart failed closed as infrastructure_error")
 
 
