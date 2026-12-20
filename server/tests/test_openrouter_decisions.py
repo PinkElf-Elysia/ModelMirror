@@ -10,6 +10,45 @@ from server import main as main_module
 from server.main import app
 
 
+def test_december_decision_models_enforce_their_own_question_limits() -> None:
+    request = main_module.OpenRouterDecisionRequest
+    question = {
+        "type": "noul",
+        "instructions": "Was this text written by an AI model?",
+        "criteria": {"true": "Written by an AI model", "false": "Written by a human"},
+    }
+    questions = {"is_ai": question}
+    text = "word " * 25
+    assert request(model="morph/prism", state=text, questions=questions).questions == questions
+    with pytest.raises(ValueError, match="25 words"):
+        request(model="morph/prism", state="word  " * 24, questions=questions)
+    with pytest.raises(ValueError, match="fixed AI text"):
+        request(model="morph/prism", state=text, questions={
+            "is_ai": {**question, "instructions": "Is it urgent?"},
+        })
+    group = {f"q{i}": question for i in range(16)}
+    assert len(request(model="nace-ai/drex-max-v2", state=text, questions=group).questions) == 16
+    with pytest.raises(ValueError, match="16 questions"):
+        request(model="nace-ai/drex-max-v2", state=text, questions={**group, "q16": question})
+
+
+@pytest.mark.parametrize("kind,limit", [("choice", 16), ("score", 10)])
+def test_raven_question_limits(kind, limit):
+    def request(size):
+        levels = [f"level {i}" for i in range(size)]
+        return main_module.OpenRouterDecisionRequest(
+            model="langchain/raven-1:free", state="An agent attempted a task.",
+            questions={"result": {
+                "type": kind, "instructions": "Assess the result.",
+                "criteria": {str(i): v for i, v in enumerate(levels)} if kind == "choice" else levels,
+            }},
+        )
+
+    assert request(limit).model == "langchain/raven-1:free"
+    with pytest.raises(ValueError, match=f"2 to {limit}"):
+        request(limit + 1)
+
+
 @pytest_asyncio.fixture
 async def client():
     async with httpx.AsyncClient(
@@ -20,7 +59,34 @@ async def client():
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("model_id", ["heygen/heygen-decision-1", "heygen/heygen-decision-1-turbo", "nace-ai/drex-max-finance", "parallel/decisions-fast:free", "parallel/decisions-fast", "perplexity/pplx-decider-flash-v1.2", "perplexity/pplx-decider-v1.2", "~perplexity/pplx-decider-flash-latest", "respan/span-02", "liquid/d1-ultra", "typesafe/jev-1.13", "typesafe/jev-1.14", "~typesafe/jev-latest", "~perplexity/pplx-decider-latest"])
+@pytest.mark.parametrize("model_id", [
+    "levanto/sage2",
+    "typesafe/jev-1.16",
+    "langchain/raven-1:free",
+    "perplexity/guardian-1-decider",
+    "nvidia/nemotron-3.5-decision-8b",
+    "nvidia/nemotron-3.5-decision-8b:free",
+    "~perplexity/guardian-decider-latest",
+    "google/gemini-decision-2",
+    "~google/gemini-decision-latest",
+    "liquid/d1.3",
+    "celeris/celeris-1.1-decision",
+    "nace-ai/drex-max-v2",
+    "heygen/heygen-decision-1",
+    "heygen/heygen-decision-1-turbo",
+    "nace-ai/drex-max-finance",
+    "parallel/decisions-fast:free",
+    "parallel/decisions-fast",
+    "perplexity/pplx-decider-flash-v1.2",
+    "perplexity/pplx-decider-v1.2",
+    "~perplexity/pplx-decider-flash-latest",
+    "respan/span-02",
+    "liquid/d1-ultra",
+    "typesafe/jev-1.13",
+    "typesafe/jev-1.14",
+    "~typesafe/jev-latest",
+    "~perplexity/pplx-decider-latest",
+])
 async def test_decisions_proxy_uses_dedicated_openrouter_contract(
     client: httpx.AsyncClient,
     monkeypatch: pytest.MonkeyPatch,

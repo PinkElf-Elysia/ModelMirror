@@ -7,6 +7,27 @@ const source = {
   pricing: { prompt: "0.1" },
 };
 
+test("StepAudio 3 and Fish S3 Pro check duration, character and UTF-8 byte SKUs, not tokens", () => {
+  for (const [id, prompt, unit, usd, sku, label, key] of [
+    ["stepfun/stepaudio-3-asr-max", "0.0001667", "audio_hour", 0.60012, "Audio Seconds", "/second", "stt:audio_seconds"],
+    ["stepfun/stepaudio-3-tts", "0.000014", "character_million", 14, "Characters", "/M characters", "tts:characters"],
+    ["fish-audio/s3-pro", "0.000015", "utf8_byte_million", 15, "UTF-8 Bytes", "/M UTF-8 bytes", "fish_audio_tts:utf8_bytes"],
+  ]) {
+    const model = { id, pricing_basis: "media", media_pricing: { unit, usd } };
+    const endpoint = {
+      model_variant_slug: id, pricing: { prompt }, pricing_json: { [key]: prompt },
+      display_pricing: [{ kind: "unit", sku_label: sku, price: prompt, unitLabel: label }],
+    };
+    const audit = (local, entry = endpoint) => auditAudioHourPricingOverlays({
+      localModels: [local], sourceModels: [{ id, pricing: { prompt } }], marketModels: [{ endpoint: entry }],
+    });
+    assert.deepEqual(audit(model), []);
+    assert.ok(audit({ id })[0].reasons.includes("overlay_missing"));
+    assert.ok(audit(model, { ...endpoint, pricing_json: {} })[0].reasons.includes("market_pricing_json_sku_missing"));
+    assert.ok(audit(model, { ...endpoint, display_pricing: [{ ...endpoint.display_pricing[0], unitLabel: "/token" }] })[0].reasons.includes("market_unit_label_mismatch"));
+  }
+});
+
 test("Voxtral 3 audio seconds cannot drift into token pricing", () => {
   for (const [id, prompt] of [["mistralai/voxtral-small-transcribe-3-0", "0.0000666667"], ["mistralai/voxtral-mini-transcribe-3-0", "0.0000583333"], ["x-ai/grok-stt-2.0", "0.0000277777777778"]]) {
     const row = { id, pricing_basis: "media", media_pricing: {unit: "audio_hour", usd: Number(prompt) * 3600} };

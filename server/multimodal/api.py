@@ -394,7 +394,7 @@ async def get_image_models(
 @router.post("/image/generations", response_model=ImageGenerationResult)
 async def generate_image(
     model_id: str = Form(...),
-    prompt: str = Form(...),
+    prompt: str = Form(default=""),
     n: int = Form(default=1),
     resolution: str | None = Form(default=None),
     aspect_ratio: str | None = Form(default=None),

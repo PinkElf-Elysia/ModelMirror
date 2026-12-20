@@ -45,7 +45,8 @@ ALLOWED_AUDIO_FORMATS: dict[str, tuple[str, ...]] = {
     "webm": ("audio/webm", "video/webm", "application/octet-stream"),
     "aac": ("audio/aac", "audio/x-aac", "application/octet-stream"),
 }
-TRANSCRIPTION_PROFILE_VERSION = "stt-contracts-2026-10-22-voxtral3"
+TRANSCRIPTION_PROFILE_VERSION = "stt-contracts-2026-12-15-stepaudio3"
+STEP_AUDIO_ASR_ID = "stepfun/stepaudio-3-asr-max"
 
 
 @dataclass(frozen=True)
@@ -102,6 +103,10 @@ MANUAL_TRANSCRIPTION_PROFILES["meta/muse-voice-transcribe-1.0"] = (
 )
 MANUAL_TRANSCRIPTION_PROFILES["microsoft/azure-llm-speech"] = (
     TranscriptionProfile(input_formats=("wav",))
+)
+MANUAL_TRANSCRIPTION_PROFILES[STEP_AUDIO_ASR_ID] = TranscriptionProfile(
+    input_formats=("wav",),
+    smoke_languages=("auto",),
 )
 for _model_id in ("cohere/transcribe-2", "cohere/transcribe-2-nano"):
     MANUAL_TRANSCRIPTION_PROFILES[_model_id] = TranscriptionProfile(
@@ -231,7 +236,9 @@ class OpenRouterSttAdapter:
                 "format": audio_format,
             },
         }
-        if language:
+        if model_id == STEP_AUDIO_ASR_ID:
+            payload["response_format"] = "json"
+        elif language:
             payload["language"] = language
         client_factory = (
             self._managed_client_factory
@@ -549,6 +556,12 @@ class TranscriptionService:
             else self._model_id(model_id)
         )
         clean_language = self._language(language)
+        if clean_model == STEP_AUDIO_ASR_ID and clean_language is not None:
+            raise MultimodalServiceError(
+                "unsupported_transcription_language",
+                "StepAudio 3 ASR Max 仅支持自动识别语言。",
+                status_code=422,
+            )
         clean_filename, audio_format = self._validate_audio(
             filename,
             content_type,

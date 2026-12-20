@@ -587,9 +587,37 @@ async def test_submit_maps_first_and_last_frames_without_persisting_media(
     assert "data:image" not in dump
 
 
+def test_dec19_video_rates_and_size_blocks() -> None:
+    profile = VideoModelProfile(
+        model_id="bytedance/seedance-2.6", operation="generate_video",
+        supported_resolutions=["720p", "1080p", "4K"],
+        supported_aspect_ratios=["16:9", "1:1"],
+        supported_sizes=["1280x720", "960x960", "1920x1080", "1080x1080", "3840x2160", "2160x2160"],
+        pricing_skus={"video_tokens": "0.0000117", "video_tokens_without_audio": "0.0000117",
+                      "video_tokens_1080p": "0.0000128", "video_tokens_4k": "0.0000052"},
+    )
+    for resolution, ratio, price in [
+        ("720p", "1:1", 0.25272), ("1080p", "16:9", 0.62208), ("4K", "16:9", 1.01088),
+    ]:
+        assert VideoJobService._supports_size_combination(profile, resolution=resolution, aspect_ratio=ratio)
+        assert VideoJobService._estimated_cost_usd(
+            profile, duration=4, resolution=resolution, aspect_ratio=ratio, generate_audio=False, image_input_count=0,
+        ) == pytest.approx(4 * price)
+    profile.supported_sizes.pop()
+    assert not VideoJobService._supports_size_combination(profile, resolution="4K", aspect_ratio="1:1")
+    muse = VideoModelProfile(
+        model_id="meta/muse-video-2", operation="generate_video",
+        pricing_skus={"video_output_seconds_720p": "0.08", "video_input_seconds": "0.08"},
+    )
+    assert VideoJobService._estimated_cost_usd(
+        muse, duration=6, resolution="720p", generate_audio=True, image_input_count=1,
+    ) == pytest.approx(0.48)
+
+
+@pytest.mark.parametrize("model_id", ["bytedance/seedance-2.0-fast", "bytedance/seedance-2.6", "meta/muse-video-2"])
 @pytest.mark.asyncio
 async def test_submit_maps_three_audited_reference_images(
-    tmp_path: Path,
+    tmp_path: Path, model_id: str,
 ) -> None:
     router_instance = router_service(tmp_path)
     adapter = FakeAdapter()
@@ -597,7 +625,7 @@ async def test_submit_maps_three_audited_reference_images(
         router_instance,
         StubCatalog(
             router_instance,
-            model_id="bytedance/seedance-2.0-fast",
+            model_id=model_id,
             supports_reference_images=True,
             max_reference_images=3,
         ),
@@ -605,7 +633,7 @@ async def test_submit_maps_three_audited_reference_images(
     )
 
     job = await service.create(
-        model_id="bytedance/seedance-2.0-fast",
+        model_id=model_id,
         prompt="Preserve these three character references",
         reference_image_filenames=["one.png", "two.png", "three.png"],
         reference_image_content_types=[
@@ -634,7 +662,7 @@ async def test_submit_maps_three_audited_reference_images(
 
     with pytest.raises(MultimodalServiceError) as caught:
         await service.create(
-            model_id="bytedance/seedance-2.0-fast",
+            model_id=model_id,
             prompt="This must not be submitted",
             reference_image_filenames=[f"{index}.png" for index in range(4)],
             reference_image_content_types=["image/png"] * 4,

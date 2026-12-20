@@ -47,7 +47,8 @@ RECRAFT_STYLE_MODEL_IDS = frozenset(
         "recraft/recraft-v4-styles-vector",
     }
 )
-RECRAFT_STYLE_MIN_REFERENCE_EDGE_PX = 256
+RECRAFT_REMOVE_BACKGROUND_ID = "recraft/remove-background"
+RECRAFT_MIN_REFERENCE_EDGE_PX = 256
 
 
 class ImageGenerationItem(BaseModel):
@@ -120,7 +121,21 @@ class ImageGenerationService:
                 "请选择可用的图片生成模型。",
                 status_code=422,
             )
-        if not clean_prompt or len(clean_prompt) > 4_000:
+        if clean_model == RECRAFT_REMOVE_BACKGROUND_ID:
+            if (
+                clean_prompt or n != 1
+                or len(reference_contents) != 1
+                or any(value is not None for value in (
+                    resolution, aspect_ratio, quality, output_format, background,
+                    output_compression, seed,
+                ))
+            ):
+                raise MultimodalServiceError(
+                    "invalid_background_removal_request",
+                    "移除背景仅接受一张原图，不支持提示词或额外参数。",
+                    status_code=422,
+                )
+        elif not clean_prompt or len(clean_prompt) > 4_000:
             raise MultimodalServiceError(
                 "invalid_image_prompt",
                 "创作描述需为 1–4,000 个字符。",
@@ -158,10 +173,9 @@ class ImageGenerationService:
             reference_contents,
         )
 
-        payload: dict[str, Any] = {
-            "model": clean_model,
-            "prompt": clean_prompt,
-        }
+        payload: dict[str, Any] = {"model": clean_model}
+        if clean_prompt:
+            payload["prompt"] = clean_prompt
         for key, value in (
             ("n", n if n != 1 else None),
             ("resolution", resolution),
@@ -473,20 +487,27 @@ class ImageGenerationService:
                     "参考图内容与文件格式不一致，请重新导出后上传。",
                     status_code=422,
                 )
-            if profile.model_id in RECRAFT_STYLE_MODEL_IDS:
+            remove_background = profile.model_id == RECRAFT_REMOVE_BACKGROUND_ID
+            if remove_background or profile.model_id in RECRAFT_STYLE_MODEL_IDS:
                 try:
                     with Image.open(BytesIO(content)) as image:
                         width, height = image.size
-                except (OSError, UnidentifiedImageError) as exc:
+                except (OSError, UnidentifiedImageError, Image.DecompressionBombError) as exc:
                     raise MultimodalServiceError(
                         "invalid_image_reference_content",
                         "参考图内容无法读取，请重新导出后上传。",
                         status_code=422,
                     ) from exc
-                if min(width, height) < RECRAFT_STYLE_MIN_REFERENCE_EDGE_PX:
+                if min(width, height) < RECRAFT_MIN_REFERENCE_EDGE_PX:
                     raise MultimodalServiceError(
                         "image_reference_too_small",
-                        "Recraft 风格参考图的短边至少需要 256 像素。",
+                        "Recraft 图片的短边至少需要 256 像素。",
+                        status_code=422,
+                    )
+                if remove_background and width * height > 16_000_000:
+                    raise MultimodalServiceError(
+                        "image_reference_too_large",
+                        "原图不能超过 1,600 万像素。",
                         status_code=422,
                     )
             result.append(

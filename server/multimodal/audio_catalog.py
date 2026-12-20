@@ -252,6 +252,15 @@ OPENROUTER_AUDIO_CONTRACTS: dict[str, AudioContract] = {
         support_level="combined",
         planned_reason="智能调度会先将音频转成文字，再进入模型选择。",
     ),
+    "google/lyria-4": AudioContract(
+        operations=("generate_audio",),
+        output_formats=("mp3",),
+        price_per_generation_usd=0.10,
+        interaction_adapted=True,
+        manual_verification_required=True,
+        verification_status="manual_required",
+        planned_reason="已接入文字生成音乐，等待本地人工验收。",
+    ),
     "google/lyria-3-clip-preview": AudioContract(
         operations=("generate_audio",),
         output_formats=("mp3",),
@@ -747,6 +756,7 @@ class AudioCatalogService:
         if (
             "audio" in inputs
             and "text" in outputs
+            and model_id != "google/lyria-4"
             and "analyze_audio" not in operations
         ):
             operations.append("analyze_audio")

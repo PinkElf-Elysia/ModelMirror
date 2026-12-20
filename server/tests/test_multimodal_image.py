@@ -1097,6 +1097,66 @@ async def test_recraft_v4_styles_profiles_preserve_dedicated_contract(
 
 
 @pytest.mark.asyncio
+async def test_recraft_remove_background_only_sends_one_original_image(tmp_path: Path) -> None:
+    model_id = "recraft/remove-background"
+    submitted = []
+
+    def handler(request: Request) -> Response:
+        if request.url.path.endswith("/images/models"):
+            return Response(200, json={"data": [{
+                "id": model_id, "name": "Recraft: Remove Background",
+                "architecture": {"input_modalities": ["image"], "output_modalities": ["image"]},
+                "supported_parameters": {
+                    "n": {"type": "range", "min": 1, "max": 1},
+                    "input_references": {"type": "range", "min": 1, "max": 1, "min_edge": 256},
+                },
+            }]})
+        if request.method == "POST":
+            assert request.url.path == "/api/v1/images"
+            submitted.append(Response(200, content=request.content).json())
+            return Response(200, json={"data": [{
+                "b64_json": base64.b64encode(PNG_BYTES).decode(), "media_type": "image/png",
+            }]})
+        return Response(200, json={"data": []})
+
+    def factory():
+        return httpx.AsyncClient(transport=MockTransport(handler))
+
+    catalog = ImageCatalogService(openrouter_service(tmp_path), client_factory=factory)
+    service = ImageGenerationService(catalog, client_factory=factory)
+    original = png_reference(256)
+
+    async def generate(images, model=model_id, prompt="", **kwargs):
+        return await service.generate(
+            model_id=model, prompt=prompt, reference_contents=images,
+            reference_filenames=["input.png"] * len(images),
+            reference_content_types=["image/png"] * len(images), **kwargs,
+        )
+
+    for refs, extra in [
+        ([], {}), ([original, original], {}), ([original], {"prompt": "red"}),
+        ([original], {"seed": 1}), ([original], {"n": 2}),
+    ]:
+        with pytest.raises(MultimodalServiceError) as invalid:
+            await generate(refs, **extra)
+        assert invalid.value.code == "invalid_background_removal_request"
+    with pytest.raises(MultimodalServiceError) as missing_prompt:
+        await generate([], model="meta/muse-image")
+    assert missing_prompt.value.code == "invalid_image_prompt"
+    with pytest.raises(MultimodalServiceError) as too_small:
+        await generate([png_reference(255)])
+    assert too_small.value.code == "image_reference_too_small"
+    await generate([original])
+    assert submitted == [{
+        "model": model_id,
+        "input_references": [{
+            "type": "image_url",
+            "image_url": {"url": "data:image/png;base64," + base64.b64encode(original).decode()},
+        }],
+    }]
+
+
+@pytest.mark.asyncio
 async def test_recraft_styles_requires_valid_reference_and_accepts_svg_output(
     tmp_path: Path,
 ) -> None:
