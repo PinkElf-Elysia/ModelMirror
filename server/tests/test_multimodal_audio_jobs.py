@@ -16,6 +16,7 @@ from server.model_router.schemas import RouterConnectionCreate
 from server.model_router.service import ModelRouterService
 from server.multimodal.api import configure_audio_job_service, router
 from server.multimodal.audio_catalog import (
+    OPENROUTER_AUDIO_CONTRACTS,
     AudioChatProfile,
     AudioModelCatalogResponse,
 )
@@ -27,6 +28,38 @@ from server.multimodal.audio_jobs import (
 )
 from server.multimodal import audio_jobs as audio_jobs_module
 from server.multimodal.stt import MultimodalServiceError, OpenRouterTarget
+
+
+@pytest.mark.asyncio
+async def test_lyria_4_is_a_gated_text_to_music_contract(monkeypatch):
+    from server.main import app
+    from server.model_router.model_ids import is_realtime_chat_model_id
+
+    model = "google/lyria-4"
+    contract = OPENROUTER_AUDIO_CONTRACTS[model]
+    assert contract.operations == ("generate_audio",)
+    assert contract.output_formats == ("mp3",)
+    assert contract.price_per_generation_usd == 0.10
+    assert contract.manual_verification_required
+    assert not is_realtime_chat_model_id(model)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        response = await client.post("/api/chat", json={
+            "model_id": model, "messages": [{"role": "user", "content": "Test"}],
+        })
+    assert response.status_code == 422
+    assert "音乐生成" in response.json()["error"]
+
+    service = object.__new__(AudioJobService)
+    monkeypatch.setattr(service, "_ensure_enabled", lambda: None)
+    monkeypatch.delenv("MULTIMODAL_VERIFICATION_MODEL_IDS", raising=False)
+    params = dict(model_id=model, prompt="A calm instrumental", idempotency_key="music-test")
+    with pytest.raises(MultimodalServiceError) as blocked:
+        await service.create(**params)
+    assert blocked.value.code == "music_verification_required"
+    monkeypatch.setenv("MULTIMODAL_VERIFICATION_MODEL_IDS", model)
+    with pytest.raises(MultimodalServiceError) as invalid:
+        await service.create(**params, image_filename="art.png", image_content=b"test")
+    assert invalid.value.code == "image_prompt_unsupported"
 
 
 def mpeg_layer3_frame(

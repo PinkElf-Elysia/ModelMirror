@@ -138,6 +138,15 @@ export const REQUIRED_AUDIO_HOUR_PRICING_OVERLAYS = new Map([
 // Speech units must never silently fall back to token prices.
 export const REQUIRED_UNIT_PRICING_OVERLAYS = new Map([
   ...REQUIRED_AUDIO_HOUR_PRICING_OVERLAYS,
+  ["fish-audio/s3-pro", Object.freeze({
+    unit: "utf8_byte_million", pricingBasis: "media", sourcePricingField: "prompt",
+    normalizedPricingField: "input", normalizedPriceDivisor: 1, sourcePriceMultiplier: 1_000_000,
+    marketPricing: Object.freeze({
+      pricingField: "prompt", displayKind: "unit", skuLabel: "UTF-8 Bytes",
+      unitLabel: "/M UTF-8 bytes", priceMultiplier: 1_000_000,
+      pricingJsonKey: "fish_audio_tts:utf8_bytes", pricingJsonMultiplier: 1_000_000,
+    }),
+  })],
   ["stepfun/stepaudio-3-tts", Object.freeze({
     unit: "character_million", pricingBasis: "media", sourcePricingField: "prompt",
     normalizedPricingField: "input", normalizedPriceDivisor: 1, sourcePriceMultiplier: 1_000_000,

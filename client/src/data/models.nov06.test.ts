@@ -527,7 +527,7 @@ describe("November 6 refresh", () => {
       context_length: 262_144,
       input_modalities: ["text", "image"],
       output_modalities: ["text"],
-      pricing: { input: 0.15, output: 1.875 },
+      pricing: { input: 0.19999999999999998, output: 2.5 },
       primary_operation: "chat",
       ui_entrypoint: "chat",
       interaction_status: "ready",

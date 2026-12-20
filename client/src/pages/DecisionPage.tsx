@@ -37,6 +37,7 @@ export default function DecisionPage() {
   const [state, setState] = useState("");
   const isPrism = decodedModelId === "morph/prism";
   const isDrexV2 = decodedModelId === "nace-ai/drex-max-v2";
+  const isRaven = decodedModelId === "langchain/raven-1:free";
   const [customQuestions, setQuestionsSource] = useState(DEFAULT_QUESTIONS);
   const questionsSource = isPrism ? PRISM_QUESTIONS : customQuestions;
   const shortText = isPrism && state.trim().split(/\s+/u).length < 25;
@@ -123,7 +124,9 @@ export default function DecisionPage() {
             </div>
             <h1 className="mt-4 text-3xl font-bold">{model.name}</h1>
             <p className="mt-3 text-sm leading-6 text-slate-300">
-              {isPrism
+              {isRaven
+                ? "评估智能体运行轨迹，请粘贴已脱敏的消息、工具调用和结果。每个选择题最多 16 项，评分题最多 10 级。"
+                : isPrism
                 ? "检测文字是否可能由 AI 生成。结果仅供参考，不能单独证明作者身份。"
                 : usesChatDecisionContract
                 ? `${model.name} 不生成通用聊天文本。它根据共享状态和一个单选问题返回选项字母，适合路由、分类和策略检查。`
@@ -195,8 +198,13 @@ export default function DecisionPage() {
               {model.id.startsWith("parallel/decisions-fast") ? (
                 <p className="mt-3 text-sm text-slate-300">按请求计费，当前公开端点费率为 $0／请求；不是 Token 估价，实际以供应商回执为准。</p>
               ) : <>
-                <p className="mt-3 text-2xl font-bold">约 ${estimatedCost.toFixed(6)}</p>
-                <p className="mt-2 text-sm text-slate-300">按约 {estimatedTokens.toLocaleString()} 输入 Token、${inputPrice.toFixed(3)} / M 估算；输出定价为 $0。</p>
+                <p className="mt-3 text-2xl font-bold">{model.pricing.output > 0 ? "输入约 " : "约 "}${estimatedCost.toFixed(6)}</p>
+                <p className="mt-2 text-sm text-slate-300">
+                  按约 {estimatedTokens.toLocaleString()} 输入 Token、${inputPrice.toFixed(3)} / M 估算；
+                  {model.pricing.output > 0
+                    ? `输出另按 $${model.pricing.output.toFixed(3)} / M 计费，未计入上方估算。`
+                    : "输出定价为 $0。"}
+                </p>
               </>}
             </div>
             <p className="rounded-2xl border border-amber-300/20 bg-amber-300/[0.05] p-4 text-sm leading-6 text-amber-100">

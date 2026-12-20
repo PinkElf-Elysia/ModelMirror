@@ -32,6 +32,45 @@ const seedance25Profile = {
 };
 
 describe("estimateVideoCost", () => {
+  it("selects the exact Seedance 2.6 size and token tier, including silent and portrait output", () => {
+    const profile = {
+      model_id: "bytedance/seedance-2.6",
+      supported_resolutions: ["720p", "1080p", "4K"],
+      supported_aspect_ratios: seedance25Profile.supported_aspect_ratios,
+      supported_sizes: [
+        ...seedance25Profile.supported_sizes.slice(6),
+        "1920x1080", "1440x1080", "1080x1080", "1080x1440", "1080x1920", "2520x1080",
+        "3840x2160", "2880x2160", "2160x2160", "2160x2880", "2160x3840", "5040x2160",
+      ],
+      pricing_skus: {
+        video_tokens: "0.0000117", video_tokens_without_audio: "0.0000117",
+        video_tokens_1080p: "0.0000128", video_tokens_4k: "0.0000052",
+      },
+    };
+    for (const [resolution, rate] of [["720p", 0.25272], ["1080p", 0.62208], ["4K", 1.01088]] as const) {
+      expect(supportedAspectRatiosForResolution(profile, resolution)).toEqual(profile.supported_aspect_ratios);
+      for (const generateAudio of [true, false]) {
+        const options = { duration: 4, resolution, aspectRatio: "16:9", generateAudio, imageInputCount: 0 };
+        expect(estimateVideoCost(profile, options)).toBeCloseTo(4 * rate, 6);
+        expect(estimateVideoCost(profile, { ...options, aspectRatio: "9:16" })).toBeCloseTo(4 * rate, 6);
+      }
+    }
+    for (const resolution of ["4K", "1080p", "720p"]) {
+      expect(estimateVideoCost({ ...profile, pricing_skus: { video_tokens: "0.0000117" } }, {
+        duration: 4, resolution, aspectRatio: "16:9", generateAudio: false, imageInputCount: 0,
+      })).toBeNull();
+    }
+  });
+
+  it("uses Muse Video 2's output-second price", () => {
+    expect(estimateVideoCost({
+      model_id: "meta/muse-video-2", supported_resolutions: ["720p"],
+      supported_aspect_ratios: ["16:9"], supported_sizes: [],
+      pricing_skus: { video_output_seconds_720p: "0.08" },
+    }, { duration: 5, resolution: "720p", aspectRatio: "16:9", generateAudio: true, imageInputCount: 0 }))
+      .toBeCloseTo(0.40);
+  });
+
   it("prices Grok Lite resolution tiers and the first frame separately", () => {
     const profile = {
       supported_resolutions: ["480p", "720p", "1080p"],

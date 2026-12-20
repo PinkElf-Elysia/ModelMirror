@@ -17,7 +17,36 @@ function renderDecision(id: string) {
   );
 }
 
-describe("December 15 dedicated workspaces", () => {
+describe("December dedicated workspaces", () => {
+  it("separates Sage 2's output charge from the input estimate", () => {
+    renderDecision("levanto/sage2");
+    expect(screen.getByText(/输入约 \$/)).toBeInTheDocument();
+    expect(screen.getByText(/输出另按 \$1\.000 \/ M 计费/)).toBeInTheDocument();
+    expect(screen.queryByText(/输出定价为 \$0/)).toBeNull();
+  });
+
+  it("shows the Raven trajectory format and concrete limits", () => {
+    renderDecision("langchain/raven-1:free");
+    expect(screen.getByText(/智能体运行轨迹.*16 项.*10 级/)).toBeInTheDocument();
+  });
+
+  it("quotes Muse Image 2 per output even with reference images", async () => {
+    const model = models.find((m) => m.id === "meta/muse-image-2")!;
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ profiles: [{
+      model_id: model.id, operation: "generate_image", interaction_status: "ready",
+      supported_parameters: { n: { min: 1, max: 10 }, input_references: { min: 0, max: 10 } },
+      pricing: [{ billable: "output_image", unit: "image", cost_usd: 0.01 }],
+    }] })));
+    render(<MemoryRouter><ImageGenerationWorkspace model={model} /></MemoryRouter>);
+    expect(await screen.findByRole("button", { name: "生成图片 · 预计 $0.01" })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("生成数量"), { target: { value: "3" } });
+    fireEvent.change(screen.getByLabelText("选择图片"), {
+      target: { files: [new File(["image"], "reference.png", { type: "image/png" })] },
+    });
+    expect(screen.getByText(/reference\.png/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "生成图片 · 预计 $0.03" })).toBeInTheDocument();
+  });
+
   it("binds Prism to a fixed detection question and checks the input length", async () => {
     const fetchMock = vi.fn().mockResolvedValue(Response.json({ answers: { is_ai: true } }));
     vi.stubGlobal("fetch", fetchMock);
