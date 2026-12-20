@@ -110,9 +110,16 @@ describe("McpHubPanel", () => {
 
   it("blocks a late click before the browser expiry timer runs", async () => {
     const { session, fetchMock } = mockOAuthAuthorization();
+    const trustedStatusCalls = () => fetchMock.mock.calls.filter(
+      ([url]) => String(url).endsWith("/api/mcp/hub/trusted/status"),
+    ).length;
     render(<McpHubPanel />);
+    await waitFor(() => expect(trustedStatusCalls()).toBeGreaterThan(0));
+    const beforeCreate = trustedStatusCalls();
     fireEvent.click(await screen.findByRole("button", { name: "创建授权链接" }));
     const link = await screen.findByRole("link", { name: "打开授权页面" });
+    // The link can appear before creation triggers the trusted channel's refresh.
+    await waitFor(() => expect(trustedStatusCalls()).toBe(beforeCreate + 1));
     const calls = fetchMock.mock.calls.length;
     vi.spyOn(Date, "now").mockReturnValue(session.expires_at * 1000 + 1);
     expect(fireEvent.click(link)).toBe(false);
