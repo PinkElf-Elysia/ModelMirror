@@ -99,6 +99,8 @@ function countBy(values, getKey) {
 function expectedOperations(raw, imageModelIds, videoModelIds) {
   const inputs = new Set(raw.architecture?.input_modalities ?? []);
   const outputs = new Set(raw.architecture?.output_modalities ?? []);
+  // A song may include lyrics; these are not an audio analysis or a chat response.
+  if (raw.id === "google/lyria-4" && outputs.has("audio")) return ["generate_audio"];
   const operations = new Set();
 
   if (inputs.has("image") && outputs.has("text")) operations.add("analyze_image");

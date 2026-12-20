@@ -154,15 +154,18 @@ export default function ImageGenerationWorkspace({
   const costEstimate = useMemo(
     () => {
       if (!profile) return null;
-      if (removesBackground) {
+      if (removesBackground || model.id === "meta/muse-image-2") {
         const rates: ImagePricingItem[] = profile.pricing?.length
           ? profile.pricing
           : model.media_pricing?.unit === "image"
             ? [{ billable: "output_image", unit: "image", cost_usd: model.media_pricing.usd }]
             : [];
-        // The required original is included in Recraft's per-output fee.
+        // These two contracts include reference images in the per-output fee.
         const outputOnly = rates.every((r) => r.billable === "output_image" && r.unit === "image");
-        return estimateImageCost(rates, { outputCount: 1, referenceCount: outputOnly ? 0 : 1 });
+        return estimateImageCost(rates, {
+          outputCount: removesBackground ? 1 : Number(parameters.n || 1),
+          referenceCount: outputOnly ? 0 : estimatedReferenceCount,
+        });
       }
       // Riverflow settles dynamic processing charges after completion.
       if (model.id === "sourceful/riverflow-v2.6-pro") return null;

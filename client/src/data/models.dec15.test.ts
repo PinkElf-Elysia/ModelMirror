@@ -18,8 +18,8 @@ describe("December 15 catalog", () => {
       ui_entrypoint: "chat", reasoning_declared: true,
       supported_parameters: expect.arrayContaining(["tools", "parallel_tool_calls"]),
     });
-    expect(flash.pricing.input).toBeCloseTo(0.018, 6);
-    expect(flash.pricing.output).toBeCloseTo(0.38, 6);
+    expect(flash.pricing.input).toBeCloseTo(0.034, 6);
+    expect(flash.pricing.output).toBeCloseTo(0.6, 6);
     expect(byId.has(id + ":batch")).toBe(false);
     const batch = flash.serving_variants.find((v) => v.type === "batch")!;
     expect(batch).toMatchObject({
@@ -27,7 +27,7 @@ describe("December 15 catalog", () => {
       input_modalities: ["text"], output_modalities: ["text"],
     });
     expect(batch.pricing.input).toBeCloseTo(0.05, 6);
-    expect(batch.pricing.output).toBeCloseTo(0.2, 6);
+    expect(batch.pricing.output).toBeCloseTo(0.15, 6);
     expect(supportsBatchSubmission(batch)).toBe(true);
     expect(models.findIndex((m) => m.id === "deepseek/deepseek-v4.1-flash-1017")).toBeGreaterThanOrEqual(20);
   });
@@ -58,9 +58,9 @@ describe("December 15 catalog", () => {
 
   it("retains Ling VL at expiry even when still listed upstream", () => {
     const counted = models.filter((m) => m.catalog_counted);
-    expect(new Set(counted.map((m) => m.id)).size).toBe(929);
-    expect(counted.filter((m) => m.catalog_status === "live")).toHaveLength(665);
-    expect(counted.filter((m) => m.catalog_status === "uncertain")).toHaveLength(190);
+    expect(new Set(counted.map((m) => m.id)).size).toBe(959);
+    expect(counted.filter((m) => m.catalog_status === "live")).toHaveLength(686);
+    expect(counted.filter((m) => m.catalog_status === "uncertain")).toHaveLength(199);
     expect(counted.filter((m) => m.catalog_status === "expired")).toHaveLength(74);
     expect(byId.get("inclusionai/ling-3.0-flash-vl")).toMatchObject({ catalog_status: "expired", active: false });
   });

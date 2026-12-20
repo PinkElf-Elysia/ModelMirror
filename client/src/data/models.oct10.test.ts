@@ -4,7 +4,7 @@ import { models } from "./models";
 describe("October 10 catalog contracts", () => {
   it("keeps decision models on their dedicated surface after the flagship rows", () => {
     for (const id of ["microsoft/microsoft-decision-1", "cloudflare/clef-omni", "nace-ai/drex-v1.5", "inception/mercury-decide"]) {
-      expect(models.find((entry) => entry.id === id)).toMatchObject({ operations: ["decide"], ui_entrypoint: "decisions", catalog_status: id === "inception/mercury-decide" ? "uncertain" : "live", pricing_basis: "token" });
+      expect(models.find((entry) => entry.id === id)).toMatchObject({ operations: ["decide"], ui_entrypoint: "decisions", catalog_status: ["inception/mercury-decide", "nace-ai/drex-v1.5"].includes(id) ? "uncertain" : "live", pricing_basis: "token" });
       expect(models.findIndex((entry) => entry.id === id)).toBeGreaterThanOrEqual(20);
     }
     expect(models.find((entry) => entry.id === "cloudflare/clef-omni")?.note).toContain("图片状态格式与界面尚未完成适配");

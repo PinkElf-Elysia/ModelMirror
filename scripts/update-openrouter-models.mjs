@@ -26,6 +26,8 @@ const ALLOWED_INPUT_MODALITIES = new Set([
 ]);
 const BATCH_VARIANT_SUFFIX = ":batch";
 const SPECIALIZED_CATALOG_MODEL_IDS = new Set([
+  "bytedance/seedance-2.6", "meta/muse-video-2", "meta/muse-image-2",
+  "google/lyria-4", "fish-audio/s3-pro",
   "recraft/remove-background",
   "qwen/qwen3-tts-1.7b",
   "bytedance-seed/seedream-5-5", "speechify/simba-3.5",

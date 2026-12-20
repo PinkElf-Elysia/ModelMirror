@@ -7,10 +7,11 @@ const source = {
   pricing: { prompt: "0.1" },
 };
 
-test("StepAudio 3 checks both duration and character SKUs, not token rates", () => {
+test("StepAudio 3 and Fish S3 Pro check duration, character and UTF-8 byte SKUs, not tokens", () => {
   for (const [id, prompt, unit, usd, sku, label, key] of [
     ["stepfun/stepaudio-3-asr-max", "0.0001667", "audio_hour", 0.60012, "Audio Seconds", "/second", "stt:audio_seconds"],
     ["stepfun/stepaudio-3-tts", "0.000014", "character_million", 14, "Characters", "/M characters", "tts:characters"],
+    ["fish-audio/s3-pro", "0.000015", "utf8_byte_million", 15, "UTF-8 Bytes", "/M UTF-8 bytes", "fish_audio_tts:utf8_bytes"],
   ]) {
     const model = { id, pricing_basis: "media", media_pricing: { unit, usd } };
     const endpoint = {

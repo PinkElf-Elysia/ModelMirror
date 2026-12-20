@@ -294,6 +294,7 @@ def test_fish_audio_profiles_use_documented_public_voice_ids() -> None:
         "fish-audio/s2-pro",
         "fish-audio/s2.1-pro-free:free",
         "fish-audio/s2.1-pro",
+        "fish-audio/s3-pro",
     ):
         assert ALLOWED_SPEECH_PROFILES[model_id] == FISH_AUDIO_PUBLIC_VOICES
         assert speech_output_format(model_id) == "mp3"

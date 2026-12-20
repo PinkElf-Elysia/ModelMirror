@@ -2,23 +2,35 @@
   "schema_version": 1,
   "reviewed_at": "2026-11-21",
   "catalog": {
-    "snapshot_total": 929,
-    "serving_variant_total": 101,
+    "snapshot_total": 959,
+    "serving_variant_total": 103,
     "serving_variants_by_type": {
-      "batch": 101
+      "batch": 103
     },
     "serving_variants_counted_in_snapshot": false,
-    "live": 665,
-    "uncertain": 190,
-    "expired": 74,
-    "onsite_openrouter": 855,
-    "adaptation_denominator": 855,
+    "live": 684,
+    "uncertain": 199,
+    "expired": 76,
+    "onsite_openrouter": 883,
+    "adaptation_denominator": 883,
     "uncertain_included_in_onsite": true,
     "expired_excluded_from_onsite": true
   },
   "video_generation": {
-    "dedicated_profiles": 33,
+    "dedicated_profiles": 35,
     "verified": [
+      {
+        "model_id": "bytedance/seedance-2.6",
+        "verified_at": "2026-12-19",
+        "verification_status": "adapted_contract",
+        "evidence": ["catalog_contract", "async_submission", "reference_images", "size_matrix", "cost_estimate"]
+      },
+      {
+        "model_id": "meta/muse-video-2",
+        "verified_at": "2026-12-19",
+        "verification_status": "adapted_contract",
+        "evidence": ["catalog_contract", "async_submission", "reference_images", "cost_estimate"]
+      },
       {
         "model_id": "bytedance/seedance-2.0",
         "verified_at": "2026-07-28",

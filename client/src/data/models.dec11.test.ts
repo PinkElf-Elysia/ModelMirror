@@ -61,9 +61,9 @@ describe("December 11 OpenRouter snapshot", () => {
 
   it("separates expired records, delistings and withdrawn Batch tiers at capture time", () => {
     const counted = models.filter((m) => m.catalog_counted);
-    expect(counted).toHaveLength(929);
-    expect(counted.filter((m) => m.catalog_status === "live")).toHaveLength(666);
-    expect(counted.filter((m) => m.catalog_status === "uncertain")).toHaveLength(190);
+    expect(counted).toHaveLength(959);
+    expect(counted.filter((m) => m.catalog_status === "live")).toHaveLength(687);
+    expect(counted.filter((m) => m.catalog_status === "uncertain")).toHaveLength(199);
     expect(counted.filter((m) => m.catalog_status === "expired")).toHaveLength(73);
     expect(byId.get("tencent/hy3")).toMatchObject({ active: true, catalog_status: "uncertain" });
     for (const id of ["openai/gpt-5", "openai/gpt-5-mini", "openai/gpt-5-nano"]) {

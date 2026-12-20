@@ -9,9 +9,9 @@ from server.multimodal.scaledown import scaledown_result
 from server.model_router.model_ids import is_realtime_chat_model_id
 
 
+@pytest.mark.parametrize("model_id", ["scaledown/toolcall:free", "scaledown/toolcall-fast:free"])
 @pytest.mark.asyncio
-async def test_toolcall_only_model_is_not_ordinary_chat():
-    model_id = "scaledown/toolcall:free"
+async def test_toolcall_only_model_is_not_ordinary_chat(model_id):
     assert not is_realtime_chat_model_id(model_id)
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=main.app), base_url="http://test"

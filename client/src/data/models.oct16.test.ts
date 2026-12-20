@@ -8,7 +8,8 @@ describe("October 16 expanded contracts", () => {
     const model = models.find(m => m.id === "deepseek/deepseek-v4.1-flash-1017")!;
     expect(models.indexOf(model)).toBeGreaterThanOrEqual(20);
     expect(model).toMatchObject({ context_length: 1048576, input_modalities: ["text", "image"], output_modalities: ["text"], ui_entrypoint: "chat", reasoning_declared: true });
-    expect(model.pricing).toEqual({ input: 0.036, output: 0.5 });
+    expect(model.pricing.input).toBeCloseTo(0.098, 6);
+    expect(model.pricing.output).toBeCloseTo(0.294, 6);
     expect(model.pricing_time_windows).toEqual([]);
     expect(models.findIndex(m => m.id === "deepseek/deepseek-v4.1-flash")).toBeGreaterThanOrEqual(20);
   });

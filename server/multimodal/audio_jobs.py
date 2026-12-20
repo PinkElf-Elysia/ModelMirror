@@ -74,7 +74,7 @@ if TYPE_CHECKING:
         )
 
 from .audio_catalog import AudioCatalogService, AudioChatProfile
-from .stt import MultimodalServiceError, OpenRouterTarget
+from .stt import MultimodalServiceError, OpenRouterTarget, manual_verification_enabled
 
 
 logger = logging.getLogger("modelmirror.multimodal")
@@ -96,6 +96,7 @@ def _managed_multimodal_gateway_types() -> tuple[type[Any], type[Exception]]:
     return ManagedMultimodalGateway, ManagedMultimodalError
 
 LYRIA_MODEL_IDS = {
+    "google/lyria-4",
     "google/lyria-3-clip-preview",
     "google/lyria-3-pro-preview",
 }
@@ -1137,6 +1138,15 @@ class AudioJobService:
     ) -> AudioJobLaunch:
         self._ensure_enabled()
         clean_model = self._model_id(model_id)
+        if clean_model == "google/lyria-4":
+            if not manual_verification_enabled(clean_model):
+                raise MultimodalServiceError(
+                    "music_verification_required", "该音乐模型尚未开放人工验收。", status_code=422,
+                )
+            if image_content or image_filename:
+                raise MultimodalServiceError(
+                    "image_prompt_unsupported", "此模型仅支持文字提示。", status_code=422,
+                )
         clean_prompt = self._prompt(prompt)
         clean_key = self._idempotency_key(idempotency_key)
         image_data_url = self._image(
@@ -1901,7 +1911,7 @@ class AudioJobService:
         if clean not in LYRIA_MODEL_IDS:
             raise MultimodalServiceError(
                 "operation_mismatch",
-                "本批次只开放已验证的 Lyria Clip 和 Lyria Pro。",
+                "请选择已接入的 Lyria 音乐生成模型。",
                 status_code=422,
             )
         return clean

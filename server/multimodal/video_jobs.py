@@ -831,6 +831,7 @@ class VideoJobService:
                 profile,
                 duration=duration,
                 resolution=resolution,
+                aspect_ratio=aspect_ratio,
                 generate_audio=generate_audio,
                 image_input_count=(
                     int(frame_data_url is not None)
@@ -1980,12 +1981,33 @@ class VideoJobService:
             )
 
     @staticmethod
+    def _seedance26_dimensions(
+        profile: VideoModelProfile, resolution: str, aspect_ratio: str,
+    ) -> tuple[int, int] | None:
+        # The catalog gives a row per resolution, in aspect-ratio order.
+        columns = len(profile.supported_aspect_ratios)
+        if len(profile.supported_sizes) != len(profile.supported_resolutions) * columns:
+            return None
+        try:
+            row = profile.supported_resolutions.index(resolution)
+            column = profile.supported_aspect_ratios.index(aspect_ratio)
+            width, height = map(int, profile.supported_sizes[row * columns + column].split("x"))
+            x, y = map(float, aspect_ratio.split(":"))
+        except (ValueError, IndexError):
+            return None
+        if min(width, height, x, y) > 0 and abs(width / height - x / y) <= 0.02:
+            return width, height
+        return None
+
+    @staticmethod
     def _supports_size_combination(
         profile: VideoModelProfile,
         *,
         resolution: str,
         aspect_ratio: str,
     ) -> bool:
+        if profile.model_id == "bytedance/seedance-2.6":
+            return VideoJobService._seedance26_dimensions(profile, resolution, aspect_ratio) is not None
         resolution_match = re.fullmatch(r"(\d+)p", resolution.strip().lower())
         ratio_match = re.fullmatch(
             r"(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)",
@@ -2020,6 +2042,7 @@ class VideoJobService:
         resolution: str | None,
         generate_audio: bool,
         image_input_count: int,
+        aspect_ratio: str | None = None,
     ) -> float | None:
         if duration is None or duration <= 0 or not resolution:
             return None
@@ -2037,8 +2060,17 @@ class VideoJobService:
             return value if value >= 0 else None
 
         resolution_key = resolution.strip().lower()
+        if profile.model_id == "bytedance/seedance-2.6":
+            size = VideoJobService._seedance26_dimensions(profile, resolution, aspect_ratio or "")
+            rate = number(f"video_tokens_{resolution_key}")
+            if resolution_key == "720p":
+                rate = number("video_tokens" if generate_audio else "video_tokens_without_audio")
+            if size is None or rate is None:
+                return None
+            return size[0] * size[1] * duration * 24 / 1024 * rate
         mode = "image_to_video" if image_input_count else "text_to_video"
         dollar_keys = (
+            f"video_output_seconds_{resolution_key}",
             (
                 f"duration_seconds_with_audio_{resolution_key}"
                 if generate_audio

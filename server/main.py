@@ -3446,6 +3446,17 @@ class OpenRouterDecisionRequest(BaseModel):
         "perplexity/pplx-decider-flash-v1.3:free",
         "nace-ai/drex-max-finance",
         "nace-ai/drex-max-v2",
+        "levanto/sage2",
+        "typesafe/jev-1.16",
+        "langchain/raven-1:free",
+        "perplexity/guardian-1-decider",
+        "nvidia/nemotron-3.5-decision-8b",
+        "nvidia/nemotron-3.5-decision-8b:free",
+        "~perplexity/guardian-decider-latest",
+        "google/gemini-decision-2",
+        "~google/gemini-decision-latest",
+        "liquid/d1.3",
+        "celeris/celeris-1.1-decision",
         "morph/prism",
         "parallel/decisions-fast:free",
         "parallel/decisions-fast",
@@ -3527,17 +3538,18 @@ class OpenRouterDecisionRequest(BaseModel):
                 if not isinstance(criteria, dict) or set(criteria) != {"true", "false"}:
                     raise ValueError("A noul question requires true and false criteria.")
             elif question_type == "choice":
-                max_choices = (
-                    24
-                    if self.model == "togethercomputer/tev1-4b-experimental"
-                    else 20
-                )
+                max_choices = {
+                    "togethercomputer/tev1-4b-experimental": 24,
+                    "langchain/raven-1:free": 16,
+                }.get(self.model, 20)
                 if not isinstance(criteria, dict) or not 2 <= len(criteria) <= max_choices:
                     raise ValueError(
                         f"A choice question requires 2 to {max_choices} criteria."
                     )
-            elif not isinstance(criteria, list) or not 2 <= len(criteria) <= 20:
-                raise ValueError("A score question requires 2 to 20 ordered criteria.")
+            else:
+                max_levels = 10 if self.model == "langchain/raven-1:free" else 20
+                if not isinstance(criteria, list) or not 2 <= len(criteria) <= max_levels:
+                    raise ValueError(f"A score question requires 2 to {max_levels} ordered criteria.")
             criteria_values = criteria.values() if isinstance(criteria, dict) else criteria
             if any(not isinstance(value, str) or not value.strip() for value in criteria_values):
                 raise ValueError("Decision criteria must be non-empty strings.")
@@ -33861,7 +33873,9 @@ async def get_openrouter_batch(batch_id: str):
 
 @app.post("/api/chat")
 async def chat(payload: ChatRequest, request: Request):
-    if payload.model_id == "scaledown/toolcall:free":
+    if payload.model_id.strip().lower() == "google/lyria-4":
+        return JSONResponse(status_code=422, content={"error": "该模型仅支持音乐生成，请使用音频生成工作台。"})
+    if payload.model_id in {"scaledown/toolcall:free", "scaledown/toolcall-fast:free"}:
         return JSONResponse(status_code=422, content={"error": "该模型必须提供工具定义且不返回聊天正文，本站暂未开放专用入口。"})
     if payload.model_id in {"scaledown/summarize", "scaledown/extract", "scaledown/classify-1"}:
         return JSONResponse(status_code=422, content={"error": "该模型需要专用摘要、提取或决策工作台，不支持普通流式聊天。"})

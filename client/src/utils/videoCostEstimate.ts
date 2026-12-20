@@ -1,4 +1,5 @@
 export interface VideoPricingProfile {
+  model_id?: string;
   supported_resolutions: string[];
   supported_aspect_ratios: string[];
   supported_sizes: string[];
@@ -77,6 +78,19 @@ function selectedDimensions(
   resolution: string,
   aspectRatio: string,
 ) {
+  if (profile.model_id === "bytedance/seedance-2.6") {
+    // Each resolution has a complete block in aspect-ratio order. For example,
+    // 720p 1:1 is 960x960, so comparing the short edge to 720 loses valid sizes.
+    const row = profile.supported_resolutions.indexOf(resolution);
+    const column = profile.supported_aspect_ratios.indexOf(aspectRatio);
+    const columns = profile.supported_aspect_ratios.length;
+    if (row < 0 || column < 0 || profile.supported_sizes.length !== columns * profile.supported_resolutions.length) return null;
+    const size = profile.supported_sizes[row * columns + column]?.match(/^(\d+)x(\d+)$/);
+    if (!size) return null;
+    const [x, y] = aspectRatio.split(":").map(Number);
+    const width = Number(size[1]), height = Number(size[2]);
+    return width > 0 && height > 0 && Math.abs(width / height - x / y) <= 0.02 ? { width, height } : null;
+  }
   const resolutionMatch = resolution.trim().toLowerCase().match(/^(\d+)p$/);
   const ratioMatch = aspectRatio.trim().match(/^(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)$/);
   if (!resolutionMatch || !ratioMatch) return null;
@@ -138,11 +152,10 @@ export function estimateVideoCost(
   }
 
   const dimensions = selectedDimensions(profile, resolution, aspectRatio);
-  const videoTokenRate =
-    (generateAudio
-      ? pricingNumber(profile, "video_tokens")
-      : pricingNumber(profile, "video_tokens_without_audio")) ??
-    pricingNumber(profile, "video_tokens");
+  const baseKey = generateAudio ? "video_tokens" : "video_tokens_without_audio";
+  const videoTokenRate = profile.model_id === "bytedance/seedance-2.6"
+    ? pricingNumber(profile, resolution === "720p" ? baseKey : `video_tokens_${resolution.toLowerCase()}`)
+    : pricingNumber(profile, baseKey) ?? pricingNumber(profile, "video_tokens");
   if (!dimensions || videoTokenRate === null) return null;
 
   const videoTokens =
@@ -162,6 +175,7 @@ export function videoGenerationUnitRate(
   const resolutionKey = resolution.toLowerCase();
   const mode = imageInputCount > 0 ? "image_to_video" : "text_to_video";
   const dollarKeys = [
+    `video_output_seconds_${resolutionKey}`,
     generateAudio
       ? `duration_seconds_with_audio_${resolutionKey}`
       : `duration_seconds_without_audio_${resolutionKey}`,
