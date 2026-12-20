@@ -883,6 +883,8 @@ services:
   client:
     build:
       context: ./client
+      additional_contexts:
+        rpg-client-src: ./experiments/ai-rpg-engine/card-replica/src
     container_name: modelmirror-client
     environment:
       NEWAPI_WEB_URL: ${NEWAPI_WEB_URL:-}
@@ -890,7 +892,8 @@ services:
       server:
         condition: service_healthy
     ports:
-      - "5173:80"
+      # Keep Docker Desktop as the only Windows loopback listener (no WSL wildcard relay).
+      - "127.0.0.1:5173:80"
     restart: unless-stopped
 
   coding-runtime:

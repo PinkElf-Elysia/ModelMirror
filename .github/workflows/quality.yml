@@ -46,6 +46,16 @@ jobs:
         run: npm run test:run
       - name: Build frontend
         run: npm run build
+      - name: Build and verify default and RPG frontend images
+        working-directory: .
+        run: |
+          docker compose -p mm-ci-default -f docker-compose.yml build client
+          VITE_RPG_AUTHORING_PORT=49321 docker compose -p mm-ci-rpg -f docker-compose.yml -f docker-compose.rpg.yml build client
+          for variant in default rpg; do
+            docker run --rm -i --pull=never --network none --read-only --user node \
+              --cap-drop=ALL --security-opt=no-new-privileges --entrypoint node \
+              "mm-ci-${variant}-client" --input-type=module - "$variant" < scripts/check_client_image.mjs
+          done
       - name: Verify help-center image assets
         run: npm run verify:help-images
 
@@ -97,8 +107,13 @@ jobs:
         run: python -m pytest server/tests/ -q --ignore=server/tests/test_workflow_run_contract.py
         env:
           CODING_PROJECT_UPLOAD_ROOT: ${{ runner.temp }}/modelmirror-project-uploads
+      - name: Test shared frontend port checks (offline)
+        run: python -B -m unittest scripts.test_shared_client_port -v
       - name: Validate Docker Compose configuration
-        run: docker compose config --quiet
+        run: |
+          docker compose config --quiet
+          python -B scripts/check_shared_client_port.py config
+          python -B scripts/check_shared_client_port.py config -f docker-compose.yml -f docker-compose.rpg.yml
 
   coding-project-host-windows:
     name: Windows Project Host

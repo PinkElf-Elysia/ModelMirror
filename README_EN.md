@@ -34,7 +34,7 @@
 
 ## Quick Start
 
-The project provides an isolated Docker Compose stack and a local development path. Compose requires Git, Docker Desktop or Docker Engine with Compose V2, and at least one model access option. The current default frontend image has the build-context limitation described below; alternatively, follow [Local Development and Validation](#local-development-and-validation).
+Choose between an isolated Docker Compose stack and [local development](#local-development-and-validation). The stack requires Git, Docker Compose and BuildKit with support for `build.additional_contexts`, and at least one model access option.
 
 ### 1. Prepare the configuration
 
@@ -63,7 +63,7 @@ newAPI runs as a separate Compose stack connected through an explicit network ov
 
 ### 2. Start the services
 
-The commands below are the standard core-stack commands. Currently, `client/Dockerfile` receives only the `client/` build context, while frontend code imports shared sources from `experiments/ai-rpg-engine/card-replica/`. Those cross-directory inputs are not included in the default configuration, so `--build` must not be treated as a verified one-command deployment. A full local checkout can install both frontend dependency sets as shown later; this README update does not change image or deployment configuration.
+Run the following commands from the root of a full checkout for the initial core-stack startup. Both the default configuration and the RPG overlay supply three shared source files to the frontend build. A copy of `client/` alone is insufficient. See [frontend image builds](docs/DEPLOYMENT.md#前端镜像构建) and follow the [port checks](docs/DEPLOYMENT.md#共享前端端口检查) before rebuilding an existing shared stack.
 
 ```powershell
 docker compose -p modelmirror up -d --build

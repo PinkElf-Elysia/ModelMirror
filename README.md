@@ -35,7 +35,7 @@
 
 ## 快速开始
 
-项目提供 Docker Compose 隔离栈与本地开发两种方式。使用 Compose 需要 Git、Docker Desktop / Docker Engine（含 Compose V2），以及至少一种模型访问方式；当前基线的默认前端镜像存在下述构建上下文限制，也可按[本地开发与验证](#本地开发与验证)启动。
+项目提供 Docker Compose 隔离栈与[本地开发](#本地开发与验证)两种方式。使用 Compose 需要 Git、支持 `build.additional_contexts` 的 Docker Compose 与 BuildKit，以及至少一种模型访问方式。
 
 ### 1. 准备配置
 
@@ -64,7 +64,7 @@ newAPI 采用独立 Compose 栈和显式网络 Overlay，不属于默认核心�
 
 ### 2. 启动服务
 
-以下是核心栈的标准命令。当前 `client/Dockerfile` 只接收 `client/` 构建上下文，但前端已引用 `experiments/ai-rpg-engine/card-replica/` 共享源码，默认配置尚未包含这些跨目录输入；不能把下面的 `--build` 视为已验证的一键部署。本地完整检出可按后文安装两处前端依赖，本文不修改镜像或部署配置。
+请从完整检出的仓库根目录执行。默认配置和 RPG 叠加配置都由 Compose 向前端编译阶段提供三份共享源码。仅复制 `client/` 无法独立构建，详见[前端镜像构建](docs/DEPLOYMENT.md#前端镜像构建)。以下命令用于初次启动核心栈，已有共享栈请先执行[端口检查](docs/DEPLOYMENT.md#共享前端端口检查)。
 
 ```powershell
 docker compose -p modelmirror up -d --build
