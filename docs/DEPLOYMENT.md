@@ -15,7 +15,7 @@ Dify 不是部署依赖。`/workflow` 和 `/rag` 分别由 classic 工作流和�
 
 | 服务 | 默认 | 职责 |
 | --- | --- | --- |
-| `client` | 是 | 前端静态站点，宿主端口 `5173`。 |
+| `client` | 是 | 前端静态站点，仅发布 `127.0.0.1:5173` 到容器 `80/tcp`。 |
 | `server` | 是 | FastAPI，宿主端口 `8000`。 |
 | `browser` | 是 | 受控浏览器 sidecar，不映射宿主端口。 |
 | `sandbox` | 是 | 无网络沙箱 sidecar。 |
@@ -35,19 +35,90 @@ Coding 恢复没有新增常驻服务；`docker-compose.coding-recovery.yml` 只
 Windows Project Host v2 是单独打包、由用户启动的便携 Windows 应用，不是 Compose
 服务，也不会随容器自动启动。
 
-启动默认栈：
+### 前端镜像构建
+
+从同一份完整检出的仓库根目录构建。使用支持 `build.additional_contexts` 的 Docker Compose
+和 BuildKit。主上下文保留 `./client`，命名上下文 `rpg-client-src` 指向
+`./experiments/ai-rpg-engine/card-replica/src`。编译阶段只从中复制 `hall-route.ts`、
+`plugin-version.ts` 和 `presentation.ts`。缺少该上下文或指定文件时构建失败。
+以后增加跨目录生产导入时，同步复核 Dockerfile 的文件清单。
+
+以下命令仅构建前端，使用独立项目名，不启动服务。RPG 叠加沿用相同的源码输入，
+并保留 `VITE_RPG_AUTHORING_PORT` 构建参数。更改该参数后需重新构建静态资源。
 
 ```bash
-docker compose -p modelmirror up -d --build
-docker compose -p modelmirror ps
+docker compose -p mm-build-default -f docker-compose.yml build client
+docker compose -p mm-build-rpg -f docker-compose.yml -f docker-compose.rpg.yml build client
 ```
 
-重建验收：
+直接使用 Buildx 时也要传入命名上下文。不要把整个仓库复制进前端镜像。
 
 ```bash
-docker compose -p modelmirror up -d --build --force-recreate
-curl http://localhost:8000/api/health
-curl http://localhost:5173/models
+docker buildx build --build-context rpg-client-src=./experiments/ai-rpg-engine/card-replica/src -f client/Dockerfile -t mm-build-standalone-client --load ./client
+```
+
+Quality 分别构建默认和带测试端口的 RPG 镜像，再在断网、只读的一次性进程中检查
+页面入口、静态脚本、端口差异和源码隔离。检查不会启动应用。实际发布仍需核对下方端口归属。
+
+### 共享前端端口检查
+
+共享栈使用 <http://127.0.0.1:5173/models>，局域网不能直接访问。不要省略宿主 IP，
+也不要额外发布 IPv6。同一端口上的 Docker Desktop 和 WSL 转发可能分别接收连接，
+单次 HTTP 200 不能证明端口归属。容器内部仍监听 80。
+
+所有涉及 `client` 的重建都要核对以下三步，包括下文的组合配置和手工候选发布。
+先取得本次重建授权与独占窗口，核对数据目录、卷、网络、镜像、环境、服务范围和回退容器。
+已有专用宿主、私有覆盖或额外数据挂载的栈必须沿用其发布流程，不能直接套用默认全栈命令。
+
+1. **切换前**在实际构建目录用相同的环境、`-f` 顺序及 `--profile` 运行 `config`。
+   它检查 Compose 合并结果，成功时仅输出 `127.0.0.1:5173:80`。已有 Windows 共享栈先用
+   `live` 记录原容器与端口归属。遇到其他监听或无法核实的归属，停止切换，保留原实例。
+   旧基线若仍有 `5173:80`，需在发布副本中替换原映射或用 `ports: !override` 完整替换列表。
+   直接追加回环映射可能保留原绑定，必须复查合并结果。
+2. **手工创建候选时**，从检查结果传入唯一的 `--publish`，禁止 `-P` 和沿用全网发布的旧脚本。
+   在停止原容器前执行 `python -B scripts/check_shared_client_port.py candidate $candidateId`，
+   使用 Docker 返回的完整 ID，要求候选仍为 created，尚未发布端口。任何检查非零即停。
+3. **切换后**，待服务就绪，在 Windows 宿主运行 `live --soak`。手工发布另加
+   `--expected-id $candidateId`。校验运行容器和映射、唯一的 Docker Desktop 监听 PID、
+   每条连接的接收 PID 与静态首页。10 分钟内分 22 组、每组 5 条新连接，含两段空闲。
+   不访问业务 API。若失败，停止放行，保留原卷与现场记录，按已授权的回退方案恢复
+   已核对的回环绑定版本，再验归属。不要自动重启 Docker、WSL 或恢复全网发布。
+
+Windows 示例使用同一组参数预检，未包含切换操作。默认栈用空数组，叠加时按实替换。
+
+```powershell
+$stackArgs = @() # 例如 @('-f','docker-compose.yml','-f','docker-compose.rpg.yml')
+$publish = python -B scripts/check_shared_client_port.py config @stackArgs
+if ($LASTEXITCODE -ne 0 -or $publish -ne '127.0.0.1:5173:80') { throw '共享前端端口配置异常' }
+# 已有栈切换前
+python -B scripts/check_shared_client_port.py live
+if ($LASTEXITCODE -ne 0) { throw '原端口归属未核实' }
+```
+
+仅限使用默认配置的初次启动或已授权的默认栈重建，以下 Bash 示例二选一。
+Windows Docker Desktop 还需执行上述宿主端检查。其他平台须另核实实际端口归属，
+`config` 或普通 HTTP 检查不能替代该项。
+
+初次启动默认栈
+
+```bash
+python -B scripts/check_shared_client_port.py config && docker compose -p modelmirror up -d --build
+```
+
+重建默认栈
+
+```bash
+python -B scripts/check_shared_client_port.py config && docker compose -p modelmirror up -d --build --force-recreate
+```
+
+Windows 共享栈就绪后验收
+
+```powershell
+docker compose -p modelmirror ps
+python -B scripts/check_shared_client_port.py live --soak
+if ($LASTEXITCODE -ne 0) { throw '共享前端归属或稳定性检查失败' }
+curl.exe http://localhost:8000/api/health
+curl.exe http://127.0.0.1:5173/models
 ```
 
 如从其他 Git worktree 构建并复用原工作区数据，可在根 `.env` 设置：

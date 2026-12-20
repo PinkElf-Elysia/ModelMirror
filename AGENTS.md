@@ -280,12 +280,16 @@ Docker Compose 配置检查（不构建、不启动服务）：
 
 ```bash
 docker compose -p modelmirror config --quiet
+python -B scripts/check_shared_client_port.py config
+python -B -m unittest scripts.test_shared_client_port
 ```
 
 以下是共享栈重建命令，**仅在明确获得该栈重建授权、确认空闲并核对持久化挂载后执行**；常规任务应使用独立预览的端口、容器、卷与数据目录。固定 `-p modelmirror` 会指向同一项目，单改项目名也不能消除固定容器名、端口或 bind mount 冲突；隔离预览须同时核对配置覆盖，不能照抄为默认验收步骤。
 
+涉及共享父前端时，先按 [部署指南](docs/DEPLOYMENT.md#共享前端端口检查) 核对实际合并配置，包括原有覆盖文件和 profile。只允许 `127.0.0.1:5173:80/tcp`。手工候选使用预检返回的发布值，切换前按完整 ID 验证 `candidate`。Windows 共享栈切换前检查 `live`，就绪后运行 `live --soak`；端口归属不明或检查失败即停。下例仅适用于默认配置。
+
 ```bash
-docker compose -p modelmirror up -d --build --force-recreate
+python -B scripts/check_shared_client_port.py config && docker compose -p modelmirror up -d --build --force-recreate
 docker compose -p modelmirror ps
 ```
 
