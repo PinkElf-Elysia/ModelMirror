@@ -273,6 +273,12 @@ MICROSOFT_MAI_VOICE_21_FLASH_VOICES = tuple(
 )
 MANUAL_SPEECH_PROFILE_IDS = frozenset(
     {
+        "resembleai/chatterbox-multilingual",
+        "resembleai/chatterbox-turbo",
+        "inworld/inworld-tts-2-flash",
+        "inworld/inworld-tts-2",
+        "mistralai/voxtral-mini-tts-3-1",
+        "stepfun/stepaudio-3-tts",
         QWEN3_TTS_17B_MODEL_ID,
         "speechify/simba-3.5",
         "bytedance-seed/seed-tts-3-0",
@@ -303,6 +309,25 @@ SPEECH_OUTPUT_FORMATS: dict[str, str] = {
     GEMINI_38_FLASH_LITE_TTS_MODEL_ID: "wav",
 }
 ALLOWED_SPEECH_PROFILES: dict[str, tuple[str, ...]] = {
+    "resembleai/chatterbox-multilingual": ("default",),
+    "resembleai/chatterbox-turbo": ("default",),
+    "inworld/inworld-tts-2-flash": (
+        "Aanya", "Aarav", "Abby", "Ada", "Aditya", "Adriana",
+        "Aino", "Ajay", "Alain", "Alaric", "Alex", "Aline",
+    ),
+    "inworld/inworld-tts-2": (
+        "Aanya", "Aarav", "Abby", "Ada", "Aditya", "Adriana",
+        "Aino", "Ajay", "Alain", "Alaric", "Alex", "Aline",
+    ),
+    "mistralai/voxtral-mini-tts-3-1": (
+        "en_paul_neutral", "en_paul_happy", "en_paul_sad",
+        "en_paul_excited", "en_paul_confident", "en_paul_cheerful",
+    ),
+    "stepfun/stepaudio-3-tts": (
+        "lively-girl", "livelybreezy-female", "elegantgentle-female",
+        "magnetic-voiced-male", "vibrant-youth",
+        "soft-spoken-gentleman", "zixinnansheng",
+    ),
     "assemblyai/assemblyai-tts-1-1": ("aai-antonioluis", "aai-audrey", "aai-carrie", "aai-constanza"),
     "qwen/qwen-audio-3.1-tts-plus": ("longanlingxin_v3.1", "xunanchuan_v3.1", "longanhuan_v3.1", "longanfengyue_v3.1"),
     "qwen/qwen-audio-3.1-tts-flash": ("longanlingxin_v3.1", "longanhuan_v3.1", "longanfengyue_v3.1", "xunanchuan_v3.1"),
@@ -457,6 +482,16 @@ def speech_output_format(model_id: str) -> str:
     return SPEECH_OUTPUT_FORMATS.get(model_id, "mp3")
 
 
+NO_SPEED_SPEECH_MODEL_IDS = frozenset(
+    {
+        *HEYGEN_SPEECH_MODEL_IDS,
+        "resembleai/chatterbox-multilingual",
+        "resembleai/chatterbox-turbo",
+        "mistralai/voxtral-mini-tts-3-1",
+    }
+)
+
+
 def speech_request_payload(
     *,
     model_id: str,
@@ -475,7 +510,7 @@ def speech_request_payload(
     # sentinel and lets the natural-language prompt drive voice and tone.
     if model_id != SEED_AUDIO_MODEL_ID:
         payload["voice"] = voice
-        if model_id not in HEYGEN_SPEECH_MODEL_IDS and (model_id not in ELEVENLABS_SPEECH_MODEL_IDS or model_id in ELEVENLABS_SPEED_MODEL_IDS):
+        if model_id not in NO_SPEED_SPEECH_MODEL_IDS and (model_id not in ELEVENLABS_SPEECH_MODEL_IDS or model_id in ELEVENLABS_SPEED_MODEL_IDS):
             payload["speed"] = speed
     return payload
 

@@ -11,5 +11,5 @@ def is_realtime_chat_model_id(value: object) -> bool:
     return (bool(model_id) and not model_id.endswith(BATCH_SERVING_SUFFIX)
             and model_id not in {
                 "scaledown/summarize", "scaledown/extract", "scaledown/classify-1",
-                "scaledown/toolcall:free",
+                "scaledown/toolcall:free", "scaledown/toolcall-fast",
             })

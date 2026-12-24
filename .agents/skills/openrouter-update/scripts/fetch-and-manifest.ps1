@@ -157,6 +157,7 @@ try {
             source_non_batch_models = $sourceNonBatchCount
             market_unique_base_models = $marketUniqueBaseCount
             missing_from_market = @($coverage.missing_from_market)
+            exempt_missing_from_market = @($coverage.exempt_missing_from_market)
             market_only = @($coverage.market_only)
             complete = $true
         }

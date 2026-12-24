@@ -237,12 +237,17 @@ $marketUniqueModels = [int]$exactMarketCoverage.market_unique_base_models
 $sourceNonBatchModels = [int]$exactMarketCoverage.source_non_batch_models
 $marketComparedModels = [int]$classifications.openrouter_models_sidebar.compared_models
 $localComparedModels = [int]$classifications.coverage.local_catalog_entries_compared
+$missingLocallyIds = @($classifications.coverage.source_models_missing_locally)
+$exemptLocallyCompared = @(
+    @($exactMarketCoverage.exempt_missing_from_market) |
+        Where-Object { $_ -and ($missingLocallyIds -notcontains $_) }
+).Count
 if (
     [int]$classifications.openrouter_models_sidebar.source_model_snapshots -ne $marketUniqueModels -or
     [int]$classifications.source.non_batch_entries -ne $sourceNonBatchModels -or
-    $marketComparedModels -ne $localComparedModels
+    ($localComparedModels - $marketComparedModels) -ne $exemptLocallyCompared
 ) {
-    throw "Audit coverage disagrees with exact source coverage: market/source=$marketUniqueModels/$sourceNonBatchModels, compared/local=$marketComparedModels/$localComparedModels"
+    throw "Audit coverage disagrees with exact source coverage: market/source=$marketUniqueModels/$sourceNonBatchModels, compared/local=$marketComparedModels/$localComparedModels, exempt_local=$exemptLocallyCompared"
 }
 $structuralFields = @(
     "series", "author", "providers", "categories", "discounted",

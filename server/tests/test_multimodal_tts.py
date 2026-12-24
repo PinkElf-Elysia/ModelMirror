@@ -75,6 +75,12 @@ def test_verified_speech_profiles_cover_multiple_providers() -> None:
         "google/gemini-2.5-pro-tts",
         "google/gemini-2.5-flash-tts",
         "qwen/qwen3-tts-1.7b",
+        "resembleai/chatterbox-multilingual",
+        "resembleai/chatterbox-turbo",
+        "inworld/inworld-tts-2-flash",
+        "inworld/inworld-tts-2",
+        "mistralai/voxtral-mini-tts-3-1",
+        "stepfun/stepaudio-3-tts",
         GEMINI_PCM_TTS_MODEL_ID,
     } <= ALLOWED_SPEECH_PROFILES.keys()
     assert len(ALLOWED_SPEECH_PROFILES["speechify/simba-3.5"]) == 20
@@ -84,6 +90,23 @@ def test_verified_speech_profiles_cover_multiple_providers() -> None:
     assert "vivian" in ALLOWED_SPEECH_PROFILES["qwen/qwen3-tts-1.7b"]
     assert speech_output_format("qwen/qwen3-tts-1.7b") == "mp3"
     assert OPENROUTER_AUDIO_CONTRACTS["qwen/qwen3-tts-1.7b"].manual_verification_required is True
+    assert OPENROUTER_AUDIO_CONTRACTS["google/gemini-helium"].operations == ("analyze_audio",)
+    assert OPENROUTER_AUDIO_CONTRACTS["google/gemini-helium"].chat_modes == ("direct_audio_input",)
+    assert len(ALLOWED_SPEECH_PROFILES["stepfun/stepaudio-3-tts"]) == 7
+    assert "speed" not in speech_request_payload(
+        model_id="resembleai/chatterbox-turbo",
+        text="hello",
+        voice="default",
+        response_format="mp3",
+        speed=1.0,
+    )
+    assert "speed" not in speech_request_payload(
+        model_id="mistralai/voxtral-mini-tts-3-1",
+        text="hello",
+        voice="en_paul_neutral",
+        response_format="mp3",
+        speed=1.0,
+    )
     for gemini_tts_id in ("google/gemini-2.5-pro-tts", "google/gemini-2.5-flash-tts"):
         assert len(ALLOWED_SPEECH_PROFILES[gemini_tts_id]) == 30
         assert "Zephyr" in ALLOWED_SPEECH_PROFILES[gemini_tts_id]

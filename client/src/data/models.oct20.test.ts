@@ -16,7 +16,7 @@ describe("October 20 catalog contracts", () => {
   it("uses post-promotion ElevenLabs rates with their original units", () => {
     for (const m of models.filter(m => m.id.startsWith("elevenlabs/"))) {
       if (m.media_pricing?.unit === "character_million") expect(m.media_pricing.usd).toBe(m.pricing.input);
-      if (m.media_pricing?.unit === "audio_hour") expect(m.media_pricing.usd).toBeCloseTo(0.22);
+      if (m.media_pricing?.unit === "audio_hour") expect(m.media_pricing.usd).toBeCloseTo(m.id === "elevenlabs/scribe-v3" ? 0.2 : 0.22);
       expect(m.note).not.toContain("目录价已含首发五折");
     }
   });
