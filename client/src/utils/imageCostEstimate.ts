@@ -85,6 +85,13 @@ export const MUSE_IMAGE_PRICING: ImagePricingItem[] = [
   { billable: "output_image", unit: "image", cost_usd: 0.01 },
 ];
 
+// Frozen from the dedicated Riverflow V2.7 Pro endpoint on 2026-12-24.
+export const RIVERFLOW_2_7_PRO_PRICING: ImagePricingItem[] = [
+  { billable: "output_image", unit: "image", cost_usd: 0.13, variant: "1k" },
+  { billable: "output_image", unit: "image", cost_usd: 0.15, variant: "2k" },
+  { billable: "output_image", unit: "image", cost_usd: 0.17, variant: "4k" },
+];
+
 // Verified against OpenRouter's dedicated Images endpoint profiles on
 // 2026-09-04. These models are billed per token, so the UI shows catalog rates
 // without pretending that the final image-token count is known before a run.

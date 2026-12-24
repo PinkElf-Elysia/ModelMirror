@@ -45,6 +45,7 @@ test("rejects equal-sized model and market sets with different identities", (t) 
     source_non_batch_models: 2,
     market_unique_base_models: 2,
     missing_from_market: ["vendor/b"],
+    exempt_missing_from_market: [],
     market_only: ["vendor/c"],
     complete: false,
   });
@@ -75,8 +76,43 @@ test("ignores market cards backed only by a Batch endpoint", (t) => {
     source_non_batch_models: 1,
     market_unique_base_models: 1,
     missing_from_market: [],
+    exempt_missing_from_market: [],
     market_only: [],
     complete: true,
+  });
+});
+
+test("records allowlisted endpoint-less models omitted from market while still rejecting unallowlisted gaps", (t) => {
+  const allowed = compare(
+    t,
+    ["vendor/a", "openai/gpt-5.6-cyber"],
+    ["vendor/a"],
+  );
+  assert.equal(allowed.status, 0, allowed.stderr);
+  assert.deepEqual(JSON.parse(allowed.stdout), {
+    comparison: "exact-id-set-v1",
+    source_non_batch_models: 2,
+    market_unique_base_models: 1,
+    missing_from_market: [],
+    exempt_missing_from_market: ["openai/gpt-5.6-cyber"],
+    market_only: [],
+    complete: true,
+  });
+
+  const rejected = compare(
+    t,
+    ["vendor/a", "openai/gpt-5.6-cyber", "vendor/b"],
+    ["vendor/a"],
+  );
+  assert.equal(rejected.status, 2);
+  assert.deepEqual(JSON.parse(rejected.stdout), {
+    comparison: "exact-id-set-v1",
+    source_non_batch_models: 3,
+    market_unique_base_models: 1,
+    missing_from_market: ["vendor/b"],
+    exempt_missing_from_market: ["openai/gpt-5.6-cyber"],
+    market_only: [],
+    complete: false,
   });
 });
 

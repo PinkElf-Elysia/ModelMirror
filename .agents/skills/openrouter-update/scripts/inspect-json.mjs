@@ -54,6 +54,13 @@ function sorted(values) {
   return [...values].sort((left, right) => left.localeCompare(right));
 }
 
+// Explicit, auditable allowlist for restricted models still listed in
+// /api/v1/models whose public /endpoints return 404 and that OpenRouter omits
+// from /api/frontend/v1/models/find.
+export const ALLOWED_MISSING_FROM_MARKET_IDS = new Set([
+  "openai/gpt-5.6-cyber",
+]);
+
 export function compareModelMarketCoverage(modelsPayload, marketPayload) {
   const modelRecords = recordsAt(modelsPayload, "data");
   validateCompleteModelsResponse(modelsPayload, modelRecords);
@@ -78,8 +85,14 @@ export function compareModelMarketCoverage(modelsPayload, marketPayload) {
       .map((record, index) => requiredMarketModelId(record, index))
       .filter((modelId) => !modelId.endsWith(":batch")),
   );
-  const missingFromMarket = sorted(
+  const allMissingFromMarket = sorted(
     [...sourceModelIds].filter((modelId) => !marketModelIds.has(modelId)),
+  );
+  const exemptMissingFromMarket = allMissingFromMarket.filter((modelId) =>
+    ALLOWED_MISSING_FROM_MARKET_IDS.has(modelId),
+  );
+  const missingFromMarket = allMissingFromMarket.filter(
+    (modelId) => !ALLOWED_MISSING_FROM_MARKET_IDS.has(modelId),
   );
   const marketOnly = sorted(
     [...marketModelIds].filter((modelId) => !sourceModelIds.has(modelId)),
@@ -89,6 +102,7 @@ export function compareModelMarketCoverage(modelsPayload, marketPayload) {
     source_non_batch_models: sourceModelIds.size,
     market_unique_base_models: marketModelIds.size,
     missing_from_market: missingFromMarket,
+    exempt_missing_from_market: exemptMissingFromMarket,
     market_only: marketOnly,
     complete: missingFromMarket.length === 0 && marketOnly.length === 0,
   };

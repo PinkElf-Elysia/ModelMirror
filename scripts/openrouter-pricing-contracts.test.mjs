@@ -22,6 +22,11 @@ test("Voxtral 3 audio seconds cannot drift into token pricing", () => {
 
 test("HeyGen characters and Drama UTF-8 bytes cannot become token prices", () => {
   for (const [id, unit, prompt, usd] of [
+    ["resembleai/chatterbox-multilingual", "character_million", "0.000001", 1],
+    ["inworld/inworld-tts-2-flash", "character_million", "0.000015", 15],
+    ["mistralai/voxtral-mini-tts-3-1", "character_million", "0.000013", 13],
+    ["stepfun/stepaudio-3-tts", "character_million", "0.000014", 14],
+    ["fish-audio/s3-pro", "utf8_byte_million", "0.000015", 15],
     ["qwen/qwen3-tts-1.7b", "character_million", "0.00002", 20],
     ["speechify/simba-3.5", "character_million", "0.000015", 15],
     ["heygen/heygen-voice-1", "character_million", "0.000015", 15],

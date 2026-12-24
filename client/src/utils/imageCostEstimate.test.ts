@@ -8,6 +8,7 @@ import {
   MAI_IMAGE_TOKEN_PRICING_BY_MODEL_ID,
   MUSE_IMAGE_PRICING,
   RECRAFT_V4_STYLES_PRICING_BY_MODEL_ID,
+  RIVERFLOW_2_7_PRO_PRICING,
   SEEDREAM_5_LITE_PRICING,
   SEEDREAM_5_FLASH_PRICING,
   SEEDREAM_5_PRO_PRICING,
@@ -117,6 +118,23 @@ describe("estimateImageCost", () => {
       inputUsd: 0,
       exact: true,
     });
+  });
+
+  it("selects Riverflow 2.7 Pro's tiered resolution pricing", () => {
+    expect(
+      estimateImageCost(RIVERFLOW_2_7_PRO_PRICING, {
+        outputCount: 1,
+        referenceCount: 0,
+        resolution: "1K",
+      }),
+    ).toEqual({ minUsd: 0.13, maxUsd: 0.13, inputUsd: 0, exact: true });
+    expect(
+      estimateImageCost(RIVERFLOW_2_7_PRO_PRICING, {
+        outputCount: 1,
+        referenceCount: 0,
+        resolution: "4K",
+      }),
+    ).toEqual({ minUsd: 0.17, maxUsd: 0.17, inputUsd: 0, exact: true });
   });
 
   it("charges Recraft style creation once per request", () => {
