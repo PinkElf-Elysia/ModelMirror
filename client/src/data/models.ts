@@ -1,4 +1,4 @@
-// Merged with OpenRouter model catalog on 2026-12-24T02:48:36.631Z.
+// Merged with OpenRouter model catalog on 2027-01-01T12:56:44.246Z.
 // Targeted OpenRouter refresh verified on 2026-09-01 against the live all-modalities catalog.
 // Gemini 3.8 Flash, its Batch tier and Muse Spark 1.3 variants added on 2026-09-03.
 // Microsoft MAI-Transcribe 2 contract added on 2026-09-03.
@@ -42,6 +42,7 @@ export type OutputModality =
   | "transcription"
   | "video"
   | "world"
+  | "3d"
   | "decisions"
   | "embeddings"
   | "rerank";
@@ -58,6 +59,7 @@ export type ModelOperation =
   | "analyze_video"
   | "generate_video"
   | "generate_world"
+  | "generate_3d"
   | "decide"
   | "embed"
   | "rerank";
@@ -80,6 +82,7 @@ export type JobCapability =
   | "rerank"
   | "safety"
   | "world_generation"
+  | "model_3d_generation"
   | "structured_decision";
 export type InteractionStatus = "ready" | "planned" | "unsupported";
 export type ModelUiEntrypoint = "chat" | "rag" | "multimodal" | "decisions" | "scaledown" | "planned";
@@ -228,6 +231,139 @@ interface RawCatalogModel {
 }
 
 const rawCatalogModels: RawCatalogModel[] = [
+  {
+    "id": "moonshotai/kimi-k3.2-flash",
+    "canonical_slug": "moonshotai/kimi-k3.2-flash-20261221",
+    "name": "MoonshotAI: Kimi K3.2 Flash",
+    "raw_description": "Kimi K3.2 Flash is a fast, cost-efficient multimodal reasoning model from Moonshot AI, and the first Flash tier in the Kimi family. It is suited for high-volume and latency-sensitive work...",
+    "context_length": 1048576,
+    "pricing": {
+      "input": 0.3,
+      "output": 1.2
+    },
+    "input_modalities": [
+      "text",
+      "image",
+      "video"
+    ],
+    "output_modalities": [
+      "text"
+    ],
+    "tokenizer": "Other",
+    "supported_parameters": [
+      "frequency_penalty",
+      "include_reasoning",
+      "logit_bias",
+      "logprobs",
+      "max_tokens",
+      "parallel_tool_calls",
+      "presence_penalty",
+      "reasoning",
+      "reasoning_effort",
+      "repetition_penalty",
+      "response_format",
+      "stop",
+      "structured_outputs",
+      "temperature",
+      "tool_choice",
+      "tools",
+      "top_k",
+      "top_logprobs",
+      "top_p"
+    ],
+    "created": 1798207066,
+    "expiration_date": null,
+    "model_author": "MoonshotAI",
+    "reasoning_declared": true
+  },
+  {
+    "id": "tencent/hy4.1-flash",
+    "canonical_slug": "tencent/hy4.1-flash-20261224",
+    "name": "Tencent: Hy4.1 flash",
+    "raw_description": "Hy4.1 flash is an open-weight multimodal reasoning model from Tencent, with 12B active parameters, roughly a quarter of the flagship [Hy4](https://openrouter.ai/tencent/hy4). It accepts text and image input, has a 1M-token...",
+    "context_length": 1048576,
+    "pricing": {
+      "input": 0.035,
+      "output": 0.14049999999999999
+    },
+    "input_modalities": [
+      "text",
+      "image"
+    ],
+    "output_modalities": [
+      "text"
+    ],
+    "tokenizer": "Other",
+    "supported_parameters": [
+      "frequency_penalty",
+      "include_reasoning",
+      "logit_bias",
+      "max_completion_tokens",
+      "max_tokens",
+      "min_p",
+      "parallel_tool_calls",
+      "presence_penalty",
+      "reasoning",
+      "reasoning_effort",
+      "repetition_penalty",
+      "response_format",
+      "seed",
+      "stop",
+      "structured_outputs",
+      "temperature",
+      "tool_choice",
+      "tools",
+      "top_k",
+      "top_p"
+    ],
+    "created": 1798084902,
+    "expiration_date": null,
+    "model_author": "Tencent",
+    "reasoning_declared": true
+  },
+  {
+    "id": "tencent/hy4.1-flash:tee",
+    "canonical_slug": "tencent/hy4.1-flash-20261224",
+    "name": "Tencent: Hy4.1 flash (TEE)",
+    "raw_description": "Hy4.1 flash is an open-weight multimodal reasoning model from Tencent, with 12B active parameters, roughly a quarter of the flagship [Hy4](https://openrouter.ai/tencent/hy4). It accepts text and image input, has a 1M-token...",
+    "context_length": 1048576,
+    "pricing": {
+      "input": 0.6,
+      "output": 2.4
+    },
+    "input_modalities": [
+      "text",
+      "image"
+    ],
+    "output_modalities": [
+      "text"
+    ],
+    "tokenizer": "Other",
+    "supported_parameters": [
+      "frequency_penalty",
+      "include_reasoning",
+      "logprobs",
+      "max_tokens",
+      "presence_penalty",
+      "reasoning",
+      "reasoning_effort",
+      "repetition_penalty",
+      "response_format",
+      "seed",
+      "stop",
+      "structured_outputs",
+      "temperature",
+      "tool_choice",
+      "tools",
+      "top_k",
+      "top_logprobs",
+      "top_p"
+    ],
+    "created": 1798084902,
+    "expiration_date": null,
+    "model_author": "Tencent",
+    "reasoning_declared": true
+  },
   {
     "id": "resembleai/chatterbox-multilingual",
     "canonical_slug": "resembleai/chatterbox-multilingual-20261222",
@@ -596,6 +732,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -633,6 +770,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -812,8 +950,54 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logit_bias",
       "logprobs",
+      "max_completion_tokens",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
+      "presence_penalty",
+      "reasoning",
+      "reasoning_effort",
+      "repetition_penalty",
+      "response_format",
+      "seed",
+      "stop",
+      "structured_outputs",
+      "temperature",
+      "tool_choice",
+      "tools",
+      "top_k",
+      "top_logprobs",
+      "top_p"
+    ],
+    "created": 1797630757,
+    "expiration_date": null,
+    "model_author": "Meta",
+    "reasoning_declared": true
+  },
+  {
+    "id": "meta/muse-glimmer-1.5:tee",
+    "canonical_slug": "meta/muse-glimmer-1.5-20261218",
+    "name": "Meta: Muse Glimmer 1.5 (TEE)",
+    "raw_description": "Muse Glimmer 1.5 is a 30B dense, open-weight multimodal model from Meta Superintelligence Labs, built for agentic and coding workflows that run locally on a single consumer GPU. Compared with...",
+    "context_length": 1048576,
+    "pricing": {
+      "input": 0.3,
+      "output": 1.2
+    },
+    "input_modalities": [
+      "text",
+      "image",
+      "video"
+    ],
+    "output_modalities": [
+      "text"
+    ],
+    "tokenizer": "Other",
+    "supported_parameters": [
+      "frequency_penalty",
+      "include_reasoning",
+      "logprobs",
+      "max_tokens",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -965,6 +1149,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -1005,6 +1190,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -1045,6 +1231,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "response_format",
@@ -1160,7 +1347,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Jev 1.16 is a System One decision model from TypeSafe. It answers multiple questions about the same input in parallel, returning probabilities, choices, scores, or bounding boxes. Applications can use...",
     "context_length": 262144,
     "pricing": {
-      "input": 0.020999999999999998,
+      "input": 0.041999999999999996,
       "output": 0
     },
     "input_modalities": [
@@ -1176,6 +1363,28 @@ const rawCatalogModels: RawCatalogModel[] = [
     "expiration_date": null,
     "model_author": "Typesafe",
     "note": "TypeSafe System One 结构化决策专用入口，当前仅开放文字状态；图片状态与边界框输出尚未适配。未执行真实调用。"
+  },
+  {
+    "id": "langchain/raven-1",
+    "canonical_slug": "langchain/raven-1-20261208",
+    "name": "LangChain: raven-1",
+    "raw_description": "raven-1 is LangChain's trajectory model. It takes an agent trajectory (the messages, tool calls, and tool results from an agent run) and returns scores and labels for it rather than...",
+    "context_length": 5000000,
+    "pricing": {
+      "input": 0.001875,
+      "output": 0
+    },
+    "input_modalities": [
+      "text"
+    ],
+    "output_modalities": [
+      "decisions"
+    ],
+    "tokenizer": "Other",
+    "supported_parameters": [],
+    "created": 1797448485,
+    "expiration_date": null,
+    "model_author": "Langchain"
   },
   {
     "id": "langchain/raven-1:free",
@@ -1540,8 +1749,85 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for coding agents and computer use. It can call tools in parallel, so an agent can gather results from independent tasks...",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.012,
-      "output": 0.12
+      "input": 0.15,
+      "output": 0.6,
+      "time_overrides": [
+        {
+          "utc_start": 0,
+          "utc_end": 0,
+          "utc_days": [
+            "saturday",
+            "sunday"
+          ],
+          "input": 0.15,
+          "output": 0.6
+        },
+        {
+          "utc_start": 0,
+          "utc_end": 100,
+          "utc_days": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday"
+          ],
+          "input": 0.15,
+          "output": 0.6
+        },
+        {
+          "utc_start": 100,
+          "utc_end": 400,
+          "utc_days": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday"
+          ],
+          "input": 0.3,
+          "output": 1.2
+        },
+        {
+          "utc_start": 400,
+          "utc_end": 600,
+          "utc_days": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday"
+          ],
+          "input": 0.15,
+          "output": 0.6
+        },
+        {
+          "utc_start": 600,
+          "utc_end": 1000,
+          "utc_days": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday"
+          ],
+          "input": 0.3,
+          "output": 1.2
+        },
+        {
+          "utc_start": 1000,
+          "utc_end": 0,
+          "utc_days": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday"
+          ],
+          "input": 0.15,
+          "output": 0.6
+        }
+      ]
     },
     "input_modalities": [
       "text",
@@ -1605,6 +1891,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logit_bias",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -2332,6 +2619,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logit_bias",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -2594,6 +2882,51 @@ const rawCatalogModels: RawCatalogModel[] = [
     "reasoning_declared": true
   },
   {
+    "id": "z-ai/glm-5.4:tee",
+    "canonical_slug": "z-ai/glm-5.4-20261202",
+    "name": "Z.ai: GLM 5.4 (TEE)",
+    "raw_description": "GLM-5.4 is Z.ai's first flagship model with native vision capabilities, featuring Z.ai's first Loop Transformer architecture with enhanced reasoning and generalized coding capabilities.",
+    "context_length": 262144,
+    "pricing": {
+      "input": 1.4,
+      "output": 4.4
+    },
+    "input_modalities": [
+      "text",
+      "image",
+      "video"
+    ],
+    "output_modalities": [
+      "text"
+    ],
+    "tokenizer": "Other",
+    "supported_parameters": [
+      "frequency_penalty",
+      "include_reasoning",
+      "logprobs",
+      "max_tokens",
+      "parallel_tool_calls",
+      "presence_penalty",
+      "reasoning",
+      "reasoning_effort",
+      "repetition_penalty",
+      "response_format",
+      "seed",
+      "stop",
+      "structured_outputs",
+      "temperature",
+      "tool_choice",
+      "tools",
+      "top_k",
+      "top_logprobs",
+      "top_p"
+    ],
+    "created": 1796186836,
+    "expiration_date": null,
+    "model_author": "Z.ai",
+    "reasoning_declared": true
+  },
+  {
     "id": "microsoft/azure-llm-speech",
     "canonical_slug": "microsoft/azure-llm-speech-20261202",
     "name": "Microsoft: Azure LLM Speech",
@@ -2672,8 +3005,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Amazon Ergo is an open-weight agentic reasoning model built for enterprise agent and software development work. It is a mixture-of-experts transformer with 1.1T total and 55B active parameters. The weights...",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.85,
-      "output": 2.65
+      "input": 1.5999999999999999,
+      "output": 5.05
     },
     "input_modalities": [
       "text"
@@ -2687,6 +3020,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -3002,8 +3336,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "This model always redirects to the latest model in the Kimi Pro family.",
     "context_length": 1048576,
     "pricing": {
-      "input": 4,
-      "output": 20
+      "input": 2.7,
+      "output": 13.5
     },
     "input_modalities": [
       "text",
@@ -3015,16 +3349,25 @@ const rawCatalogModels: RawCatalogModel[] = [
     ],
     "tokenizer": "Router",
     "supported_parameters": [
+      "frequency_penalty",
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
+      "presence_penalty",
       "reasoning",
       "reasoning_effort",
+      "repetition_penalty",
       "response_format",
+      "seed",
+      "stop",
       "structured_outputs",
+      "temperature",
       "tool_choice",
       "tools",
-      "top_logprobs"
+      "top_k",
+      "top_logprobs",
+      "top_p"
     ],
     "created": 1796047803,
     "expiration_date": null,
@@ -3057,6 +3400,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -3777,6 +4121,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -3865,6 +4210,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -4088,8 +4434,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Hy4 flash is a cost-efficient variant of [Hy4](https://openrouter.ai/tencent/hy4) from Tencent, served with roughly a quarter of the flagship's parameter count for lower latency and cost. It targets code assistance, agent...",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.07,
-      "output": 0.28099999999999997
+      "input": 0.049999999999999996,
+      "output": 0.19999999999999998
     },
     "input_modalities": [
       "text",
@@ -4104,9 +4450,9 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logit_bias",
       "logprobs",
-      "max_completion_tokens",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -4150,6 +4496,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -4259,6 +4606,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logit_bias",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -4273,7 +4621,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "top_p"
     ],
     "created": 1794591958,
-    "expiration_date": null,
+    "expiration_date": 1799020800,
     "model_author": "InclusionAI",
     "reasoning_declared": true
   },
@@ -4444,7 +4792,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "tokenizer": "Other",
     "supported_parameters": [],
     "created": 1794507466,
-    "expiration_date": null,
+    "expiration_date": 1799366400,
     "model_author": "Perplexity",
     "note": "专用结构化决策入口，支持 noul、choice、score；本站仅开放文字状态、最多 50 题，不使用普通聊天。目录图片输入与 /api/alpha/extractions locate 未适配，未执行真实调用。"
   },
@@ -4468,7 +4816,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "tokenizer": "Other",
     "supported_parameters": [],
     "created": 1794507462,
-    "expiration_date": null,
+    "expiration_date": 1799366400,
     "model_author": "Perplexity",
     "note": "专用结构化决策入口，支持 noul、choice、score；本站仅开放文字状态、最多 50 题，不使用普通聊天。目录图片输入与 /api/alpha/extractions locate 未适配，未执行真实调用。"
   },
@@ -4869,8 +5217,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Inkling 2 Small is an open-weight multimodal mixture-of-experts reasoning model from Thinking Machines Lab, with 17B active parameters out of 594B total. It is the first model in the second...",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.15,
-      "output": 0.5
+      "input": 0.19,
+      "output": 1.5
     },
     "input_modalities": [
       "text",
@@ -4887,6 +5235,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -4963,6 +5312,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -4999,6 +5349,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -5114,6 +5465,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "max_completion_tokens",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -5157,6 +5509,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "max_completion_tokens",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -5277,10 +5630,13 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
       "response_format",
+      "seed",
+      "stop",
       "structured_outputs",
       "temperature",
       "tool_choice",
@@ -5565,6 +5921,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "max_completion_tokens",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -5815,10 +6172,13 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
       "response_format",
+      "seed",
+      "stop",
       "structured_outputs",
       "temperature",
       "tool_choice",
@@ -6429,6 +6789,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -6526,8 +6887,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Kimi K3.1 Pro is Moonshot AI's flagship open-weight multimodal reasoning model and a post-trained successor to Kimi K3, with a 1M-token context window. It is built for long-horizon coding, 3D...",
     "context_length": 1048576,
     "pricing": {
-      "input": 4,
-      "output": 20
+      "input": 2.7,
+      "output": 13.5
     },
     "input_modalities": [
       "text",
@@ -6539,16 +6900,25 @@ const rawCatalogModels: RawCatalogModel[] = [
     ],
     "tokenizer": "Other",
     "supported_parameters": [
+      "frequency_penalty",
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
+      "presence_penalty",
       "reasoning",
       "reasoning_effort",
+      "repetition_penalty",
       "response_format",
+      "seed",
+      "stop",
       "structured_outputs",
+      "temperature",
       "tool_choice",
       "tools",
-      "top_logprobs"
+      "top_k",
+      "top_logprobs",
+      "top_p"
     ],
     "created": 1792778188,
     "expiration_date": null,
@@ -7012,8 +7382,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "DeepSeek V4.1 Flash 1017 is the October 17, 2026 snapshot of DeepSeek V4.1 Flash, served by DeepSeek under the `deepseek-flash` API model name. V4.1 Flash is a sparse mixture-of-experts model...",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.098,
-      "output": 0.29400000000000004
+      "input": 0.04,
+      "output": 0.3
     },
     "input_modalities": [
       "text",
@@ -7060,8 +7430,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "DeepSeek V4.1 Flash 1017 is the October 17, 2026 snapshot of DeepSeek V4.1 Flash, served by DeepSeek under the `deepseek-flash` API model name. V4.1 Flash is a sparse mixture-of-experts model...",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.21,
-      "output": 1.1
+      "input": 0.3,
+      "output": 1.2
     },
     "input_modalities": [
       "text",
@@ -7072,25 +7442,17 @@ const rawCatalogModels: RawCatalogModel[] = [
     ],
     "tokenizer": "DeepSeek",
     "supported_parameters": [
-      "frequency_penalty",
       "include_reasoning",
-      "logit_bias",
       "logprobs",
       "max_tokens",
-      "presence_penalty",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
-      "repetition_penalty",
       "response_format",
-      "seed",
-      "stop",
       "structured_outputs",
-      "temperature",
       "tool_choice",
       "tools",
-      "top_k",
-      "top_logprobs",
-      "top_p"
+      "top_logprobs"
     ],
     "created": 1792225624,
     "expiration_date": null,
@@ -7123,6 +7485,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -7343,7 +7706,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "tokenizer": "Router",
     "supported_parameters": [],
     "created": 1792173791,
-    "expiration_date": null,
+    "expiration_date": 1799366400,
     "model_author": "Perplexity"
   },
   {
@@ -7353,8 +7716,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Beam 1.0 is Reflection's open-weight reasoning model for coding and long-horizon agentic workflows. It uses a sparse mixture-of-experts architecture with 501B total and 23B active parameters per token, and a...",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.125,
-      "output": 0.39999999999999997
+      "input": 0.26,
+      "output": 1
     },
     "input_modalities": [
       "text"
@@ -7369,7 +7732,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logit_bias",
       "logprobs",
       "max_tokens",
-      "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -7447,6 +7810,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -7633,6 +7997,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -7709,6 +8074,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -7889,7 +8255,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "tokenizer": "Router",
     "supported_parameters": [],
     "created": 1792003377,
-    "expiration_date": null,
+    "expiration_date": 1799366400,
     "model_author": "Perplexity"
   },
   {
@@ -8449,6 +8815,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -8915,6 +9282,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -8972,8 +9340,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Ling 3.1 Flash is a hybrid reasoning mixture-of-experts model from inclusionAI, with 25B active parameters out of 560B total.",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.075,
-      "output": 0.22499999999999998
+      "input": 0.39999999999999997,
+      "output": 1.2
     },
     "input_modalities": [
       "text"
@@ -9551,6 +9919,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -9588,6 +9957,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -9909,6 +10279,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logit_bias",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -10456,6 +10827,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -10520,6 +10892,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -10649,6 +11022,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logit_bias",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -10695,6 +11069,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -10744,6 +11119,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -10787,6 +11163,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "response_format",
@@ -10828,6 +11205,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -11000,84 +11378,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "context_length": 1048576,
     "pricing": {
       "input": 1.32,
-      "output": 3.9600000000000004,
-      "time_overrides": [
-        {
-          "utc_start": 0,
-          "utc_end": 0,
-          "utc_days": [
-            "saturday",
-            "sunday"
-          ],
-          "input": 0.66,
-          "output": 1.9800000000000002
-        },
-        {
-          "utc_start": 0,
-          "utc_end": 100,
-          "utc_days": [
-            "monday",
-            "tuesday",
-            "wednesday",
-            "thursday",
-            "friday"
-          ],
-          "input": 0.66,
-          "output": 1.9800000000000002
-        },
-        {
-          "utc_start": 100,
-          "utc_end": 400,
-          "utc_days": [
-            "monday",
-            "tuesday",
-            "wednesday",
-            "thursday",
-            "friday"
-          ],
-          "input": 1.32,
-          "output": 3.9600000000000004
-        },
-        {
-          "utc_start": 400,
-          "utc_end": 600,
-          "utc_days": [
-            "monday",
-            "tuesday",
-            "wednesday",
-            "thursday",
-            "friday"
-          ],
-          "input": 0.66,
-          "output": 1.9800000000000002
-        },
-        {
-          "utc_start": 600,
-          "utc_end": 1000,
-          "utc_days": [
-            "monday",
-            "tuesday",
-            "wednesday",
-            "thursday",
-            "friday"
-          ],
-          "input": 1.32,
-          "output": 3.9600000000000004
-        },
-        {
-          "utc_start": 1000,
-          "utc_end": 0,
-          "utc_days": [
-            "monday",
-            "tuesday",
-            "wednesday",
-            "thursday",
-            "friday"
-          ],
-          "input": 0.66,
-          "output": 1.9800000000000002
-        }
-      ]
+      "output": 3.9600000000000004
     },
     "input_modalities": [
       "text"
@@ -11121,8 +11422,85 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "This model always redirects to the latest model in the DeepSeek Flash family.",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.012,
-      "output": 0.12
+      "input": 0.15,
+      "output": 0.6,
+      "time_overrides": [
+        {
+          "utc_start": 0,
+          "utc_end": 0,
+          "utc_days": [
+            "saturday",
+            "sunday"
+          ],
+          "input": 0.15,
+          "output": 0.6
+        },
+        {
+          "utc_start": 0,
+          "utc_end": 100,
+          "utc_days": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday"
+          ],
+          "input": 0.15,
+          "output": 0.6
+        },
+        {
+          "utc_start": 100,
+          "utc_end": 400,
+          "utc_days": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday"
+          ],
+          "input": 0.3,
+          "output": 1.2
+        },
+        {
+          "utc_start": 400,
+          "utc_end": 600,
+          "utc_days": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday"
+          ],
+          "input": 0.15,
+          "output": 0.6
+        },
+        {
+          "utc_start": 600,
+          "utc_end": 1000,
+          "utc_days": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday"
+          ],
+          "input": 0.3,
+          "output": 1.2
+        },
+        {
+          "utc_start": 1000,
+          "utc_end": 0,
+          "utc_days": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday"
+          ],
+          "input": 0.15,
+          "output": 0.6
+        }
+      ]
     },
     "input_modalities": [
       "text",
@@ -11186,6 +11564,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logit_bias",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -11431,6 +11810,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -11696,6 +12076,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logit_bias",
       "logprobs",
+      "max_completion_tokens",
       "max_tokens",
       "min_p",
       "parallel_tool_calls",
@@ -11993,6 +12374,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -12209,6 +12591,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -12345,8 +12728,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Gemini 3.8 Flash is Google's most intelligent Flash model with significant gains from 3.7 Flash across software engineering, agentic tasks, and multi-step reasoning.",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.8250000000000001,
-      "output": 4.125
+      "input": 1.6500000000000001,
+      "output": 8.25
     },
     "input_modalities": [
       "text",
@@ -12430,6 +12813,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -12500,6 +12884,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -12754,6 +13139,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -12798,6 +13184,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "response_format",
@@ -12913,6 +13300,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -13194,6 +13582,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logit_bias",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -13430,29 +13819,40 @@ const rawCatalogModels: RawCatalogModel[] = [
     "canonical_slug": "~z-ai/glm-latest",
     "name": "Z.ai: GLM Latest (TEE)",
     "raw_description": "This model always redirects to the latest GLM model from Z.ai.",
-    "context_length": 1048576,
+    "context_length": 262144,
     "pricing": {
-      "input": 1.7999999999999998,
-      "output": 5.75
+      "input": 1.4,
+      "output": 4.4
     },
     "input_modalities": [
-      "text"
+      "text",
+      "image",
+      "video"
     ],
     "output_modalities": [
       "text"
     ],
     "tokenizer": "Router",
     "supported_parameters": [
+      "frequency_penalty",
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
+      "presence_penalty",
       "reasoning",
       "reasoning_effort",
+      "repetition_penalty",
       "response_format",
+      "seed",
+      "stop",
       "structured_outputs",
+      "temperature",
       "tool_choice",
       "tools",
-      "top_logprobs"
+      "top_k",
+      "top_logprobs",
+      "top_p"
     ],
     "created": 1787151053,
     "expiration_date": null,
@@ -13596,6 +13996,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -13903,8 +14304,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Gemini 3.7 Flash is a multimodal model from Google for fast agentic workflows, coding, and complex multi-step reasoning. It is designed for tasks that require responsive performance and reliable multi-step...",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.75,
-      "output": 3.75
+      "input": 1.5,
+      "output": 7.5
     },
     "input_modalities": [
       "text",
@@ -14230,6 +14631,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logit_bias",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -14303,84 +14705,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "context_length": 1048576,
     "pricing": {
       "input": 1.32,
-      "output": 3.9600000000000004,
-      "time_overrides": [
-        {
-          "utc_start": 0,
-          "utc_end": 0,
-          "utc_days": [
-            "saturday",
-            "sunday"
-          ],
-          "input": 0.66,
-          "output": 1.9800000000000002
-        },
-        {
-          "utc_start": 0,
-          "utc_end": 100,
-          "utc_days": [
-            "monday",
-            "tuesday",
-            "wednesday",
-            "thursday",
-            "friday"
-          ],
-          "input": 0.66,
-          "output": 1.9800000000000002
-        },
-        {
-          "utc_start": 100,
-          "utc_end": 400,
-          "utc_days": [
-            "monday",
-            "tuesday",
-            "wednesday",
-            "thursday",
-            "friday"
-          ],
-          "input": 1.32,
-          "output": 3.9600000000000004
-        },
-        {
-          "utc_start": 400,
-          "utc_end": 600,
-          "utc_days": [
-            "monday",
-            "tuesday",
-            "wednesday",
-            "thursday",
-            "friday"
-          ],
-          "input": 0.66,
-          "output": 1.9800000000000002
-        },
-        {
-          "utc_start": 600,
-          "utc_end": 1000,
-          "utc_days": [
-            "monday",
-            "tuesday",
-            "wednesday",
-            "thursday",
-            "friday"
-          ],
-          "input": 1.32,
-          "output": 3.9600000000000004
-        },
-        {
-          "utc_start": 1000,
-          "utc_end": 0,
-          "utc_days": [
-            "monday",
-            "tuesday",
-            "wednesday",
-            "thursday",
-            "friday"
-          ],
-          "input": 0.66,
-          "output": 1.9800000000000002
-        }
-      ]
+      "output": 3.9600000000000004
     },
     "input_modalities": [
       "text"
@@ -14447,6 +14772,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -14588,8 +14914,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "NVIDIA Nemotron 3.5 Lightning is an open mixture-of-experts model from NVIDIA, with 3B active parameters out of 30B total. It is suited for high-throughput agentic workloads and specialized tasks that...",
     "context_length": 262144,
     "pricing": {
-      "input": 0.024999999999999998,
-      "output": 0.09999999999999999
+      "input": 0.049999999999999996,
+      "output": 0.16
     },
     "input_modalities": [
       "text"
@@ -14605,6 +14931,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -14717,6 +15044,8 @@ const rawCatalogModels: RawCatalogModel[] = [
       "reasoning_effort",
       "repetition_penalty",
       "response_format",
+      "seed",
+      "stop",
       "structured_outputs",
       "temperature",
       "tool_choice",
@@ -14755,6 +15084,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -15497,16 +15827,20 @@ const rawCatalogModels: RawCatalogModel[] = [
     ],
     "tokenizer": "Qwen",
     "supported_parameters": [
+      "frequency_penalty",
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "response_format",
       "seed",
+      "stop",
       "temperature",
       "tool_choice",
       "tools",
+      "top_k",
       "top_logprobs",
       "top_p"
     ],
@@ -15846,6 +16180,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -16123,8 +16458,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Gemini 3.6 Flash is a high-efficiency model from Google for coding, agentic workflows, and web and app development. It is designed to produce polished outputs with fewer unnecessary edits and...",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.75,
-      "output": 3.75
+      "input": 1.5,
+      "output": 7.5
     },
     "input_modalities": [
       "text",
@@ -16844,6 +17179,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -16932,6 +17268,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -17020,6 +17357,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -17064,6 +17402,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -17110,6 +17449,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -17362,6 +17702,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -17745,8 +18086,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "GLM 5.2 is a large-scale reasoning model from Z.ai. It supports text input and output with a 1M-token context window, and is suited for long-horizon agent workflows, project-level software engineering,...",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.62,
-      "output": 2.42
+      "input": 0.065,
+      "output": 5.2
     },
     "input_modalities": [
       "text"
@@ -17762,6 +18103,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -17932,6 +18274,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -17969,6 +18312,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -18203,8 +18547,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "NVIDIA Nemotron 3 Ultra is an open frontier-reasoning and orchestration model from NVIDIA, with 55B active parameters out of 550B total (MoE). Built on a hybrid Transformer-Mamba mixture-of-experts architecture, it...",
     "context_length": 262144,
     "pricing": {
-      "input": 0.25,
-      "output": 2
+      "input": 0.3,
+      "output": 1.2
     },
     "input_modalities": [
       "text"
@@ -18220,6 +18564,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -18303,6 +18648,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "response_format",
@@ -18418,6 +18764,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -18571,6 +18918,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -18629,6 +18977,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "response_format",
@@ -19311,6 +19660,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "tokenizer": "GPT",
     "supported_parameters": [
       "max_tokens",
+      "parallel_tool_calls",
       "response_format",
       "seed",
       "structured_outputs",
@@ -19439,6 +19789,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -19516,6 +19867,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "frequency_penalty",
       "include_reasoning",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -19819,6 +20171,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -19856,6 +20209,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -20063,6 +20417,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -20151,6 +20506,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "response_format",
@@ -20245,6 +20601,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "max_completion_tokens",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -20318,7 +20675,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Qwen3.6 27B is a dense 27-billion-parameter language model from the Qwen Team at Alibaba, released in April 2026. It features hybrid multimodal capabilities — accepting text, image, and video inputs...",
     "context_length": 262144,
     "pricing": {
-      "input": 0.44999999999999996,
+      "input": 0.32,
       "output": 3.1999999999999997
     },
     "input_modalities": [
@@ -20337,6 +20694,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -20380,6 +20738,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -20428,6 +20787,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "supported_parameters": [
       "include_reasoning",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -20472,6 +20832,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -20493,8 +20854,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "DeepSeek V4 Pro is a large-scale Mixture-of-Experts model from DeepSeek with 1.6T total parameters and 49B activated parameters, supporting a 1M-token context window. It is designed for advanced reasoning, coding,...",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.8899999999999999,
-      "output": 1.5016
+      "input": 1.3,
+      "output": 2.6
     },
     "input_modalities": [
       "text"
@@ -21034,6 +21395,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -21293,6 +21655,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -21430,8 +21793,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "GLM-5.1 delivers a major leap in coding capability, with particularly significant gains in handling long-horizon tasks. Unlike previous models built around minute-level interactions, GLM-5.1 can work independently and continuously on...",
     "context_length": 204800,
     "pricing": {
-      "input": 0.966,
-      "output": 3.036
+      "input": 1.95,
+      "output": 6.2
     },
     "input_modalities": [
       "text"
@@ -21445,6 +21808,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -21471,8 +21835,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "GLM-5.1 delivers a major leap in coding capability, with particularly significant gains in handling long-horizon tasks. Unlike previous models built around minute-level interactions, GLM-5.1 can work independently and continuously on...",
     "context_length": 202752,
     "pricing": {
-      "input": 1.25,
-      "output": 4
+      "input": 1.95,
+      "output": 6.2
     },
     "input_modalities": [
       "text"
@@ -21486,6 +21850,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -21578,8 +21943,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Gemma 4 26B A4B IT is an instruction-tuned Mixture-of-Experts (MoE) model from Google DeepMind. Despite 25.2B total parameters, only 3.8B activate per token during inference — delivering near-31B quality at...",
     "context_length": 262144,
     "pricing": {
-      "input": 0.06375,
-      "output": 0.19125
+      "input": 0.032878,
+      "output": 0.12055300000000001
     },
     "input_modalities": [
       "image",
@@ -21704,8 +22069,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Gemma 4 31B Instruct is Google DeepMind's 30.7B dense multimodal model supporting text and image input with text output. Features a 256K token context window, configurable thinking/reasoning mode, native function...",
     "context_length": 262144,
     "pricing": {
-      "input": 0.19999999999999998,
-      "output": 0.39999999999999997
+      "input": 0.059,
+      "output": 0.098
     },
     "input_modalities": [
       "image",
@@ -21724,6 +22089,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "max_completion_tokens",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -21785,8 +22151,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Gemma 4 31B Instruct is Google DeepMind's 30.7B dense multimodal model supporting text and image input with text output. Features a 256K token context window, configurable thinking/reasoning mode, native function...",
     "context_length": 262144,
     "pricing": {
-      "input": 0.096,
-      "output": 0.296
+      "input": 0.095,
+      "output": 0.29
     },
     "input_modalities": [
       "image",
@@ -21854,6 +22220,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "response_format",
@@ -22013,6 +22380,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "response_format",
       "seed",
@@ -22253,6 +22621,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "frequency_penalty",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "seed",
       "stop",
@@ -22358,6 +22727,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -22368,7 +22738,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "verbosity"
     ],
     "created": 1773748187,
-    "expiration_date": null,
+    "expiration_date": 1806537600,
     "model_author": "OpenAI",
     "reasoning_declared": true
   },
@@ -22395,6 +22765,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -22431,6 +22802,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "frequency_penalty",
       "include_reasoning",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -22548,6 +22920,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logit_bias",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "reasoning_effort",
@@ -22674,6 +23047,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "max_completion_tokens",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -22723,6 +23097,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -22767,6 +23142,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -22992,6 +23368,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -23018,8 +23395,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "The Qwen3.5 27B native vision-language Dense model incorporates a linear attention mechanism, delivering fast response times while balancing inference speed and performance. Its overall capabilities are comparable to those of...",
     "context_length": 262144,
     "pricing": {
-      "input": 0.26,
-      "output": 2.6
+      "input": 0.195,
+      "output": 1.56
     },
     "input_modalities": [
       "text",
@@ -23037,6 +23414,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -23080,6 +23458,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -23123,6 +23502,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "response_format",
@@ -23306,6 +23686,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -23316,7 +23697,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "verbosity"
     ],
     "created": 1771959164,
-    "expiration_date": null,
+    "expiration_date": 1806537600,
     "model_author": "OpenAI",
     "reasoning_declared": true
   },
@@ -23422,6 +23803,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -23470,6 +23852,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "response_format",
@@ -23495,8 +23878,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "The Qwen3.5 series 397B-A17B native vision-language model is built on a hybrid architecture that integrates a linear attention mechanism with a sparse mixture-of-experts model, achieving higher inference efficiency. It delivers...",
     "context_length": 262144,
     "pricing": {
-      "input": 0.44999999999999996,
-      "output": 3
+      "input": 0.5,
+      "output": 3.5999999999999996
     },
     "input_modalities": [
       "text",
@@ -23514,6 +23897,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -23554,6 +23938,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "response_format",
       "structured_outputs",
@@ -23590,6 +23975,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -23684,6 +24070,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -23723,6 +24110,46 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logit_bias",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
+      "presence_penalty",
+      "repetition_penalty",
+      "response_format",
+      "seed",
+      "stop",
+      "structured_outputs",
+      "temperature",
+      "tool_choice",
+      "tools",
+      "top_k",
+      "top_logprobs",
+      "top_p"
+    ],
+    "created": 1770164101,
+    "expiration_date": null,
+    "model_author": "Qwen"
+  },
+  {
+    "id": "qwen/qwen3-coder-next:tee",
+    "canonical_slug": "qwen/qwen3-coder-next-2025-02-03",
+    "name": "Qwen: Qwen3 Coder Next (TEE)",
+    "raw_description": "Qwen3-Coder-Next is an open-weight causal language model optimized for coding agents and local development workflows. It uses a sparse MoE design with 80B total parameters and only 3B activated per...",
+    "context_length": 262144,
+    "pricing": {
+      "input": 0.11,
+      "output": 0.7999999999999999
+    },
+    "input_modalities": [
+      "text"
+    ],
+    "output_modalities": [
+      "text"
+    ],
+    "tokenizer": "Qwen",
+    "supported_parameters": [
+      "frequency_penalty",
+      "logprobs",
+      "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "repetition_penalty",
       "response_format",
@@ -24165,6 +24592,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -24415,6 +24843,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logit_bias",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -24658,6 +25087,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "supported_parameters": [
       "include_reasoning",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -24695,6 +25125,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -25061,6 +25492,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "supported_parameters": [
       "frequency_penalty",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "response_format",
       "seed",
@@ -25096,6 +25528,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "supported_parameters": [
       "frequency_penalty",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "response_format",
       "seed",
@@ -25131,6 +25564,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "supported_parameters": [
       "frequency_penalty",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "response_format",
       "seed",
@@ -25167,6 +25601,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "supported_parameters": [
       "frequency_penalty",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "response_format",
       "seed",
@@ -25237,8 +25672,10 @@ const rawCatalogModels: RawCatalogModel[] = [
       "frequency_penalty",
       "include_reasoning",
       "logit_bias",
+      "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -25250,6 +25687,49 @@ const rawCatalogModels: RawCatalogModel[] = [
       "tool_choice",
       "tools",
       "top_k",
+      "top_logprobs",
+      "top_p"
+    ],
+    "created": 1764594642,
+    "expiration_date": null,
+    "model_author": "DeepSeek",
+    "reasoning_declared": true
+  },
+  {
+    "id": "deepseek/deepseek-v3.2:tee",
+    "canonical_slug": "deepseek/deepseek-v3.2-20251201",
+    "name": "DeepSeek: DeepSeek V3.2 (TEE)",
+    "raw_description": "DeepSeek-V3.2 is a large language model designed to harmonize high computational efficiency with strong reasoning and agentic tool-use performance. It introduces DeepSeek Sparse Attention (DSA), a fine-grained sparse attention mechanism...",
+    "context_length": 163840,
+    "pricing": {
+      "input": 1.42,
+      "output": 4.7
+    },
+    "input_modalities": [
+      "text"
+    ],
+    "output_modalities": [
+      "text"
+    ],
+    "tokenizer": "DeepSeek",
+    "supported_parameters": [
+      "frequency_penalty",
+      "include_reasoning",
+      "logprobs",
+      "max_tokens",
+      "parallel_tool_calls",
+      "presence_penalty",
+      "reasoning",
+      "repetition_penalty",
+      "response_format",
+      "seed",
+      "stop",
+      "structured_outputs",
+      "temperature",
+      "tool_choice",
+      "tools",
+      "top_k",
+      "top_logprobs",
       "top_p"
     ],
     "created": 1764594642,
@@ -25366,6 +25846,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "response_format",
       "stop",
@@ -25824,6 +26305,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "reasoning_effort",
       "response_format",
@@ -25834,7 +26316,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "verbosity"
     ],
     "created": 1763060305,
-    "expiration_date": null,
+    "expiration_date": 1806537600,
     "model_author": "OpenAI",
     "reasoning_declared": true
   },
@@ -26218,8 +26700,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "gpt-oss-safeguard-20b is a safety reasoning model from OpenAI built upon gpt-oss-20b. This open-weight, 21B-parameter Mixture-of-Experts (MoE) model offers lower latency for safety tasks like content classification, LLM filtering, and trust...",
     "context_length": 131072,
     "pricing": {
-      "input": 0.16999999999999998,
-      "output": 0.36
+      "input": 0.07,
+      "output": 0.19999999999999998
     },
     "input_modalities": [
       "text"
@@ -26526,6 +27008,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "include_reasoning",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "reasoning",
       "response_format",
       "stop",
@@ -26605,6 +27088,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logit_bias",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "repetition_penalty",
       "response_format",
@@ -26872,6 +27356,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logit_bias",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "repetition_penalty",
       "response_format",
@@ -26882,6 +27367,46 @@ const rawCatalogModels: RawCatalogModel[] = [
       "tool_choice",
       "tools",
       "top_k",
+      "top_p"
+    ],
+    "created": 1759794476,
+    "expiration_date": null,
+    "model_author": "Qwen"
+  },
+  {
+    "id": "qwen/qwen3-vl-30b-a3b-instruct:tee",
+    "canonical_slug": "qwen/qwen3-vl-30b-a3b-instruct",
+    "name": "Qwen: Qwen3 VL 30B A3B Instruct (TEE)",
+    "raw_description": "Qwen3-VL-30B-A3B-Instruct is a multimodal model that unifies strong text generation with visual understanding for images and videos. Its Instruct variant optimizes instruction-following for general multimodal tasks. It excels in perception...",
+    "context_length": 262144,
+    "pricing": {
+      "input": 0.16999999999999998,
+      "output": 0.65
+    },
+    "input_modalities": [
+      "text",
+      "image"
+    ],
+    "output_modalities": [
+      "text"
+    ],
+    "tokenizer": "Qwen3",
+    "supported_parameters": [
+      "frequency_penalty",
+      "logprobs",
+      "max_tokens",
+      "parallel_tool_calls",
+      "presence_penalty",
+      "repetition_penalty",
+      "response_format",
+      "seed",
+      "stop",
+      "structured_outputs",
+      "temperature",
+      "tool_choice",
+      "tools",
+      "top_k",
+      "top_logprobs",
       "top_p"
     ],
     "created": 1759794476,
@@ -26947,6 +27472,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logit_bias",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -26998,7 +27524,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "top_p"
     ],
     "created": 1759161676,
-    "expiration_date": null,
+    "expiration_date": 1806364800,
     "model_author": "Anthropic",
     "reasoning_declared": true
   },
@@ -27203,6 +27729,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "repetition_penalty",
       "response_format",
@@ -27419,6 +27946,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "frequency_penalty",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "response_format",
       "seed",
@@ -27498,6 +28026,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "repetition_penalty",
       "response_format",
@@ -28217,6 +28746,48 @@ const rawCatalogModels: RawCatalogModel[] = [
     "model_author": "OpenAI"
   },
   {
+    "id": "openai/gpt-oss-120b:tee",
+    "canonical_slug": "openai/gpt-oss-120b",
+    "name": "OpenAI: gpt-oss-120b (TEE)",
+    "raw_description": "gpt-oss-120b is an open-weight, 117B-parameter Mixture-of-Experts (MoE) language model from OpenAI designed for high-reasoning, agentic, and general-purpose production use cases. It activates 5.1B parameters per forward pass and is optimized...",
+    "context_length": 131072,
+    "pricing": {
+      "input": 0.12,
+      "output": 0.5
+    },
+    "input_modalities": [
+      "text"
+    ],
+    "output_modalities": [
+      "text"
+    ],
+    "tokenizer": "GPT",
+    "supported_parameters": [
+      "frequency_penalty",
+      "include_reasoning",
+      "logprobs",
+      "max_tokens",
+      "presence_penalty",
+      "reasoning",
+      "reasoning_effort",
+      "repetition_penalty",
+      "response_format",
+      "seed",
+      "stop",
+      "structured_outputs",
+      "temperature",
+      "tool_choice",
+      "tools",
+      "top_k",
+      "top_logprobs",
+      "top_p"
+    ],
+    "created": 1754414231,
+    "expiration_date": null,
+    "model_author": "OpenAI",
+    "reasoning_declared": true
+  },
+  {
     "id": "openai/gpt-oss-20b",
     "canonical_slug": "openai/gpt-oss-20b",
     "name": "OpenAI: gpt-oss-20b",
@@ -28380,8 +28951,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Qwen3-Coder-30B-A3B-Instruct is a 30.5B parameter Mixture-of-Experts (MoE) model with 128 experts (8 active per forward pass), designed for advanced code generation, repository-scale understanding, and agentic tool use. Built on the...",
     "context_length": 262144,
     "pricing": {
-      "input": 0.15,
-      "output": 0.6
+      "input": 0.07,
+      "output": 0.28
     },
     "input_modalities": [
       "text"
@@ -28414,7 +28985,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "context_length": 262144,
     "pricing": {
       "input": 0.09999999999999999,
-      "output": 0.3
+      "output": 0.32
     },
     "input_modalities": [
       "text"
@@ -28427,6 +28998,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "frequency_penalty",
       "logit_bias",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "repetition_penalty",
       "response_format",
@@ -28437,6 +29009,45 @@ const rawCatalogModels: RawCatalogModel[] = [
       "tool_choice",
       "tools",
       "top_k",
+      "top_p"
+    ],
+    "created": 1753806965,
+    "expiration_date": null,
+    "model_author": "Qwen"
+  },
+  {
+    "id": "qwen/qwen3-30b-a3b-instruct-2507:tee",
+    "canonical_slug": "qwen/qwen3-30b-a3b-instruct-2507",
+    "name": "Qwen: Qwen3 30B A3B Instruct 2507 (TEE)",
+    "raw_description": "Qwen3-30B-A3B-Instruct-2507 is a 30.5B-parameter mixture-of-experts language model from Qwen, with 3.3B active parameters per inference. It operates in non-thinking mode and is designed for high-quality instruction following, multilingual understanding, and...",
+    "context_length": 262144,
+    "pricing": {
+      "input": 0.09999999999999999,
+      "output": 0.32
+    },
+    "input_modalities": [
+      "text"
+    ],
+    "output_modalities": [
+      "text"
+    ],
+    "tokenizer": "Qwen3",
+    "supported_parameters": [
+      "frequency_penalty",
+      "logprobs",
+      "max_tokens",
+      "parallel_tool_calls",
+      "presence_penalty",
+      "repetition_penalty",
+      "response_format",
+      "seed",
+      "stop",
+      "structured_outputs",
+      "temperature",
+      "tool_choice",
+      "tools",
+      "top_k",
+      "top_logprobs",
       "top_p"
     ],
     "created": 1753806965,
@@ -28755,8 +29366,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Qwen3-235B-A22B-Instruct-2507 is a multilingual, instruction-tuned mixture-of-experts language model based on the Qwen3-235B architecture, with 22B active parameters per forward pass. It is optimized for general-purpose text generation, including instruction following,...",
     "context_length": 262144,
     "pricing": {
-      "input": 0.14,
-      "output": 0.7999999999999999
+      "input": 0.09,
+      "output": 0.55
     },
     "input_modalities": [
       "text"
@@ -28771,6 +29382,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "repetition_penalty",
       "response_format",
@@ -29107,6 +29719,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "repetition_penalty",
       "response_format",
@@ -29841,6 +30454,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "reasoning",
       "repetition_penalty",
@@ -30024,6 +30638,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "supported_parameters": [
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "response_format",
       "seed",
       "structured_outputs",
@@ -30058,6 +30673,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "supported_parameters": [
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "response_format",
       "seed",
       "structured_outputs",
@@ -30126,6 +30742,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logit_bias",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "repetition_penalty",
       "response_format",
@@ -30166,6 +30783,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logit_bias",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "repetition_penalty",
       "response_format",
@@ -30275,6 +30893,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "repetition_penalty",
       "seed",
@@ -30298,8 +30917,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Gemma 3 introduces multimodality, supporting vision-language input and text outputs. It handles context windows up to 128k tokens, understands over 140 languages, and offers improved math, reasoning, and chat capabilities,...",
     "context_length": 131072,
     "pricing": {
-      "input": 0.049999999999999996,
-      "output": 0.09999999999999999
+      "input": 0.04,
+      "output": 0.049999999999999996
     },
     "input_modalities": [
       "text",
@@ -30353,6 +30972,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logit_bias",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "repetition_penalty",
       "response_format",
@@ -30503,7 +31123,7 @@ const rawCatalogModels: RawCatalogModel[] = [
     "context_length": 131072,
     "pricing": {
       "input": 0.08,
-      "output": 0.16
+      "output": 0.44999999999999996
     },
     "input_modalities": [
       "text",
@@ -30519,6 +31139,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "repetition_penalty",
       "response_format",
@@ -30597,6 +31218,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "max_tokens",
       "presence_penalty",
       "reasoning",
+      "structured_outputs",
       "temperature",
       "top_k",
       "top_p",
@@ -30661,6 +31283,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "max_tokens",
       "presence_penalty",
       "reasoning",
+      "structured_outputs",
       "temperature",
       "top_k",
       "top_p",
@@ -30922,6 +31545,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "frequency_penalty",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "response_format",
       "seed",
@@ -31066,6 +31690,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "frequency_penalty",
       "max_tokens",
       "presence_penalty",
+      "structured_outputs",
       "temperature",
       "top_k",
       "top_p",
@@ -31410,6 +32035,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
       "presence_penalty",
       "repetition_penalty",
       "response_format",
@@ -31572,6 +32198,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logit_bias",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "prediction",
       "presence_penalty",
       "response_format",
@@ -32368,6 +32995,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "prediction",
       "presence_penalty",
       "response_format",
@@ -32422,8 +33050,8 @@ const rawCatalogModels: RawCatalogModel[] = [
     "raw_description": "Meta's latest class of model (Llama 3.1) launched with a variety of sizes & flavors. This 8B instruct-tuned version is fast and efficient. It has demonstrated strong performance compared to...",
     "context_length": 131072,
     "pricing": {
-      "input": 0.049999999999999996,
-      "output": 0.08
+      "input": 0.02,
+      "output": 0.04
     },
     "input_modalities": [
       "text"
@@ -32478,6 +33106,46 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_tokens",
       "min_p",
+      "parallel_tool_calls",
+      "presence_penalty",
+      "repetition_penalty",
+      "response_format",
+      "seed",
+      "stop",
+      "structured_outputs",
+      "temperature",
+      "tool_choice",
+      "tools",
+      "top_k",
+      "top_logprobs",
+      "top_p"
+    ],
+    "created": 1721347200,
+    "expiration_date": null,
+    "model_author": "Mistral AI"
+  },
+  {
+    "id": "mistralai/mistral-nemo:tee",
+    "canonical_slug": "mistralai/mistral-nemo",
+    "name": "Mistral: Mistral Nemo (TEE)",
+    "raw_description": "A 12B parameter model with a 128k token context length built by Mistral in collaboration with NVIDIA. The model is multilingual, supporting English, French, German, Spanish, Italian, Portuguese, Chinese, Japanese,...",
+    "context_length": 131072,
+    "pricing": {
+      "input": 0.03,
+      "output": 0.03
+    },
+    "input_modalities": [
+      "text"
+    ],
+    "output_modalities": [
+      "text"
+    ],
+    "tokenizer": "Mistral",
+    "supported_parameters": [
+      "frequency_penalty",
+      "logprobs",
+      "max_tokens",
+      "parallel_tool_calls",
       "presence_penalty",
       "repetition_penalty",
       "response_format",
@@ -32520,6 +33188,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "prediction",
       "presence_penalty",
       "response_format",
@@ -32561,6 +33230,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logit_bias",
       "logprobs",
       "max_tokens",
+      "parallel_tool_calls",
       "prediction",
       "presence_penalty",
       "response_format",
@@ -32636,6 +33306,7 @@ const rawCatalogModels: RawCatalogModel[] = [
       "logprobs",
       "max_completion_tokens",
       "max_tokens",
+      "parallel_tool_calls",
       "prediction",
       "presence_penalty",
       "response_format",
@@ -33429,8 +34100,8 @@ const rawBatchServingVariants: RawCatalogModel[] = [
     "raw_description": "DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for coding agents and computer use. It can call tools in parallel, so an agent can gather results from independent tasks...",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.035,
-      "output": 0.133
+      "input": 0.049999999999999996,
+      "output": 0.15
     },
     "input_modalities": [
       "text",
@@ -33596,8 +34267,8 @@ const rawBatchServingVariants: RawCatalogModel[] = [
     "raw_description": "Amazon Ergo is an open-weight agentic reasoning model built for enterprise agent and software development work. It is a mixture-of-experts transformer with 1.1T total and 55B active parameters. The weights...",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.48500000000000004,
-      "output": 1.466
+      "input": 0.40900000000000003,
+      "output": 1.226
     },
     "input_modalities": [
       "text"
@@ -34969,8 +35640,8 @@ const rawBatchServingVariants: RawCatalogModel[] = [
     "raw_description": "Gemini 3.8 Flash is Google's most intelligent Flash model with significant gains from 3.7 Flash across software engineering, agentic tasks, and multi-step reasoning.",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.375,
-      "output": 1.875
+      "input": 0.75,
+      "output": 3.75
     },
     "input_modalities": [
       "text",
@@ -35134,8 +35805,8 @@ const rawBatchServingVariants: RawCatalogModel[] = [
     "raw_description": "Qwen3.8 27B is an open-weight dense vision-language model from Qwen. It is suited for coding, professional workflows, research, multimodal interaction, and long-running agent tasks, with flexible thinking that can be...",
     "context_length": 262144,
     "pricing": {
-      "input": 0.16,
-      "output": 2
+      "input": 0.12,
+      "output": 1.5
     },
     "input_modalities": [
       "text",
@@ -35179,8 +35850,8 @@ const rawBatchServingVariants: RawCatalogModel[] = [
     "raw_description": "Gemini 3.7 Flash is a multimodal model from Google for fast agentic workflows, coding, and complex multi-step reasoning. It is designed for tasks that require responsive performance and reliable multi-step...",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.375,
-      "output": 1.875
+      "input": 0.75,
+      "output": 3.75
     },
     "input_modalities": [
       "text",
@@ -35457,8 +36128,8 @@ const rawBatchServingVariants: RawCatalogModel[] = [
     "raw_description": "Gemini 3.6 Flash is a high-efficiency model from Google for coding, agentic workflows, and web and app development. It is designed to produce polished outputs with fewer unnecessary edits and...",
     "context_length": 1048576,
     "pricing": {
-      "input": 0.375,
-      "output": 1.875
+      "input": 0.75,
+      "output": 3.75
     },
     "input_modalities": [
       "text",
@@ -36399,7 +37070,7 @@ const rawBatchServingVariants: RawCatalogModel[] = [
       "verbosity"
     ],
     "created": 1773748187,
-    "expiration_date": null,
+    "expiration_date": 1806537600,
     "model_author": "OpenAI",
     "reasoning_declared": true
   },
@@ -36938,7 +37609,7 @@ const rawBatchServingVariants: RawCatalogModel[] = [
       "verbosity"
     ],
     "created": 1763060305,
-    "expiration_date": null,
+    "expiration_date": 1806537600,
     "model_author": "OpenAI",
     "reasoning_declared": true
   },
@@ -37152,77 +37823,6 @@ const rawBatchServingVariants: RawCatalogModel[] = [
     "reasoning_declared": true
   },
   {
-    "id": "anthropic/claude-opus-4.1:batch",
-    "canonical_slug": "anthropic/claude-4.1-opus-20250805",
-    "name": "Anthropic: Claude Opus 4.1 (batch)",
-    "raw_description": "Claude Opus 4.1 is an updated version of Anthropic’s flagship model, offering improved performance in coding, reasoning, and agentic tasks. It achieves 74.5% on SWE-bench Verified and shows notable gains...",
-    "context_length": 200000,
-    "pricing": {
-      "input": 7.5,
-      "output": 37.5
-    },
-    "input_modalities": [
-      "image",
-      "text",
-      "file"
-    ],
-    "output_modalities": [
-      "text"
-    ],
-    "tokenizer": "Claude",
-    "supported_parameters": [
-      "include_reasoning",
-      "max_tokens",
-      "reasoning",
-      "response_format",
-      "stop",
-      "structured_outputs",
-      "temperature",
-      "tool_choice",
-      "tools"
-    ],
-    "created": 1754411591,
-    "expiration_date": 1798416000,
-    "model_author": "Anthropic",
-    "reasoning_declared": true
-  },
-  {
-    "id": "mistralai/codestral-2508:batch",
-    "canonical_slug": "mistralai/codestral-2508",
-    "name": "Mistral: Codestral 2508 (batch)",
-    "raw_description": "Mistral's cutting-edge language model for coding released end of July 2025. Codestral specializes in low-latency, high-frequency tasks such as fill-in-the-middle (FIM), code correction and test generation.\n\n[Blog Post](https://mistral.ai/news/codestral-25-08)",
-    "context_length": 256000,
-    "pricing": {
-      "input": 0.15,
-      "output": 0.44999999999999996
-    },
-    "input_modalities": [
-      "text",
-      "file"
-    ],
-    "output_modalities": [
-      "text"
-    ],
-    "tokenizer": "Mistral",
-    "supported_parameters": [
-      "frequency_penalty",
-      "max_tokens",
-      "prediction",
-      "presence_penalty",
-      "response_format",
-      "seed",
-      "stop",
-      "structured_outputs",
-      "temperature",
-      "tool_choice",
-      "tools",
-      "top_p"
-    ],
-    "created": 1754079630,
-    "expiration_date": 1798675200,
-    "model_author": "Mistral AI"
-  },
-  {
     "id": "morph/morph-v3-large:batch",
     "canonical_slug": "morph/morph-v3-large",
     "name": "Morph: Morph V3 Large (batch)",
@@ -37406,6 +38006,7 @@ const rawBatchServingVariants: RawCatalogModel[] = [
 // but carry a warning because they are absent from the current live catalog.
 const uncertainCatalogModelIds = new Set<string>([
   "~google/gemini-hydrogen-latest",
+  "~moonshotai/kimi-latest:tee",
   "~openai/gpt-latest",
   "~perplexity/pplx-decider-27b-latest",
   "ai21/jamba-large-1.7",
@@ -37438,7 +38039,6 @@ const uncertainCatalogModelIds = new Set<string>([
   "deepseek/deepseek-r1",
   "deepseek/deepseek-r1-distill-qwen-32b",
   "deepseek/deepseek-v4-flash-0731:free",
-  "dots-studio/dots-3-note-preview:free",
   "essentialai/rnj-1-instruct",
   "google/gemini-2.5-flash-lite-preview-09-2025",
   "google/gemini-2.5-pro-preview-05-06",
@@ -37470,6 +38070,7 @@ const uncertainCatalogModelIds = new Set<string>([
   "kwaivgi/kling-v3.0-pro",
   "kwaivgi/kling-v3.0-std",
   "kwaivgi/kling-video-o1",
+  "langchain/raven-1:free",
   "liquid/d1",
   "liquid/lfm-2-24b-a2b",
   "liquid/lfm-2.5-1.2b-instruct:free",
@@ -37502,9 +38103,9 @@ const uncertainCatalogModelIds = new Set<string>([
   "moondream/moondream3-preview",
   "moondream/moondream3.1-9b-a2b",
   "moonshotai/kimi-k2",
-  "moonshotai/kimi-k2-0905",
   "moonshotai/kimi-k2-thinking",
   "moonshotai/kimi-k2.6:free",
+  "moonshotai/kimi-k3:tee",
   "nace-ai/drex-max",
   "nace-ai/drex-max-finance",
   "nace-ai/drex-v1.5",
@@ -37523,6 +38124,10 @@ const uncertainCatalogModelIds = new Set<string>([
   "nvidia/nemotron-3-nano-30b-a3b:free",
   "nvidia/nemotron-3-super-120b-a12b:free",
   "nvidia/nemotron-3.5-content-safety:free",
+  "nvidia/nemotron-3.5-decision-8b:free",
+  "nvidia/nemotron-3.5-embed-1b:free",
+  "nvidia/nemotron-3.5-embed-8b:free",
+  "nvidia/nemotron-3.5-rerank-8b:free",
   "nvidia/nemotron-nano-12b-v2-vl:free",
   "nvidia/nemotron-nano-9b-v2",
   "nvidia/nemotron-nano-9b-v2:free",
@@ -37602,9 +38207,7 @@ const uncertainCatalogModelIds = new Set<string>([
   "xiaomi/mimo-v2.5-pro",
   "xingchen-agi/xing4.0-29b-a4b:free",
   "z-ai/glm-4-32b",
-  "z-ai/glm-4.5",
   "z-ai/glm-4.5-air:free",
-  "z-ai/glm-4.5v",
   "z-ai/glm-5-turbo",
   "z-ai/glm-5.2:free",
   "zyphra/zonos-v0.1-hybrid",
@@ -38231,6 +38834,58 @@ const worldModelEntry: Model = {
   worldModel: true,
 };
 
+// OpenRouter Alpha 3D catalog entries exposed via /api/frontend/v1/models/find
+// while /api/alpha/3d/models requires authentication (HTTP 401) and
+// /api/v1/models omits 3D output. Excluded from catalog_counted until an
+// authenticated 3D runtime & public directory contract is wired.
+const alpha3dModelEntries: Model[] = [
+  {
+    id: "tencent/hy-3d-3.6",
+    canonical_slug: "tencent/hy-3d-3.6-20261127",
+    name: "Tencent: HY 3D 3.6",
+    provider: "Tencent",
+    model_author: "Tencent",
+    description:
+      "腾讯混元 3D 3.6（OpenRouter Alpha 3D 生成模型），支持文生 3D、图生 3D 与多视图参考图生成带 4K 贴图的 GLB 网格（默认目标 200 万面，支持 3,000–1,500,000 面数与 PBR 材质）。",
+    context_length: 1_024,
+    pricing: { input: 0, output: 0 },
+    pricing_overrides: [],
+    pricing_time_windows: [],
+    price_cny: { input: 0, output: 0 },
+    pricing_status: "dynamic",
+    pricing_basis: "request",
+    pricing_tier: "dynamic",
+    capabilities: ["text", "image"],
+    input_modalities: ["text", "image"],
+    output_modalities: ["3d"],
+    operations: ["generate_3d"],
+    job_capabilities: ["model_3d_generation"],
+    primary_operation: "generate_3d",
+    interaction_status: "planned",
+    ui_entrypoint: "planned",
+    series: "Other",
+    categories: ["3D", "多模态"],
+    openrouter_market:
+      openRouterMarketSnapshotByModelId["tencent/hy-3d-3.6"] ?? {
+        ...EMPTY_OPENROUTER_MARKET_SNAPSHOT,
+        series: "Other",
+        author: "tencent",
+        providers: ["Tencent"],
+      },
+    supported_parameters: [],
+    reasoning_declared: false,
+    distillable: false,
+    zero_data_retention: false,
+    in_region_routing: false,
+    catalog_status: "live",
+    catalog_counted: false,
+    serving_variants: [],
+    active: true,
+    tags: ["3D", "Alpha", "新"],
+    note: "OpenRouter Alpha 3D 生成接口（POST /api/alpha/3d，仅 Global 区域），按次生成计费（约 $1.40 / 次），输出 .glb 资产（支持 output_format=glb、face_count 3,000–1,500,000、enable_pbr、多视图参考图）。当前仅收录目录信息，待接入后端异步 3D 作业提交、轮询与 GLB 预览/下载。",
+  },
+];
+
 const FEATURED_MODEL_IDS = [
   "openai/gpt-6-astra",
   "openai/gpt-5.6-sol",
@@ -38766,7 +39421,7 @@ const FRONT_ROW_MODEL_IDS = [
   "anthropic/claude-fable-5.2",
   "openai/gpt-6.3-astra",
   "moonshotai/kimi-k3.1-pro",
-  "anthropic/claude-opus-5.5", "google/gemini-4-argon", "google/gemini-4-neon", "google/gemini-4-carbon", "google/gemini-4-hydrogen",
+  "anthropic/claude-opus-5.6", "google/gemini-4-argon", "google/gemini-4-neon", "google/gemini-4-carbon", "google/gemini-4-hydrogen",
   "openai/gpt-6.2-sol", "anthropic/claude-sonnet-5.5",
   "openai/gpt-6-luna", "anthropic/claude-haiku-5.5",
 ];
@@ -38824,15 +39479,16 @@ const normallyOrderedCatalogModels = sortedCatalogModels.filter(
 
 // The list has one router card followed by two model cards in its first row.
 // Fable 5.2 and GPT-6.3 Astra occupy the first-row flagship slots; GPT-6.2 Sol
-// replaces GPT-6.1 Sol as the front-six-row secondary flagship, and Gemini 4
-// Neon enters the front six rows at index 17, demoting Fable 5.1, GPT-6 Astra,
-// and GPT-6.1 Sol below the first six rows.
+// replaces GPT-6.1 Sol as the front-six-row secondary flagship, Claude Opus 5.6
+// replaces Claude Opus 5.5 in the front six rows, and Gemini 4 Neon enters at
+// index 17, demoting Fable 5.1, Opus 5.5, GPT-6 Astra, and GPT-6.1 Sol below
+// the first six rows.
 const primaryCatalogModels: Model[] = [
   ...frontRowModel("anthropic/claude-fable-5.2"),
   ...frontRowModel("openai/gpt-6.3-astra"),
   ...frontRowModel("openai/gpt-6.2-sol"),
   ...(deepseekV41FlashModel ? [deepseekV41FlashModel] : []),
-  ...frontRowModel("anthropic/claude-opus-5.5"),
+  ...frontRowModel("anthropic/claude-opus-5.6"),
   ...frontRowModel("google/gemini-4-argon"),
   ...frontRowModel("anthropic/claude-sonnet-5.5"),
   ...(seedream5ProModel ? [seedream5ProModel] : []),
@@ -38915,6 +39571,7 @@ const assembledModels: Model[] = [
     LATEST_REFRESH_MIN_INDEX,
   ),
   worldModelEntry,
+  ...alpha3dModelEntries,
 ];
 
 export const models: Model[] = assembledModels.sort((left, right) => {

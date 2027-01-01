@@ -22,7 +22,7 @@ describe("November 6 refresh", () => {
       request_model_id: "anthropic/claude-fable-5.2",
       pricing: { input: 4, output: 20 },
     });
-    expect(models[4]?.id).toBe("anthropic/claude-opus-5.5");
+    expect(models[4]?.id).toBe("anthropic/claude-opus-5.6");
     const carbonIndex = models.findIndex((model) => model.id === "google/gemini-4-carbon");
     expect(carbonIndex).toBeGreaterThan(1);
     expect(carbonIndex).toBeLessThan(20);
@@ -271,7 +271,7 @@ describe("November 6 refresh", () => {
       context_length: 1_048_576,
       input_modalities: ["text", "image"],
       output_modalities: ["text"],
-      pricing: { input: 0.07, output: 0.28099999999999997 },
+      pricing: { input: 0.049999999999999996, output: 0.19999999999999998 },
       pricing_basis: "token",
       reasoning_declared: true,
       primary_operation: "chat",

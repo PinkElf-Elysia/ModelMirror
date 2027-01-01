@@ -42,6 +42,7 @@ const OPERATION_LABELS: Record<string, string> = {
   analyze_video: "视频理解",
   generate_video: "视频生成",
   generate_world: "世界生成",
+  generate_3d: "3D 模型生成",
 };
 
 export default function ProviderControlPlaneOverview() {

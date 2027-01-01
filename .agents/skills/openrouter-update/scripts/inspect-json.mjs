@@ -61,6 +61,23 @@ export const ALLOWED_MISSING_FROM_MARKET_IDS = new Set([
   "openai/gpt-5.6-cyber",
 ]);
 
+// Explicit, auditable allowlist for Alpha 3D models published in
+// /api/frontend/v1/models/find (output_modalities: ["3d"]) whose dedicated
+// /api/alpha/3d/models discovery endpoint requires auth (HTTP 401) and that
+// OpenRouter omits from /api/v1/models?output_modalities=all.
+export const ALLOWED_ALPHA_3D_MARKET_ONLY_IDS = new Set([
+  "tencent/hy-3d-3.6",
+]);
+
+function isAlpha3dMarketRecord(record) {
+  const outputs = Array.isArray(record?.output_modalities)
+    ? record.output_modalities
+    : Array.isArray(record?.endpoint?.model?.output_modalities)
+      ? record.endpoint.model.output_modalities
+      : [];
+  return outputs.includes("3d");
+}
+
 export function compareModelMarketCoverage(modelsPayload, marketPayload) {
   const modelRecords = recordsAt(modelsPayload, "data");
   validateCompleteModelsResponse(modelsPayload, modelRecords);
@@ -80,11 +97,14 @@ export function compareModelMarketCoverage(modelsPayload, marketPayload) {
       `Models response has duplicate non-Batch identities: ${sorted(new Set(duplicates)).join(",")}`,
     );
   }
-  const marketModelIds = new Set(
-    marketRecords
-      .map((record, index) => requiredMarketModelId(record, index))
-      .filter((modelId) => !modelId.endsWith(":batch")),
-  );
+  const marketModelIds = new Set();
+  const alpha3dMarketIds = new Set();
+  marketRecords.forEach((record, index) => {
+    const modelId = requiredMarketModelId(record, index);
+    if (modelId.endsWith(":batch")) return;
+    marketModelIds.add(modelId);
+    if (isAlpha3dMarketRecord(record)) alpha3dMarketIds.add(modelId);
+  });
   const allMissingFromMarket = sorted(
     [...sourceModelIds].filter((modelId) => !marketModelIds.has(modelId)),
   );
@@ -94,8 +114,16 @@ export function compareModelMarketCoverage(modelsPayload, marketPayload) {
   const missingFromMarket = allMissingFromMarket.filter(
     (modelId) => !ALLOWED_MISSING_FROM_MARKET_IDS.has(modelId),
   );
-  const marketOnly = sorted(
+  const allMarketOnly = sorted(
     [...marketModelIds].filter((modelId) => !sourceModelIds.has(modelId)),
+  );
+  const exemptMarketOnly = allMarketOnly.filter(
+    (modelId) =>
+      ALLOWED_ALPHA_3D_MARKET_ONLY_IDS.has(modelId) &&
+      alpha3dMarketIds.has(modelId),
+  );
+  const marketOnly = allMarketOnly.filter(
+    (modelId) => !exemptMarketOnly.includes(modelId),
   );
   return {
     comparison: "exact-id-set-v1",
@@ -104,6 +132,7 @@ export function compareModelMarketCoverage(modelsPayload, marketPayload) {
     missing_from_market: missingFromMarket,
     exempt_missing_from_market: exemptMissingFromMarket,
     market_only: marketOnly,
+    exempt_market_only: exemptMarketOnly,
     complete: missingFromMarket.length === 0 && marketOnly.length === 0,
   };
 }
