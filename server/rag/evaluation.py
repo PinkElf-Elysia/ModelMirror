@@ -27,7 +27,6 @@ except ModuleNotFoundError:
 from .chunking_receipt import chunking_receipt_is_valid
 from .lexical_contract import (
     lexical_profile,
-    minimum_should_match,
     plan_query,
     query_fingerprint,
     safe_index_receipt as safe_lexical_index_receipt,
@@ -1425,6 +1424,7 @@ def _lexical_index_receipt_is_current(target: dict[str, Any]) -> bool:
         and lexical.get("required") is True
         and lexical.get("backend") == "sqlite_fts5"
         and all(lexical.get(key) == expected for key, expected in lexical_profile().items())
+        and all(receipt.get(key) == expected for key, expected in lexical_profile().items())
         and target.get("lexical_index_receipt_status") == "current"
         and receipt["chunk_count"] == target.get("chunk_count")
         and receipt["candidate_version_id"] == target.get("index_owner_version_id")
@@ -1439,7 +1439,7 @@ def _lexical_query_receipt_is_current(value: Any, top_k: Any, query: Any) -> boo
         return False
     if type(top_k) is not int or top_k <= 0 or not isinstance(query, str):
         return False
-    plan = plan_query(query.strip())
+    plan = plan_query(query.strip(), query_policy=receipt["query_policy"])
     initial = receipt["initial_candidate_count"]
     passed = receipt["minimum_should_match_count"]
     terms = receipt["effective_term_count"]
@@ -1453,7 +1453,10 @@ def _lexical_query_receipt_is_current(value: Any, top_k: Any, query: Any) -> boo
         and receipt["mandatory_identifier_count"] == plan.identifier_count
         and receipt["mandatory_phrase_count"] == plan.phrase_count
         and 0 <= receipt["final_count"] <= passed <= initial <= receipt["candidate_limit"]
-        and 0 <= terms <= 64 and required == minimum_should_match(terms)
+        and 0 <= terms <= 64 and required == plan.required_term_count
+        and receipt.get("admission_mode") == plan.admission_mode
+        and receipt.get("raw_ordinary_term_count") == plan.raw_ordinary_term_count
+        and receipt.get("ignored_wrapper_term_count") == plan.ignored_wrapper_term_count
         and len(candidates) == initial
         and sum(item["accepted"] for item in candidates) == passed
         and all(

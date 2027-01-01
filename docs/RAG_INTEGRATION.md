@@ -2,12 +2,36 @@
 
 本文件说明模镜本地 RAG 模块的架构、API、扩展方式和测试方法。该模块位于 `server/rag/`，前端入口为 `/rag`，聊天页可选择知识库进行检索增强问答。
 
-最后更新日期：2026-09-08
+最后更新日期：2026-09-12
 
 > **当前状态：** `/rag` 是 ModelMirror 本地主路径。知识流水线已支持候选版本、
 > 人工激活/回滚、Processor、可选视觉理解、向量 + FTS5 双索引、检索评测和
 > Promotion Gate。下方按日期保留的段落是增量记录；较早段落中的“planned”
 > 只代表当时状态。
+
+## 2026-09-12 4B-R：版本化的问句准入纠偏
+
+新 Draft / 显式保存的 Draft 使用 `minimum_should_match_question_v2`。
+索引仍为 `sqlite-fts5-lexical-v2`，Token 流、BM25 公式与绝对 confidence 公式不变。
+普通问句仅剥离有限的首尾语法包装，不使用停用词库、语料词频筛选或模型改写；
+原查询仍决定预算、哈希和完整 confidence 分母。无强锚点时 MSM 数值公式不变。
+含完整 ID / 引号短语时全部强条件必须命中，普通词不再形成额外硬否决；
+这只准入候选，不证明所问事实存在，后续绝对阈值与多样性照常执行。
+候选池及 BM25 查询表达式随准入改变，因此不承诺结果排名或无答案准确率恒定。
+
+`minimum_should_match_auto_v1` 保留原义，已有 namespace 按存储策略查询。
+旧策略仍属于 lexical-v2，不伪装成 v1；对外投影为历史只读，不能重建、首次激活或晋级，
+曾激活版本仍可回滚。不迁移数据、不改变活动指针，未知策略或版本/索引策略错配失败关闭。
+Job 将封存 profile 显式传入写索引；Formal 同时核对目标、索引和查询回执策略，
+历史回执可读取不等于有资格参与新的 Formal。
+
+新查询回执增加 `admission_mode`、`raw_ordinary_term_count`、`ignored_wrapper_term_count`。
+这些字段仅为有界计数/枚举，不记录问句或标识符明文。
+`mandatory_clauses` 下 `required_term_count=0` 表示普通词不作硬否决，不代表未验证强条件。
+原始问题仍计入绝对 confidence；不得将有限语法剥离解释为生产阈值已校准。
+
+证据、边界与验证记录见 [查询准入任务卡](tasks/RAG_QUERY_ADMISSION_FIX.md)。
+本批固定 42 条已曝光样例仅作离线 regression，不能替代新的真实模型或 held-out 验收。
 
 ## 2026-09-08 P1 4C：统一解析与转换回执
 

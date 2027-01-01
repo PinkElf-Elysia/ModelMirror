@@ -1,7 +1,7 @@
 import { type DragEvent, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import PageContainer from "../components/PageContainer";
-import RagLexicalReceipt from "../components/RagLexicalReceipt";
+import RagLexicalReceipt, { lexicalQueryPolicyLabel } from "../components/RagLexicalReceipt";
 import {
   RagExecutionNotice,
   type RagExecutionMode,
@@ -3167,7 +3167,7 @@ export default function RagPage() {
                                         {versionItem.content_index_contract?.status === "current" ? " · current" : " · read-only / diagnostic"}
                                       </p>
                                       {versionItem.lexical_index_receipt?.contract_version === "sqlite-fts5-lexical-v2" ? (
-                                        <p className="mt-1 text-[11px] text-slate-300">全文索引合同：sqlite-fts5-lexical-v2 · 规则 minimum_should_match_auto_v1</p>
+                                        <p className="mt-1 break-all text-[11px] text-slate-300">全文索引合同：sqlite-fts5-lexical-v2 · 规则 {lexicalQueryPolicyLabel(versionItem.lexical_index_receipt.query_policy)}</p>
                                       ) : null}
                                       {pipelineIndexUsesVector(versionItem.index_contract) !== false && versionItem.vector_backend_readiness ? (
                                         <p className="mt-1 text-[10px] text-slate-500">

@@ -78,6 +78,7 @@ from .content_identity import (
 from .embedder import EmbeddingClient, EmbeddingError
 from .lexical_store import LexicalChunk, LexicalSearchResult, SqliteLexicalStore
 from .lexical_contract import lexical_profile as current_lexical_profile
+from .lexical_contract import known_lexical_profile as read_lexical_profile
 from .lexical_contract import safe_index_receipt as safe_lexical_index_receipt
 from .reranker import RerankDocument, RerankItem, RerankOutcome, RerankService
 from .retrieval import (
@@ -5504,7 +5505,12 @@ class RagService:
                         "candidate_namespace_fingerprint": namespace_fingerprint,
                     })
                     if lexical_receipt and actual == lexical_receipt == safe_lexical_index_receipt(build_job.get("lexical_index_receipt")):
-                        lexical_receipt_status = "current"
+                        expected_profile = read_lexical_profile(self._lexical_profile_for_version(version))
+                        if read_lexical_profile(lexical_receipt) == expected_profile:
+                            lexical_receipt_status = (
+                                "current" if expected_profile == current_lexical_profile()
+                                else "legacy_read_only"
+                            )
                 except (ValueError, sqlite3.Error):
                     pass
         configuration_fingerprint = self._mapping_sha256(
@@ -6690,6 +6696,7 @@ class RagService:
             config=profile,
             lexical_ready=bool(version.get("lexical_index_ready")),
             lexical_contract_version=self._lexical_contract_for_version(version),
+            lexical_profile=self._lexical_profile_for_version(version),
             embedding_profile=version.get("embedding_profile"),
             generate_answer=generate_answer,
         )
@@ -7441,6 +7448,7 @@ class RagService:
             config=config,
             lexical_ready=bool(isinstance(version, dict) and version.get("lexical_index_ready")),
             lexical_contract_version=self._lexical_contract_for_version(version),
+            lexical_profile=self._lexical_profile_for_version(version),
             embedding_profile=(
                 version.get("embedding_profile") if isinstance(version, dict) else None
             ),
@@ -8039,6 +8047,7 @@ class RagService:
             config=config,
             lexical_ready=bool(version and version.get("lexical_index_ready")),
             lexical_contract_version=self._lexical_contract_for_version(version),
+            lexical_profile=self._lexical_profile_for_version(version),
             embedding_profile=version.get("embedding_profile") if version else None,
         )
         return self._with_source_document_ids(
@@ -8056,6 +8065,7 @@ class RagService:
         config: RetrievalConfig,
         lexical_ready: bool,
         lexical_contract_version: str | None = None,
+        lexical_profile: dict[str, Any] | None = None,
         embedding_profile: dict[str, Any] | None = None,
         generate_answer: bool = True,
     ) -> dict[str, Any]:
@@ -8132,6 +8142,7 @@ class RagService:
                 outcome = self.lexical_store.query_with_receipt(
                     namespace, clean_question, candidate_count,
                     expected_contract=lexical_contract_version,
+                    expected_profile=lexical_profile,
                     candidate_top_k=config.top_k,
                 )
             except (ValueError, sqlite3.Error) as exc:
@@ -8919,6 +8930,14 @@ class RagService:
         return str((index_contract.get("lexical") or {}).get("contract_version") or LEGACY_LEXICAL_CONTRACT)
 
     @staticmethod
+    def _lexical_profile_for_version(version: dict[str, Any] | None) -> dict[str, Any] | None:
+        snapshot = (version or {}).get("config_snapshot") or {}
+        index = snapshot.get("index_contract") or (version or {}).get("index_contract") or {}
+        profile = index.get("lexical") or {}
+        # A claimed V2 must carry its policy; unknown profiles fail closed.
+        return profile if profile.get("contract_version") == CURRENT_LEXICAL_CONTRACT else None
+
+    @staticmethod
     def _index_contract(
         *,
         index_schema_version: int,
@@ -8929,7 +8948,7 @@ class RagService:
         mode = str(retrieval_profile.get("mode") or "hybrid")
         vector_required = mode in {"vector", "hybrid"}
         effective = dict(embedding_profile.get("effective") or {})
-        if lexical_profile is not None and lexical_profile != current_lexical_profile():
+        if lexical_profile is not None and (not read_lexical_profile(lexical_profile) or lexical_profile != read_lexical_profile(lexical_profile)):
             raise ValueError("rag_lexical_contract_mismatch")
         return {
             "contract_version": (
@@ -10079,18 +10098,15 @@ class RagService:
         # bind a complete lexical profile in the admitted index contract; old
         # snapshots missing it retain their exact legacy identity.
         lexical = (index_contract or {}).get("lexical") or {}
-        lexical_contract = (
-            CURRENT_LEXICAL_CONTRACT
-            if all(lexical.get(key) == value for key, value in current_lexical_profile().items())
-            else LEGACY_LEXICAL_CONTRACT
-        )
+        known_lexical = read_lexical_profile(lexical)
+        lexical_contract = known_lexical.get("contract_version", LEGACY_LEXICAL_CONTRACT)
         processor = stages.get("stage_processor") if isinstance(stages, dict) else None
         parser_contract = CURRENT_PARSER_CONTRACT if parser_profile_is_current(processor) else LEGACY_PARSER_CONTRACT
         components = {
             "chunker": "current" if chunker_current else "legacy_read_only",
             "lexical": (
                 "current"
-                if lexical_contract == CURRENT_LEXICAL_CONTRACT
+                if known_lexical == current_lexical_profile()
                 else "legacy_read_only"
             ),
             "parser": (
@@ -10153,6 +10169,7 @@ class RagService:
             receipt = safe_lexical_index_receipt(version.get("lexical_index_receipt"))
             if (
                 not receipt or receipt["chunk_count"] != version.get("chunk_count")
+                or read_lexical_profile(receipt) != current_lexical_profile()
                 or receipt["chunk_sequence_hash"] != (version.get("chunking_receipt") or {}).get("chunk_sequence_hash")
                 or receipt["candidate_namespace_fingerprint"] != candidate_namespace_fingerprint(version.get("namespace"))
                 or receipt["candidate_version_id"] != str(version.get("index_owner_version_id") or version.get("version_id") or "")

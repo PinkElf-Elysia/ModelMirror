@@ -1285,7 +1285,10 @@ class KnowledgePipelineExecutor:
             if int(count_namespace(namespace)) != len(vector_chunks):
                 raise RuntimeError("Vector index count does not match the embedded chunk count.")
         if uses_fulltext:
-            self.service.lexical_store.add_chunks(lexical_chunks)
+            lexical_profile = (job.get("config_snapshot") or {}).get("lexical_profile")
+            if not lexical_profile:
+                raise PipelineJobStateError("A frozen lexical policy is required to build the full-text index.")
+            self.service.lexical_store.add_chunks(lexical_chunks, profile=lexical_profile)
         if uses_fulltext and self.service.lexical_store.count_namespace(namespace) != len(lexical_chunks):
             raise RuntimeError("Full-text index count does not match the vector candidate index.")
 
