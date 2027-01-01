@@ -31,7 +31,8 @@ import {TranscriptTools} from './transcript';
 import {useMessageDisplay,wireRequest,sendFork,copyReply} from './message-tools';
 import {useMemoryPalace,MemoryPalaceDialog,memoryActivity,memoryFailureNotice} from './memory-palace';
 import {useRollingSummary,RollingSummaryDialog,SummaryV2Dialog,summaryActivity} from './rolling-summary';
-import {Fragment,memo,useEffect,useMemo,useRef,useState} from 'react';
+import {Fragment,memo,useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import {createStatusRead} from './status-read';
 import {turnTimeline,type TurnSelection} from './turn-timeline';
 import {HistoryWindowDialog} from './history-window';
 import type {HistoryStatus,HistoryConfig,HistoryOperation} from './session-client';
@@ -89,7 +90,7 @@ function LegacyChatView({sessionId,exit,opened}:{sessionId:string;exit:()=>void;
  const remaining=budgetCount(budget?.remaining),reserved=budgetCount(budget?.reserved),used=budgetCount(budget?.used),limit=budgetCount(budget?.limit);
  // Available quota excludes reservations; only consumed quota proves exhaustion.
  const budgetExhausted=used!==undefined&&limit!==undefined&&used>=limit;
- const budgetLoad=useRef(0);
+ const budgetLoad=useRef(0),budgetReads=useRef(createStatusRead<void>());
  const historyLoad=useRef(0);
  const modelLoad=useRef(0),modelCatalogReady=useRef(false);
  const lock=useRef(false),live=useRef(true),client=useRef(local),composer=useRef<HTMLTextAreaElement>(null);
@@ -116,8 +117,25 @@ function LegacyChatView({sessionId,exit,opened}:{sessionId:string;exit:()=>void;
   const result=await api('sessions/'+sessionId+'/history-window',request);if(!live.current)return;accept(result.session);if(!persist({...client.current,historySetting:null}))return;
   setPanel('');setNotice(result.operation.status==='not-applied'?'已核对：上次设置未保存，原设置保留。':'历史窗口已保存，只影响后续发送。');
  }catch(e){if(live.current){if(e instanceof ApiError&&e.status<500&&e.message!=='REQUEST_FAILED')persist({...client.current,historySetting:null});setHistoryError('设置未完成，请恢复设置结果或重新读取状态核对；不会自动重试。');}}finally{if(live.current){lock.current=false;setBusy(false);await loadHistory();}}}
- async function loadBudget(){const version=++budgetLoad.current;try{const v=await api('status');if(live.current&&version===budgetLoad.current)setBudget((god?(v.budget||v.offlineBudget):v.budget)??null);}catch{if(live.current&&version===budgetLoad.current)setBudget(null);}}
- useEffect(()=>{if(studio&&s?.rollingSummary)void loadBudget();},[summary.status?.busy,memory.status?.busy]);
+ // Polls and focus events share a read. A completed operation needs a newer
+ // snapshot even if a read started before the operation is still in flight.
+ const loadBudget=useCallback((fresh=true)=>{
+  const version=fresh?++budgetLoad.current:budgetLoad.current;
+  return budgetReads.current.run(sessionId+':'+version,async()=>{
+   if(!live.current||version!==budgetLoad.current)return;
+   let next:BudgetSnapshot|null=null;
+   try{
+    const v=await api('status');
+    next=(god?(v.budget||v.offlineBudget):v.budget)??null;
+   }catch{/* An unavailable quota must not leave a stale allowance. */}
+   if(live.current&&version===budgetLoad.current)setBudget(next);
+  });
+ },[sessionId,god]);
+ const summaryActive=summary.working||!!summary.status?.busy||summary.unconfirmed;
+ const memoryActive=memory.working||!!memory.status?.busy||memory.unconfirmed;
+ useEffect(()=>{
+  if(studio&&s?.rollingSummary&&!document.hidden)void loadBudget();
+ },[summaryActive,memoryActive]);
  const [sessionReadFailed,setSessionReadFailed]=useState(false);
  async function readStory(){
   setSessionReadFailed(false);
@@ -130,7 +148,10 @@ function LegacyChatView({sessionId,exit,opened}:{sessionId:string;exit:()=>void;
    else{setSessionReadFailed(true);setError('会话读取失败，可重新读取。');}
   }
  }
- useEffect(()=>{live.current=true;void readStory();void loadBudget();if(studio)void loadPlugin();return()=>{live.current=false;};},[sessionId]);
+ useEffect(()=>{
+  live.current=true;void readStory();void loadBudget();if(studio)void loadPlugin();
+  return()=>{live.current=false;budgetLoad.current++;budgetReads.current.clear();};
+ },[sessionId]);
  async function restore(){if(client.current.lifecycle){await changeSession();return;}try{if(s?.memoryPalace&&client.current.request){const request=client.current.request;const outcome=await memory.recover(request.requestId);if(outcome==='not-found'&&client.current.request?.requestId===request.requestId){await changeSession({action:'dismiss-request',id:sessionId,requestId:request.requestId,input:client.current.draft||request.input});return;}}else if(s?.rollingSummary&&client.current.request)await summary.recover(client.current.request.requestId);if(!god&&!s?.rollingSummary){
    const pendingId=client.current.request?.requestId??Object.entries(s?.requests??{}).find(([,r])=>r.status==='pending')?.[0];
    if(pendingId)await api('sessions/'+sessionId+'/recover-story',{requestId:pendingId});
@@ -225,7 +246,20 @@ function LegacyChatView({sessionId,exit,opened}:{sessionId:string;exit:()=>void;
  const historyPending=!!local.historySetting||!!s?.historyWindow?.pendingOperationId||!!history?.pendingOperationId;
  const historyUnavailable=!!s?.historyWindow&&(!history?.compatible||history.sessionRevision!==s.revision||historyPending);
  const memoryBudgetBlocked=!!s?.memoryPalace&&(s.mode==='real'||god)&&(remaining===undefined||remaining<(memory.status?.maxCalls??1));
- const budgetOperationPending=busy||pending||!!summary.status?.busy||!!memory.status?.busy||summary.unconfirmed||memory.unconfirmed||(reserved??0)>0;
+ const budgetOperationPending=busy||pending||summaryActive||memoryActive||(reserved??0)>0;
+ const syncBudget=studio&&s?.id===sessionId&&s.mode==='real';
+ useEffect(()=>{
+  if(!syncBudget)return;
+  const refresh=()=>{if(!document.hidden)void loadBudget(false);};
+  const timer=window.setInterval(refresh,budgetOperationPending?1500:3000);
+  window.addEventListener('focus',refresh);
+  document.addEventListener('visibilitychange',refresh);
+  return()=>{
+   window.clearInterval(timer);
+   window.removeEventListener('focus',refresh);
+   document.removeEventListener('visibilitychange',refresh);
+  };
+ },[syncBudget,budgetOperationPending,loadBudget]);
  const showMemoryBudgetWarning=memoryBudgetBlocked&&!budgetOperationPending;
  const branchBlocked=memory.blocked||summary.blocked||busy||historyPending||!!local.selection||pending||incompatible||!!local.branch||!!storageError||!grant?.enabled;
  const modelUnavailable=s?.modelSelection?.current.kind==='controlled'&&modelCatalogReady.current&&modelCanSelect&&!modelLoading&&!modelError&&!modelList.some(m=>m.selectionId===s.modelSelection?.current.selectionId&&m.available&&m.selectionRevision===s.modelSelection?.current.selectionRevision);

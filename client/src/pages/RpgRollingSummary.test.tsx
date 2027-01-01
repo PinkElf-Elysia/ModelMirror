@@ -1,7 +1,7 @@
 import {ChatView} from '../../../experiments/ai-rpg-engine/card-replica/src/chat';
 import React from 'react';
 import {render,screen,fireEvent,waitFor,act} from '@testing-library/react';
-import {it,expect,vi,afterEach,beforeEach} from 'vitest';
+import {describe,it,expect,vi,afterEach,beforeEach} from 'vitest';
 vi.mock('../../../experiments/ai-rpg-engine/card-replica/node_modules/react/index.js',async()=>await import('react'));
 vi.mock('../../../experiments/ai-rpg-engine/card-replica/src/modal',()=>({Modal:({title,children,close}:any)=><div role="dialog" aria-label={title}><button onClick={close}>关闭</button>{children}</div>}));
 import {RollingSummaryDialog,useRollingSummary} from '../../../experiments/ai-rpg-engine/card-replica/src/rolling-summary';
@@ -72,10 +72,98 @@ it('compressed effective version shows both originals; cancel during work only c
  expect(screen.getByText('压缩之前',{selector:'pre'})).toBeInTheDocument();expect(screen.getByText('原摘要',{selector:'pre'})).toBeInTheDocument();fireEvent.click(screen.getByRole('button',{name:'取消'}));expect(close).toHaveBeenCalledOnce();expect(update).not.toHaveBeenCalled();
 });
 
-it('summary polling refreshes shared remaining quota without a new send or manual restore',async()=>{
- let remaining=3,reserved=0;const writes:any[]=[],session:any={id:'s',name:'额度验收',mode:'real',revision:3,rollingSummary:{supported:true},turns:[],requests:{},runtime:{compatible:true}};
- vi.stubGlobal('fetch',vi.fn(async(url:string,opts?:RequestInit)=>{if(opts?.body)writes.push(opts.body);return {ok:true,json:async()=>url.endsWith('/api/status')?{budget:{remaining,reserved,limit:3,used:3-remaining-reserved}}:url.endsWith('/api/plugins')?{revision:0,plugins:[]}:url.endsWith('/rolling-summary')?structuredClone(initial):session};}));
- render(<ChatView sessionId="s" exit={()=>{}} opened={()=>{}}/>);await screen.findByText(/可用 3 次/);remaining=0;reserved=2;
- await waitFor(()=>expect(screen.getByText(/预留 2 次/)).toBeInTheDocument(),{timeout:3500});expect(screen.queryByText(/本卡额度已用完/)).not.toBeInTheDocument();reserved=0;
- await waitFor(()=>expect(screen.getByText(/本卡额度已用完/)).toBeInTheDocument(),{timeout:3500});expect(writes).toHaveLength(0);
+describe('shared card quota',()=>{
+ afterEach(()=>{vi.useRealTimers();vi.restoreAllMocks();});
+ const tick=async(ms:number)=>{await act(async()=>{await vi.advanceTimersByTimeAsync(ms);});};
+ const focus=async()=>{await act(async()=>{window.dispatchEvent(new Event('focus'));});};
+ const visibility=async()=>{await act(async()=>{document.dispatchEvent(new Event('visibilitychange'));});};
+ const send=()=>screen.getByRole('button',{name:'发送'});
+ async function quotaHost(){
+  vi.useFakeTimers({toFake:['setInterval','clearInterval']});
+  const state={remaining:3,reserved:0,busy:false};
+  const writes:string[]=[];
+  const status=vi.fn(async()=>({remaining:state.remaining,reserved:state.reserved,limit:3,used:3-state.remaining-state.reserved}));
+  const summary=vi.fn(()=>({...structuredClone(initial),busy:state.busy}));
+  vi.stubGlobal('fetch',vi.fn(async(url:string,opts?:RequestInit)=>{
+   if(opts?.body)writes.push(url);
+   const ok=(value:unknown)=>({ok:true,json:async()=>value});
+   if(url.endsWith('/shop/status'))return ok({enabled:false});
+   if(url.endsWith('/api/status'))return ok({budget:await status()});
+   if(url.endsWith('/sessions'))return ok([]);
+   if(url.endsWith('/plugin-overview'))return ok({catalog:{revision:0,plugins:[]},grants:{}});
+   if(url.endsWith('/rolling-summary'))return ok(summary());
+   const session=url.match(/\/sessions\/(s|other)$/);
+   if(session)return ok({id:session[1],name:'额度验收',mode:'real',revision:3,rollingSummary:{supported:true},turns:[],requests:{},runtime:{compatible:true}});
+   throw Error('Unexpected request '+url);
+  }));
+  const chat=(id:string)=><ChatView sessionId={id} exit={()=>{}} opened={()=>{}}/>;
+  let view!:ReturnType<typeof render>;
+  await act(async()=>{view=render(chat('s'));});
+  expect(screen.getByText(/可用 3 次/)).toBeInTheDocument();
+  fireEvent.change(screen.getByRole('textbox',{name:'对话输入'}),{target:{value:'未发送草稿'}});
+  expect(send()).toBeEnabled();
+  return {state,status,summary,writes,view,chat};
+ }
+
+ it('summary polling refreshes shared remaining quota without a new send or manual restore',async()=>{
+  const {state,summary,writes}=await quotaHost();
+  state.remaining=0;state.reserved=2;
+  await tick(3000);
+  expect(screen.getByText(/预留 2 次/)).toBeInTheDocument();
+  expect(screen.queryByText(/本卡额度已用完/)).not.toBeInTheDocument();
+  expect(send()).toBeDisabled();
+  state.reserved=0;await tick(1500);
+  expect(screen.getByText(/本卡额度已用完/)).toBeInTheDocument();
+  expect(screen.queryByText(/预留 2 次/)).not.toBeInTheDocument();
+  expect(send()).toBeDisabled();
+  expect(summary).toHaveBeenCalledTimes(1);
+  expect(writes).toHaveLength(0);
+ });
+
+ it('focus and returning to a visible tab reconcile consumption and release, without polling in the background',async()=>{
+  const {state,status,writes,view}=await quotaHost();
+  state.remaining=0;await focus();
+  expect(screen.getByText(/本卡额度已用完/)).toBeInTheDocument();expect(send()).toBeDisabled();
+  state.reserved=2;await focus();expect(screen.getByText(/预留 2 次/)).toBeInTheDocument();
+  const hidden=vi.spyOn(document,'hidden','get').mockReturnValue(true);
+  await visibility();const count=status.mock.calls.length;
+  state.remaining=2;state.reserved=0;await tick(9000);await focus();
+  expect(status).toHaveBeenCalledTimes(count);
+  hidden.mockReturnValue(false);await visibility();
+  expect(screen.getByText(/可用 2 次/)).toBeInTheDocument();expect(send()).toBeEnabled();
+  expect(screen.getByRole('textbox')).toHaveValue('未发送草稿');
+  view.unmount();await tick(6000);await focus();await visibility();
+  expect(status).toHaveBeenCalledTimes(count+1);expect(writes).toHaveLength(0);
+ });
+
+ it('busy polling joins slow reads but completion still refreshes and rejects stale results',async()=>{
+  const {state,status,writes}=await quotaHost();
+  state.busy=true;state.reserved=2;state.remaining=0;await focus();
+  expect(screen.getByText(/预留 2 次/)).toBeInTheDocument();
+  state.reserved=1;await tick(1500);
+  expect(screen.getByText(/预留 1 次/)).toBeInTheDocument();
+  const count=status.mock.calls.length;
+  let release!:()=>void;
+  status.mockImplementationOnce(()=>new Promise(resolve=>{release=()=>resolve({remaining:3,reserved:0,used:0,limit:3});}));
+  await tick(1500);await focus();await tick(1500);
+  expect(status).toHaveBeenCalledTimes(count+1);
+  state.busy=false;state.reserved=0;await tick(1500);
+  expect(screen.getByText(/本卡额度已用完/)).toBeInTheDocument();
+  await act(async()=>release());
+  expect(screen.getByText(/本卡额度已用完/)).toBeInTheDocument();
+  expect(send()).toBeDisabled();expect(writes).toHaveLength(0);
+ });
+
+ it('an unavailable quota blocks sending, recovers on focus and ignores a late failure across sessions',async()=>{
+  const {state,status,writes,view,chat}=await quotaHost();
+  status.mockRejectedValueOnce(Error('offline'));await focus();
+  expect(screen.getByText(/可用 待核对 次/)).toBeInTheDocument();expect(send()).toBeDisabled();
+  await focus();expect(send()).toBeEnabled();
+  let rejectOld!:(e:Error)=>void;
+  status.mockImplementationOnce(()=>new Promise((_,reject)=>{rejectOld=reject;}));await focus();
+  state.remaining=1;await act(async()=>{view.rerender(chat('other'));});
+  expect(screen.getByText(/可用 1 次/)).toBeInTheDocument();
+  await act(async()=>rejectOld(Error('old session')));
+  expect(screen.getByText(/可用 1 次/)).toBeInTheDocument();expect(writes).toHaveLength(0);
+ });
 });
