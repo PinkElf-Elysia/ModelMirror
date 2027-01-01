@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
-  "reviewed_at": "2026-11-21",
+  "reviewed_at": "2026-12-24",
   "catalog": {
-    "snapshot_total": 921,
-    "serving_variant_total": 100,
+    "snapshot_total": 981,
+    "serving_variant_total": 108,
     "serving_variants_by_type": {
-      "batch": 100
+      "batch": 108
     },
     "serving_variants_counted_in_snapshot": false,
-    "live": 658,
-    "uncertain": 190,
-    "expired": 73,
-    "onsite_openrouter": 848,
-    "adaptation_denominator": 848,
+    "live": 701,
+    "uncertain": 204,
+    "expired": 76,
+    "onsite_openrouter": 905,
+    "adaptation_denominator": 905,
     "uncertain_included_in_onsite": true,
     "expired_excluded_from_onsite": true
   },
@@ -391,6 +391,174 @@
       "verification_status": "contract_verified",
       "support_level": "native",
       "status_reason": "OpenRouter 专用 Images API 的 8 种画幅、opaque/transparent 背景、最多 5 张参考图与 Token 费率（文本输入 $1.75/M、图片输入 $2.50/M、图片输出 $10/M）已适配；尚未执行真实付费图片生成。"
+    },
+    {
+      "model_id": "sourceful/riverflow-v2.7-pro",
+      "operation": "generate_image",
+      "status": "planned",
+      "verification_status": "contract_verified",
+      "support_level": "native",
+      "status_reason": "OpenRouter 专用 Images API 的 1K/2K/4K（$0.13/$0.15/$0.17）、11 种宽高比、opaque/transparent 背景与最多 10 张参考图已适配；尚未执行真实付费图片生成。"
+    },
+    {
+      "model_id": "meta/muse-image-2",
+      "operation": "generate_image",
+      "status": "planned",
+      "verification_status": "contract_verified",
+      "support_level": "native",
+      "status_reason": "OpenRouter 专用 Images API 的 512–4K 分辨率、25 种宽高比、最多 10 张参考图与 $0.01/张固定目录价已适配；尚未执行真实付费图片生成。"
+    },
+    {
+      "model_id": "recraft/remove-background",
+      "operation": "generate_image",
+      "status": "planned",
+      "verification_status": "manual_required",
+      "support_level": "native",
+      "status_reason": "纯图片输入去背工具（$0.01/张，无文本提示词）；当前文生图工作台尚未开放纯图去背入口。"
+    },
+    {
+      "model_id": "bytedance/seedance-2.6",
+      "operation": "generate_video",
+      "status": "planned",
+      "verification_status": "manual_required",
+      "support_level": "native",
+      "status_reason": "已收录 720p/1080p/4K（4–30 秒）与音视频参考目录条目；专用多模态参考与分档计费参数需单独集成，暂未在常规视频工作台开放。"
+    },
+    {
+      "model_id": "bytedance/seedance-2.6-flash",
+      "operation": "generate_video",
+      "status": "planned",
+      "verification_status": "manual_required",
+      "support_level": "native",
+      "status_reason": "已收录 720p/1080p（4–30 秒）与音视频参考目录条目；专用多模态参考与分档计费参数需单独集成，暂未在常规视频工作台开放。"
+    },
+    {
+      "model_id": "tbc/mischief-2",
+      "operation": "generate_video",
+      "status": "planned",
+      "verification_status": "manual_required",
+      "support_level": "native",
+      "status_reason": "已收录 $0.02/秒 异步视频目录条目；专用视频参数与计费契约尚未单独集成。"
+    },
+    {
+      "model_id": "meta/muse-video-2",
+      "operation": "generate_video",
+      "status": "planned",
+      "verification_status": "manual_required",
+      "support_level": "native",
+      "status_reason": "已收录 720p（4–30 秒，generate/edit/extend，$0.08/秒）异步视频目录条目；多任务与视频输入计费需单独集成。"
+    },
+    {
+      "model_id": "google/lyria-4",
+      "operation": "generate_audio",
+      "status": "planned",
+      "verification_status": "manual_required",
+      "support_level": "native",
+      "status_reason": "Google 完整歌曲生成模型（$0.10/首）；专用音频创作工作台与计费验收尚未单独接入。"
+    },
+    {
+      "model_id": "google/gemini-helium",
+      "operation": "analyze_audio",
+      "status": "planned",
+      "verification_status": "contract_verified",
+      "support_level": "native",
+      "status_reason": "多模态聊天音频理解已注册并复用 Gemini 直接音频输入契约；尚未执行真实供应商调用。"
+    },
+    {
+      "model_id": "inworld/inworld-stt-1.5",
+      "operation": "transcribe",
+      "status": "planned",
+      "verification_status": "manual_required",
+      "support_level": "native",
+      "status_reason": "OpenRouter JSON Base64 同步转写契约与 $0.10/音频小时费率已适配；尚未执行本地短音频人工验收。"
+    },
+    {
+      "model_id": "mistralai/voxtral-small-transcribe-3-1",
+      "operation": "transcribe",
+      "status": "planned",
+      "verification_status": "manual_required",
+      "support_level": "native",
+      "status_reason": "OpenRouter JSON Base64 同步转写契约与 $0.24/音频小时费率已适配；尚未执行本地短音频人工验收。"
+    },
+    {
+      "model_id": "mistralai/voxtral-mini-transcribe-3-1",
+      "operation": "transcribe",
+      "status": "planned",
+      "verification_status": "manual_required",
+      "support_level": "native",
+      "status_reason": "OpenRouter JSON Base64 同步转写契约与 $0.21/音频小时费率已适配；尚未执行本地短音频人工验收。"
+    },
+    {
+      "model_id": "stepfun/stepaudio-3-asr-max",
+      "operation": "transcribe",
+      "status": "planned",
+      "verification_status": "manual_required",
+      "support_level": "native",
+      "status_reason": "OpenRouter JSON Base64 同步转写契约与 $0.60/音频小时费率已适配；尚未执行本地短音频人工验收。"
+    },
+    {
+      "model_id": "elevenlabs/scribe-v3",
+      "operation": "transcribe",
+      "status": "planned",
+      "verification_status": "manual_required",
+      "support_level": "native",
+      "status_reason": "OpenRouter JSON Base64 同步转写契约与 $0.20/音频小时基础费率已适配；尚未执行本地短音频人工验收。"
+    },
+    {
+      "model_id": "resembleai/chatterbox-multilingual",
+      "operation": "synthesize_speech",
+      "status": "planned",
+      "verification_status": "manual_required",
+      "support_level": "native",
+      "status_reason": "OpenRouter /audio/speech 默认声线、MP3 输出与 $1/百万字符费率已适配（不传 speed）；尚未执行本地短音频人工验收。"
+    },
+    {
+      "model_id": "resembleai/chatterbox-turbo",
+      "operation": "synthesize_speech",
+      "status": "planned",
+      "verification_status": "manual_required",
+      "support_level": "native",
+      "status_reason": "OpenRouter /audio/speech 默认声线、MP3 输出与 $1/百万字符费率已适配（不传 speed）；尚未执行本地短音频人工验收。"
+    },
+    {
+      "model_id": "inworld/inworld-tts-2-flash",
+      "operation": "synthesize_speech",
+      "status": "planned",
+      "verification_status": "manual_required",
+      "support_level": "native",
+      "status_reason": "OpenRouter /audio/speech 首批 12 个目录预设声线、MP3 输出与 $15/百万字符费率已适配；尚未执行本地短音频人工验收。"
+    },
+    {
+      "model_id": "inworld/inworld-tts-2",
+      "operation": "synthesize_speech",
+      "status": "planned",
+      "verification_status": "manual_required",
+      "support_level": "native",
+      "status_reason": "OpenRouter /audio/speech 首批 12 个目录预设声线、MP3 输出与 $20/百万字符费率已适配；尚未执行本地短音频人工验收。"
+    },
+    {
+      "model_id": "mistralai/voxtral-mini-tts-3-1",
+      "operation": "synthesize_speech",
+      "status": "planned",
+      "verification_status": "manual_required",
+      "support_level": "native",
+      "status_reason": "OpenRouter /audio/speech 6 个目录英文预设声线、MP3 输出与 $13/百万字符费率已适配（不传 speed）；尚未执行本地短音频人工验收。"
+    },
+    {
+      "model_id": "stepfun/stepaudio-3-tts",
+      "operation": "synthesize_speech",
+      "status": "planned",
+      "verification_status": "manual_required",
+      "support_level": "native",
+      "status_reason": "OpenRouter /audio/speech 7 个目录中英日预设声线、MP3 输出与 $14/百万字符费率已适配；尚未执行本地短音频人工验收。"
+    },
+    {
+      "model_id": "fish-audio/s3-pro",
+      "operation": "synthesize_speech",
+      "status": "planned",
+      "verification_status": "manual_required",
+      "support_level": "native",
+      "status_reason": "已适配 $15/百万 UTF-8 字节费率守卫；上游未公布固定预设声线枚举，不复用预设声线语音合成入口。"
     },
     {
       "model_id": "baseten/groundhog-1",

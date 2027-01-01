@@ -100,6 +100,15 @@ def test_mai_transcribe_2_is_adapted_for_manual_verification() -> None:
     model_id = "microsoft/mai-transcribe-2"
 
     assert model_id in MANUAL_TRANSCRIPTION_PROFILES
+    for dec24_stt_id in (
+        "inworld/inworld-stt-1.5",
+        "mistralai/voxtral-small-transcribe-3-1",
+        "mistralai/voxtral-mini-transcribe-3-1",
+        "stepfun/stepaudio-3-asr-max",
+        "elevenlabs/scribe-v3",
+    ):
+        assert dec24_stt_id in MANUAL_TRANSCRIPTION_PROFILES
+        assert dec24_stt_id not in VERIFIED_TRANSCRIPTION_PROFILES
     assert model_id not in VERIFIED_TRANSCRIPTION_PROFILES
     profile = MANUAL_TRANSCRIPTION_PROFILES[model_id]
     assert {"mp3", "wav", "m4a", "webm"} <= set(

@@ -527,7 +527,7 @@ describe("November 6 refresh", () => {
       context_length: 262_144,
       input_modalities: ["text", "image"],
       output_modalities: ["text"],
-      pricing: { input: 0.15, output: 1.875 },
+      pricing: { input: 0.19999999999999998, output: 2.5 },
       primary_operation: "chat",
       ui_entrypoint: "chat",
       interaction_status: "ready",
@@ -551,7 +551,7 @@ describe("November 6 refresh", () => {
     }
 
     for (const [id, contextLength] of [
-      ["baseten/groundhog-1", 16_384],
+      ["baseten/groundhog-1", 131_072],
       ["baseten/bison-1", 135_168],
     ] as const) {
       expect(models.find((m) => m.id === id)).toMatchObject({

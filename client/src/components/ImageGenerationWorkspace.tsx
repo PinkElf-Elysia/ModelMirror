@@ -17,6 +17,7 @@ import {
   MINIMAX_H3_IMAGE_TOKEN_PRICING_BY_MODEL_ID,
   MUSE_IMAGE_PRICING,
   RECRAFT_V4_STYLES_PRICING_BY_MODEL_ID,
+  RIVERFLOW_2_7_PRO_PRICING,
   SEEDREAM_5_5_PRICING,
   SEEDREAM_5_LITE_PRICING,
   SEEDREAM_5_FLASH_PRICING,
@@ -169,8 +170,10 @@ export default function ImageGenerationWorkspace({
             ? SEEDREAM_5_FLASH_PRICING
           : model.id === "black-forest-labs/flux-3-image"
             ? FLUX_3_IMAGE_PRICING
-          : model.id === "meta/muse-image"
+          : model.id === "meta/muse-image" || model.id === "meta/muse-image-2"
             ? MUSE_IMAGE_PRICING
+          : model.id === "sourceful/riverflow-v2.7-pro"
+            ? RIVERFLOW_2_7_PRO_PRICING
           : MAI_IMAGE_TOKEN_PRICING_BY_MODEL_ID[model.id]
             ? MAI_IMAGE_TOKEN_PRICING_BY_MODEL_ID[model.id]
           : MINIMAX_H3_IMAGE_TOKEN_PRICING_BY_MODEL_ID[model.id]

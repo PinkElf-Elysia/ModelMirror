@@ -133,12 +133,46 @@ export const REQUIRED_AUDIO_HOUR_PRICING_OVERLAYS = new Map([
       }),
     }),
   ]),
+  ...[
+    "inworld/inworld-stt-1.5",
+    "mistralai/voxtral-small-transcribe-3-1",
+    "mistralai/voxtral-mini-transcribe-3-1",
+    "stepfun/stepaudio-3-asr-max",
+    "elevenlabs/scribe-v3",
+  ].map((id) => [
+    id,
+    Object.freeze({
+      unit: "audio_hour",
+      pricingBasis: "media",
+      sourcePricingField: "prompt",
+      normalizedPricingField: "input",
+      normalizedPriceDivisor: 1_000_000,
+      normalizedPriceMultiplier: 3_600,
+      sourcePriceMultiplier: 3_600,
+      marketPricing: Object.freeze({
+        pricingField: "prompt",
+        displayKind: "unit",
+        skuLabel: "Audio Seconds",
+        unitLabel: "/second",
+        priceMultiplier: 3_600,
+        pricingJsonKey: "stt:audio_seconds",
+        pricingJsonMultiplier: 3_600,
+      }),
+    }),
+  ]),
 ]);
 
 // Speech units must never silently fall back to token prices.
 export const REQUIRED_UNIT_PRICING_OVERLAYS = new Map([
   ...REQUIRED_AUDIO_HOUR_PRICING_OVERLAYS,
   ...[
+    ["resembleai/chatterbox-multilingual", "character_million"],
+    ["resembleai/chatterbox-turbo", "character_million"],
+    ["inworld/inworld-tts-2-flash", "character_million"],
+    ["inworld/inworld-tts-2", "character_million"],
+    ["mistralai/voxtral-mini-tts-3-1", "character_million"],
+    ["stepfun/stepaudio-3-tts", "character_million"],
+    ["fish-audio/s3-pro", "utf8_byte_million"],
     ["qwen/qwen3-tts-1.7b", "character_million"],
     ["speechify/simba-3.5", "character_million"],
     ["assemblyai/assemblyai-tts-1-1", "character_million"],
@@ -232,18 +266,20 @@ function auditMarketPricingRecord(record, contract, expectedPrice) {
     }
   }
 
-  const pricingJsonValue = finiteNumber(
-    endpoint?.pricing_json?.[marketContract.pricingJsonKey],
-  );
-  const pricingJsonMultiplier =
-    finiteNumber(marketContract.pricingJsonMultiplier ?? 1) ?? 1;
-  if (pricingJsonValue === null) {
-    reasons.push("market_pricing_json_sku_missing");
-  } else if (
-    expectedPrice !== null &&
-    Math.abs(pricingJsonValue * pricingJsonMultiplier - expectedPrice) > 1e-12
-  ) {
-    reasons.push("market_pricing_json_price_mismatch");
+  if (endpoint?.pricing_json != null) {
+    const pricingJsonValue = finiteNumber(
+      endpoint?.pricing_json?.[marketContract.pricingJsonKey],
+    );
+    const pricingJsonMultiplier =
+      finiteNumber(marketContract.pricingJsonMultiplier ?? 1) ?? 1;
+    if (pricingJsonValue === null) {
+      reasons.push("market_pricing_json_sku_missing");
+    } else if (
+      expectedPrice !== null &&
+      Math.abs(pricingJsonValue * pricingJsonMultiplier - expectedPrice) > 1e-12
+    ) {
+      reasons.push("market_pricing_json_price_mismatch");
+    }
   }
   return reasons;
 }

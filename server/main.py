@@ -3423,6 +3423,20 @@ class ChatRequest(BaseModel):
 
 class OpenRouterDecisionRequest(BaseModel):
     model: Literal[
+        "subquadratic/subq-snap-1.3",
+        "levanto/sage2",
+        "typesafe/jev-1.16",
+        "langchain/raven-1:free",
+        "perplexity/guardian-1-decider",
+        "nvidia/nemotron-3.5-decision-8b",
+        "nvidia/nemotron-3.5-decision-8b:free",
+        "~perplexity/guardian-decider-latest",
+        "google/gemini-decision-2",
+        "~google/gemini-decision-latest",
+        "liquid/d1.3",
+        "nace-ai/drex-max-v2",
+        "morph/prism",
+        "celeris/celeris-1.1-decision",
         "baseten/groundhog-1",
         "baseten/bison-1",
         "microsoft/microsoft-decision-1.1",
@@ -33843,7 +33857,7 @@ async def get_openrouter_batch(batch_id: str):
 
 @app.post("/api/chat")
 async def chat(payload: ChatRequest, request: Request):
-    if payload.model_id == "scaledown/toolcall:free":
+    if payload.model_id in {"scaledown/toolcall:free", "scaledown/toolcall-fast"}:
         return JSONResponse(status_code=422, content={"error": "该模型必须提供工具定义且不返回聊天正文，本站暂未开放专用入口。"})
     if payload.model_id in {"scaledown/summarize", "scaledown/extract", "scaledown/classify-1"}:
         return JSONResponse(status_code=422, content={"error": "该模型需要专用摘要、提取或决策工作台，不支持普通流式聊天。"})
