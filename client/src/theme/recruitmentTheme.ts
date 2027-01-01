@@ -66,6 +66,7 @@ export const recruitmentJobCapabilityLabels: Record<string, string> = {
   rerank: "检索重排",
   safety: "安全审核",
   world_generation: "3D 世界生成",
+  model_3d_generation: "3D 模型生成",
   structured_decision: "结构化决策",
 };
 

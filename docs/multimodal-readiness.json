@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
-  "reviewed_at": "2026-12-24",
+  "reviewed_at": "2027-01-01",
   "catalog": {
-    "snapshot_total": 981,
-    "serving_variant_total": 108,
+    "snapshot_total": 993,
+    "serving_variant_total": 106,
     "serving_variants_by_type": {
-      "batch": 108
+      "batch": 106
     },
     "serving_variants_counted_in_snapshot": false,
-    "live": 701,
-    "uncertain": 204,
-    "expired": 76,
-    "onsite_openrouter": 905,
-    "adaptation_denominator": 905,
+    "live": 693,
+    "uncertain": 207,
+    "expired": 93,
+    "onsite_openrouter": 900,
+    "adaptation_denominator": 900,
     "uncertain_included_in_onsite": true,
     "expired_excluded_from_onsite": true
   },
@@ -1225,9 +1225,35 @@
       "support_level": "native",
       "status_reason": "已适配 OpenRouter 异步 Video API 契约（1080p $0.05/秒、2K $0.0875/秒）、驱动音频轨、人物参考图与/或参考视频组合上传以及 motion_expressiveness 透传参数；未执行真实付费调用，等待人工验收。",
       "evidence": "GET https://openrouter.ai/api/v1/videos/models & openapi.json on 2026-11-19 confirm /api/v1/videos input_references (audio_url/image_url/video_url), 1080p ($0.05/s) and 2K ($0.0875/s) duration_seconds SKUs, and heygen motion_expressiveness passthrough."
+    },
+    {
+      "model_id": "langchain/raven-1",
+      "operation": "decide",
+      "status": "ready",
+      "verification_status": "adapted_contract",
+      "support_level": "native",
+      "status_reason": "已接入 OpenRouter Decisions (/api/alpha/decisions) 与前端结构化决策工作台；未执行真实付费调用。"
+    },
+    {
+      "model_id": "tencent/hy-3d-3.6",
+      "operation": "generate_3d",
+      "status": "planned",
+      "verification_status": "manual_required",
+      "support_level": "native",
+      "status_reason": "OpenRouter Alpha 3D 生成接口（POST /api/alpha/3d，仅 Global 区域，按次生成约 $1.40，输出 .glb，/api/alpha/3d/models 需鉴权返回 401）。当前仅收录目录信息，待接入后端异步 3D 作业提交、轮询与 GLB 预览/下载。"
     }
   ],
   "deferred_capabilities": [
+    {
+      "capability": "openrouter_alpha_3d_generation",
+      "status": "planned",
+      "status_reason": "OpenRouter /api/alpha/3d 与 /api/alpha/3d/models 处于 Alpha 且需 Global 区域与鉴权，待单独设计后端异步作业、轮询与 GLB 预览/下载闭环。"
+    },
+    {
+      "capability": "openrouter_alpha_realtime",
+      "status": "planned",
+      "status_reason": "OpenRouter wss://openrouter.ai/api/alpha/realtime 与 /api/alpha/realtime/models 处于 Alpha 且需鉴权，公开目录尚无条目，待单独设计 WebSocket 代理与权限治理。"
+    },
     {
       "capability": "realtime_translation",
       "status": "planned",

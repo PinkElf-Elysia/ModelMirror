@@ -6,7 +6,6 @@ describe("December 24 catalog refresh", () => {
 
   it("places December 24 additions below the first six rows with specialized contracts", () => {
     for (const id of [
-      "anthropic/claude-opus-5.6",
       "anthropic/claude-sonnet-5.6",
       "google/gemini-helium",
       "deepseek/deepseek-v4.1-flash-1214",

@@ -15,10 +15,17 @@ function completeModels(ids) {
   };
 }
 
-function market(ids) {
+function market(entries) {
   return {
     data: {
-      models: ids.map((id) => ({ endpoint: { model_variant_slug: id } })),
+      models: entries.map((entry) =>
+        typeof entry === "string"
+          ? { endpoint: { model_variant_slug: entry } }
+          : {
+              output_modalities: entry.output_modalities,
+              endpoint: { model_variant_slug: entry.id },
+            },
+      ),
     },
   };
 }
@@ -47,6 +54,7 @@ test("rejects equal-sized model and market sets with different identities", (t) 
     missing_from_market: ["vendor/b"],
     exempt_missing_from_market: [],
     market_only: ["vendor/c"],
+    exempt_market_only: [],
     complete: false,
   });
 });
@@ -78,6 +86,7 @@ test("ignores market cards backed only by a Batch endpoint", (t) => {
     missing_from_market: [],
     exempt_missing_from_market: [],
     market_only: [],
+    exempt_market_only: [],
     complete: true,
   });
 });
@@ -96,6 +105,7 @@ test("records allowlisted endpoint-less models omitted from market while still r
     missing_from_market: [],
     exempt_missing_from_market: ["openai/gpt-5.6-cyber"],
     market_only: [],
+    exempt_market_only: [],
     complete: true,
   });
 
@@ -112,6 +122,60 @@ test("records allowlisted endpoint-less models omitted from market while still r
     missing_from_market: ["vendor/b"],
     exempt_missing_from_market: ["openai/gpt-5.6-cyber"],
     market_only: [],
+    exempt_market_only: [],
+    complete: false,
+  });
+});
+
+test("records allowlisted Alpha 3D market-only models while rejecting non-3D or unallowlisted extras", (t) => {
+  const allowed = compare(
+    t,
+    ["vendor/a"],
+    ["vendor/a", { id: "tencent/hy-3d-3.6", output_modalities: ["3d"] }],
+  );
+  assert.equal(allowed.status, 0, allowed.stderr);
+  assert.deepEqual(JSON.parse(allowed.stdout), {
+    comparison: "exact-id-set-v1",
+    source_non_batch_models: 1,
+    market_unique_base_models: 2,
+    missing_from_market: [],
+    exempt_missing_from_market: [],
+    market_only: [],
+    exempt_market_only: ["tencent/hy-3d-3.6"],
+    complete: true,
+  });
+
+  const rejectedNon3d = compare(
+    t,
+    ["vendor/a"],
+    ["vendor/a", { id: "tencent/hy-3d-3.6", output_modalities: ["text"] }],
+  );
+  assert.equal(rejectedNon3d.status, 2);
+  assert.deepEqual(JSON.parse(rejectedNon3d.stdout), {
+    comparison: "exact-id-set-v1",
+    source_non_batch_models: 1,
+    market_unique_base_models: 2,
+    missing_from_market: [],
+    exempt_missing_from_market: [],
+    market_only: ["tencent/hy-3d-3.6"],
+    exempt_market_only: [],
+    complete: false,
+  });
+
+  const rejectedUnlisted = compare(
+    t,
+    ["vendor/a"],
+    ["vendor/a", { id: "vendor/other-3d", output_modalities: ["3d"] }],
+  );
+  assert.equal(rejectedUnlisted.status, 2);
+  assert.deepEqual(JSON.parse(rejectedUnlisted.stdout), {
+    comparison: "exact-id-set-v1",
+    source_non_batch_models: 1,
+    market_unique_base_models: 2,
+    missing_from_market: [],
+    exempt_missing_from_market: [],
+    market_only: ["vendor/other-3d"],
+    exempt_market_only: [],
     complete: false,
   });
 });

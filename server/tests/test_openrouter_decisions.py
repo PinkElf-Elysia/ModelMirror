@@ -98,6 +98,7 @@ async def test_decisions_proxy_uses_dedicated_openrouter_contract(
         "subquadratic/subq-snap-1.3",
         "levanto/sage2",
         "typesafe/jev-1.16",
+        "langchain/raven-1",
         "langchain/raven-1:free",
         "perplexity/guardian-1-decider",
         "nvidia/nemotron-3.5-decision-8b",

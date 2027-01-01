@@ -159,6 +159,7 @@ try {
             missing_from_market = @($coverage.missing_from_market)
             exempt_missing_from_market = @($coverage.exempt_missing_from_market)
             market_only = @($coverage.market_only)
+            exempt_market_only = @($coverage.exempt_market_only)
             complete = $true
         }
         sources = $manifestSources
